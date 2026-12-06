@@ -767,6 +767,11 @@ Env (do not commit values): `NEXT_PUBLIC_SUPABASE_*`, `SUPABASE_SERVICE_ROLE_KEY
 
 ## Change log
 
+### 2026-12-06 — P1: Supabase auth emails from aroxes.com
+- What: Supabase Auth Send Email Hook → `POST /api/auth/email-hook` (Standard Webhooks HMAC verify, 5-min tolerance) → Resend via `sendPlatformEmail`. Signup/invite from `welcome@`, recovery/magic link/email change/reauthentication from `no-reply@`; `support` lane now `notifications@`, `security` lane `no-reply@` (only 5 aliases exist). `sendPlatformEmail({ archive: false })` skips the info@ Bcc for auth links. New `emails/auth-action.tsx` template with text part.
+- Files: `src/app/api/auth/email-hook/route.ts`, `src/features/auth/authEmailHook.logic.ts`, `src/features/auth/__tests__/authEmailHook.logic.test.ts`, `emails/auth-action.tsx`, `src/lib/email/{lanes,resend,lanes.test}.ts`, `src/env.ts` (`SUPABASE_AUTH_EMAIL_HOOK_SECRET`), `.env.example`, `docs/email-platform-setup.md`
+- Next: owner enables the hook in Supabase (Auth → Hooks → Send Email, HTTPS) and sets the secret in the deployed env; live-test signup, reset, email change.
+
 ### 2026-12-06 — P0 of modular platform: OAuth upgrade for existing attendees
 - What: Google signup as organizer/vendor now also upgrades a *completed* attendee account (e.g. one that registered for an event earlier) when the OAuth round trip carries `?role=` from `/auth/signup`; plain sign-in never changes role. Decision extracted to `oauthRoleUpgrade.logic.ts` with unit tests. Added `CLAUDE.md`, `docs/PROJECT_CONTEXT.md`, and plan `plans/2026-12-06-modular-multi-tenant-platform.md` (files rule 6 now Supabase-first, Drive on explicit backup; app moving to Hostinger VPS).
 - Files: `src/features/auth/oauthRoleUpgrade.logic.ts`, `src/features/auth/__tests__/oauthRoleUpgrade.logic.test.ts`, `src/app/auth/callback/route.ts`, `package.json` (test:unit), `CLAUDE.md`, `docs/PROJECT_CONTEXT.md`, `plans/*`

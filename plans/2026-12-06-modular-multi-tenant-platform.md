@@ -224,7 +224,7 @@ Per-module monthly prices: owner to set in `modules.price_monthly` (admin UI, no
 | # | Phase | Ships |
 | --- | --- | --- |
 | P0 | Verify & commit current branch | **Code done 2026-12-06** — attendee self-signup already hidden (organizer/vendor only); Google role fix extended to completed-attendee accounts; 2026-12-05 work committed. Owner live check pending |
-| P1 | Auth email from aroxes.com | Send Email Hook + Resend templates; DNS checklist for owner |
+| P1 | Auth email from aroxes.com | **Code done 2026-12-06** — `/api/auth/email-hook` (Standard Webhooks verify) → Resend; `welcome@` signup/invite, `no-reply@` reset/magic link/email change/codes; no archive Bcc on auth mail; setup + DNS checklist in `docs/email-platform-setup.md`. Owner: enable hook in Supabase + set secret |
 | P2 | Module registry | `modules`, `tenant_modules`, `event_modules`, `event_types`; new `hasModuleAccess` resolution; migrate `is_hackathon`; map old keys → new |
 | P3 | Plans & limits | `plan_limits`, `tenant_usage`, `assertWithinLimit` everywhere; admin editor for prices/limits |
 | P4 | Modules page + billing | Install/remove, dependencies, proration, grace, invoices on manual payments |
@@ -251,4 +251,4 @@ Decided 2026-12-06:
 Still open:
 1. Plan limit numbers (§11.1 draft) and per-module prices in PKR and USD.
 2. Removal grace period (30 days proposed) and event-deletion undo window (7 days proposed).
-3. Which aroxes.com sender addresses to create (proposed: welcome, notifications, events, billing, no-reply).
+3. ~~Sender addresses~~ — decided: welcome@, notifications@, events@, billing@, no-reply@ (aroxes.com verified in Resend).

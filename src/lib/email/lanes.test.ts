@@ -10,8 +10,8 @@ const LANE_DEFAULTS = {
   events: "events@aroxes.com",
   billing: "billing@aroxes.com",
   onboarding: "welcome@aroxes.com",
-  support: "support@aroxes.com",
-  security: "security@aroxes.com",
+  support: "notifications@aroxes.com",
+  security: "no-reply@aroxes.com",
 } as const;
 
 function formatFrom(raw: string, displayName = "Avoeline"): string {

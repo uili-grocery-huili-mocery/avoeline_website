@@ -158,18 +158,24 @@ export type PlatformEmailInput = Omit<ResendSendInput, "from" | "replyTo" | "bcc
   extraBcc?: string | string[];
   /** Override Reply-To (defaults to RESEND_REPLY_TO / info@). */
   replyTo?: string;
+  /**
+   * Bcc the archive inbox (default true). Set false for auth mail — sign-in,
+   * verify and reset links must never sit in a shared inbox.
+   */
+  archive?: boolean;
 };
 
 /**
- * Platform / SaaS mail: lane From alias + always Reply-To and archive Bcc.
+ * Platform / SaaS mail: lane From alias + Reply-To, and archive Bcc unless opted out.
  */
 export async function sendPlatformEmail({
   lane = "default",
   replyTo,
   extraBcc,
+  archive: withArchive = true,
   ...rest
 }: PlatformEmailInput): Promise<ResendSendResult> {
-  const archive = platformArchiveBcc();
+  const archive = withArchive ? platformArchiveBcc() : undefined;
   const bcc = [...normalizeList(extraBcc), ...(archive ? [archive] : [])];
   return sendEmail({
     ...rest,

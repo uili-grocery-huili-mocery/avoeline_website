@@ -30,6 +30,8 @@ const serverSchema = publicSchema.extend({
   RESEND_FROM_ONBOARDING: z.string().min(1).optional(),
   RESEND_FROM_SUPPORT: z.string().min(1).optional(),
   RESEND_FROM_SECURITY: z.string().min(1).optional(),
+  /** Supabase Auth Send Email Hook secret (`v1,whsec_…`) for /api/auth/email-hook. */
+  SUPABASE_AUTH_EMAIL_HOOK_SECRET: z.string().min(16).optional(),
   MAIL_FROM: z.string().min(1).optional(),
   /** Local only: `mailpit` routes organizer mail to SMTP (see docker-compose.mailpit.yml). */
   EMAIL_TRANSPORT: z.enum(["google", "mailpit"]).optional(),
@@ -97,6 +99,7 @@ function readServer(): ServerEnv {
     RESEND_FROM_ONBOARDING: process.env.RESEND_FROM_ONBOARDING || undefined,
     RESEND_FROM_SUPPORT: process.env.RESEND_FROM_SUPPORT || undefined,
     RESEND_FROM_SECURITY: process.env.RESEND_FROM_SECURITY || undefined,
+    SUPABASE_AUTH_EMAIL_HOOK_SECRET: process.env.SUPABASE_AUTH_EMAIL_HOOK_SECRET || undefined,
     MAIL_FROM: process.env.MAIL_FROM || undefined,
     EMAIL_TRANSPORT: (process.env.EMAIL_TRANSPORT === "mailpit" ||
     process.env.EMAIL_TRANSPORT === "google"
