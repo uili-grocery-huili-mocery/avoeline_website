@@ -6,7 +6,7 @@ Limits per plan live in `public.plan_limits` (one row per `subscription_plans.ke
 | --- | --- | --- |
 | Active events | Events in `draft`/`published` whose `end_date` is today or later (or unset) | Create event, duplicate event |
 | Attendees per event | Every registration that is not `cancelled`/`rejected` (team members count) | Public registration, attendee import (whole batch) |
-| Storage (MB) | Tenant storage | P6 (tenant bucket) |
+| Storage (MB) | `organizer_profiles.storage_bytes_used` — public images + private files (tenant bucket) | Every upload: `fileStore.put` (proofs, submissions, exports, certificates) and public media |
 | Staff seats | Staff/team members | Later phase |
 
 Email caps are separate and already live: `subscription_plans.email_daily_cap` / `email_monthly_cap` and `plan_email_limits` (same admin form).

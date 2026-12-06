@@ -2,17 +2,20 @@ import { notFound, redirect } from "next/navigation";
 import { AuthService } from "@/src/features/auth/authService";
 import { assertOwnedEvent } from "@/src/features/events/ownership";
 import { EntityFilesPanel } from "@/src/features/connections/components/EntityFilesPanel";
-import { DriveHealthBanner } from "@/src/features/files/components/DriveHealthBanner";
+import { StorageUsageBanner } from "@/src/features/files/components/StorageUsageBanner";
+import { DriveBackupPanel } from "@/src/features/files/components/DriveBackupPanel";
 import { EventDriveFoldersPanel } from "@/src/features/files/components/EventDriveFoldersPanel";
 import { staffMayOpenTab } from "@/src/features/hackathon/staffEventAccess";
-import { Card, CardBody } from "@/src/shared_components/ui/Card";
+import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 
 export default async function EventFilesPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ organizer_id: string; eventId: string }>;
+  searchParams: Promise<{ e?: string; ok?: string }>;
 }) {
-  const { organizer_id, eventId } = await params;
+  const [{ organizer_id, eventId }, { e, ok }] = await Promise.all([params, searchParams]);
   const user = await AuthService.getCurrentUser();
   if (!user) redirect(`/auth/signin?next=/organizer/${organizer_id}/events/${eventId}/files`);
 
@@ -21,6 +24,8 @@ export default async function EventFilesPage({
   if (!owned && !mayStaff) notFound();
 
   const connectionsHref = `/organizer/${organizer_id}/connections`;
+  const selfHref = `/organizer/${organizer_id}/events/${eventId}/files`;
+  const storageOwnerId = owned?.organizerId || organizer_id;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -28,34 +33,18 @@ export default async function EventFilesPage({
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Files
         </p>
-        <h2 className="font-display text-xl text-ink">Files & Drive library</h2>
+        <h2 className="font-display text-xl text-ink">Files & Drive</h2>
         <p className="mt-1 text-sm text-ink-soft">
-          Event folders and linked Docs, Sheets, and Slides in your Google Drive.
+          Payment proofs, submissions, certificates and exports are stored in your Avoeline storage.
+          Back them up to Google Drive whenever you like, and link Docs, Sheets and Slides from
+          Drive.
         </p>
       </div>
-      <DriveHealthBanner
-        organizerId={organizer_id}
-        eventId={eventId}
-        connectionsHref={connectionsHref}
-      />
-      <Card>
-        <CardBody className="space-y-2 text-sm text-ink-soft">
-          <p>
-            Connect Drive, then open folders or link Docs, Sheets, and Slides. Files stay in your
-            Drive under{" "}
-            <span className="font-medium text-ink">
-              Avoeline / &lt;Event&gt; / Payment proofs · Certificates · Media · Exports ·
-              Submissions
-            </span>
-            .
-          </p>
-          <p>
-            New Docs/Sheets/Slides created here go in the event folder. Payment proofs and
-            submissions use the same tree via FileStore. If Google Picker says the API key is
-            invalid, see <code className="text-xs">docs/connections-picker-setup.md</code>.
-          </p>
-        </CardBody>
-      </Card>
+      <FormFeedback error={e} success={ok} />
+      <StorageUsageBanner organizerId={storageOwnerId} full />
+      {owned ? (
+        <DriveBackupPanel eventId={eventId} connectionsHref={connectionsHref} returnTo={selfHref} />
+      ) : null}
       <EventDriveFoldersPanel eventId={eventId} connectionsHref={connectionsHref} />
       <EntityFilesPanel
         ownerType="user"

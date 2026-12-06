@@ -486,12 +486,13 @@ export const EventService = {
           isPaid: Number(formdata.PriceOfTicket) > 0,
         })
       ) {
-        const { assertOrganizerDriveAndGmail } =
+        // P6: Drive no longer required (tenant storage); Gmail still sends confirmations.
+        const { assertOrganizerGmail } =
           await import("@/src/features/connections/server/assertOrganizerDriveAndGmail");
-        const gate = await assertOrganizerDriveAndGmail(organizer_id);
+        const gate = await assertOrganizerGmail(organizer_id);
         if (!gate.ok) {
           throw new Error(
-            "This event collects payment proofs or files. Connect Google Drive and Gmail in Connections before publishing.",
+            "This event is paid, so attendees get confirmation emails. Connect Gmail in Connections before publishing.",
           );
         }
       }

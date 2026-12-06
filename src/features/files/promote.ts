@@ -6,7 +6,7 @@ import { supabaseDelete, supabaseDownload } from "./SupabaseStore";
 import { listNeedsPromote, updateStoredFile } from "./storedFiles.repo";
 import type { EventFolderKind, FileCategory } from "./types";
 
-function folderKindForCategory(category: FileCategory): EventFolderKind {
+export function folderKindForCategory(category: FileCategory): EventFolderKind {
   switch (category) {
     case "payment_proof":
       return "payment_proofs";
@@ -31,6 +31,10 @@ export async function promoteFallbackFiles(limit = 20): Promise<{
   promoted: number;
   failed: number;
 }> {
+  // P6: files stay in tenant storage; Drive copies happen only through an
+  // organizer-started "Back up to my Drive" (driveBackup.service). Auto-promotion
+  // is off so nothing lands in Drive unasked. FILE_PROMOTE_LEGACY=true re-enables it.
+  if (process.env.FILE_PROMOTE_LEGACY !== "true") return { attempted: 0, promoted: 0, failed: 0 };
   const rows = await listNeedsPromote(limit);
   let promoted = 0;
   let failed = 0;

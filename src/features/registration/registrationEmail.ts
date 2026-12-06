@@ -2,7 +2,7 @@ import { Registration, CommunicationLog } from "@/src/services/models/reg.type";
 import { EventModel } from "@/src/services/models/event.model";
 import { escapeHtml } from "@/src/lib/email";
 import { sendViaOrganizerConnection } from "@/src/features/email/organizerTransport.service";
-import { assertOrganizerDriveAndGmail } from "@/src/features/connections/server/assertOrganizerDriveAndGmail";
+import { assertOrganizerGmail } from "@/src/features/connections/server/assertOrganizerDriveAndGmail";
 import { generateQrPng } from "./qr";
 import { buildRegistrationEmail, type TeamMemberMailRow } from "./registrationEmail.logic";
 
@@ -23,7 +23,7 @@ export async function sendRegistrationEmail(
     return null;
   }
 
-  const gate = await assertOrganizerDriveAndGmail(event.organizerId);
+  const gate = await assertOrganizerGmail(event.organizerId);
   if (!gate.ok) {
     console.warn("[sendRegistrationEmail] blocked", gate.code, gate.error);
     return null;
@@ -87,7 +87,7 @@ export async function sendAccessCodeEmail(
   const to = registration.attendee?.email;
   if (!to) return null;
 
-  const gate = await assertOrganizerDriveAndGmail(event.organizerId);
+  const gate = await assertOrganizerGmail(event.organizerId);
   if (!gate.ok) {
     console.warn("[sendAccessCodeEmail] blocked", gate.code);
     return null;

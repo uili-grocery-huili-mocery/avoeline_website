@@ -48,7 +48,7 @@ import { hasActiveOrganizerEmailConnection } from "@/src/features/email/organize
 import { AttendeeImportPanel } from "@/src/features/event_attendee/import/AttendeeImportPanel";
 import { parseScheduleDateTime } from "@/src/lib/datetime";
 import { listConnections } from "@/src/features/connections/server/connections.service";
-import { DriveHealthBanner } from "@/src/features/files/components/DriveHealthBanner";
+import { StorageUsageBanner } from "@/src/features/files/components/StorageUsageBanner";
 import { RegistrationQuestionsCard } from "@/src/features/registration/forms/components/RegistrationQuestionsCard";
 import { getSheetSyncForEvent } from "@/src/features/connections/server/sheetSync.service";
 import { listPhasesForEvent } from "@/src/features/hackathon/tasks.service";
@@ -233,7 +233,6 @@ export default async function AttendeesPage({
     getSignedUrlsByPath(CERTIFICATES_BUCKET, extraProofPaths),
   ]);
 
-  let proofFallbackCount = 0;
   const storedById = new Map(storedFiles.map((f) => [f.id, f]));
   const proofUrls = new Map<string, string>();
   const proofDriveUrls = new Map<string, string>();
@@ -245,7 +244,6 @@ export default async function AttendeesPage({
       if (fid) {
         proofUrls.set(r.registrationId, `/api/files/${fid}`);
         const sf = storedById.get(fid);
-        if (sf?.provider === "supabase") proofFallbackCount += 1;
         const web = sf?.provider === "drive" ? String(sf.extra?.webUrl || "") : "";
         if (web) proofDriveUrls.set(r.registrationId, web);
       }
@@ -367,18 +365,7 @@ export default async function AttendeesPage({
 
   return (
     <>
-      <DriveHealthBanner
-        organizerId={eventForAccess.organizerId}
-        eventId={event_id}
-        connectionsHref={`/organizer/${organizer_id}/connections`}
-      />
-      {proofFallbackCount > 0 ? (
-        <p className="mb-4 rounded-xl border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning">
-          {proofFallbackCount} payment proof{proofFallbackCount === 1 ? " is" : "s are"} in
-          temporary storage because Drive was unavailable. Connect Drive under Connections so they
-          can be promoted.
-        </p>
-      ) : null}
+      <StorageUsageBanner organizerId={eventForAccess.organizerId} />
       <AttendeeClientSide
         attendees={attendeesWithUsers}
         handle_reg_status={handle_reg_status}

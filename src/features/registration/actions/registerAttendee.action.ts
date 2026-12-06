@@ -29,7 +29,7 @@ import { TicketingService } from "@/src/features/ticketing/ticketing.service";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import type { EventFormField } from "../forms/formFields.types";
-import { assertOrganizerDriveAndGmail } from "@/src/features/connections/server/assertOrganizerDriveAndGmail";
+import { assertOrganizerGmail } from "@/src/features/connections/server/assertOrganizerDriveAndGmail";
 
 const REFUSAL_MESSAGE: Record<RegistrationRefusal, string> = {
   event_not_found: "This event is no longer open for registration.",
@@ -201,7 +201,8 @@ async function registerAttendeeActionImpl(
       fields.some((f) => f.type === "file" || f.key === "payment_screenshot") ||
       tracks.length > 0;
     if (needsDriveGmail) {
-      const gate = await assertOrganizerDriveAndGmail(event.organizerId);
+      // P6: files go to tenant storage; only Gmail (confirmation email) is required.
+      const gate = await assertOrganizerGmail(event.organizerId);
       if (!gate.ok) return fail(gate.error);
     }
     if (tracks.length) {

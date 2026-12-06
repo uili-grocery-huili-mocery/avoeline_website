@@ -1,9 +1,9 @@
 import "server-only";
 
-import { assertOrganizerDriveAndGmail } from "@/src/features/connections/server/assertOrganizerDriveAndGmail";
 import { logger } from "@/src/lib/logger";
-import { driveDelete, driveDownload, drivePut } from "./DriveStore";
-import { supabaseDelete, supabaseDownload, supabasePut } from "./SupabaseStore";
+import { driveDelete, driveDownload } from "./DriveStore";
+import { supabaseDelete, supabaseDownload, tenantPut } from "./SupabaseStore";
+import { assertStorageQuota, recordStorageUsage } from "./storageQuota.service";
 import {
   deleteStoredFileRow,
   getStoredFileById,
@@ -20,97 +20,38 @@ import type {
   StoredFileRow,
 } from "./types";
 
-async function resolveDriveConnectionId(
-  organizerId: string,
-  explicit?: string,
-): Promise<{ ok: true; connectionId: string } | { ok: false; error: string }> {
-  if (explicit) return { ok: true, connectionId: explicit };
-  const gate = await assertOrganizerDriveAndGmail(organizerId);
-  if (!gate.ok) return { ok: false, error: gate.error };
-  return { ok: true, connectionId: gate.driveConnectionId };
-}
-
 export const fileStore: FileStore = {
+  /**
+   * P6: every new file goes to the tenant's private Supabase storage
+   * (tenants/{organizer}/events/{event}/{kind}/…), counted against the plan quota.
+   * Nothing is written to Drive here — Drive copies only happen through an
+   * organizer-started "Back up to my Drive" (driveBackup.service).
+   * `allowFallback` / `connectionId` / `linkLibrary` are accepted for older callers and ignored.
+   */
   async put(input: FilePutInput): Promise<FilePutResult> {
     const bytes = Buffer.isBuffer(input.bytes) ? input.bytes : Buffer.from(input.bytes);
     const checksum = input.checksum || sha256Hex(bytes);
-    const allowFallback = input.allowFallback !== false;
-    const linkLibrary =
-      input.linkLibrary ??
-      (input.category === "media" ||
-        input.category === "certificate" ||
-        input.category === "export");
 
-    const driveConn = await resolveDriveConnectionId(input.organizerId, input.connectionId);
-    if (driveConn.ok) {
-      try {
-        const uploaded = await drivePut({
-          connectionId: driveConn.connectionId,
-          organizerId: input.organizerId,
-          eventId: input.eventId,
-          folderKind: input.folderKind,
-          submissionPath: input.submissionPath,
-          name: input.name,
-          mime: input.mime,
-          bytes,
-          actorId: input.actorId,
-          linkLibrary,
-        });
-        const row = await insertStoredFile({
-          provider: "drive",
-          providerFileId: uploaded.providerFileId,
-          connectionId: driveConn.connectionId,
-          name: uploaded.name,
-          size: uploaded.size,
-          mime: input.mime,
-          checksum,
-          category: input.category,
-          entityType: input.entityType,
-          entityId: input.entityId,
-          organizerId: input.organizerId,
-          eventId: input.eventId,
-          needsPromote: false,
-          expiresAt: null,
-          extra: {
-            ...(input.extra || {}),
-            webUrl: uploaded.webUrl,
-          },
-        });
-        return {
-          fileId: row.id,
-          provider: "drive",
-          providerFileId: row.providerFileId,
-          needsPromote: false,
-          storageRef: storageRefForFileId(row.id),
-          mime: row.mime,
-          size: row.size,
-          name: row.name,
-        };
-      } catch (err) {
-        logger.error("[fileStore.put] Drive failed", {
-          eventId: input.eventId,
-          err: err instanceof Error ? err.message : "unknown",
-        });
-        if (!allowFallback) throw err;
-      }
-    } else if (!allowFallback) {
-      throw new Error(driveConn.error);
-    }
+    const quota = await assertStorageQuota({
+      organizerId: input.organizerId,
+      addBytes: bytes.length,
+    });
+    if (!quota.ok) throw Object.assign(new Error(quota.error), { status: 413 });
 
-    const fallback = await supabasePut({
+    const stored = await tenantPut({
       organizerId: input.organizerId,
       eventId: input.eventId,
-      category: input.category,
+      folderKind: input.folderKind,
       name: input.name,
       mime: input.mime,
       bytes,
     });
     const row = await insertStoredFile({
       provider: "supabase",
-      providerFileId: fallback.objectKey,
-      connectionId: driveConn.ok ? driveConn.connectionId : null,
+      providerFileId: stored.objectKey,
+      connectionId: null,
       name: input.name,
-      size: fallback.size,
+      size: stored.size,
       mime: input.mime,
       checksum,
       category: input.category,
@@ -118,15 +59,19 @@ export const fileStore: FileStore = {
       entityId: input.entityId,
       organizerId: input.organizerId,
       eventId: input.eventId,
-      needsPromote: true,
-      expiresAt: input.expiresAt ?? fallback.expiresAt,
-      extra: input.extra || {},
+      needsPromote: false,
+      expiresAt: null,
+      extra: {
+        ...(input.extra || {}),
+        ...(input.submissionPath ? { submissionPath: input.submissionPath } : {}),
+      },
     });
+    await recordStorageUsage(input.organizerId, stored.size);
     return {
       fileId: row.id,
       provider: "supabase",
       providerFileId: row.providerFileId,
-      needsPromote: true,
+      needsPromote: false,
       storageRef: storageRefForFileId(row.id),
       mime: row.mime,
       size: row.size,
@@ -172,6 +117,7 @@ export const fileStore: FileStore = {
         await driveDelete(row.connectionId, row.providerFileId);
       } else if (row.provider === "supabase") {
         await supabaseDelete(row.providerFileId);
+        await recordStorageUsage(row.organizerId, -Math.abs(row.size || 0));
       }
     } catch (err) {
       logger.error("[fileStore.delete] provider delete", {

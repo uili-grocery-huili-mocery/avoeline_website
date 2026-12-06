@@ -408,7 +408,7 @@ export async function issueCertificatesForRegistrations(input: {
   organizerId: string;
   registrationIds: string[];
   roles?: Record<string, string>;
-  /** Default on when Drive connected; enqueue private archive jobs after insert. */
+  /** Opt-in only (P6): enqueue private archive jobs after insert. */
   archiveToDrive?: boolean;
 }): Promise<{ issued: number; skipped: number; archiveQueued: number }> {
   const { listConnections } = await import("@/src/features/connections/server/connections.service");
@@ -422,7 +422,8 @@ export async function issueCertificatesForRegistrations(input: {
       c.status === "active" &&
       (c.capabilities || []).some((cap) => cap.capability === "drive.files" && cap.enabled),
   );
-  const archiveToDrive = input.archiveToDrive !== undefined ? input.archiveToDrive : driveConnected;
+  // P6: never copy to Drive unless the organizer explicitly asked (CLAUDE.md rule 6).
+  const archiveToDrive = input.archiveToDrive === true;
 
   const ids = [...new Set(input.registrationIds.map(String).filter(Boolean))].slice(0, BULK_CAP);
   if (!ids.length) return { issued: 0, skipped: 0, archiveQueued: 0 };

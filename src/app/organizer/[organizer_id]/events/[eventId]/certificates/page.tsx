@@ -5,7 +5,7 @@ import { rankTeamMembersForCertificates } from "@/src/features/certificates/reci
 import { RegService } from "@/src/services/registeration.service";
 import { UserService } from "@/src/services/user.service";
 import CertificateIssuanceClient, { type AttendeeCertProp } from "./certificateClient";
-import { DriveHealthBanner } from "@/src/features/files/components/DriveHealthBanner";
+import { StorageUsageBanner } from "@/src/features/files/components/StorageUsageBanner";
 import { assertEventActor } from "@/src/features/events/ownership";
 import { notFound } from "next/navigation";
 
@@ -172,11 +172,7 @@ export default async function CertificateIssuancePage({
           Issue and email credentials for registrants of this event.
         </p>
       </div>
-      <DriveHealthBanner
-        organizerId={organizer_id}
-        eventId={eventId}
-        connectionsHref={`/organizer/${organizer_id}/connections`}
-      />
+      <StorageUsageBanner organizerId={organizer_id} />
       <CertificateIssuanceClient
         attendees={attendeesWithData}
         eventId={eventId}

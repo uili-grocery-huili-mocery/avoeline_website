@@ -2,7 +2,7 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { assertOrganizerDriveAndGmail } from "@/src/features/connections/server/assertOrganizerDriveAndGmail";
+import { assertOrganizerGmail } from "@/src/features/connections/server/assertOrganizerDriveAndGmail";
 
 export type EventFileNeeds = {
   needsDrive: boolean;
@@ -68,12 +68,12 @@ export async function assertDriveIfEventNeedsFiles(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const needs = await evaluateEventFileNeeds(eventId);
   if (!needs.needsDrive) return { ok: true };
-  const gate = await assertOrganizerDriveAndGmail(organizerId);
+  const gate = await assertOrganizerGmail(organizerId);
   if (!gate.ok) {
     return {
       ok: false,
       error:
-        "This event collects files or certificates. Connect Google Drive (and Gmail) in Connections before publishing.",
+        "This event sends confirmation emails. Connect Gmail in Connections before publishing.",
     };
   }
   return { ok: true };

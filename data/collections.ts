@@ -112,6 +112,8 @@ export const TABLES = {
   EVENT_MODULES: "event_modules",
   /** P3 plan limits. */
   PLAN_LIMITS: "plan_limits",
+  /** P6 Back up to my Drive jobs. */
+  DRIVE_BACKUPS: "drive_backups",
   ORG_ANNOUNCEMENTS: "org_announcements",
   ANNOUNCEMENT_DELIVERIES: "announcement_deliveries",
   ORG_REQUESTS: "org_requests",

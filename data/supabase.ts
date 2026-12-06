@@ -33,6 +33,8 @@ export const HACKATHON_SUBMISSIONS_BUCKET = "hackathon-submissions";
 export const SUPPORT_ATTACHMENTS_BUCKET = "support-attachments";
 /** O1 private fallback when organizer Drive is unavailable. */
 export const FILE_FALLBACK_BUCKET = "file-fallback";
+/** P6: private per-tenant storage (`tenants/{organizer}/…`). Primary home for private files. */
+export const TENANT_FILES_BUCKET = "tenant-files";
 export const PUBLIC_STORAGE_BUCKETS = new Set([MEDIA_BUCKET, SPONSOR_LOGOS_BUCKET]);
 
 export async function getSignedUrl(
