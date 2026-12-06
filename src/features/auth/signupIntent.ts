@@ -13,7 +13,7 @@ export type SignupIntent = {
   role?: string;
 };
 
-function parseIntent(raw: string | undefined): SignupIntent | null {
+export function parseSignupIntentCookie(raw: string | undefined): SignupIntent | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as SignupIntent;
@@ -32,7 +32,7 @@ function parseIntent(raw: string | undefined): SignupIntent | null {
 
 export async function readSignupIntent(): Promise<SignupIntent | null> {
   const jar = await cookies();
-  return parseIntent(jar.get(SIGNUP_INTENT_COOKIE)?.value);
+  return parseSignupIntentCookie(jar.get(SIGNUP_INTENT_COOKIE)?.value);
 }
 
 export async function writeSignupIntent(intent: SignupIntent): Promise<void> {

@@ -19,7 +19,9 @@ export default async function SignUpOrganizerPage() {
   }
   const userType = String(user.userType).toLowerCase();
   if (userType !== "organizer") {
-    redirect(userType === "vendor" ? "/auth/signup/vendorSetup" : "/auth/signin");
+    if (userType === "vendor") redirect("/auth/signup/vendorSetup");
+    const { UserService, landingPathFor } = await import("@/src/services/user.service");
+    redirect(landingPathFor(await UserService.getUserById(user.userId)));
   }
 
   const onboarding = await getUserOnboarding(user.userId);

@@ -1,8 +1,8 @@
 # Release readiness (docs/25 T10)
 
-**Date:** 2026-11-15  
+**Date:** 2026-11-29 (updated — full-product QA)  
 **Verdict:** **NO-GO**  
-**Evidence:** [load-report.md](load-report.md), [security-report.md](security-report.md), [ui-sweep-report.md](ui-sweep-report.md), [plan-isolation-report.md](plan-isolation-report.md), [test-matrix.md](test-matrix.md).
+**Evidence:** [load-report.md](load-report.md), [security-report.md](security-report.md), [ui-sweep-report.md](ui-sweep-report.md), [plan-isolation-report.md](plan-isolation-report.md), [test-matrix.md](test-matrix.md), [full-qa-matrix.md](full-qa-matrix.md), [full-qa-gaps.md](full-qa-gaps.md), [perf-parallel-reads.md](perf-parallel-reads.md).
 
 Do not claim GO while load is unmeasured or live email / Google / Lighthouse checklists are absent.
 
@@ -19,7 +19,9 @@ Do not claim GO while load is unmeasured or live email / Google / Lighthouse che
 | Email | **fail / not executed** | Guards + snapshots exist; no T5 `live-smoke.md` / allowlisted inbox report |
 | Google | **partial** | MSW mock unit smoke; live session via `npm run auth:google`; T5 live not run |
 | Load | **fail / not executed** | k6 not on PATH; capacity **unknown** |
-| Security | **pass with debt** | T7 critical/highs fixed; open mediums SEC-005/006/008 |
+| Security | **pass with debt** | T7 highs closed; AUTH-A SSR IDOR + AUTH-D unlock secrets fixed 2026-11-29; advisors WARN citext / leaked-password; live authz-http not re-run this session |
+| Full URL inventory | **pass (static)** | 181 pages + 22 routes in [full-qa-matrix.md](full-qa-matrix.md); live role crawl pending |
+| Perf parallel-reads | **partial** | P0 staff grant / getEventCore / scoreboard path fixed; backlog PERF-005–010 |
 | UI sweep | **pass** | Double-tap inventory + pending/idempotency ([ui-sweep-report.md](ui-sweep-report.md)) |
 | Accessibility | **pass (scoped)** | Guest axe after UI-008/010; not full product surface |
 | Plan isolation | **pass** | T9 highs fixed; Playwright 4/4 |
@@ -30,7 +32,7 @@ Do not claim GO while load is unmeasured or live email / Google / Lighthouse che
 
 | Gate | Required | Current |
 | --- | --- | --- |
-| No open critical or high **code** defects | Yes | **Met** for T7/T8/T9 code highs (closed). Toolchain npm highs stay medium/accepted. |
+| No open critical or high **code** defects | Yes | **Met** for T7/T8/T9 + AUTH-A/AUTH-D (2026-11-29). Medium auth backlog remains. Toolchain npm highs stay medium/accepted. |
 | Load targets met (docs/25 A5) | Yes | **Not met** — `executed: false` |
 | Zero double-submit failures (wired surfaces) | Yes | **Met** for inventory/probes |
 | Email checks passed (T5 allowlisted) | Yes | **Not met** |
@@ -51,6 +53,9 @@ Do not claim GO while load is unmeasured or live email / Google / Lighthouse che
 | SEC-008 | info | security | osv-scanner / gitleaks / Docker(ZAP) missing on PATH |
 | GH-001 | medium | Google | Live T5 not run |
 | T9 soft | low | plan-isolation | SSR cookie harness; dept/club Playwright |
+| AUTH-B/C/F/G | medium | full-qa | Attendees PII-before-redirect; quotation S9; clubs deny; legacy safeAction — see [full-qa-gaps.md](full-qa-gaps.md) |
+| PERF-005…010 | medium | perf | Attendees waterfall, hasModuleAccessMany, analytics select(*), export per-team loop — see [perf-parallel-reads.md](perf-parallel-reads.md) |
+| QA-LIVE | high* | full-qa | J1–J11 + role URL crawl not executed this session |
 
 \*Release-gate blockers, not necessarily exploitable CVEs.
 

@@ -21,13 +21,19 @@ export { EVENT_PUBLISH_LEGAL_SLUGS, REGISTRATION_LEGAL_SLUGS };
 type MarketingRow = Database["public"]["Tables"]["marketing_consents"]["Row"];
 type UserConsentRow = Database["public"]["Tables"]["user_consents"]["Row"];
 
+/** Prefer UNSUBSCRIBE_SECRET → EMAIL_CONNECTION_SECRET → CRON_SECRET. Never service-role. */
 function unsubSecret(): string {
   const env = getServerEnv();
   const raw =
     process.env.UNSUBSCRIBE_SECRET?.trim() ||
     env.EMAIL_CONNECTION_SECRET?.trim() ||
     env.CRON_SECRET?.trim() ||
-    env.SUPABASE_SERVICE_ROLE_KEY.slice(0, 48);
+    "";
+  if (!raw || raw.length < 16) {
+    throw new Error(
+      "UNSUBSCRIBE_SECRET (or EMAIL_CONNECTION_SECRET / CRON_SECRET ≥16) is required; do not fall back to the service-role key.",
+    );
+  }
   return raw;
 }
 

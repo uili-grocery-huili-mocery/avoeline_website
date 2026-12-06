@@ -293,6 +293,33 @@ export const EventService = {
     return map;
   },
 
+  /**
+   * Event row only (no checklist / speakers / agenda / form fields).
+   * Use for ACL, layout grants, and tab gates — prefer getEventByID for Overview UI.
+   */
+  getEventCore: cache(async (id: string) => {
+    const eventId = String(id ?? "").trim();
+    if (!eventId) return null;
+    try {
+      const { data, error } = await supabaseAdmin
+        .from(TABLES.EVENTS)
+        .select("*")
+        .eq("id", eventId)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return null;
+      return EventModel.fromJson({
+        ...data,
+        id: data.id,
+        eventId: data.id,
+        pricing: data.pricing || {},
+      });
+    } catch (err) {
+      console.error("[getEventCore] read failed", { id: eventId, err });
+      throw new Error(`Failed to fetch event core ${eventId}`, { cause: err });
+    }
+  }),
+
   getEventByID: cache(async (id: string) => {
     const eventId = String(id ?? "").trim();
     if (!eventId) {

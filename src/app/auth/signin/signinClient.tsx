@@ -20,9 +20,10 @@ interface LoginResult {
 
 interface SignInClientProps {
   handleEmailLogin: (email: string, password: string, next?: string) => Promise<LoginResult | void>;
+  nextPath?: string;
 }
 
-export default function SignInClient({ handleEmailLogin }: SignInClientProps) {
+export default function SignInClient({ handleEmailLogin, nextPath }: SignInClientProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -35,8 +36,7 @@ export default function SignInClient({ handleEmailLogin }: SignInClientProps) {
     setError(null);
 
     startTransition(async () => {
-      const next = new URLSearchParams(window.location.search).get("next") ?? "";
-      const result = await handleEmailLogin(email, password, next);
+      const result = await handleEmailLogin(email, password, nextPath);
 
       if (result && !result.success) {
         setError(result.error ?? "Failed to login. Please try again.");
@@ -63,7 +63,7 @@ export default function SignInClient({ handleEmailLogin }: SignInClientProps) {
       </div>
 
       <div className="mt-6 space-y-4">
-        <GoogleAuthButton label="Continue with Google" />
+        <GoogleAuthButton label="Continue with Google" next={nextPath} />
         <AuthEmailDivider />
       </div>
 

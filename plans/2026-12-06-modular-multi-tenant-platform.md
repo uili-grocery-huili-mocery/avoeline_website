@@ -1,0 +1,254 @@
+# Modular multi-tenant platform (installable paid modules)
+
+Status: **draft — awaiting owner decisions (§13)** · Date: 2026-12-06 · Owner: Sheharyar Rana
+
+## 1. Goal
+
+Turn Avoeline from "one event product with plan-gated tabs" into a **core platform + installable modules**:
+
+- Every tenant (organizer, vendor, department/club) gets the **Core** (account, events shell, attendees list, basic page).
+- Everything else is a **module** the tenant installs from a Modules page, pays for, and can uninstall.
+- Events get an **event type** (wedding, hackathon, concert, conference, corporate, awards, …) that only *recommends* modules — it never hard-wires features.
+- Plans control **limits** (attendees, storage, emails, staff seats, events). Modules control **features**.
+
+## 2. Current state (verified 2026-12-06)
+
+| Area | Today | Gap |
+| --- | --- | --- |
+| Gating | `hasModuleAccess()` / `hasModuleAccessMany()` in `src/features/permissions/permissions.service.ts`; plan → `subscription_plans.included_modules`; `feature_overrides`; `org_module_access` for clubs | No per-tenant install, no per-module price, no limits beyond a 100 MB soft quota |
+| Module keys | Fixed lists in `src/features/permissions/moduleKeys.ts` | Keys are tab-shaped (`sponsors_basic`, `hackathon_ops`), not product modules |
+| Hackathon | `events.is_hackathon` flag | Should become "Hackathon module enabled on this event" |
+| Import | `src/features/event_attendee/import/*` (Stage 8: template, undo, optional email) | No unique external ID contract, no team/competition import, no per-member QR mail-out |
+| Files | Drive-first via `FileStore`, Supabase fallback 100 MB (`SupabaseStore.ts`) | Owner wants the reverse: Supabase tenant bucket first, Drive only on explicit backup |
+| Email | Resend platform mail; organizer Gmail `gmail.send`; doc 18 send limits | Auth verification still sent by Supabase mailer; no plan-based email quota; no non-Gmail organizer domains |
+| Live data | `LiveRefresh.tsx` (polling-style refresh) | No designed path for many simultaneous check-in devices |
+| Signup | Fix for Google → attendee redirect is **in the uncommitted working tree** (plan 2026-12-05) | Needs live verification + attendee self-signup hidden |
+| Payments | Manual JazzCash/Easypaisa with proof | Module add/remove needs proration + invoices |
+
+## 3. Module catalog (v1)
+
+Core is free and always on. Each row below is an installable module with its own key, price, and dependency list.
+
+| Module key | Name | Depends on | Notes |
+| --- | --- | --- | --- |
+| `core` | Core (events shell, attendee list, public page, QR check-in basic) | — | Always installed |
+| `registration` | Registration & Ticketing | core | Forms, tiers, offers, `getRegistrationState()`, import, QR tickets |
+| `checkin` | Check-in & Ushers | registration | Multi-device scanning, checkpoints, live counts |
+| `invites` | Invites & RSVP | core | Private/VIP/invite links, RSVP, plus-ones (weddings) |
+| `certificates` | Certificates | registration | Template designer, import design, bulk issue, verification |
+| `hackathon` | Hackathon | registration, teams | Competitions, phases/tasks, submissions, scoreboard, judges, CTF |
+| `teams` | Teams | core | Team formation, team leads, team QR mail-out |
+| `sponsors` | Sponsors | core | Sponsor list, tiers, public display, invoices |
+| `agenda` | Agenda & Speakers | core | Day-wise agenda, speakers |
+| `expenses` | Budget & Expenses | core | Income/expense ledger |
+| `vendor_store` | Vendor Marketplace | core | Existing vendor store |
+| `org_structure` | Departments & Clubs | core | Department → club hierarchy, delegated access |
+| `ai_designer` | AI Designer | core | Gemini-backed design |
+| `website_builder` | Website Builder | core | Custom event site |
+| `email_domain` | Custom sending domain | core | See §8.3 |
+
+Later candidates (mark **coming soon** on marketing, rule 11): `seating` (weddings/galas), `awards_voting` (nominations + voting), `networking`, `exhibitor_booths`, `streaming_links`.
+
+### 3.1 Event types → recommended modules
+
+| Event type | Recommended modules |
+| --- | --- |
+| Wedding | invites, checkin, (seating — soon) |
+| Hackathon | registration, teams, hackathon, certificates, checkin |
+| Concert | registration, checkin, sponsors |
+| Conference | registration, agenda, sponsors, certificates, checkin |
+| Corporate event | invites, agenda, checkin |
+| Awards | invites, agenda, (awards_voting — soon) |
+| Custom | none preselected |
+
+Event creation shows the recommendations; uninstalled ones show "Install (Rs X/mo)" inline. `is_hackathon` is migrated to `event_modules` (§4) and kept as a generated/compat column until all readers move.
+
+## 4. Data model (additive migrations only)
+
+```
+modules                (key PK, name, description, depends_on text[], price_monthly, price_yearly,
+                        currency, is_active, audience: organizer|vendor|org, sort_order)
+tenant_modules         (tenant_id, module_key, status: active|grace|removed, installed_at,
+                        removed_at, grace_until, billing_item_id)   UNIQUE(tenant_id, module_key)
+event_modules          (event_id, module_key, enabled, settings jsonb)  UNIQUE(event_id, module_key)
+plan_limits            (plan_key, max_events_active, max_attendees_per_event, storage_bytes,
+                        emails_per_month, emails_per_day, staff_seats, included_module_keys text[])
+tenant_usage           (tenant_id, period_month, storage_bytes, emails_sent, attendees_peak, updated_at)
+event_types            (key PK, label, recommended_modules text[], icon)
+```
+
+`tenant_id` = the paying account (organizer user, vendor user, or organization). A view `tenant_of(user)` resolves which tenant a user acts for, so department/club inheritance keeps working.
+
+### 4.1 Access resolution (replaces plan-only check)
+
+`hasModuleAccess(tenantId, key, eventId?)` becomes:
+
+1. deny override → false
+2. grant override → true
+3. module included in plan OR `tenant_modules.status in (active, grace)` → continue, else false
+4. all `depends_on` modules pass
+5. if `eventId` given: `event_modules.enabled` for that event (auto-true when installed, organizer can switch off per event)
+
+Same signature for callers; `hasModuleAccessMany` keeps the one-wave batching. Result cached per request (already `react.cache`) and per tenant in Redis for 60 s, invalidated on install/remove (§9).
+
+### 4.2 Limits
+
+`assertWithinLimit(tenantId, 'attendees' | 'storage' | 'emails' | 'events' | 'staff', delta)` — one server helper, called by registration, import, upload, email queue, event create, staff invite. Exceeding shows an upgrade prompt, never silent failure.
+
+## 5. Shared data, not syncing
+
+The owner's "sync attendees from registration into hackathon / certificates" is solved by **design, not by copy jobs**:
+
+- One `registrations` row per person per event is the single source of identity (name, email, unique ID, QR token, short code).
+- Hackathon tables (`competition_entries`, `team_members`, `submissions`, `scores`) store `registration_id` foreign keys only.
+- Certificates recipients = a query over registrations (+ team/competition/score filters).
+- Installing Hackathon later on an event that already has registrations: an **"Assign to competitions"** wizard maps existing registrants to competitions/teams (by form answer, import column, or manually). No duplication, so nothing drifts.
+- Uninstalling a module never deletes registrations.
+
+## 6. Import with unique identifiers and QR
+
+### 6.1 Template contract (CSV/XLSX)
+
+Required: `full_name`, `email`. Optional: `external_id` (organizer's unique ID — roll no., ticket no.), `phone`, `ticket_tier`, `notes`, any custom columns → stored as answers.
+
+Hackathon template adds: `competition`, `team_name`, `team_role` (`lead`|`member`), `team_external_id`.
+
+Rules:
+- Uniqueness per event on `external_id` if given, else lower(email). Re-import = upsert (update, no duplicates), with a dry-run preview showing *new / updated / invalid* rows before commit (extends Stage 8 undo).
+- Each registration gets a long ticket token (QR) + `AVO-XXXXXX` short code (rule 10). QR rendered on demand (rule 5).
+- Team rows group by `team_external_id` or `(competition, team_name)`; first `lead` becomes team lead.
+- Import respects `max_attendees_per_event` limit.
+
+### 6.2 Output
+
+- List view: participant-wise and team-wise, filters by competition/tier/check-in status.
+- Email actions: "Send QR to each attendee", "Send team QR pack to team lead" (one email containing all members' QR codes), both via the email queue (§8).
+
+## 7. Storage: tenant bucket first, Drive on demand
+
+**This replaces product rule 6** (Drive-first). Needs owner sign-off (§13).
+
+- One private Supabase bucket, objects under `tenants/{tenant_id}/events/{event_id}/{kind}/…`. Public images stay in the public bucket, also tenant-prefixed and compressed.
+- Quota per plan (`plan_limits.storage_bytes`). Usage tracked in `tenant_usage.storage_bytes`, updated by a trigger on `storage.objects` insert/delete (exact, no scans). Uploads go through signed upload URLs issued only after `assertWithinLimit('storage', size)`.
+- **Drive backup**: nothing goes to the organizer's Drive until they connect Google and press *Back up to my Drive* (per event or whole tenant). A background job copies to `Avoeline/{Event name}/{Attendees|Payments|Submissions|Certificates|Exports}/…`, records a manifest, and can be re-run incrementally.
+- **Event deletion**: deletes the event's storage prefix and rows in a background job, after a 7-day undo window. Certificate verification records survive (§10.3).
+- Drive Picker / "API developer key is invalid" becomes non-blocking (only needed for backup).
+
+## 8. Email
+
+### 8.1 Platform mail and auth verification from aroxes.com
+
+- Auth emails (verify, magic link, reset) move off Supabase's default mailer. **Recommended:** Supabase *Send Email Hook* → our route → Resend with branded templates from `welcome@aroxes.com` / `notifications@aroxes.com`. Alternative with zero code: set Supabase Auth custom SMTP to Resend's SMTP. (This is platform mail, so it does not break rule 1's "no SMTP" for organizer mail.)
+- **Spam is a DNS problem, not an alias problem.** Hostinger aliases are fine for *receiving* (info@, support@) but sending must go through Resend with aroxes.com verified: SPF include for Resend, DKIM CNAMEs, DMARC `p=none` → `quarantine` after 2 clean weeks, and a dedicated subdomain like `mail.aroxes.com` for bulk. Aliases needed: `welcome@`, `notifications@`, `events@`, `billing@`, `no-reply@`, with Reply-To `info@`.
+
+### 8.2 Organizer bulk email limits
+
+- All organizer mail goes through a **queue** (`email_jobs`), never sent inline.
+- Per-tenant caps = min(plan `emails_per_day`, provider cap: Gmail ~400/day, Workspace ~1,500/day, 30/min), keeping 20% reserve for time-sensitive mail (doc 18).
+- For 1,000+ recipients the composer shows: *"Will send 400 today, 400 tomorrow, 200 on Dec 9"*, with a progress bar and pause/cancel.
+- Plan `emails_per_month` meters total organizer sends; overage blocks with an upgrade prompt.
+
+### 8.3 Organizer custom domains (non-Gmail)
+
+| Organizer mailbox | Method |
+| --- | --- |
+| Google Workspace on own domain (e.g. `events@acme.com`) | Already works — same Gmail `gmail.send` OAuth |
+| Microsoft 365 / Outlook | Add Microsoft Graph OAuth with `Mail.Send` (new connector) |
+| Any other (Hostinger, Zoho, cPanel) | `email_domain` module: organizer adds 3 DNS records, we verify the domain in Resend and send *as* their address. Higher limits than Gmail, no password stored |
+
+SMTP with stored passwords stays unsupported.
+
+## 9. Live data, check-ins, and the VPS
+
+Target: many scanners and organizer phones at once, few DB writes, live counts.
+
+- **Check-in write path:** one RPC `checkin_scan(token, checkpoint_id, device_id, scanned_at)`; `UNIQUE(registration_id, checkpoint_id)` makes double scans idempotent (returns "already checked in at 10:42 by Gate 2"). One write per scan, no read-modify-write races.
+- **Offline-tolerant scanner:** the scanner caches the event's token→name list (signed, per device), validates locally, and queues scans; it flushes in batches (`checkin_scan_batch`) when online.
+- **Live counts without polling the DB:** counters kept in Redis (`INCR` on successful scan) and pushed via Supabase Realtime *Broadcast* (not Postgres Changes) to dashboards; Postgres stays the truth, Redis rebuilt from it on restart.
+- **Scoreboard:** recompute on score/review events only, store snapshot, broadcast diff; replaces `LiveRefresh` polling.
+- **Hostinger KVM 4 VPS (decided 2026-12-06): host the whole app.** One `docker compose` stack:
+  - `web` — Next.js `output: "standalone"` build, 2 replicas behind the proxy for zero-downtime deploys.
+  - `proxy` — Caddy (automatic HTTPS for avoeline/aroxes domains + organizer custom event domains later).
+  - `redis` — cache, rate limits, live counters, queue backend (append-only persistence on).
+  - `worker` — email queue, Drive backup, import, storage cleanup, scoreboard recompute, scheduled jobs (replaces Vercel cron).
+  - Supabase stays managed (DB, Auth, Storage, Realtime) — not self-hosted.
+  - Deploy: GitHub Actions builds the image → pushes to GHCR → SSH `docker compose pull && up -d` with health check and automatic rollback.
+  - Ops: UFW (80/443/SSH only), SSH keys only, fail2ban, unattended security upgrades, nightly VPS snapshot, uptime monitor + log shipping, secrets in a root-only `.env` (never in the image or repo).
+  - Next.js specifics to re-check on this Next version (`node_modules/next/dist/docs/`): image optimization (`sharp`) on self-host, ISR/cache handler (use Redis cache handler so replicas share cache), middleware, and env at runtime vs build.
+
+## 10. Certificates
+
+### 10.1 Template JSON (stored in Supabase)
+
+Existing JSON template format (`src/features/certificates/layout.types.ts`) stays the single format. Add `version` and a `background` asset reference.
+
+### 10.2 Import organizer's design
+
+1. Organizer uploads a PNG/JPG/PDF of their design (first page rasterized, compressed).
+2. Optional *Detect fields*: Gemini vision proposes placeholder boxes where it finds text like "Name", "Date", "{{name}}" — organizer confirms.
+3. Organizer drags fields (name, event, competition, rank, date, QR/verify code) in the existing designer → saved as template JSON for that event.
+4. PDFs rendered on demand (rule 5).
+
+### 10.3 Verification that survives deletion
+
+- On issue, store a tiny immutable row in `certificate_verifications`: `code` (AVO-…), `recipient_name`, `event_title`, `issuer_name`, `issued_at`, `template_snapshot_hash`, `payload_hash` (SHA-256 of canonical JSON), `signature` (HMAC with a server key). ~300 bytes each.
+- Public `/verify/{code}` reads only this row → "Valid — issued to X for Y on Z by W". Works after the event, its files, and its storage are deleted.
+- Optional: keep a compressed `render_payload` (template JSON + data, a few KB, no images) so a verified certificate can still be re-downloaded; background images are dropped after deletion and a plain verified layout is used.
+
+## 11. Signup, onboarding, plans, pricing flow
+
+- **Self-serve signup = Organizer or Vendor only.** Attendee signup hidden from UI; attendees get accounts implicitly on registration (magic link). Existing attendee portal stays.
+- Google signup keeps chosen role through OAuth (`?role=` + intent cookie — in working tree, plan 2026-12-05) and always routes organizer/vendor to their setup wizard until the profile is complete. **Verify live before building on it.**
+- Onboarding wizard: role → profile (personal + org details) → event types you run → recommended modules → plan → payment (manual proof for now) → dashboard.
+- **Modules page:** catalog cards, installed state, price, dependencies ("Hackathon needs Teams — install both for Rs X"), install / remove buttons.
+- **Install:** creates `tenant_modules` row (status `pending_payment` until proof approved, or `active` immediately on trial), prorated line item for the rest of the cycle.
+- **Remove:** status `grace` for 30 days (read-only, data kept, no new charges next cycle), then `removed`; data purged per §7 after an export prompt. Re-install within grace restores everything.
+- **Plan upgrade/downgrade:** limits change at once on upgrade; downgrade blocked if current usage exceeds the new limits (shows what to reduce).
+
+### 11.1 Draft plan limits (numbers for the owner to set)
+
+| | Free | Basic | Pro | Business |
+| --- | --- | --- | --- | --- |
+| Active events | 1 | 3 | 10 | Unlimited |
+| Attendees / event | 100 | 500 | 2,000 | 10,000 |
+| Storage | 500 MB | 5 GB | 20 GB | 100 GB |
+| Organizer emails / month | 300 | 3,000 | 15,000 | 50,000 |
+| Staff seats | 2 | 5 | 15 | 50 |
+| Included modules | registration | registration, checkin, invites | + teams, agenda, sponsors | + certificates |
+| Add-on modules | paid each | paid each | paid each | discounted |
+
+Per-module monthly prices: owner to set in `modules.price_monthly` (admin UI, not code).
+
+## 12. Delivery phases (each a separate plan file + PR)
+
+| # | Phase | Ships |
+| --- | --- | --- |
+| P0 | Verify & commit current branch | **Code done 2026-12-06** — attendee self-signup already hidden (organizer/vendor only); Google role fix extended to completed-attendee accounts; 2026-12-05 work committed. Owner live check pending |
+| P1 | Auth email from aroxes.com | Send Email Hook + Resend templates; DNS checklist for owner |
+| P2 | Module registry | `modules`, `tenant_modules`, `event_modules`, `event_types`; new `hasModuleAccess` resolution; migrate `is_hackathon`; map old keys → new |
+| P3 | Plans & limits | `plan_limits`, `tenant_usage`, `assertWithinLimit` everywhere; admin editor for prices/limits |
+| P4 | Modules page + billing | Install/remove, dependencies, proration, grace, invoices on manual payments |
+| P5 | Onboarding + event types | Wizard, recommended modules, event-type presets |
+| P6 | Storage rework | Tenant-prefixed bucket, quota trigger, signed uploads, deletion jobs, Drive backup job |
+| P7 | Import v2 | Template contract, external IDs, upsert dry-run, teams/competitions, team QR packs |
+| P8 | Email queue v2 | Plan caps, multi-day scheduling UI, Graph connector, custom domain via Resend |
+| P9a | VPS hosting cutover | Docker stack, Caddy, CI deploy + rollback, Redis cache handler, staging on same VPS (separate compose project), DNS cutover from Vercel |
+| P9 | Live infra on VPS | Redis + workers, check-in RPC/batch, offline scanner, broadcast counters, scoreboard snapshots |
+| P10 | Certificates v2 | Design import + field detection, verification table, post-deletion verify |
+| P11 | Hackathon as module | "Assign to competitions" wizard; participant portal reads registrations |
+| P12 | QA + load | Doc 25 matrix extended per module; k6 check-in burst test on staging |
+
+P0–P2 are prerequisites; P3–P11 can then run largely in parallel by area.
+
+## 13. Owner decisions
+
+Decided 2026-12-06:
+- **Storage:** Supabase tenant bucket first, Drive only on explicit backup — CLAUDE.md rule 6 updated.
+- **Payments:** manual JazzCash/Easypaisa proof for modules and plans; module activates on admin approval (or immediately on trial). Online gateway later.
+- **Hosting:** whole app on the Hostinger KVM 4 VPS (§9); Supabase stays managed. Adds phase **P9a** below.
+- **Currency:** PKR and USD — `modules` and `plan_limits` prices carry both `price_pkr` and `price_usd`; currency chosen by billing country (PK → PKR, else USD), never by client input.
+
+Still open:
+1. Plan limit numbers (§11.1 draft) and per-module prices in PKR and USD.
+2. Removal grace period (30 days proposed) and event-deletion undo window (7 days proposed).
+3. Which aroxes.com sender addresses to create (proposed: welcome, notifications, events, billing, no-reply).

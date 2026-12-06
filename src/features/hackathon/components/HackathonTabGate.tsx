@@ -13,7 +13,7 @@ export async function HackathonTabGate({
   eventId: string;
   children: React.ReactNode;
 }) {
-  const event = await EventService.getEventByID(eventId);
+  const event = await EventService.getEventCore(eventId);
   if (!event || !(await eventIsHackathon(event))) notFound();
   if (!(await hasModuleAccess(organizerId, "hackathon_ops"))) {
     return <LockedModulePanel moduleKey="hackathon_ops" />;

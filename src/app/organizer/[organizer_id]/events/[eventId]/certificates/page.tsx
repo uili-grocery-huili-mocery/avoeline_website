@@ -6,6 +6,8 @@ import { RegService } from "@/src/services/registeration.service";
 import { UserService } from "@/src/services/user.service";
 import CertificateIssuanceClient, { type AttendeeCertProp } from "./certificateClient";
 import { DriveHealthBanner } from "@/src/features/files/components/DriveHealthBanner";
+import { assertEventActor } from "@/src/features/events/ownership";
+import { notFound } from "next/navigation";
 
 export default async function CertificateIssuancePage({
   params,
@@ -13,6 +15,9 @@ export default async function CertificateIssuancePage({
   params: Promise<{ organizer_id: string; eventId: string }>;
 }) {
   const { organizer_id, eventId } = await params;
+
+  const owned = await assertEventActor(eventId, "certificates");
+  if (!owned) notFound();
 
   const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
   if (!(await hasModuleAccess(organizer_id, "certificates"))) {

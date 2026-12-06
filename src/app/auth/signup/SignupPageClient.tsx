@@ -20,7 +20,8 @@ import { Check, ChevronLeft } from "lucide-react";
 
 type SignupResult = { success: boolean; error?: string } | void;
 
-const ROLES = ["Organizer", "Vendor", "Attendee"] as const;
+/** Self-serve signup is organizer/vendor only; attendees register per-event. */
+const ROLES = ["Organizer", "Vendor"] as const;
 const PENDING_CONSENT_KEY = "avoeline_pending_consent";
 
 function initialRole(role?: string) {
@@ -146,7 +147,7 @@ export default function SignupPageClient({
     <AuthShell
       eyebrow="Create an account"
       headline="One platform. The role you actually need."
-      copy="Organizers run the event. Vendors bid on the work. Attendees find what is open."
+      copy="Organizers run the event. Vendors bid on the work. Attendees join through event links."
       stats={[...AUTH_LEFT_STATS]}
       testimonial={AUTH_TESTIMONIAL}
     >
@@ -176,7 +177,6 @@ export default function SignupPageClient({
               [
                 ["Organizer", "Create and run events", "Publishing, registrations, certificates"],
                 ["Vendor", "Win bookings", "Services, quotes, and marketplace visibility"],
-                ["Attendee", "Discover events", "Register, tickets, and verify passes"],
               ] as const
             ).map(([title, subtitle, detail]) => (
               <button

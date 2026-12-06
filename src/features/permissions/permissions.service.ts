@@ -29,6 +29,86 @@ export const clubsLedByUser = cache(async (userId: string): Promise<string[]> =>
 });
 
 /**
+ * Batch plan + override gate for many module keys (one profile/plan/overrides wave).
+ * Prefer this over N× `hasModuleAccess` on layouts and nav.
+ */
+export const hasModuleAccessMany = cache(
+  async (
+    organizerId: string,
+    moduleKeys: readonly ModuleKey[],
+  ): Promise<Record<string, boolean>> => {
+    const keys = [...new Set(moduleKeys.filter(Boolean))] as ModuleKey[];
+    const out: Record<string, boolean> = {};
+    if (!organizerId || !keys.length) {
+      for (const k of keys) out[k] = false;
+      return out;
+    }
+
+    const nowIso = new Date().toISOString();
+    const [{ data: profile }, { data: personalOverrides }, { data: orgOverrides }] =
+      await Promise.all([
+        supabaseAdmin
+          .from(TABLES.ORGANIZER_PROFILES)
+          .select("plan_type, org_id")
+          .eq("user_id", organizerId)
+          .maybeSingle(),
+        supabaseAdmin
+          .from(TABLES.FEATURE_OVERRIDES)
+          .select("id, expires_at, denied, module_key")
+          .eq("organizer_id", organizerId)
+          .in("module_key", keys),
+        supabaseAdmin
+          .from(TABLES.FEATURE_OVERRIDES)
+          .select("id, expires_at, denied, target_org_id, module_key")
+          .in("module_key", keys)
+          .not("target_org_id", "is", null)
+          .limit(200),
+      ]);
+
+    const orgId = profile?.org_id as string | undefined;
+    const ledClubs = await clubsLedByUser(organizerId);
+    const clubIds = [...new Set([orgId, ...ledClubs].filter(Boolean))] as string[];
+
+    const [{ data: clubRows }, { data: plan }] = await Promise.all([
+      clubIds.length
+        ? supabaseAdmin
+            .from(TABLES.ORG_MODULE_ACCESS)
+            .select("org_id, enabled, module_key")
+            .in("org_id", clubIds)
+            .in("module_key", keys)
+        : Promise.resolve({
+            data: [] as { org_id: string; enabled: boolean | null; module_key: string }[],
+          }),
+      supabaseAdmin
+        .from(TABLES.SUBSCRIPTION_PLANS)
+        .select("included_modules, is_active")
+        .eq("key", String(profile?.plan_type || "free"))
+        .maybeSingle(),
+    ]);
+
+    const clubEnabledKeys = new Set(
+      (clubRows ?? []).filter((row) => row.enabled !== false).map((row) => String(row.module_key)),
+    );
+    const included = (plan?.included_modules as string[] | null) ?? [];
+
+    for (const moduleKey of keys) {
+      out[moduleKey] = resolveModuleAccessFromRows({
+        nowIso,
+        personalOverrides: (personalOverrides ?? []).filter((r) => r.module_key === moduleKey),
+        orgOverrides: (orgOverrides ?? []).filter((r) => r.module_key === moduleKey),
+        profileOrgId: orgId,
+        clubAccessEnabled: clubEnabledKeys.has(moduleKey),
+        planIncludedModules: included,
+        planIsActive: plan?.is_active,
+        moduleKey,
+        overrideLive,
+      });
+    }
+    return out;
+  },
+);
+
+/**
  * Plan + override gate (docs/04). Every tab/action must call this.
  * Service-role read so organizers still resolve access when RLS is tight.
  * A deny override wins. Then a grant. Club grants from a department beat a
@@ -37,58 +117,8 @@ export const clubsLedByUser = cache(async (userId: string): Promise<string[]> =>
 export const hasModuleAccess = cache(
   async (organizerId: string, moduleKey: ModuleKey): Promise<boolean> => {
     if (!organizerId || !moduleKey) return false;
-
-    const nowIso = new Date().toISOString();
-    const [{ data: profile }, { data: overrides }, { data: orgOverrides }] = await Promise.all([
-      supabaseAdmin
-        .from(TABLES.ORGANIZER_PROFILES)
-        .select("plan_type, org_id")
-        .eq("user_id", organizerId)
-        .maybeSingle(),
-      supabaseAdmin
-        .from(TABLES.FEATURE_OVERRIDES)
-        .select("id, expires_at, denied")
-        .eq("organizer_id", organizerId)
-        .eq("module_key", moduleKey),
-      supabaseAdmin
-        .from(TABLES.FEATURE_OVERRIDES)
-        .select("id, expires_at, denied, target_org_id")
-        .eq("module_key", moduleKey)
-        .not("target_org_id", "is", null)
-        .limit(40),
-    ]);
-
-    const orgId = profile?.org_id as string | undefined;
-    const ledClubs = await clubsLedByUser(organizerId);
-    const clubIds = [...new Set([orgId, ...ledClubs].filter(Boolean))] as string[];
-    let clubAccessEnabled = false;
-    if (clubIds.length) {
-      const { data: clubRows } = await supabaseAdmin
-        .from(TABLES.ORG_MODULE_ACCESS)
-        .select("org_id, enabled")
-        .in("org_id", clubIds)
-        .eq("module_key", moduleKey);
-      clubAccessEnabled = (clubRows ?? []).some((row) => row.enabled !== false);
-    }
-
-    const planKey = String(profile?.plan_type || "free");
-    const { data: plan } = await supabaseAdmin
-      .from(TABLES.SUBSCRIPTION_PLANS)
-      .select("included_modules, is_active")
-      .eq("key", planKey)
-      .maybeSingle();
-
-    return resolveModuleAccessFromRows({
-      nowIso,
-      personalOverrides: overrides ?? [],
-      orgOverrides: orgOverrides ?? [],
-      profileOrgId: orgId,
-      clubAccessEnabled,
-      planIncludedModules: (plan?.included_modules as string[] | null) ?? [],
-      planIsActive: plan?.is_active,
-      moduleKey,
-      overrideLive,
-    });
+    const map = await hasModuleAccessMany(organizerId, [moduleKey]);
+    return Boolean(map[moduleKey]);
   },
 );
 

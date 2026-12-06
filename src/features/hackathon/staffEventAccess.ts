@@ -22,6 +22,29 @@ function extraTrackIds(extra: unknown): string[] {
   return Array.isArray(raw) ? raw.map(String).filter(Boolean) : [];
 }
 
+/** One assignments fetch + optional scoped-team fallback (no double listEventStaffAssignments). */
+async function staffTeamContext(eventId: string): Promise<{
+  teamIds: string[];
+  assignedMembers: Map<string, string[]>;
+}> {
+  const assignments = await TeamEngineService.listEventStaffAssignments(eventId);
+  if (assignments.length) {
+    return {
+      teamIds: assignments.map((a) => a.teamId),
+      assignedMembers: new Map(assignments.map((a) => [a.teamId, a.memberIds])),
+    };
+  }
+  const { data: scoped } = await supabaseAdmin
+    .from(TABLES.TEAMS)
+    .select("id")
+    .eq("context_type", "event_staff")
+    .eq("event_id", eventId);
+  return {
+    teamIds: (scoped ?? []).map((r) => String(r.id)),
+    assignedMembers: new Map(),
+  };
+}
+
 export const getStaffEventGrant = cache(async (eventId: string): Promise<StaffEventGrant> => {
   const empty: StaffEventGrant = {
     isOwner: false,
@@ -31,7 +54,7 @@ export const getStaffEventGrant = cache(async (eventId: string): Promise<StaffEv
   };
   const current = await AuthService.getCurrentUser().catch(() => null);
   if (!current?.userId) return empty;
-  const event = await EventService.getEventByID(eventId);
+  const event = await EventService.getEventCore(eventId);
   if (!event) return empty;
 
   const asAdmin =
@@ -45,11 +68,8 @@ export const getStaffEventGrant = cache(async (eventId: string): Promise<StaffEv
     };
   }
 
-  const teamIds = await TeamEngineService.listStaffTeamIdsForEvent(eventId);
+  const { teamIds, assignedMembers } = await staffTeamContext(eventId);
   if (!teamIds.length) return empty;
-
-  const assignments = await TeamEngineService.listEventStaffAssignments(eventId);
-  const assignedMembers = new Map(assignments.map((a) => [a.teamId, a.memberIds]));
 
   const { data: memberships } = await supabaseAdmin
     .from(TABLES.TEAM_MEMBERS)
@@ -148,11 +168,8 @@ export async function filterTracksForViewer(
 }
 
 export async function userIsEventStaff(userId: string, eventId: string): Promise<boolean> {
-  const teamIds = await TeamEngineService.listStaffTeamIdsForEvent(eventId);
+  const { teamIds, assignedMembers } = await staffTeamContext(eventId);
   if (!teamIds.length) return false;
-
-  const assignments = await TeamEngineService.listEventStaffAssignments(eventId);
-  const assignedMembers = new Map(assignments.map((a) => [a.teamId, a.memberIds]));
 
   const { data: memberships } = await supabaseAdmin
     .from(TABLES.TEAM_MEMBERS)

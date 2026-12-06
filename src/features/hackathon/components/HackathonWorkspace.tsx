@@ -28,10 +28,10 @@ import { endTrack, removeTrack, saveTrack } from "@/src/features/hackathon/actio
 import { HACKATHON_KIND_LABELS, hackathonDashPath } from "@/src/features/hackathon/kinds";
 import { HackathonEventConfigPanel } from "@/src/features/hackathon/components/ConfigToggleRow";
 import {
-  getEffectiveConfig,
   getHackathonConfigsForTracks,
   listPhasesForEvent,
   listTasksForEvent,
+  trackConfigFromRows,
   trackTaskScoreboardDetail,
 } from "@/src/features/hackathon/tasks.service";
 import { listTaskSubmissionsForEvent } from "@/src/features/hackathon/taskSubmissions.service";
@@ -66,6 +66,7 @@ export default async function HackathonWorkspace({
   const tab = view === "tasks" ? "tasks" : view;
   const event = await assertEventActor(eventId, tab);
   if (!event) notFound();
+  // grant is request-cached after layout / assertEventActor staff path
   if (!(await staffMayOpenTab(eventId, tab))) notFound();
 
   const [allTracks, teams, orgs, settings, regs] = await Promise.all([
@@ -80,32 +81,37 @@ export default async function HackathonWorkspace({
   const dash = hackathonDashPath(organizer_id, eventId);
   const base = `${dash}/competitions`;
   const eventTimeZone = event.schedule?.timezone || "UTC";
-  const prizesByTrack = await listPrizesForTracks(tracks.map((t) => t.id));
+  const trackIds = tracks.map((t) => t.id);
   const requestedTrack = tracks.some((t) => t.id === scoreTrack) ? scoreTrack : "";
   const scoreTrackId = requestedTrack || tracks[0]?.id || "";
-  const scoreboardCfg = scoreTrackId ? await getEffectiveConfig(scoreTrackId) : null;
-  const liveScoreboardOn = scoreboardCfg?.on("live_scoreboard") ?? false;
-  const [taskPhases, eventTasks, taskScoreboard, taskSubmissionRows] = await Promise.all([
-    listPhasesForEvent(
-      eventId,
-      tracks.map((t) => t.id),
-    ).catch(() => []),
-    listTasksForEvent(
-      eventId,
-      tracks.map((t) => t.id),
-    ).catch(() => []),
+
+  const [prizesByTrack, configsByTrack, taskPhases, eventTasks, taskSubmissionRows] =
+    await Promise.all([
+      listPrizesForTracks(trackIds),
+      view === "scoreboard" || view === "settings"
+        ? getHackathonConfigsForTracks(trackIds)
+        : Promise.resolve(new Map<string, Record<string, unknown>[]>()),
+      listPhasesForEvent(eventId, trackIds).catch(() => []),
+      listTasksForEvent(eventId, trackIds).catch(() => []),
+      view === "submissions"
+        ? listTaskSubmissionsForEvent(eventId, { limit: 100 })
+            .catch(() => [])
+            .then((rows) => {
+              const allowed = new Set(trackIds);
+              return rows.filter((r) => allowed.has(r.trackId));
+            })
+        : Promise.resolve([]),
+    ]);
+
+  const scoreboardCfg = scoreTrackId
+    ? trackConfigFromRows(configsByTrack.get(scoreTrackId) ?? [])
+    : trackConfigFromRows([]);
+  const liveScoreboardOn = scoreboardCfg.on("live_scoreboard");
+  const taskScoreboard =
     view === "scoreboard" && scoreTrackId && liveScoreboardOn
-      ? trackTaskScoreboardDetail(scoreTrackId)
-      : Promise.resolve([]),
-    view === "submissions"
-      ? listTaskSubmissionsForEvent(eventId, { limit: 100 })
-          .catch(() => [])
-          .then((rows) => {
-            const allowed = new Set(tracks.map((t) => t.id));
-            return rows.filter((r) => allowed.has(r.trackId));
-          })
-      : Promise.resolve([]),
-  ]);
+      ? await trackTaskScoreboardDetail(scoreTrackId)
+      : [];
+
   const sponsors = orgs
     .filter((o) => o.type === "sponsor")
     .map((o) => ({ id: o.id, name: o.name, tier: o.tier }));
@@ -146,8 +152,6 @@ export default async function HackathonWorkspace({
       submittedByTrack[t.trackId] = (submittedByTrack[t.trackId] ?? 0) + 1;
   }
 
-  const configsByTrack =
-    view === "settings" ? await getHackathonConfigsForTracks(tracks.map((t) => t.id)) : new Map();
   const settingRows =
     view === "settings"
       ? tracks.map((track) => ({

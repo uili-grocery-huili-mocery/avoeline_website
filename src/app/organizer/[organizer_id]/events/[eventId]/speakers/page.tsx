@@ -7,6 +7,8 @@ import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { buttonClass } from "@/src/lib/ui";
 import { UserRoundCog, Plus } from "lucide-react";
 import { sessionsBySpeakerIds } from "@/src/features/agendas/agendaSpeakers.service";
+import { assertEventActor } from "@/src/features/events/ownership";
+import { notFound } from "next/navigation";
 
 export default async function SpeakerPage({
   params,
@@ -17,6 +19,8 @@ export default async function SpeakerPage({
 }) {
   const { eventId, organizer_id } = await params;
   const resolvedParams = await searchParams;
+
+  if (!(await assertEventActor(eventId, "speakers"))) notFound();
 
   const allSpeakers = await SpeakerService.getAllSpeakers(eventId);
   let allSpeaker;

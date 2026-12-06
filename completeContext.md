@@ -54,9 +54,9 @@
 
 **Files**
 
-- Client + session: `src/features/auth/authService.ts` (Supabase Auth cookies, `getCurrentUser`, `requireAdmin`, signup/setup). New Auth users also get `public.users` + profile via `private.handle_new_user`. Self-serve: signup wizard (type → credentials) or Google → verify email → profile → themed plan (`/auth/signup/organizerSetup` | `vendorSetup`); `/plans` deep-links via `?plan=&billing=&role=` + cookie `avoeline_signup_intent`. Free self-serve organizers get `organizer_profiles.review_status = pending` and vendors `vendor_profiles.status = pending` → `/auth/signup/awaiting-approval` until admin Approvals. Paid plans: bank screenshot → owner `/admin/billing/pending` (approve sets profile approved; amount respects yearly billing). Forgot/reset password + optional set-password for Google users. Tenant-created accounts stay approved. Docs: `docs/onboarding-plans-checkout.md`.
+- Client + session: `src/features/auth/authService.ts` (Supabase Auth cookies, `getCurrentUser`, `requireAdmin`, signup/setup). New Auth users also get `public.users` + profile via `private.handle_new_user`. Self-serve: signup wizard (organizer|vendor only) or Google with `?role=` + `avoeline_signup_intent` → `/auth/callback` upgrades incomplete trigger-default attendees → themed plan (`/auth/signup/organizerSetup` | `vendorSetup`); attendees join via event registration, not self-serve signup. Post-auth destinations: `resolvePostAuthDestination` (`src/features/auth/postAuthDestination.ts`) + `safeNextPath` (`src/lib/appUrl.ts`). `/plans` deep-links via `?plan=&billing=&role=` + cookie. Free self-serve organizers get `organizer_profiles.review_status = pending` and vendors `vendor_profiles.status = pending` → `/auth/signup/awaiting-approval` until admin Approvals. Paid plans: bank screenshot → owner `/admin/billing/pending`. Docs: `docs/onboarding-plans-checkout.md`.
 - RBAC: `src/features/auth/rbac.service.ts` (`requireRole`, `getAuthenticatedUser`, team-lead check).
-- Module gating: `hasModuleAccess` / `hasVendorModuleAccess` uses the plan's `included_modules` (every key is optional, including the usual free set) plus grant/deny rows in `feature_overrides`. Keys in `src/features/permissions/moduleKeys.ts` (vendor free: dashboard/quotes/services/bookings; pro adds portfolio, event marketing, analytics). Free vendors: max 5 services; portfolio videos require `vendor_portfolio`.
+- Module gating: `hasModuleAccess` / `hasModuleAccessMany` / `hasVendorModuleAccess` uses the plan's `included_modules` (every key is optional, including the usual free set) plus grant/deny rows in `feature_overrides`. Prefer `hasModuleAccessMany` on layouts/nav. Keys in `src/features/permissions/moduleKeys.ts` (vendor free: dashboard/quotes/services/bookings; pro adds portfolio, event marketing, analytics). Free vendors: max 5 services; portfolio videos require `vendor_portfolio`.
 - Forced password reset: `users.must_reset_password` → `/auth/change-password` (`src/proxy.ts` + sign-in).
 - UI guard: `src/features/auth/components/RequireRole.tsx`
 - Sign-out: `src/features/auth/actions/signOut.action.ts`
@@ -766,6 +766,21 @@ Env (do not commit values): `NEXT_PUBLIC_SUPABASE_*`, `SUPABASE_SERVICE_ROLE_KEY
 ---
 
 ## Change log
+
+### 2026-12-06 — P0 of modular platform: OAuth upgrade for existing attendees
+- What: Google signup as organizer/vendor now also upgrades a *completed* attendee account (e.g. one that registered for an event earlier) when the OAuth round trip carries `?role=` from `/auth/signup`; plain sign-in never changes role. Decision extracted to `oauthRoleUpgrade.logic.ts` with unit tests. Added `CLAUDE.md`, `docs/PROJECT_CONTEXT.md`, and plan `plans/2026-12-06-modular-multi-tenant-platform.md` (files rule 6 now Supabase-first, Drive on explicit backup; app moving to Hostinger VPS).
+- Files: `src/features/auth/oauthRoleUpgrade.logic.ts`, `src/features/auth/__tests__/oauthRoleUpgrade.logic.test.ts`, `src/app/auth/callback/route.ts`, `package.json` (test:unit), `CLAUDE.md`, `docs/PROJECT_CONTEXT.md`, `plans/*`
+- Known pre-existing unit failures (not from this change): C6 import boundary (`certificates/certificateJobs.service.ts`, `connections/lib/connectionUserErrors.ts`), `qrAndAssets` QR cells, `safeAction.test.ts` (`server-only` via `idempotency`).
+- Next: owner live-checks Google signup (organizer + vendor, new and existing-attendee accounts); then P1 auth email from aroxes.com.
+
+### 2026-12-05 — QA bugfix + parallel module reads
+- What: `hasModuleAccessMany` (batched plan/overrides); event layout uses `getEventCore` + one module wave; organizer nav/staff batched; attendees AUTH-B (ACL before regs) + merged Promise.all phases; Google/OAuth role via `?role=` + signup-intent cookie with incomplete-attendee upgrade; self-serve signup/choose-role organizer|vendor only; `safeNextPath` / `resolvePostAuthDestination` (no next skip of onboarding; `/\` open-redirect closed); Google sign-in keeps `next`; promote→`/admin/signin`; setup wrong-role → landing; `requireRole` preserves `next`.
+- Files: `src/features/permissions/permissions.service.ts`, `src/features/auth/postAuthDestination.ts`, `src/app/auth/callback/route.ts`, `src/features/auth/actions/googleAuth.action.ts`, `src/app/organizer/.../events/[eventId]/{layout,attendees,staff}/page.tsx`, `src/app/organizer/layout.tsx`, `src/lib/appUrl.ts`, `docs/testing/full-qa-gaps.md`, `docs/testing/perf-parallel-reads.md`
+- Next: Live J1–J11 smoke + load TTFB; remaining PERF-007/009/010 backlog.
+
+### 2026-11-29 — Full-product QA + parallel-reads P0
+- What: Inventories 181 pages + 22 API routes; perf report; AUTH-A SSR IDOR gates on overview/certs/speakers/vendors; access-unlock + unsubscribe secrets no longer fall back to service-role; P0 perf — collapsed staff grant double-fetch, `getEventCore`, batched scoreboard configs. Release still NO-GO (load/email/live crawl).
+- Files: `docs/testing/full-qa-*.md`, `docs/testing/perf-parallel-reads.md`, `staffEventAccess.ts`, `event.service.ts`, `HackathonWorkspace.tsx`, `HackathonTabGate.tsx`, `accessUnlock.ts`, `consent.service.ts`, event tab pages, `plans/2026-11-29-full-product-qa.md`
 
 ### 2026-11-23 — Design parity Stage 9 (program complete)
 - What: Side-by-side inventory QA (36 PNGs / 35 routes; automated hard-colors + scoreboard/import tests); synced docs/11 (tokens, import, scoreboard); residual debt noted; design-parity Stages 0–9 closed.

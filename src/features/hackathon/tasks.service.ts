@@ -253,6 +253,11 @@ function configFromRows(rows: Record<string, unknown>[]): TrackConfig {
   };
 }
 
+/** Build TrackConfig from rows already loaded via getHackathonConfigsForTracks. */
+export function trackConfigFromRows(rows: Record<string, unknown>[]): TrackConfig {
+  return configFromRows(rows);
+}
+
 /** Merge event-wide (`track_id` null) then track-specific (track wins). */
 export async function getEffectiveConfig(trackId: string): Promise<TrackConfig> {
   const { data: track } = await supabaseAdmin

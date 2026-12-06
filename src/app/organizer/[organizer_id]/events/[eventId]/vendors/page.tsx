@@ -19,6 +19,8 @@ import { listExternalVendors } from "@/src/features/event_external_vendors/exter
 import { AddOwnVendorModal } from "@/src/features/event_external_vendors/components/AddOwnVendorModal";
 import { deleteExternalVendorAction } from "@/src/features/event_external_vendors/actions/externalVendors.action";
 import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { assertEventActor } from "@/src/features/events/ownership";
+import { notFound } from "next/navigation";
 
 export default async function Vendors({
   params,
@@ -28,6 +30,8 @@ export default async function Vendors({
   const resolvedParams = await params;
   const event_id = resolvedParams.eventId;
   const organizer_id = resolvedParams.organizer_id;
+
+  if (!(await assertEventActor(event_id, "vendors"))) notFound();
 
   if (!(await hasModuleAccess(organizer_id, "vendor_store"))) {
     const { LockedModulePanel } =

@@ -24,7 +24,6 @@ export function ChooseRoleClient({
           [
             ["organizer", "Organizer", "Create and run events"],
             ["vendor", "Vendor", "List services and win bookings"],
-            ["attendee", "Attendee", "Discover and register for events"],
           ] as const
         ).map(([value, title, desc]) => (
           <button

@@ -128,17 +128,22 @@ export default async function OrganizerLayout({ children }: { children: React.Re
     ? organizer.organization.name || "Organizer"
     : u.name?.trim() || u.email?.split("@")[0] || "";
 
-  const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
-  const [eventsOk, analyticsOk, storeOk, designerOk, ushersOk, teamsOk] = await Promise.all([
-    hasModuleAccess(viewedId, "events_dashboard"),
-    hasModuleAccess(viewedId, "analytics_basic"),
-    hasModuleAccess(viewedId, "vendor_store"),
-    hasModuleAccess(viewedId, "ai_designer"),
-    hasModuleAccess(viewedId, "ushers_ops"),
-    hasModuleAccess(viewedId, "teams_basic").then(
-      async (basic) => basic || hasModuleAccess(viewedId, "teams_advanced_roles"),
-    ),
+  const { hasModuleAccessMany } = await import("@/src/features/permissions/permissions.service");
+  const moduleAccess = await hasModuleAccessMany(viewedId, [
+    "events_dashboard",
+    "analytics_basic",
+    "vendor_store",
+    "ai_designer",
+    "ushers_ops",
+    "teams_basic",
+    "teams_advanced_roles",
   ]);
+  const eventsOk = Boolean(moduleAccess.events_dashboard);
+  const analyticsOk = Boolean(moduleAccess.analytics_basic);
+  const storeOk = Boolean(moduleAccess.vendor_store);
+  const designerOk = Boolean(moduleAccess.ai_designer);
+  const ushersOk = Boolean(moduleAccess.ushers_ops);
+  const teamsOk = Boolean(moduleAccess.teams_basic || moduleAccess.teams_advanced_roles);
 
   return (
     <RequireRole allow={["platform_admin", "department_admin", "organizer"]}>

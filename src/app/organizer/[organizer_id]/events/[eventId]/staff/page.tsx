@@ -3,7 +3,7 @@ import { assertOwnedEvent } from "@/src/features/events/ownership";
 import { AuthService } from "@/src/features/auth/authService";
 import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
 import type { TeamWithMembers } from "@/src/features/teams/teamEngine.types";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { hasModuleAccessMany } from "@/src/features/permissions/permissions.service";
 import { staffMayOpenTab } from "@/src/features/hackathon/staffEventAccess";
 import { LockedModulePanel } from "@/src/features/permissions/components/LockedModulePanel";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
@@ -35,10 +35,12 @@ export default async function EventStaffPage({
     redirect(overview);
   }
 
-  const [basic, advanced] = await Promise.all([
-    hasModuleAccess(event.organizerId, "teams_basic"),
-    hasModuleAccess(event.organizerId, "teams_advanced_roles"),
+  const teamsAccess = await hasModuleAccessMany(event.organizerId, [
+    "teams_basic",
+    "teams_advanced_roles",
   ]);
+  const basic = Boolean(teamsAccess.teams_basic);
+  const advanced = Boolean(teamsAccess.teams_advanced_roles);
   if (!basic && !advanced) {
     return (
       <LockedModulePanel

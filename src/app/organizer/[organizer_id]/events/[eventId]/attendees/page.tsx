@@ -63,12 +63,17 @@ export default async function AttendeesPage({
   const event_id = resolvedParams.eventId;
   const organizer_id = resolvedParams.organizer_id;
 
-  // Needed only for its access settings, which decide where a paid registration
-  // lands once payment clears.
-  const eventForAccess = await EventService.getEventByID(event_id);
+  // Core row is enough for access / registration / schedule gates (no fat children).
+  const eventForAccess = await EventService.getEventCore(event_id);
   if (!eventForAccess) {
     notFound();
   }
+
+  // AUTH-B: ACL before registration PII.
+  if (!(await assertEventActor(event_id, "attendees"))) {
+    redirect("/access-denied?reason=unauthorized_attendee_list");
+  }
+
   if (eventForAccess.requiresRegistration === false) {
     redirect(
       (await eventIsHackathon(eventForAccess))
@@ -83,10 +88,20 @@ export default async function AttendeesPage({
       eventForAccess.schedule?.endTime,
     )?.toISOString() ?? null;
 
-  // Overlap ACL with the registration list (independent reads; unauthorized
-  // callers still fail before any client payload is built).
-  const [owned, regs, sheetConnected] = await Promise.all([
-    assertEventActor(event_id, "attendees"),
+  const isHackathon = await eventIsHackathon(eventForAccess);
+  const groupRegistration = !isHackathon && !!eventForAccess.registration?.groupRegistration;
+
+  const [
+    regs,
+    sheetConnected,
+    hackTracks,
+    hackTeams,
+    regGroups,
+    emailTemplates,
+    allFormFields,
+    emailConnected,
+    phases,
+  ] = await Promise.all([
     RegService.getRegsOfEvent(event_id),
     (async () => {
       const conns = await listConnections({
@@ -100,80 +115,14 @@ export default async function AttendeesPage({
       const syncs = await getSheetSyncForEvent(event_id);
       return syncs.length > 0;
     })(),
+    isHackathon ? listTracks(event_id) : Promise.resolve([]),
+    isHackathon ? listTeamsOfEvent(event_id) : Promise.resolve([]),
+    groupRegistration ? listRegistrationGroups(event_id) : Promise.resolve([]),
+    listEventEmailTemplates(event_id),
+    listAllFields(event_id).catch(() => []),
+    hasActiveOrganizerEmailConnection(eventForAccess.organizerId),
+    isHackathon ? listPhasesForEvent(event_id).catch(() => []) : Promise.resolve([]),
   ]);
-  if (!owned) {
-    redirect("/access-denied?reason=unauthorized_attendee_list");
-  }
-
-  let attendeesWithUsers: AttendeeClientSideProp[] = [];
-  let proofFallbackCount = 0;
-  if (regs.length) {
-    const userIds = regs.map((r) => r.userId).filter(Boolean);
-    const [usersById, attendeesByUser] = await Promise.all([
-      UserService.getUsersByIds(userIds),
-      AttendeeService.getAttendeeProfilesByUserIds(userIds),
-    ]);
-
-    // O1/N5: file:{uuid} → /api/files; Drive open from stored_files.extra.webUrl.
-    const proofPaths = regs.map((r) => r.payment?.proofPath).filter((p): p is string => !!p);
-    const legacyProofs = proofPaths.filter(
-      (p) =>
-        !p.startsWith("registration/") &&
-        !p.startsWith("file:") &&
-        !p.startsWith("drive:") &&
-        !p.startsWith("/api/files/") &&
-        !p.includes("drive.google.com/"),
-    );
-    const regProofs = proofPaths.filter((p) => p.startsWith("registration/"));
-    const { storedFileIdFromProofPath } =
-      await import("@/src/features/event_attendee/approveDisabledReason");
-    const { getStoredFilesByIds } = await import("@/src/features/files/storedFiles.repo");
-    const fileIds = [
-      ...new Set(
-        proofPaths
-          .map((p) => storedFileIdFromProofPath(p))
-          .filter((id): id is string => Boolean(id)),
-      ),
-    ];
-    const [signedLegacy, signedReg, storedFiles] = await Promise.all([
-      getSignedUrlsByPath(CERTIFICATES_BUCKET, legacyProofs),
-      getSignedUrlsByPath(PAYMENT_SCREENSHOTS_BUCKET, regProofs),
-      getStoredFilesByIds(fileIds),
-    ]);
-    const storedById = new Map(storedFiles.map((f) => [f.id, f]));
-    const proofUrls = new Map<string, string>();
-    const proofDriveUrls = new Map<string, string>();
-    for (const r of regs) {
-      const path = r.payment?.proofPath;
-      if (!path) continue;
-      if (path.startsWith("file:") || path.startsWith("/api/files/")) {
-        const fid = storedFileIdFromProofPath(path);
-        if (fid) {
-          proofUrls.set(r.registrationId, `/api/files/${fid}`);
-          const sf = storedById.get(fid);
-          if (sf?.provider === "supabase") proofFallbackCount += 1;
-          const web = sf?.provider === "drive" ? String(sf.extra?.webUrl || "") : "";
-          if (web) proofDriveUrls.set(r.registrationId, web);
-        }
-        continue;
-      }
-      if (path.startsWith("drive:") || path.includes("drive.google.com/")) {
-        continue;
-      }
-      const url = signedReg.get(path) ?? signedLegacy.get(path);
-      if (url) proofUrls.set(r.registrationId, url);
-    }
-
-    attendeesWithUsers = regs.map((register) => ({
-      a:
-        attendeesByUser.get(String(register.userId)) ??
-        emptyAttendeeForUser(String(register.userId)),
-      user: usersById.get(String(register.userId)) ?? userFromRegistration(register),
-      register,
-      proofUrl: proofUrls.get(register.registrationId) ?? null,
-      proofDriveUrl: proofDriveUrls.get(register.registrationId) ?? null,
-    }));
-  }
 
   const handle_reg_status = async (registeration: Registration) => {
     "use server";
@@ -205,22 +154,12 @@ export default async function AttendeesPage({
     return exportEventSheetAction({ eventId: event_id, kind: "attendees", format: "xlsx" });
   };
 
-  const isHackathon = await eventIsHackathon(eventForAccess);
-  const groupRegistration = !isHackathon && !!eventForAccess.registration?.groupRegistration;
-  const [hackTracks, hackTeams, regGroups, emailTemplates, allFormFields, emailConnected, phases] =
-    await Promise.all([
-      isHackathon ? listTracks(event_id) : Promise.resolve([]),
-      isHackathon ? listTeamsOfEvent(event_id) : Promise.resolve([]),
-      groupRegistration ? listRegistrationGroups(event_id) : Promise.resolve([]),
-      listEventEmailTemplates(event_id),
-      listAllFields(event_id).catch(() => []),
-      hasActiveOrganizerEmailConnection(eventForAccess.organizerId),
-      isHackathon ? listPhasesForEvent(event_id).catch(() => []) : Promise.resolve([]),
-    ]);
   const joinValidUntilIso = joinCodeValidUntilIso({
     eventEndsAtIso,
     phaseCloses: phases.map((p) => p.closes_at || p.ends_at || null),
   });
+
+  const userIds = regs.map((r) => r.userId).filter(Boolean);
   const checkInActorIds = [
     ...new Set(
       regs
@@ -228,15 +167,27 @@ export default async function AttendeesPage({
         .filter((id): id is string => Boolean(id && String(id).trim())),
     ),
   ];
-  const checkInActors = checkInActorIds.length
-    ? await UserService.getUsersByIds(checkInActorIds)
-    : new Map();
-  const checkInByNames: Record<string, string> = {};
-  for (const id of checkInActorIds) {
-    const u = checkInActors.get(id);
-    const name = u?.profile?.fullName || u?.email || "";
-    if (name) checkInByNames[id] = name;
-  }
+  const allUserIds = [...new Set([...userIds, ...checkInActorIds])];
+
+  const proofPaths = regs.map((r) => r.payment?.proofPath).filter((p): p is string => !!p);
+  const legacyProofs = proofPaths.filter(
+    (p) =>
+      !p.startsWith("registration/") &&
+      !p.startsWith("file:") &&
+      !p.startsWith("drive:") &&
+      !p.startsWith("/api/files/") &&
+      !p.includes("drive.google.com/"),
+  );
+  const regProofs = proofPaths.filter((p) => p.startsWith("registration/"));
+  const { storedFileIdFromProofPath } =
+    await import("@/src/features/event_attendee/approveDisabledReason");
+  const { getStoredFilesByIds } = await import("@/src/features/files/storedFiles.repo");
+  const fileIds = [
+    ...new Set(
+      proofPaths.map((p) => storedFileIdFromProofPath(p)).filter((id): id is string => Boolean(id)),
+    ),
+  ];
+
   const keysWithData = new Set<string>();
   for (const r of regs) {
     const answers = r.customResponses || {};
@@ -244,18 +195,6 @@ export default async function AttendeesPage({
       if (v != null && String(v).trim() !== "") keysWithData.add(k);
     }
   }
-  const formQuestions =
-    allFormFields.length > 0
-      ? fieldsToCustomForm(
-          allFormFields.filter((f) => {
-            if (["name", "email", "phone"].includes(f.key)) return false;
-            if (!f.archivedAt) return true;
-            return keysWithData.has(f.key);
-          }),
-        )
-      : (eventForAccess.registration?.customForm ?? []);
-
-  // Signed downloads for file-type custom answers (incl archived fields with data).
   const fileKeys = new Set(
     allFormFields
       .filter((f) => f.type === "file" && (!f.archivedAt || keysWithData.has(f.key)))
@@ -269,7 +208,56 @@ export default async function AttendeesPage({
       if (typeof val === "string" && val.startsWith("registration/")) answerFilePaths.push(val);
     }
   }
-  const answerFileUrls = await getSignedUrlsByPath(PAYMENT_SCREENSHOTS_BUCKET, answerFilePaths);
+  const extraProofPaths = [
+    ...regGroups.map((g) => g.paymentProofPath).filter((p): p is string => !!p),
+    ...hackTeams.map((t) => t.feeProofPath).filter((p): p is string => !!p),
+  ];
+
+  const [
+    usersById,
+    attendeesByUser,
+    signedLegacy,
+    signedReg,
+    storedFiles,
+    answerFileUrls,
+    extraSigned,
+  ] = await Promise.all([
+    allUserIds.length ? UserService.getUsersByIds(allUserIds) : Promise.resolve(new Map()),
+    userIds.length
+      ? AttendeeService.getAttendeeProfilesByUserIds(userIds)
+      : Promise.resolve(new Map()),
+    getSignedUrlsByPath(CERTIFICATES_BUCKET, legacyProofs),
+    getSignedUrlsByPath(PAYMENT_SCREENSHOTS_BUCKET, regProofs),
+    getStoredFilesByIds(fileIds),
+    getSignedUrlsByPath(PAYMENT_SCREENSHOTS_BUCKET, answerFilePaths),
+    getSignedUrlsByPath(CERTIFICATES_BUCKET, extraProofPaths),
+  ]);
+
+  let proofFallbackCount = 0;
+  const storedById = new Map(storedFiles.map((f) => [f.id, f]));
+  const proofUrls = new Map<string, string>();
+  const proofDriveUrls = new Map<string, string>();
+  for (const r of regs) {
+    const path = r.payment?.proofPath;
+    if (!path) continue;
+    if (path.startsWith("file:") || path.startsWith("/api/files/")) {
+      const fid = storedFileIdFromProofPath(path);
+      if (fid) {
+        proofUrls.set(r.registrationId, `/api/files/${fid}`);
+        const sf = storedById.get(fid);
+        if (sf?.provider === "supabase") proofFallbackCount += 1;
+        const web = sf?.provider === "drive" ? String(sf.extra?.webUrl || "") : "";
+        if (web) proofDriveUrls.set(r.registrationId, web);
+      }
+      continue;
+    }
+    if (path.startsWith("drive:") || path.includes("drive.google.com/")) {
+      continue;
+    }
+    const url = signedReg.get(path) ?? signedLegacy.get(path);
+    if (url) proofUrls.set(r.registrationId, url);
+  }
+
   const answerFilesByReg = new Map<string, Record<string, string>>();
   for (const r of regs) {
     const answers = r.customResponses || {};
@@ -280,19 +268,38 @@ export default async function AttendeesPage({
     }
     if (Object.keys(map).length) answerFilesByReg.set(r.registrationId, map);
   }
-  attendeesWithUsers = attendeesWithUsers.map((row) => ({
-    ...row,
-    answerFileUrls: answerFilesByReg.get(row.register.registrationId) ?? null,
+
+  const attendeesWithUsers: AttendeeClientSideProp[] = regs.map((register) => ({
+    a:
+      attendeesByUser.get(String(register.userId)) ?? emptyAttendeeForUser(String(register.userId)),
+    user: usersById.get(String(register.userId)) ?? userFromRegistration(register),
+    register,
+    proofUrl: proofUrls.get(register.registrationId) ?? null,
+    proofDriveUrl: proofDriveUrls.get(register.registrationId) ?? null,
+    answerFileUrls: answerFilesByReg.get(register.registrationId) ?? null,
   }));
+
+  const checkInByNames: Record<string, string> = {};
+  for (const id of checkInActorIds) {
+    const u = usersById.get(id);
+    const name = u?.profile?.fullName || u?.email || "";
+    if (name) checkInByNames[id] = name;
+  }
+
+  const formQuestions =
+    allFormFields.length > 0
+      ? fieldsToCustomForm(
+          allFormFields.filter((f) => {
+            if (["name", "email", "phone"].includes(f.key)) return false;
+            if (!f.archivedAt) return true;
+            return keysWithData.has(f.key);
+          }),
+        )
+      : (eventForAccess.registration?.customForm ?? []);
+
   const teamedIds = new Set(hackTeams.flatMap((t) => t.members.map((m) => m.registrationId)));
   const leftover = attendeesWithUsers.filter((row) => !teamedIds.has(row.register.registrationId));
   const assignReturn = hackathonDashPath(eventForAccess.organizerId, event_id, "attendees");
-
-  const extraProofPaths = [
-    ...regGroups.map((g) => g.paymentProofPath).filter((p): p is string => !!p),
-    ...hackTeams.map((t) => t.feeProofPath).filter((p): p is string => !!p),
-  ];
-  const extraSigned = await getSignedUrlsByPath(CERTIFICATES_BUCKET, extraProofPaths);
 
   const groups = groupRegistration
     ? regGroups.map((g) => {

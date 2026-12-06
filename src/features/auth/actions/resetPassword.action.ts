@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { createSupabaseServer } from "@/data/supabase";
 import { AuthService } from "@/src/features/auth/authService";
-import { UserService, landingPathFor } from "@/src/services/user.service";
+import { UserService } from "@/src/services/user.service";
+import { resolvePostAuthDestination } from "@/src/features/auth/postAuthDestination";
 
 export async function completePasswordResetAction(input: {
   password: string;
@@ -23,5 +24,13 @@ export async function completePasswordResetAction(input: {
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { ok: false, error: error.message };
 
-  redirect(landingPathFor(await UserService.getUserById(current.userId)));
+  const full = await UserService.getUserById(current.userId);
+  redirect(
+    await resolvePostAuthDestination({
+      userId: full.userId,
+      userType: full.userType,
+      role: full.role,
+      presidentOfOrgIds: full.presidentOfOrgIds,
+    }),
+  );
 }

@@ -2,12 +2,13 @@
 
 import { headers } from "next/headers";
 import { createSupabaseServer } from "@/data/supabase";
-import { absoluteUrl } from "@/src/lib/appUrl";
+import { absoluteUrl, safeNextPath } from "@/src/lib/appUrl";
 import { rateLimit } from "@/src/lib/rateLimit";
 import {
   shouldBootstrapGoogleWorkspace,
   WORKSPACE_GOOGLE_SCOPES,
 } from "@/src/features/connections/lib/workspaceScopes.logic";
+import { mergeSignupIntent } from "@/src/features/auth/signupIntent";
 
 export async function startGoogleAuthAction(input: {
   next?: string;
@@ -28,11 +29,17 @@ export async function startGoogleAuthAction(input: {
 
   const supabase = await createSupabaseServer();
   const userType = String(input.userType || "").toLowerCase();
-  const nextQ =
-    input.next?.startsWith("/") && !input.next.startsWith("//")
-      ? `?next=${encodeURIComponent(input.next)}`
-      : "";
-  const redirectTo = await absoluteUrl(`/auth/callback${nextQ}`);
+  const roleOk = ["organizer", "vendor", "attendee"].includes(userType);
+  if (roleOk) {
+    await mergeSignupIntent({ role: userType });
+  }
+
+  const params = new URLSearchParams();
+  const next = safeNextPath(input.next);
+  if (next) params.set("next", next);
+  if (roleOk) params.set("role", userType);
+  const q = params.toString();
+  const redirectTo = await absoluteUrl(`/auth/callback${q ? `?${q}` : ""}`);
 
   const wantWorkspace = shouldBootstrapGoogleWorkspace(userType);
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -46,9 +53,7 @@ export async function startGoogleAuthAction(input: {
         prompt: wantWorkspace ? "consent" : "select_account",
         include_granted_scopes: "true",
       },
-      ...(userType && ["organizer", "vendor", "attendee"].includes(userType)
-        ? { data: { user_type: userType } }
-        : {}),
+      ...(roleOk ? { data: { user_type: userType } } : {}),
     },
   });
   if (error || !data.url) {

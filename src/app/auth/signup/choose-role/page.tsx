@@ -51,12 +51,18 @@ export default async function ChooseRolePage() {
     }
     redirect("/auth/signup/vendorSetup");
   }
-  if (existing === "attendee") redirect(`/attendee/${user.userId}/dashboard`);
+  // Incomplete auto-attendee (OAuth trigger default) may still pick organizer/vendor.
+  if (
+    existing === "attendee" &&
+    (profile?.setup_complete || profile?.onboarding_status === "complete")
+  ) {
+    redirect(`/attendee/${user.userId}/dashboard`);
+  }
 
   async function saveRole(formData: FormData) {
     "use server";
     const role = String(formData.get("role") || "").toLowerCase();
-    if (!["organizer", "vendor", "attendee"].includes(role)) {
+    if (!["organizer", "vendor"].includes(role)) {
       redirect("/auth/signup/choose-role?e=Pick%20a%20role");
     }
     const current = await AuthService.getCurrentUser();
@@ -68,45 +74,41 @@ export default async function ChooseRolePage() {
       full_name: current.name || current.email,
       user_type: role,
       account_status: "active",
-      setup_complete: role === "attendee",
-      onboarding_status: role === "attendee" ? "complete" : "incomplete",
+      setup_complete: false,
+      onboarding_status: "incomplete",
       updated_at: now,
     });
-    if (role === "organizer" || role === "vendor") {
-      if (role === "organizer") {
-        await supabaseAdmin.from(TABLES.ORGANIZER_PROFILES).upsert({
-          user_id: current.userId,
-          org_name: current.name || current.email,
-          review_status: "pending",
-        });
-      } else {
-        await supabaseAdmin.from(TABLES.VENDOR_PROFILES).upsert({
-          user_id: current.userId,
-          business_name: current.name || current.email,
-          business_email: current.email,
-          plan_type: "vendor_free",
-          status: "pending",
-        });
-      }
-      const setupPath =
-        role === "organizer" ? "/auth/signup/organizerSetup" : "/auth/signup/vendorSetup";
-      const { hasActiveGoogleConnection } =
-        await import("@/src/features/connections/server/bootstrapFromAuth.service");
-      const { googleConnectionsConfigured } =
-        await import("@/src/features/connections/server/connections.service");
-      if (googleConnectionsConfigured() && !(await hasActiveGoogleConnection(current.userId))) {
-        const { WORKSPACE_OAUTH_CAPABILITY } =
-          await import("@/src/features/connections/lib/workspaceScopes.logic");
-        const returnTo = encodeURIComponent(setupPath);
-        const hint = encodeURIComponent(current.email || "");
-        redirect(
-          `/api/connections/google/start?capability=${WORKSPACE_OAUTH_CAPABILITY}&ownerType=user&ownerId=${encodeURIComponent(current.userId)}&returnTo=${returnTo}&loginHint=${hint}`,
-        );
-      }
-      redirect(setupPath);
+    if (role === "organizer") {
+      await supabaseAdmin.from(TABLES.ORGANIZER_PROFILES).upsert({
+        user_id: current.userId,
+        org_name: current.name || current.email,
+        review_status: "pending",
+      });
+    } else {
+      await supabaseAdmin.from(TABLES.VENDOR_PROFILES).upsert({
+        user_id: current.userId,
+        business_name: current.name || current.email,
+        business_email: current.email,
+        plan_type: "vendor_free",
+        status: "pending",
+      });
     }
-    await supabaseAdmin.from(TABLES.ATTENDEE_PROFILES).upsert({ user_id: current.userId });
-    redirect(`/attendee/${current.userId}/dashboard`);
+    const setupPath =
+      role === "organizer" ? "/auth/signup/organizerSetup" : "/auth/signup/vendorSetup";
+    const { hasActiveGoogleConnection } =
+      await import("@/src/features/connections/server/bootstrapFromAuth.service");
+    const { googleConnectionsConfigured } =
+      await import("@/src/features/connections/server/connections.service");
+    if (googleConnectionsConfigured() && !(await hasActiveGoogleConnection(current.userId))) {
+      const { WORKSPACE_OAUTH_CAPABILITY } =
+        await import("@/src/features/connections/lib/workspaceScopes.logic");
+      const returnTo = encodeURIComponent(setupPath);
+      const hint = encodeURIComponent(current.email || "");
+      redirect(
+        `/api/connections/google/start?capability=${WORKSPACE_OAUTH_CAPABILITY}&ownerType=user&ownerId=${encodeURIComponent(current.userId)}&returnTo=${returnTo}&loginHint=${hint}`,
+      );
+    }
+    redirect(setupPath);
   }
 
   return <ChooseRoleClient action={saveRole} email={user.email} />;

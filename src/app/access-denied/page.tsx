@@ -3,7 +3,7 @@ import { ShieldAlert, ArrowLeft, LogOut, Home } from "lucide-react";
 import { buttonClass } from "@/src/lib/ui";
 import { signOutAction } from "@/src/features/auth/actions/signOut.action";
 import { AuthService } from "@/src/features/auth/authService";
-import { landingPathFor } from "@/src/services/user.service";
+import { resolvePostAuthDestination } from "@/src/features/auth/postAuthDestination";
 
 export const metadata = {
   title: "Access Denied — Avoeline",
@@ -19,7 +19,14 @@ export default async function AccessDeniedPage({
   const currentRole = sp.role || currentUser?.role || currentUser?.userType || "attendee";
   const requiredRoles = sp.required ? sp.required.split(",") : [];
 
-  const getDashboardPath = () => landingPathFor(currentUser);
+  const dashboardPath = currentUser?.userId
+    ? await resolvePostAuthDestination({
+        userId: currentUser.userId,
+        userType: currentUser.userType,
+        role: currentUser.role,
+        presidentOfOrgIds: currentUser.presidentOfOrgIds,
+      })
+    : "/";
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4 py-16 sm:px-6">
@@ -62,7 +69,7 @@ export default async function AccessDeniedPage({
 
         <div className="flex flex-col gap-3">
           <Link
-            href={getDashboardPath()}
+            href={dashboardPath}
             className={buttonClass("primary", "md", "w-full justify-center")}
           >
             <Home className="h-4 w-4 mr-2" />

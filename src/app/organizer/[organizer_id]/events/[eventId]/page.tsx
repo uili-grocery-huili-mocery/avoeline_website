@@ -18,6 +18,7 @@ import {
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { assertEventActor } from "@/src/features/events/ownership";
 import { RecentRegistration } from "@/src/features/dashboard/types";
 import { isVideoUrl } from "@/src/features/media/media.utils";
 import { toggleChecklistItem } from "@/src/features/events/actions/toggleChecklistItem.action";
@@ -132,11 +133,11 @@ export default async function EventDetailsPage({
   params: Promise<{ eventId: string; organizer_id: string }>;
 }) {
   const { eventId, organizer_id } = await params;
-  const event: EventModel | null = await EventService.getEventByID(eventId);
+  const owned = await assertEventActor(eventId, "overview");
+  if (!owned) notFound();
 
-  if (!event) {
-    notFound();
-  }
+  const event: EventModel | null = await EventService.getEventByID(eventId);
+  if (!event) notFound();
 
   // Live metrics from registrations — parallel after ownership/event load.
   const [regs, teams, groups, recentRegistrations, shareable, hackathon, tracks, dbTiers] =

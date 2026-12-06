@@ -11,7 +11,7 @@ import { DeleteEventForm } from "@/src/features/events/components/DeleteEventFor
 import { ArchiveEventForm } from "@/src/features/events/components/ArchiveEventForm";
 import { EventHeaderMedia } from "@/src/shared_components/organizer/EventHeaderMedia";
 import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { hasModuleAccessMany } from "@/src/features/permissions/permissions.service";
 import {
   eventTabFromPath,
   getStaffEventGrant,
@@ -35,13 +35,21 @@ export default async function EventLayout({
   // Load event + session first (cookies). Do not Promise.all with headers() —
   // pairing cookies() and headers() in one all() has raced empty sessions here.
   const [event, current] = await Promise.all([
-    EventService.getEventByID(eventId),
+    EventService.getEventCore(eventId),
     AuthService.getCurrentUser(),
   ]);
   if (!event) notFound();
 
-  const grant = await getStaffEventGrant(eventId);
-  const pathname = (await headers()).get("x-pathname") || "";
+  // Session already warm — grant (cache-hits user/event), pathname, modules, and
+  // hackathon flag can share one wave.
+  const [grant, pathname, moduleAccess, hackathon] = await Promise.all([
+    getStaffEventGrant(eventId),
+    headers().then((h) => h.get("x-pathname") || ""),
+    hasModuleAccessMany(organizer_id, ["certificates", "vendor_store"]),
+    eventIsHackathon(event),
+  ]);
+  const certsOk = Boolean(moduleAccess.certificates);
+  const vendorsOk = Boolean(moduleAccess.vendor_store);
 
   const eventsListHref =
     current?.role === "department_admin"
@@ -51,11 +59,6 @@ export default async function EventLayout({
         : `/organizer/${organizer_id}/events`;
 
   const takesRegistrations = event.requiresRegistration !== false;
-  const [hackathon, certsOk, vendorsOk] = await Promise.all([
-    eventIsHackathon(event),
-    hasModuleAccess(organizer_id, "certificates"),
-    hasModuleAccess(organizer_id, "vendor_store"),
-  ]);
   const ev = `/organizer/${organizer_id}/events/${eventId}`;
   const tabs = [
     { label: "Overview", value: "overview", href: ev },
