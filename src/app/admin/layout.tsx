@@ -34,11 +34,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const areas = areasFor(admin);
   const items: AdminRailItem[] = [
     { label: "Dashboard", href: "/admin", icon: "dashboard" },
-    ...areas.map((area) => ({
-      label: AREA_NAV[area].label,
-      href: area === "orgs" ? "/admin/orgs" : `/admin/${area}`,
-      icon: AREA_NAV[area].icon,
-    })),
+    ...areas.flatMap((area) => {
+      const item = {
+        label: AREA_NAV[area].label,
+        href: area === "orgs" ? "/admin/orgs" : `/admin/${area}`,
+        icon: AREA_NAV[area].icon,
+      };
+      // P4: module catalog + prices sit next to Plans (same admin area).
+      return area === "plans"
+        ? [item, { label: "Modules", href: "/admin/modules", icon: "plans" as const }]
+        : [item];
+    }),
     ...(admin.isOwner
       ? [
           { label: "Billing pending", href: "/admin/billing/pending", icon: "plans" as const },

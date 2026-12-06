@@ -23,7 +23,7 @@ export type PlanAudience = "organizer" | "vendor";
 export { planIsFree };
 
 const PAYMENT_COLS =
-  "id, payer_id, purpose, reference_type, reference_id, total_amount, currency, status, screenshot_url, created_at";
+  "id, payer_id, purpose, reference_type, reference_id, total_amount, currency, status, screenshot_url, created_at, payment_method_details";
 
 export async function listPlansForAudience(audience: PlanAudience): Promise<PlanRow[]> {
   const plans = await listPlans({ activeOnly: true });
@@ -202,6 +202,23 @@ export async function approveSubscriptionPayment(opts: {
     return { ok: false, error: "Payment not found." };
   if (payment.status !== "pending") return { ok: false, error: "Already processed." };
 
+  // P4: module purchase → activate the install; never touches plan or onboarding.
+  if (payment.reference_type === "module") {
+    const { activateModuleFromPayment } =
+      await import("@/src/features/modules/tenantModules.service");
+    const r = await activateModuleFromPayment(payment);
+    if (!r.ok) return r;
+    await logModeration({
+      admin: opts.admin,
+      targetType: "organizer",
+      targetId: String(payment.payer_id || ""),
+      targetLabel: String(payment.payer_id || ""),
+      action: "approved",
+      reason: `Module payment ${opts.paymentId}: ${r.message}`,
+    });
+    return { ok: true };
+  }
+
   const payerId = String(payment.payer_id || "");
   const { data: user } = await supabaseAdmin
     .from(TABLES.USERS)
@@ -327,6 +344,21 @@ export async function rejectSubscriptionPayment(opts: {
   if (!payment || payment.purpose !== "subscription")
     return { ok: false, error: "Payment not found." };
   if (payment.status !== "pending") return { ok: false, error: "Already processed." };
+
+  // P4: module purchase rejection must not reset onboarding (would lock the tenant out).
+  if (payment.reference_type === "module") {
+    const { rejectModulePayment } = await import("@/src/features/modules/tenantModules.service");
+    await rejectModulePayment(payment, opts.reason);
+    await logModeration({
+      admin: opts.admin,
+      targetType: "organizer",
+      targetId: String(payment.payer_id || ""),
+      targetLabel: String(payment.payer_id || ""),
+      action: "rejected",
+      reason: opts.reason || `Module payment ${opts.paymentId} rejected`,
+    });
+    return { ok: true };
+  }
 
   const payerId = String(payment.payer_id || "");
   const now = new Date().toISOString();

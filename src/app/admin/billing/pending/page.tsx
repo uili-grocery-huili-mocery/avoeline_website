@@ -5,6 +5,7 @@ import { listPendingSubscriptionPayments } from "@/src/features/onboarding/onboa
 import { TABLES } from "@/data/collections";
 import { getSignedUrlsByPath, PAYMENT_SCREENSHOTS_BUCKET, supabaseAdmin } from "@/data/supabase";
 import { PendingPaymentsClient } from "./PendingPaymentsClient";
+import { moduleNamesByInstallId } from "@/src/features/modules/tenantModules.service";
 
 export default async function AdminPendingBillingPage() {
   const admin = await requireAdminArea("tenants");
@@ -15,7 +16,11 @@ export default async function AdminPendingBillingPage() {
   const payerIds = [...new Set(payments.map((p) => String(p.payer_id || "")).filter(Boolean))];
   const paths = payments.map((p) => String(p.screenshot_url || "")).filter(Boolean);
 
-  const [usersResult, signed] = await Promise.all([
+  const moduleInstallIds = payments
+    .filter((p) => p.reference_type === "module" && p.reference_id)
+    .map((p) => String(p.reference_id));
+
+  const [usersResult, signed, moduleNames] = await Promise.all([
     payerIds.length
       ? supabaseAdmin
           .from(TABLES.USERS)
@@ -31,6 +36,7 @@ export default async function AdminPendingBillingPage() {
           }[],
         }),
     getSignedUrlsByPath(PAYMENT_SCREENSHOTS_BUCKET, paths),
+    moduleNamesByInstallId(moduleInstallIds),
   ]);
 
   const userMap = new Map((usersResult.data ?? []).map((u) => [u.id, u]));
@@ -42,7 +48,10 @@ export default async function AdminPendingBillingPage() {
       email: u?.email || "—",
       name: u?.full_name || "—",
       role: u?.user_type || "—",
-      planKey: u?.pending_plan_key || "—",
+      planKey:
+        p.reference_type === "module"
+          ? `module: ${moduleNames.get(String(p.reference_id)) || "?"}`
+          : u?.pending_plan_key || "—",
       amount: Number(p.total_amount ?? 0),
       currency: p.currency || "PKR",
       screenshotUrl: p.screenshot_url ? signed.get(String(p.screenshot_url)) || null : null,
@@ -55,9 +64,12 @@ export default async function AdminPendingBillingPage() {
       <Link href="/admin/tenants" className="text-xs text-ink-soft hover:text-ink">
         ← Tenants
       </Link>
-      <h1 className="mt-2 font-display text-2xl text-ink">Pending subscription payments</h1>
+      <h1 className="mt-2 font-display text-2xl text-ink">
+        Pending subscription & module payments
+      </h1>
       <p className="mt-1 text-sm text-ink-soft">
-        Approve to activate the plan and email the tenant. Reject to ask them to re-upload.
+        Approve to activate the plan or module and email the tenant. Reject to ask them to
+        re-upload.
       </p>
       <p className="mt-2 text-sm">
         <Link href="/admin/settings/billing" className="underline">

@@ -89,7 +89,7 @@ export const hasModuleAccessMany = cache(
       // (migration not yet applied) → error → no rows → behaviour unchanged.
       supabaseAdmin
         .from(TABLES.TENANT_MODULES)
-        .select("module_key, status, grace_until")
+        .select("module_key, status, grace_until, current_period_end")
         .in("module_key", keys)
         .in("status", ["active", "grace"])
         .or(
@@ -156,7 +156,7 @@ export const hasVendorModuleAccess = cache(
         .maybeSingle(),
       supabaseAdmin
         .from(TABLES.TENANT_MODULES)
-        .select("module_key, status, grace_until")
+        .select("module_key, status, grace_until, current_period_end")
         .eq("user_id", vendorId)
         .eq("module_key", moduleKey)
         .in("status", ["active", "grace"]),

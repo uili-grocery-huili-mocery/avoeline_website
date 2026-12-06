@@ -180,6 +180,9 @@ export default async function OrganizerLayout({ children }: { children: React.Re
             ? [{ label: "Teams", href: `${basePath}/teams`, icon: "teams" as const }]
             : []),
           { label: "Forms", href: `${basePath}/forms`, icon: "forms" as const },
+          ...(previewing
+            ? []
+            : [{ label: "Modules", href: `${basePath}/modules`, icon: "services" as const }]),
           {
             label: "Connections",
             href: `${basePath}/settings/connections`,

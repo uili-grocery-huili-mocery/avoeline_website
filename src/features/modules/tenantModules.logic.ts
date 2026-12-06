@@ -9,11 +9,17 @@ export type TenantModuleRow = {
   module_key: string;
   status: string | null;
   grace_until?: string | null;
+  /** End of the paid term (null for admin grants / open-ended). */
+  current_period_end?: string | null;
 };
+
+/** Days an active purchase keeps working after its term ends (renewal window). */
+export const RENEWAL_LEEWAY_DAYS = 7;
 
 /**
  * Module keys that currently grant access from `tenant_modules` rows.
- * `active` always counts; `grace` counts until `grace_until` (open-ended if null);
+ * `active` counts until current_period_end + RENEWAL_LEEWAY_DAYS (open-ended if null);
+ * `grace` counts until `grace_until` (open-ended if null);
  * `pending_payment` and `removed` never count.
  */
 export function activeInstalledKeys(rows: readonly TenantModuleRow[], nowIso: string): Set<string> {
@@ -22,7 +28,11 @@ export function activeInstalledKeys(rows: readonly TenantModuleRow[], nowIso: st
   for (const row of rows) {
     const status = String(row.status || "");
     if (status === "active") {
-      out.add(String(row.module_key));
+      const end = row.current_period_end ? Date.parse(row.current_period_end) : NaN;
+      const leewayMs = RENEWAL_LEEWAY_DAYS * 24 * 60 * 60 * 1000;
+      if (!row.current_period_end || !Number.isFinite(end) || end + leewayMs > now) {
+        out.add(String(row.module_key));
+      }
     } else if (status === "grace") {
       const until = row.grace_until ? Date.parse(row.grace_until) : NaN;
       if (!row.grace_until || (Number.isFinite(until) && until > now)) {

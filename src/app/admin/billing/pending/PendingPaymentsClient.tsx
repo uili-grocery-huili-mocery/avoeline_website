@@ -36,7 +36,9 @@ export function PendingPaymentsClient({ rows }: { rows: Row[] }) {
                 {row.name} · {row.email}
               </p>
               <p className="text-sm text-ink-soft">
-                {row.role} · plan {row.planKey} · {formatCurrency(row.amount, row.currency)}
+                {row.role} ·{" "}
+                {row.planKey.startsWith("module:") ? row.planKey : `plan ${row.planKey}`} ·{" "}
+                {formatCurrency(row.amount, row.currency)}
               </p>
             </div>
             <div className="flex gap-2">
