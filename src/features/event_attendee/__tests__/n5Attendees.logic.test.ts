@@ -102,10 +102,10 @@ describe("N5 payment proof URLs", () => {
 });
 
 describe("N5 import gate", () => {
-  it("allows free only with paid tooltip", () => {
+  it("allows free and paid events (paid needs confirmation in the panel)", () => {
     assert.equal(importAttendeesAllowed(true), true);
-    assert.equal(importAttendeesAllowed(false), false);
-    assert.match(PAID_IMPORT_TOOLTIP, /payments can be verified/i);
+    assert.equal(importAttendeesAllowed(false), true);
+    assert.match(PAID_IMPORT_TOOLTIP, /already paid/i);
   });
 });
 

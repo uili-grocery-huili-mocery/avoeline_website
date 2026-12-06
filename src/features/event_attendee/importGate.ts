@@ -1,6 +1,13 @@
-/** Toolbar Import is free events only (docs/23 A4). */
-export const PAID_IMPORT_TOOLTIP = "Paid events need registration so payments can be verified";
+/**
+ * Attendee import gate. P7 (doc 26 overrides doc 23 A4): import works for free and
+ * paid events. On paid events the organizer must confirm in the import panel that
+ * everyone in the file has already paid; those registrations are marked paid offline.
+ */
+export const PAID_IMPORT_TOOLTIP =
+  "Paid event: confirm in the import that everyone in the file has already paid";
 
+/** Kept for callers; import is available on every event now. */
 export function importAttendeesAllowed(isFree: boolean): boolean {
-  return Boolean(isFree);
+  void isFree;
+  return true;
 }

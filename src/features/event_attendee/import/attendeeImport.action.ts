@@ -14,6 +14,7 @@ import {
   parseUploadBuffer,
   readGoogleSheetTable,
   sendImportedAttendeeConfirmations,
+  sendImportTeamPacks,
   undoAttendeeImport,
 } from "./attendeeImport.service";
 import {
@@ -29,9 +30,20 @@ const columnMapSchema = z.array(
     z.literal("phone"),
     z.literal("tier"),
     z.literal("skip"),
+    z.literal("external_id"),
+    z.literal("competition"),
+    z.literal("team_name"),
+    z.literal("team_role"),
+    z.literal("team_external_id"),
     z.string().regex(/^custom:[a-zA-Z0-9_\-]+$/),
   ]),
 );
+
+/** Only guess columns this event actually offers (team columns exist on hackathons only). */
+async function guessForEvent(eventId: string, headers: string[]): Promise<ImportColumnKey[]> {
+  const allowed = new Set((await importFieldOptions(eventId)).map((o) => o.key));
+  return guessColumnMap(headers).map((k) => (allowed.has(k) ? k : "skip"));
+}
 
 function revalidateImportPaths(organizerId: string, eventId: string) {
   revalidatePath(`/organizer/${organizerId}/events/${eventId}/attendees`);
@@ -86,7 +98,7 @@ export const parseAttendeeImportFileAction = safeAction({
       headers: table.headers,
       rowCount: table.rows.length,
       sampleRows: table.rows.slice(0, 5),
-      guessedMap: guessColumnMap(table.headers),
+      guessedMap: await guessForEvent(input.eventId, table.headers),
       table,
     });
   },
@@ -122,7 +134,7 @@ export const parseAttendeeImportSheetAction = safeAction({
         headers: table.headers,
         rowCount: table.rows.length,
         sampleRows: table.rows.slice(0, 5),
-        guessedMap: guessColumnMap(table.headers),
+        guessedMap: await guessForEvent(input.eventId, table.headers),
         table,
       });
     } catch (err) {
@@ -137,6 +149,7 @@ export const parseAttendeeImportSheetAction = safeAction({
 export const dryRunAttendeeImportAction = safeAction({
   input: z.object({
     eventId: z.string().uuid(),
+    paidConfirmed: z.boolean().optional(),
     columnMap: columnMapSchema,
     table: z.object({
       headers: z.array(z.string()),
@@ -151,6 +164,7 @@ export const dryRunAttendeeImportAction = safeAction({
         eventId: input.eventId,
         table: input.table,
         columnMap: input.columnMap as ImportColumnKey[],
+        paidConfirmed: input.paidConfirmed,
       });
       return safeOk(result);
     } catch (err) {
@@ -162,6 +176,7 @@ export const dryRunAttendeeImportAction = safeAction({
 export const commitAttendeeImportAction = safeAction({
   input: z.object({
     eventId: z.string().uuid(),
+    paidConfirmed: z.boolean().optional(),
     columnMap: columnMapSchema,
     table: z.object({
       headers: z.array(z.string()),
@@ -179,6 +194,7 @@ export const commitAttendeeImportAction = safeAction({
       eventId: input.eventId,
       table: input.table,
       columnMap: input.columnMap as ImportColumnKey[],
+      paidConfirmed: input.paidConfirmed,
     });
     revalidateImportPaths(event.organizerId, input.eventId);
     return safeOk(result);
@@ -233,6 +249,29 @@ export const sendImportedAttendeeEmailsAction = safeAction({
         "UPDATE",
         err instanceof Error ? err.message : "Could not send confirmation emails.",
       );
+    }
+  },
+});
+
+/** P7: team QR packs to leads + individual confirmations for everyone else imported. */
+export const sendImportTeamPacksAction = safeAction({
+  input: z.object({
+    eventId: z.string().uuid(),
+    teamIds: z.array(z.string().uuid()).max(ATTENDEE_IMPORT_ROW_CAP),
+    registrationIds: z.array(z.string().uuid()).max(ATTENDEE_IMPORT_ROW_CAP),
+  }),
+  run: async (input) => {
+    const user = await AuthService.getCurrentUser();
+    if (!user) return safeFail("FORBIDDEN", "Sign in required.");
+    const event = await assertEventActor(input.eventId, "attendees");
+    if (!event) return safeFail("FORBIDDEN", "You cannot email those attendees.");
+    const limited = rateLimit(`attendee-import:email:${user.userId}`, 3, 60);
+    if (!limited.ok) return safeFail("RATE_LIMIT", "Too many email sends.");
+    try {
+      const result = await sendImportTeamPacks(input);
+      return safeOk(result);
+    } catch (err) {
+      return safeFail("UPDATE", err instanceof Error ? err.message : "Could not send emails.");
     }
   },
 });

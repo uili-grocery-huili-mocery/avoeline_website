@@ -6,7 +6,29 @@ export const ATTENDEE_IMPORT_ROW_CAP = 500;
 /** Insert chunk size inside commit. */
 export const ATTENDEE_IMPORT_CHUNK_SIZE = 50;
 
-export type ImportColumnKey = "email" | "name" | "phone" | "tier" | "skip" | `custom:${string}`;
+export type ImportColumnKey =
+  | "email"
+  | "name"
+  | "phone"
+  | "tier"
+  | "skip"
+  // P7: organizer's own unique id (roll no., ticket no.) — re-import updates instead of duplicating.
+  | "external_id"
+  // P7 hackathon columns.
+  | "competition"
+  | "team_name"
+  | "team_role"
+  | "team_external_id"
+  | `custom:${string}`;
+
+/** P7 base column keys (besides custom:*), in template order. */
+export const IMPORT_BASE_KEYS = ["external_id", "email", "name", "phone", "tier"] as const;
+export const IMPORT_TEAM_KEYS = [
+  "competition",
+  "team_name",
+  "team_role",
+  "team_external_id",
+] as const;
 
 export type ImportFieldOption = {
   key: ImportColumnKey;
@@ -25,6 +47,12 @@ export type MappedImportRow = {
   phone: string;
   tier: string;
   customResponses: Record<string, string>;
+  /** P7 */
+  externalId: string;
+  competition: string;
+  teamName: string;
+  teamRole: "lead" | "member" | "";
+  teamExternalId: string;
 };
 
 export type ImportRowPreview =
@@ -85,6 +113,16 @@ export function guessColumnMap(headers: string[]): ImportColumnKey[] {
     if (/(^e-?mail$|email address|attendee email)/i.test(n)) return "email";
     if (/^(full )?name$|attendee name|participant/i.test(n)) return "name";
     if (/phone|mobile|whatsapp/i.test(n)) return "phone";
+    if (/^team ?(id|code|no\.?|number)$|team external/i.test(n)) return "team_external_id";
+    if (/^team ?role$|^role$|lead ?\/ ?member/i.test(n)) return "team_role";
+    if (/^team( name)?$/i.test(n)) return "team_name";
+    if (/^(competition|track|category)$/i.test(n)) return "competition";
+    if (
+      /^(unique ?id|external ?id|id|roll ?no\.?|reg(istration)? ?(no\.?|number|id)|ticket ?(no\.?|number|id)|member ?id|student ?id)$/i.test(
+        n,
+      )
+    )
+      return "external_id";
     if (/^tier$|access tier|ticket/i.test(n)) return "tier";
     return "skip";
   });
@@ -97,6 +135,11 @@ export function mapRows(table: ParsedImportTable, columnMap: ImportColumnKey[]):
       let name = "";
       let phone = "";
       let tier = "";
+      let externalId = "";
+      let competition = "";
+      let teamName = "";
+      let teamRoleRaw = "";
+      let teamExternalId = "";
       const customResponses: Record<string, string> = {};
       columnMap.forEach((key, col) => {
         const val = String(cells[col] ?? "").trim();
@@ -105,6 +148,11 @@ export function mapRows(table: ParsedImportTable, columnMap: ImportColumnKey[]):
         else if (key === "name") name = val;
         else if (key === "phone") phone = val;
         else if (key === "tier") tier = val;
+        else if (key === "external_id") externalId = val;
+        else if (key === "competition") competition = val;
+        else if (key === "team_name") teamName = val;
+        else if (key === "team_role") teamRoleRaw = val;
+        else if (key === "team_external_id") teamExternalId = val;
         else if (key.startsWith("custom:")) customResponses[key.slice(7)] = val;
       });
       return {
@@ -114,9 +162,16 @@ export function mapRows(table: ParsedImportTable, columnMap: ImportColumnKey[]):
         phone,
         tier,
         customResponses,
+        externalId,
+        competition,
+        teamName,
+        teamRole: parseTeamRole(teamRoleRaw),
+        teamExternalId,
       };
     })
-    .filter((r) => r.email || r.name || r.phone || Object.keys(r.customResponses).length);
+    .filter(
+      (r) => r.email || r.name || r.phone || r.externalId || Object.keys(r.customResponses).length,
+    );
 }
 
 export function looksLikeEmail(value: string): boolean {
@@ -154,6 +209,15 @@ export function previewMappedRows(
   });
 }
 
+/** "Lead", "team lead", "captain", "L" → lead; "member", "M" → member; else "". */
+export function parseTeamRole(raw: string): "lead" | "member" | "" {
+  const v = raw.trim().toLowerCase();
+  if (!v) return "";
+  if (/^(l|lead|team ?lead|leader|captain|owner)$/.test(v)) return "lead";
+  if (/^(m|member|participant|teammate)$/.test(v)) return "member";
+  return "";
+}
+
 /** Template headers: Email, Name, Phone, Access tier, then custom field labels (skip Ignore). */
 export function templateHeadersFromOptions(options: ImportFieldOption[]): string[] {
   const order: ImportColumnKey[] = ["email", "name", "phone", "tier"];
@@ -182,4 +246,197 @@ export function filterUndoableImportIds(
   return rows
     .filter((r) => r.importBatchId === batchId && r.status !== "cancelled" && Boolean(r.id))
     .map((r) => r.id);
+}
+
+// ---------------------------------------------------------------------------
+// P7 — upsert planning and hackathon team grouping (pure)
+// ---------------------------------------------------------------------------
+
+/** Existing registrations of the event, keyed for matching. Values are registration ids. */
+export type ExistingIndex = {
+  byEmail: Map<string, string>;
+  byExternalId: Map<string, string>;
+};
+
+export type ImportPlanRow =
+  | {
+      rowIndex: number;
+      ok: true;
+      row: MappedImportRow;
+      action: "create" | "update";
+      /** Set when action = update. */
+      registrationId?: string;
+    }
+  | { rowIndex: number; ok: false; error: string; email?: string };
+
+/**
+ * Decide create vs update per row. Match on the organizer's unique id first, then
+ * email. Duplicates inside the file are refused (by unique id when present, else email).
+ */
+export function planImportRows(
+  mapped: MappedImportRow[],
+  existing: ExistingIndex,
+): ImportPlanRow[] {
+  const seenKeys = new Set<string>();
+  const seenEmails = new Map<string, string>(); // email -> key that used it
+  return mapped.map((row) => {
+    const email = row.email.trim().toLowerCase();
+    const externalId = row.externalId.trim();
+    if (!looksLikeEmail(email)) {
+      return { rowIndex: row.rowIndex, ok: false, error: "Valid email required.", email };
+    }
+    if (!row.name.trim()) {
+      return { rowIndex: row.rowIndex, ok: false, error: "Name required.", email };
+    }
+    const key = externalId ? `id:${externalId.toLowerCase()}` : `email:${email}`;
+    if (seenKeys.has(key)) {
+      return {
+        rowIndex: row.rowIndex,
+        ok: false,
+        error: externalId ? "Duplicate unique ID in file." : "Duplicate in file.",
+        email,
+      };
+    }
+    const emailOwner = seenEmails.get(email);
+    if (emailOwner && emailOwner !== key) {
+      return { rowIndex: row.rowIndex, ok: false, error: "Same email used twice in file.", email };
+    }
+    seenKeys.add(key);
+    seenEmails.set(email, key);
+
+    const byId = externalId ? existing.byExternalId.get(externalId.toLowerCase()) : undefined;
+    const byEmail = existing.byEmail.get(email);
+    if (byId && byEmail && byId !== byEmail) {
+      return {
+        rowIndex: row.rowIndex,
+        ok: false,
+        error: "This email already belongs to a different attendee.",
+        email,
+      };
+    }
+    const registrationId = byId || byEmail;
+    return registrationId
+      ? {
+          rowIndex: row.rowIndex,
+          ok: true,
+          row: { ...row, email },
+          action: "update",
+          registrationId,
+        }
+      : { rowIndex: row.rowIndex, ok: true, row: { ...row, email }, action: "create" };
+  });
+}
+
+export type ImportTrack = { id: string; name: string; maxTeamSize: number };
+
+export type TeamPlan = {
+  key: string;
+  name: string;
+  trackId: string;
+  trackName: string;
+  memberRowIndexes: number[];
+  leadRowIndex: number;
+};
+
+export type TeamAssignment = { trackId: string; teamKey: string | null; isLead: boolean };
+
+/**
+ * Hackathon grouping: resolve each row's competition (by name or id; a single
+ * competition is the default when blank), group rows into teams by Team ID or
+ * (competition, team name), pick the lead (role "lead", else first row), and check
+ * team size. Rows without a team are solo participants in their competition.
+ */
+export function planTeams(
+  rows: Array<{ rowIndex: number; row: MappedImportRow }>,
+  tracks: ImportTrack[],
+): { teams: TeamPlan[]; assignments: Map<number, TeamAssignment>; errors: Map<number, string> } {
+  const errors = new Map<number, string>();
+  const assignments = new Map<number, TeamAssignment>();
+  const byKey = new Map<string, TeamPlan & { leads: number[] }>();
+  if (!tracks.length) return { teams: [], assignments, errors };
+
+  const findTrack = (value: string): ImportTrack | undefined => {
+    const v = value.trim().toLowerCase();
+    if (!v) return tracks.length === 1 ? tracks[0] : undefined;
+    return tracks.find((t) => t.id.toLowerCase() === v || t.name.trim().toLowerCase() === v);
+  };
+
+  for (const { rowIndex, row } of rows) {
+    const track = findTrack(row.competition);
+    if (!track) {
+      errors.set(
+        rowIndex,
+        row.competition.trim()
+          ? `Unknown competition "${row.competition.trim()}".`
+          : "Competition required.",
+      );
+      continue;
+    }
+    const teamId = row.teamExternalId.trim().toLowerCase();
+    const teamName = row.teamName.trim();
+    const key = teamId
+      ? `tid:${teamId}`
+      : teamName
+        ? `${track.id}::${teamName.toLowerCase()}`
+        : null;
+    if (!key) {
+      assignments.set(rowIndex, { trackId: track.id, teamKey: null, isLead: false });
+      continue;
+    }
+    let plan = byKey.get(key);
+    if (!plan) {
+      plan = {
+        key,
+        name: teamName || row.teamExternalId.trim(),
+        trackId: track.id,
+        trackName: track.name,
+        memberRowIndexes: [],
+        leadRowIndex: rowIndex,
+        leads: [],
+      };
+      byKey.set(key, plan);
+    } else if (plan.trackId !== track.id) {
+      errors.set(rowIndex, `Team "${plan.name}" is already in ${plan.trackName}.`);
+      continue;
+    }
+    if (!plan.name && teamName) plan.name = teamName;
+    plan.memberRowIndexes.push(rowIndex);
+    if (row.teamRole === "lead") plan.leads.push(rowIndex);
+    assignments.set(rowIndex, { trackId: track.id, teamKey: key, isLead: false });
+  }
+
+  const teams: TeamPlan[] = [];
+  for (const plan of byKey.values()) {
+    const track = tracks.find((t) => t.id === plan.trackId)!;
+    const fail = (msg: string) => {
+      for (const idx of plan.memberRowIndexes) {
+        errors.set(idx, msg);
+        assignments.delete(idx);
+      }
+    };
+    if (plan.leads.length > 1) {
+      fail(`Team "${plan.name}" has more than one lead.`);
+      continue;
+    }
+    if (track.maxTeamSize > 0 && plan.memberRowIndexes.length > track.maxTeamSize) {
+      fail(
+        `Team "${plan.name}" has ${plan.memberRowIndexes.length} members; ${track.name} allows ${track.maxTeamSize}.`,
+      );
+      continue;
+    }
+    const lead = plan.leads[0] ?? plan.memberRowIndexes[0]!;
+    const a = assignments.get(lead);
+    if (a) assignments.set(lead, { ...a, isLead: true });
+    const { leads: _leads, ...clean } = plan;
+    void _leads;
+    teams.push({ ...clean, leadRowIndex: lead });
+  }
+  return { teams, assignments, errors };
+}
+
+/** Template headers for P7: Unique ID first; hackathon events add team columns. */
+export function templateHeadersV2(options: ImportFieldOption[], hackathon: boolean): string[] {
+  const base = templateHeadersFromOptions(options);
+  const head = ["Unique ID", ...base];
+  return hackathon ? [...head, "Competition", "Team name", "Team role", "Team ID"] : head;
 }
