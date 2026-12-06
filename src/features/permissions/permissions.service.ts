@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/data/supabase";
 import { isModuleKey, type ModuleKey } from "./moduleKeys";
 import { overrideLive } from "./overrideLive.logic";
 import { resolveModuleAccessFromRows } from "./resolveModuleAccess.logic";
+import { activeInstalledKeys } from "@/src/features/modules/tenantModules.logic";
 
 /** Clubs this user presidents or owns — not only organizer_profiles.org_id. */
 export const clubsLedByUser = cache(async (userId: string): Promise<string[]> => {
@@ -69,7 +70,7 @@ export const hasModuleAccessMany = cache(
     const ledClubs = await clubsLedByUser(organizerId);
     const clubIds = [...new Set([orgId, ...ledClubs].filter(Boolean))] as string[];
 
-    const [{ data: clubRows }, { data: plan }] = await Promise.all([
+    const [{ data: clubRows }, { data: plan }, { data: installRows }] = await Promise.all([
       clubIds.length
         ? supabaseAdmin
             .from(TABLES.ORG_MODULE_ACCESS)
@@ -84,7 +85,21 @@ export const hasModuleAccessMany = cache(
         .select("included_modules, is_active")
         .eq("key", String(profile?.plan_type || "free"))
         .maybeSingle(),
+      // P2: installed modules for the organizer or their orgs/clubs. Missing table
+      // (migration not yet applied) → error → no rows → behaviour unchanged.
+      supabaseAdmin
+        .from(TABLES.TENANT_MODULES)
+        .select("module_key, status, grace_until")
+        .in("module_key", keys)
+        .in("status", ["active", "grace"])
+        .or(
+          clubIds.length
+            ? `user_id.eq.${organizerId},org_id.in.(${clubIds.join(",")})`
+            : `user_id.eq.${organizerId}`,
+        ),
     ]);
+
+    const installedKeys = activeInstalledKeys(installRows ?? [], nowIso);
 
     const clubEnabledKeys = new Set(
       (clubRows ?? []).filter((row) => row.enabled !== false).map((row) => String(row.module_key)),
@@ -98,6 +113,7 @@ export const hasModuleAccessMany = cache(
         orgOverrides: (orgOverrides ?? []).filter((r) => r.module_key === moduleKey),
         profileOrgId: orgId,
         clubAccessEnabled: clubEnabledKeys.has(moduleKey),
+        tenantModuleActive: installedKeys.has(moduleKey),
         planIncludedModules: included,
         planIsActive: plan?.is_active,
         moduleKey,
@@ -132,11 +148,23 @@ export const hasVendorModuleAccess = cache(
       .eq("user_id", vendorId)
       .maybeSingle();
     const planKey = String(profile?.plan_type || "vendor_free");
-    const { data: plan } = await supabaseAdmin
-      .from(TABLES.SUBSCRIPTION_PLANS)
-      .select("included_modules, is_active")
-      .eq("key", planKey)
-      .maybeSingle();
+    const [{ data: plan }, { data: installRows }] = await Promise.all([
+      supabaseAdmin
+        .from(TABLES.SUBSCRIPTION_PLANS)
+        .select("included_modules, is_active")
+        .eq("key", planKey)
+        .maybeSingle(),
+      supabaseAdmin
+        .from(TABLES.TENANT_MODULES)
+        .select("module_key, status, grace_until")
+        .eq("user_id", vendorId)
+        .eq("module_key", moduleKey)
+        .in("status", ["active", "grace"]),
+    ]);
+    // P2: a separately installed module works even if the base plan is inactive.
+    if (activeInstalledKeys(installRows ?? [], new Date().toISOString()).has(moduleKey)) {
+      return true;
+    }
     if (plan && plan.is_active === false) return false;
     const included = (plan?.included_modules as string[] | null) ?? [];
     return included.includes(moduleKey);

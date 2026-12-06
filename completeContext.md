@@ -767,6 +767,11 @@ Env (do not commit values): `NEXT_PUBLIC_SUPABASE_*`, `SUPABASE_SERVICE_ROLE_KEY
 
 ## Change log
 
+### 2026-12-06 — P2: Module registry
+- What: Migration `20261206120000_module_registry.sql` (additive): `modules` catalog (existing 23 ModuleKeys, PKR/USD price columns null until owner sets, `depends_on`, `coming_soon`), `tenant_modules` (user XOR org tenant; pending_payment/active/grace/removed; source purchase/trial/admin), `event_modules` (per-event switch + settings; hackathon backfill by format/type), `event_categories.recommended_modules` + six event-type formats. `resolveModuleAccessFromRows` gains `tenantModuleActive` (after overrides/club, before plan; deny wins). `hasModuleAccessMany` and `hasVendorModuleAccess` read installs (missing table → no rows → unchanged). New `src/features/modules/{tenantModules.logic,eventModules.service}.ts`; event create writes `event_modules.hackathon_ops`, duplicate copies rows.
+- Files: `supabase/migrations/20261206120000_module_registry.sql`, `src/features/modules/**`, `src/features/permissions/{permissions.service,resolveModuleAccess.logic}.ts` + tests, `src/services/event.service.ts`, `src/features/events/actions/duplicateEvent.action.ts`, `data/collections.ts`
+- Next: owner applies migration; regenerate `database.types.ts`; P3 plan limits.
+
 ### 2026-12-06 — P1: Supabase auth emails from aroxes.com
 - What: Supabase Auth Send Email Hook → `POST /api/auth/email-hook` (Standard Webhooks HMAC verify, 5-min tolerance) → Resend via `sendPlatformEmail`. Signup/invite from `welcome@`, recovery/magic link/email change/reauthentication from `no-reply@`; `support` lane now `notifications@`, `security` lane `no-reply@` (only 5 aliases exist). `sendPlatformEmail({ archive: false })` skips the info@ Bcc for auth links. New `emails/auth-action.tsx` template with text part.
 - Files: `src/app/api/auth/email-hook/route.ts`, `src/features/auth/authEmailHook.logic.ts`, `src/features/auth/__tests__/authEmailHook.logic.test.ts`, `emails/auth-action.tsx`, `src/lib/email/{lanes,resend,lanes.test}.ts`, `src/env.ts` (`SUPABASE_AUTH_EMAIL_HOOK_SECRET`), `.env.example`, `docs/email-platform-setup.md`

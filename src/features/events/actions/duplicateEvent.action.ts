@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/data/supabase";
 import { fail } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
 import { assertOwnedEvent } from "@/src/features/events/ownership";
+import { copyEventModules } from "@/src/features/modules/eventModules.service";
 
 const SKIP_COLS = new Set([
   "id",
@@ -68,6 +69,8 @@ export async function duplicateEvent(formData: FormData): Promise<void> {
     finishForm(formData, fallback, fail("Could not duplicate this event."), "");
     return;
   }
+
+  await copyEventModules(eventId, inserted.id);
 
   revalidatePath(`/organizer/${owned.organizerId}/events`);
   redirect(`/organizer/${owned.organizerId}/events/${inserted.id}`);

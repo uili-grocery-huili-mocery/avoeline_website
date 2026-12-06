@@ -106,6 +106,10 @@ export const TABLES = {
   PLATFORM_BILLING_SETTINGS: "platform_billing_settings",
   ORG_TENURES: "org_tenures",
   ORG_MODULE_ACCESS: "org_module_access",
+  /** P2 module registry (plans/2026-12-06-modular-multi-tenant-platform.md). */
+  MODULES: "modules",
+  TENANT_MODULES: "tenant_modules",
+  EVENT_MODULES: "event_modules",
   ORG_ANNOUNCEMENTS: "org_announcements",
   ANNOUNCEMENT_DELIVERIES: "announcement_deliveries",
   ORG_REQUESTS: "org_requests",

@@ -11,6 +11,7 @@ import { missingRequired, resolveChecklist, selectable } from "@/src/features/ta
 import { CategoryEngineService } from "@/src/features/taxonomy/categoryEngine.service";
 import { seedEventTasksFromTemplate } from "@/src/features/taxonomy/actions/categoryEngine.action";
 import { parseHackathonKind } from "@/src/features/hackathon/kinds";
+import { setEventModule } from "@/src/features/modules/eventModules.service";
 import { isValidMapsUrl } from "@/src/lib/mapsUrl";
 import {
   FormFieldsService,
@@ -919,6 +920,14 @@ export const EventService = {
       formatId.includes("hackathon") ||
       formatName.includes("hackathon");
     if (isHackathonEvent) {
+      // P2: record "this event runs the Hackathon module" explicitly (event_modules),
+      // so later reads stop guessing from format/title strings.
+      await setEventModule({
+        eventId: id_generated,
+        moduleKey: "hackathon_ops",
+        enabled: true,
+        actorId: organizer_id,
+      });
       const drafts =
         Array.isArray(formdata.wizardTracks) && formdata.wizardTracks.length
           ? formdata.wizardTracks
