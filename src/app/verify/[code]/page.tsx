@@ -12,7 +12,17 @@ import {
   getCertificateByCode,
   getCertificateById,
   renderCertSvg,
+  renderFromRecord,
 } from "@/src/features/certificates/certificates.service";
+import {
+  ensureVerificationForCert,
+  getVerification,
+  signatureStatus,
+  syncStatus,
+  type VerificationRecord,
+} from "@/src/features/certificates/verification.service";
+import { looksLikeShortCode } from "@/src/features/certificates/verification.logic";
+import type { SignatureCheck } from "@/src/features/certificates/verification.logic";
 import { rateLimit } from "@/src/lib/rateLimit";
 
 export const metadata = {
@@ -38,12 +48,16 @@ export default async function VerifyCertificatePage({
     }
   }
 
-  const certificate = code ? await getCertificateByCode(code) : null;
-  const revoked = certificate?.status === "revoked";
-  const genuine = !!certificate && !revoked;
+  // P10: AVO- short codes and sealed records (survive event deletion).
+  let certificate = code && !looksLikeShortCode(code) ? await getCertificateByCode(code) : null;
+  let record: VerificationRecord | null = null;
+  if (!certificate && code) {
+    record = await getVerification(code).catch(() => null);
+    if (record?.certificateId) certificate = await getCertificateById(record.certificateId);
+  }
 
   let svgPreview: string | null = null;
-  if (genuine && certificate) {
+  if (certificate && certificate.status === "issued") {
     const limited = rateLimit(`cert:verify:${certificate.id}`, 40, 60);
     if (limited.ok) {
       void bumpVerificationCount(certificate.id);
@@ -51,10 +65,48 @@ export default async function VerifyCertificatePage({
     try {
       const rendered = await renderCertSvg(certificate);
       svgPreview = rendered.svg;
+      record = (await ensureVerificationForCert(certificate, rendered.layout)) ?? record;
     } catch (err) {
       console.error("[verify] SVG render failed", err);
     }
+  } else if (certificate) {
+    // Revoked: make sure the sealed record says so too (it outlives the certificate).
+    record = record ?? (await getVerification(certificate.verificationCode).catch(() => null));
+    if (record) record = await syncStatus(record, certificate).catch(() => record);
+  } else if (record && record.status === "issued") {
+    svgPreview = (await renderFromRecord(record, "svg").catch(() => null))?.svg ?? null;
   }
+
+  const integrity: SignatureCheck | null = record ? signatureStatus(record) : null;
+  const tampered = integrity === "invalid";
+  const archived = !certificate && !!record;
+  const status = certificate?.status ?? record?.status ?? null;
+  const revoked = status === "revoked";
+  const found = !!certificate || !!record;
+  const genuine = found && !revoked && !tampered;
+  const details = certificate
+    ? {
+        name: certificate.data.recipient_name,
+        event: certificate.data.event_title,
+        role: certificate.data.role,
+        issuer: record?.issuerName || certificate.data.issuer_name || "",
+        issuedAt: certificate.issuedAt || certificate.createdAt,
+        code: certificate.verificationCode,
+        number: certificate.certificateNumber,
+      }
+    : record
+      ? {
+          name: record.recipientName,
+          event: record.eventTitle,
+          role: record.role,
+          issuer: record.issuerName || "",
+          issuedAt: record.issuedAt,
+          code: record.code,
+          number: record.renderPayload?.data.certificate_number || "",
+        }
+      : null;
+  const downloadCode = certificate?.verificationCode || record?.code || "";
+  const canDownload = genuine && (!!certificate || !!record?.renderPayload);
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
@@ -83,45 +135,52 @@ export default async function VerifyCertificatePage({
               <h1 className="font-display text-lg text-ink">
                 {genuine
                   ? "This certificate is genuine"
-                  : revoked
-                    ? "This certificate was revoked"
-                    : "No such certificate"}
+                  : tampered
+                    ? "This record failed its integrity check"
+                    : revoked
+                      ? "This certificate was revoked"
+                      : "No such certificate"}
               </h1>
               <p className="mt-1 text-sm text-ink-soft">
                 {genuine
-                  ? "Issued through Avoeline. The details below are what was recorded when it was issued."
-                  : revoked
-                    ? "It was issued through Avoeline and has since been withdrawn by the organizer."
-                    : "No certificate on Avoeline carries that identifier. Check the code for a typo."}
+                  ? archived
+                    ? "Issued through Avoeline. The event has since been removed; these details were sealed when the certificate was issued."
+                    : "Issued through Avoeline. The details below are what was recorded when it was issued."
+                  : tampered
+                    ? "The stored details do not match their seal. Contact the organizer or Avoeline support."
+                    : revoked
+                      ? "It was issued through Avoeline and has since been withdrawn by the organizer."
+                      : "No certificate on Avoeline carries that identifier. Check the code for a typo."}
               </p>
             </div>
           </div>
 
-          {certificate ? (
+          {details && status ? (
             <dl className="mt-6 divide-y divide-line border-t border-line">
-              <Row label="Awarded to" value={certificate.data.recipient_name || "—"} />
-              <Row label="Event" value={certificate.data.event_title || "—"} />
-              <Row label="Role" value={certificate.data.role || "Attendee"} />
+              <Row label="Awarded to" value={details.name || "—"} />
+              <Row label="Event" value={details.event || "—"} />
+              <Row label="Role" value={details.role || "Attendee"} />
+              {details.issuer ? <Row label="Issued by" value={details.issuer} /> : null}
+              <Row label="Issued" value={formatDateMedium(details.issuedAt)} />
+              <Row label="Status" value={<StatusBadge status={status} size="sm" />} />
+              {record?.shortCode ? (
+                <Row
+                  label="Verification code"
+                  value={<span className="font-mono text-xs">{record.shortCode}</span>}
+                />
+              ) : null}
+              {details.number ? (
+                <Row
+                  label="Certificate number"
+                  value={<span className="break-all font-mono text-xs">{details.number}</span>}
+                />
+              ) : null}
+              {integrity === "valid" ? (
+                <Row label="Seal" value="Signed by Avoeline and unchanged" />
+              ) : null}
               <Row
-                label="Issued"
-                value={formatDateMedium(certificate.issuedAt || certificate.createdAt)}
-              />
-              <Row label="Status" value={<StatusBadge status={certificate.status} size="sm" />} />
-              <Row
-                label="Verification code"
-                value={
-                  <span className="break-all font-mono text-xs">
-                    {certificate.verificationCode}
-                  </span>
-                }
-              />
-              <Row
-                label="Certificate number"
-                value={
-                  <span className="break-all font-mono text-xs">
-                    {certificate.certificateNumber}
-                  </span>
-                }
+                label="Link code"
+                value={<span className="break-all font-mono text-xs">{details.code}</span>}
               />
             </dl>
           ) : null}
@@ -133,10 +192,10 @@ export default async function VerifyCertificatePage({
             />
           ) : null}
 
-          {genuine && certificate ? (
+          {canDownload ? (
             <div className="mt-6">
               <a
-                href={`/certificate/${certificate.verificationCode}/download`}
+                href={`/certificate/${downloadCode}/download`}
                 className={buttonClass("primary", "md")}
               >
                 Download the PDF

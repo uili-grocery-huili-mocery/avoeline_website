@@ -18,6 +18,8 @@ const serverSchema = publicSchema.extend({
   HACKATHON_COMPETE_SECRET: z.string().min(16).optional(),
   /** HMAC for door QR / check-in tokens (N4); required at use site. */
   REGISTRATION_QR_SECRET: z.string().min(16).optional(),
+  /** HMAC for certificate verification records (P10). Optional: unsigned records still verify. */
+  CERTIFICATE_SIGNING_SECRET: z.string().min(16).optional(),
   RESEND_API_KEY: z.string().min(1).optional(),
   /** Default/fallback From only (`info@…`). Lane aliases override via RESEND_FROM_*. */
   RESEND_FROM_EMAIL: z.string().min(1).optional(),
@@ -88,6 +90,7 @@ function readServer(): ServerEnv {
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
     HACKATHON_COMPETE_SECRET: process.env.HACKATHON_COMPETE_SECRET || undefined,
     REGISTRATION_QR_SECRET: process.env.REGISTRATION_QR_SECRET || undefined,
+    CERTIFICATE_SIGNING_SECRET: process.env.CERTIFICATE_SIGNING_SECRET || undefined,
     RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
     RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL || undefined,
     RESEND_FROM: process.env.RESEND_FROM || undefined,
@@ -172,6 +175,14 @@ export function requireRegistrationQrSecret(): string {
     );
   }
   return value;
+}
+
+/** Certificate verification HMAC key (P10); undefined when not configured. */
+export function getCertificateSigningSecret(): string | undefined {
+  const live = process.env.CERTIFICATE_SIGNING_SECRET?.trim();
+  const value =
+    live && live.length >= 16 ? live : getServerEnv().CERTIFICATE_SIGNING_SECRET?.trim();
+  return value && value.length >= 16 ? value : undefined;
 }
 
 /** Connections AES key: CONNECTIONS_ENCRYPTION_KEY, else EMAIL_CONNECTION_SECRET. */

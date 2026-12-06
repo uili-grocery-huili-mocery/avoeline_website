@@ -60,6 +60,7 @@ export const TABLES = {
   CERTIFICATE_TEMPLATE_VERSIONS: "certificate_template_versions",
   CERTIFICATES: "certificates",
   CERTIFICATE_JOBS: "certificate_jobs",
+  CERTIFICATE_VERIFICATIONS: "certificate_verifications",
   PAYMENTS: "payments",
   BUDGET_ENTRIES: "budget_entries",
   REVIEWS: "reviews",

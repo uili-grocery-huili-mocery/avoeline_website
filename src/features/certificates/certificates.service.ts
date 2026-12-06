@@ -15,6 +15,15 @@ import {
 } from "./layout.types";
 import type { CertificateRow, CertificateTemplateRow } from "./types";
 import { renderCertificatePdf, renderCertificateSvg } from "./renderCertificate";
+import { toPdfSafeAssets } from "./pdfAssets.server";
+import {
+  allocateShortCodes,
+  ensureVerificationForCert,
+  issuerNameFor,
+  recordVerifications,
+  type NewVerification,
+  type VerificationRecord,
+} from "./verification.service";
 
 const BULK_CAP = 200;
 
@@ -24,7 +33,9 @@ function asLayout(raw: unknown): CertificateLayout {
     typeof raw === "object" &&
     (raw as CertificateLayout).page &&
     Array.isArray((raw as CertificateLayout).elements) &&
-    (raw as CertificateLayout).elements.length > 0
+    ((raw as CertificateLayout).elements.length > 0 ||
+      // P10: an imported design may have no fields yet.
+      Boolean((raw as CertificateLayout).page.background?.imageAsset))
   ) {
     return raw as CertificateLayout;
   }
@@ -47,6 +58,10 @@ function asData(raw: unknown): CertificateData {
     issuer_title: String(o.issuer_title ?? ""),
     certificate_number: String(o.certificate_number ?? ""),
     verify_url: String(o.verify_url ?? ""),
+    ...(o.verify_code ? { verify_code: String(o.verify_code) } : {}),
+    ...(o.team_name ? { team_name: String(o.team_name) } : {}),
+    ...(o.competition_name ? { competition_name: String(o.competition_name) } : {}),
+    ...(o.rank ? { rank: String(o.rank) } : {}),
     custom_fields:
       o.custom_fields && typeof o.custom_fields === "object"
         ? Object.fromEntries(
@@ -354,10 +369,17 @@ export async function loadRenderBundle(cert: CertificateRow): Promise<{
     }
   }
   const verifyUrl = await absoluteUrl(`/verify/${cert.verificationCode}`);
+  // P10: certificates issued before P10 get their AVO- code on first render.
+  let verifyCode = cert.data.verify_code || "";
+  if (!verifyCode) {
+    const rec = await ensureVerificationForCert(cert, layout);
+    verifyCode = rec?.shortCode || "";
+  }
   const data: CertificateData = {
     ...cert.data,
     certificate_number: cert.certificateNumber,
     verify_url: verifyUrl,
+    verify_code: verifyCode,
   };
   const assets = await resolveAssetUrls(assetsRaw);
   return { layout, assets, data, version: cert.templateVersion };
@@ -370,7 +392,26 @@ export async function renderCertSvg(cert: CertificateRow) {
 
 export async function renderCertPdfBytes(cert: CertificateRow): Promise<Uint8Array> {
   const bundle = await loadRenderBundle(cert);
-  return renderCertificatePdf(bundle.layout, bundle.data, bundle.assets);
+  return renderCertificatePdf(bundle.layout, bundle.data, await toPdfSafeAssets(bundle.assets));
+}
+
+/**
+ * P10: render from the sealed verification record when the live certificate is gone
+ * (event deleted). Images were dropped at issue, so this is the plain verified layout.
+ */
+export async function renderFromRecord(
+  rec: VerificationRecord,
+  format: "svg" | "pdf",
+): Promise<{ svg?: string; pdf?: Uint8Array } | null> {
+  if (!rec.renderPayload) return null;
+  const data: CertificateData = {
+    ...rec.renderPayload.data,
+    verify_url: await absoluteUrl(`/verify/${rec.code}`),
+    verify_code: rec.shortCode || rec.renderPayload.data.verify_code || "",
+  };
+  if (format === "svg")
+    return { svg: renderCertificateSvg(rec.renderPayload.layout, data, {}).svg };
+  return { pdf: await renderCertificatePdf(rec.renderPayload.layout, data, {}) };
 }
 
 export async function bumpDownloadCount(id: string): Promise<void> {
@@ -438,6 +479,16 @@ export async function issueCertificatesForRegistrations(input: {
   const byId = new Map(regs.map((r) => [r.registrationId, r]));
   const now = new Date().toISOString();
   const rows: Record<string, unknown>[] = [];
+  const verifications: NewVerification[] = [];
+  // Layout of the published version these certificates render with (not the live draft).
+  const issueLayout = (await getTemplateVersion(tpl.id, tpl.version))?.layout ?? tpl.layout;
+  const pendingCount = ids.filter(
+    (rid) => !have.has(rid) && byId.get(rid) && byId.get(rid)!.status !== "cancelled",
+  ).length;
+  // P10: human AVO- codes + issuer for the immutable verification records.
+  const [shortCodes, issuerName] = pendingCount
+    ? await Promise.all([allocateShortCodes(pendingCount), issuerNameFor(input.organizerId)])
+    : [[] as string[], null];
   let skipped = 0;
   for (const rid of ids) {
     if (have.has(rid)) {
@@ -463,7 +514,19 @@ export async function issueCertificatesForRegistrations(input: {
       custom_fields: {},
       certificate_number: certificateNumber,
       verify_url: await absoluteUrl(`/verify/${verificationCode}`),
+      verify_code: shortCodes[rows.length],
     };
+    verifications.push({
+      code: verificationCode,
+      shortCode: shortCodes[rows.length]!,
+      certificateId: id,
+      organizerId: input.organizerId,
+      eventId: input.eventId,
+      data,
+      issuedAt: now,
+      layout: issueLayout,
+      issuerName,
+    });
 
     rows.push({
       id,
@@ -488,6 +551,7 @@ export async function issueCertificatesForRegistrations(input: {
   if (rows.length) {
     const { error } = await supabaseAdmin.from(TABLES.CERTIFICATES).insert(rows);
     if (error) throw error;
+    await recordVerifications(verifications);
   }
 
   let archiveQueued = 0;

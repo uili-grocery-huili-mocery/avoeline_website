@@ -40,6 +40,8 @@ export function interpolateTokens(text: string, data: CertificateData): string {
         return data.issuer_title || "";
       case "verifyUrl":
         return data.verify_url || "";
+      case "verifyCode":
+        return data.verify_code || "";
       default:
         return "";
     }
