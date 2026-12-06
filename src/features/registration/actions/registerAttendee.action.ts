@@ -35,6 +35,8 @@ const REFUSAL_MESSAGE: Record<RegistrationRefusal, string> = {
   event_not_found: "This event is no longer open for registration.",
   event_closed: "Registration for this event has closed.",
   event_full: "This event is fully booked.",
+  plan_limit:
+    "Registration is temporarily unavailable for this event. Please contact the organizer.",
   already_registered: "That email address is already registered for this event.",
   needs_code: "This is a private event. Enter the access code to register.",
   bad_code: "That access code is not right.",

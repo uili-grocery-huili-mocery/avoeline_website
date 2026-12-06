@@ -118,6 +118,24 @@ async function savePlanImpl(formData: FormData): Promise<ActionResult> {
     max_per_send: maxSend,
   });
 
+  // P3 plan limits — empty field = unlimited (null).
+  const intOrNull = (name: string) => {
+    const n = toNumberOrNull(formData.get(name));
+    return n == null ? null : Math.floor(n);
+  };
+  const { error: limitsError } = await supabaseAdmin.from(TABLES.PLAN_LIMITS).upsert({
+    plan_key: key,
+    max_active_events: intOrNull("limitActiveEvents"),
+    max_attendees_per_event: intOrNull("limitAttendeesPerEvent"),
+    storage_mb: intOrNull("limitStorageMb"),
+    staff_seats: intOrNull("limitStaffSeats"),
+    updated_at: new Date().toISOString(),
+  });
+  if (limitsError) {
+    console.error("[savePlan] limits", limitsError);
+    return fail("Plan saved, but its limits could not be saved.");
+  }
+
   revalidatePlans();
   return ok();
 }

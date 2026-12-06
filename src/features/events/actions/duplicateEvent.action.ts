@@ -8,6 +8,7 @@ import { fail } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
 import { assertOwnedEvent } from "@/src/features/events/ownership";
 import { copyEventModules } from "@/src/features/modules/eventModules.service";
+import { checkPlanLimit } from "@/src/features/plans/planLimits.service";
 
 const SKIP_COLS = new Set([
   "id",
@@ -32,6 +33,13 @@ export async function duplicateEvent(formData: FormData): Promise<void> {
   const owned = await assertOwnedEvent(eventId);
   if (!owned) {
     finishForm(formData, fallback, fail("You cannot duplicate this event."), "");
+    return;
+  }
+
+  // P3: the copy is a new draft event, so it counts toward the active-events limit.
+  const eventLimit = await checkPlanLimit({ organizerId: owned.organizerId, kind: "events" });
+  if (!eventLimit.allowed) {
+    finishForm(formData, fallback, fail(eventLimit.message), "");
     return;
   }
 

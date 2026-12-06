@@ -22,6 +22,11 @@ import type { PlanRow } from "@/src/features/saas/saas.service";
 
 const PLAN_CURRENCIES = ["PKR", "USD", "EUR", "GBP", "AED", "SAR"] as const;
 
+/** Empty input = unlimited. */
+function limitValue(v: number | null | undefined): string {
+  return v == null ? "" : String(v);
+}
+
 function PlanForm({
   plan,
   formId,
@@ -167,6 +172,41 @@ function PlanForm({
           max={5000}
           label="Max recipients per send"
           defaultValue={plan?.key === "free" ? "100" : "500"}
+        />
+        <p className="text-xs text-ink-soft sm:col-span-2">
+          Limits — leave a field empty for unlimited.
+        </p>
+        <Input
+          id={`${p}-limit-events`}
+          name="limitActiveEvents"
+          type="number"
+          min={0}
+          label="Active events"
+          defaultValue={limitValue(plan?.limits?.max_active_events)}
+        />
+        <Input
+          id={`${p}-limit-attendees`}
+          name="limitAttendeesPerEvent"
+          type="number"
+          min={0}
+          label="Attendees per event"
+          defaultValue={limitValue(plan?.limits?.max_attendees_per_event)}
+        />
+        <Input
+          id={`${p}-limit-storage`}
+          name="limitStorageMb"
+          type="number"
+          min={0}
+          label="Storage (MB)"
+          defaultValue={limitValue(plan?.limits?.storage_mb)}
+        />
+        <Input
+          id={`${p}-limit-staff`}
+          name="limitStaffSeats"
+          type="number"
+          min={0}
+          label="Staff seats"
+          defaultValue={limitValue(plan?.limits?.staff_seats)}
         />
       </div>
       <fieldset className="space-y-2">

@@ -110,6 +110,8 @@ export const TABLES = {
   MODULES: "modules",
   TENANT_MODULES: "tenant_modules",
   EVENT_MODULES: "event_modules",
+  /** P3 plan limits. */
+  PLAN_LIMITS: "plan_limits",
   ORG_ANNOUNCEMENTS: "org_announcements",
   ANNOUNCEMENT_DELIVERIES: "announcement_deliveries",
   ORG_REQUESTS: "org_requests",

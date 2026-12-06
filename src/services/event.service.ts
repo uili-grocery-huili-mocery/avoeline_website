@@ -12,6 +12,7 @@ import { CategoryEngineService } from "@/src/features/taxonomy/categoryEngine.se
 import { seedEventTasksFromTemplate } from "@/src/features/taxonomy/actions/categoryEngine.action";
 import { parseHackathonKind } from "@/src/features/hackathon/kinds";
 import { setEventModule } from "@/src/features/modules/eventModules.service";
+import { checkPlanLimit } from "@/src/features/plans/planLimits.service";
 import { isValidMapsUrl } from "@/src/lib/mapsUrl";
 import {
   FormFieldsService,
@@ -467,6 +468,10 @@ export const EventService = {
     }
     const event_to_be_added: EventModel = mapFormDataToEventModel(formdata);
     event_to_be_added.organizerId = organizer_id;
+
+    // P3: plan limit on active events (warn-only unless PLAN_LIMITS_MODE=enforce).
+    const eventLimit = await checkPlanLimit({ organizerId: organizer_id, kind: "events" });
+    if (!eventLimit.allowed) throw new Error(eventLimit.message);
 
     // O1 A6: require Drive only when publishing an event that collects files / paid proofs.
     const publishing =

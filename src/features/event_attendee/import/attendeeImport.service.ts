@@ -5,6 +5,7 @@ import ExcelJS from "exceljs";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { EventService } from "@/src/services/event.service";
+import { checkPlanLimit } from "@/src/features/plans/planLimits.service";
 import { RegService } from "@/src/services/registeration.service";
 import { isPaidEvent } from "@/src/features/registration/registration.service";
 import {
@@ -254,6 +255,25 @@ export async function commitAttendeeImport(opts: {
   }
   const dry = await dryRunAttendeeImport(opts);
   const okRows = dry.previews.filter((p): p is Extract<ImportRowPreview, { ok: true }> => p.ok);
+
+  // P3: refuse the whole batch up front if it would exceed the plan's attendee limit
+  // (never half-import a file).
+  const attendeeLimit = await checkPlanLimit({
+    organizerId: event.organizerId,
+    kind: "attendees",
+    eventId: opts.eventId,
+    adding: okRows.length,
+  });
+  if (!attendeeLimit.allowed) {
+    return {
+      batchId: null,
+      registrationIds: [],
+      created: 0,
+      skipped: 0,
+      errors: [{ rowIndex: 0, error: attendeeLimit.message }],
+    };
+  }
+
   const fields = await listAllFields(opts.eventId).catch(() => []);
   const customForm = fieldsToCustomForm(fields);
   const requiresApproval = Boolean(event.access?.requiresApproval);

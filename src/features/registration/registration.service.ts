@@ -26,6 +26,7 @@ import { markInviteRegistered } from "@/src/features/access/access.service";
 import { listTracks } from "@/src/features/hackathon/hackathon.service";
 import { trackDueAmount } from "@/src/features/hackathon/types";
 import { listRegistrationGroups } from "@/src/features/registration_groups/groups.service";
+import { checkPlanLimit } from "@/src/features/plans/planLimits.service";
 
 /**
  * One refusal code per access denial, so the form explains what is missing
@@ -255,6 +256,17 @@ export async function createPublicRegistration(
     (r) => occupiesASeat(r) && (r.attendee?.email || "").trim().toLowerCase() === email,
   );
   if (alreadyHere) return { ok: false, refusal: "already_registered" };
+
+  // P3: plan limit on people per event (every non-cancelled/rejected registration,
+  // team members included). Reuses `existing` — no extra read.
+  const people = existing.filter((r) => r.status !== "cancelled" && r.status !== "rejected");
+  const attendeeLimit = await checkPlanLimit({
+    organizerId: event.organizerId,
+    kind: "attendees",
+    eventId,
+    current: people.length,
+  });
+  if (!attendeeLimit.allowed) return { ok: false, refusal: "plan_limit" };
 
   const tier = resolveTier(event, access.tier, input.tier);
   if (access.lockedTiers.includes(tier)) return { ok: false, refusal: "tier_locked" };
