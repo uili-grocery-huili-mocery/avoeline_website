@@ -165,7 +165,10 @@ export default async function MyEventsPage({
       eventType: e.eventType,
       venueName: e.location?.venueName,
       city: e.location?.city,
-      isHackathon: isHackathon(e) || trackEventIds.has(e.id),
+      isHackathon:
+        typeof e.hackathonEnabled === "boolean"
+          ? e.hackathonEnabled
+          : isHackathon(e) || trackEventIds.has(e.id),
       lifecycle: eventLifecycle(e.status, e.schedule, now),
       createdAtMs: created?.getTime() ?? 0,
       startAtMs: start?.getTime() ?? null,
@@ -209,7 +212,10 @@ export default async function MyEventsPage({
       header: "Event",
       width: "w-[28%] max-w-0",
       cell: (e) => {
-        const hack = isHackathon(e) || trackEventIds.has(e.id);
+        const hack =
+          typeof e.hackathonEnabled === "boolean"
+            ? e.hackathonEnabled
+            : isHackathon(e) || trackEventIds.has(e.id);
         return (
           <Link
             href={`${base_address}/events/${e.id}`}
@@ -246,7 +252,11 @@ export default async function MyEventsPage({
       cell: (e) => (
         <div className="flex flex-col gap-1">
           <StatusBadge status={lifecycleOf.get(e.id)} size="sm" />
-          {isHackathon(e) || trackEventIds.has(e.id) ? (
+          {(
+            typeof e.hackathonEnabled === "boolean"
+              ? e.hackathonEnabled
+              : isHackathon(e) || trackEventIds.has(e.id)
+          ) ? (
             <span className="text-2xs uppercase text-ink-faint">Hackathon</span>
           ) : null}
         </div>

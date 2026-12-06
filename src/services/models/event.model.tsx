@@ -256,6 +256,11 @@ export class EventModel {
   eventFormatId: string;
   categorySuperId?: string;
   categoryFormatId?: string;
+  /**
+   * P11: mirror of event_modules.hackathon_ops (events.hackathon_enabled, trigger-owned).
+   * Undefined when the row was read without that column; never written by the app.
+   */
+  hackathonEnabled?: boolean;
   /** Answers to the super-category's extra fields, keyed by CustomFieldOption.fieldId. */
   categoryFields: Record<string, string | number | boolean>;
   customFieldValues?: Record<string, any>;
@@ -347,6 +352,10 @@ export class EventModel {
     this.eventFormatId = raw.eventFormatId || raw.categoryFormatId || raw.event_format_id || "";
     this.categorySuperId = raw.categorySuperId || raw.superCategoryId || "";
     this.categoryFormatId = raw.categoryFormatId || raw.eventFormatId || "";
+    {
+      const flag = raw.hackathon_enabled ?? raw.hackathonEnabled;
+      this.hackathonEnabled = typeof flag === "boolean" ? flag : undefined;
+    }
     this.categoryFields =
       raw.categoryFields && typeof raw.categoryFields === "object"
         ? raw.categoryFields

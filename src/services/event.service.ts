@@ -1054,6 +1054,8 @@ export const EventService = {
     for (const [k, v] of Object.entries(patch)) {
       // Nested access flags live in extra.access — never write a fake `access` column.
       if (k === "access") continue;
+      // P11: trigger-owned mirror of event_modules — never written from a model.
+      if (k === "hackathonEnabled") continue;
       const col = map[k] || k;
       if (col === "visibility" && (v === "tiered" || v === "vip_tiered")) {
         snake.visibility = "vip_tiered";

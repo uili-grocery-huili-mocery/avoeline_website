@@ -46,6 +46,9 @@ import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { ImageLightbox } from "@/src/shared_components/ui/ImageLightbox";
 import { RichDescription } from "@/src/shared_components/ui/RichDescription";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
+import { HackathonModuleCard } from "@/src/features/hackathon/components/HackathonModuleCard";
+import { assertOwnedEvent } from "@/src/features/events/ownership";
+import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
 import { isGoogleEmbedUrl, openInMapsHref } from "@/src/lib/mapsUrl";
 import { accessTypeOf } from "@/src/features/access/access.service";
 import { ACCESS_TYPE_META } from "@/src/features/access/types";
@@ -140,17 +143,31 @@ export default async function EventDetailsPage({
   if (!event) notFound();
 
   // Live metrics from registrations — parallel after ownership/event load.
-  const [regs, teams, groups, recentRegistrations, shareable, hackathon, tracks, dbTiers] =
-    await Promise.all([
-      RegService.getRegsOfEvent(eventId),
-      listTeamsOfEvent(eventId).catch(() => []),
-      event.registration?.groupRegistration ? listRegistrationGroups(eventId) : Promise.resolve([]),
-      EventService.getRecentRegEvents(eventId, organizer_id),
-      getPublicEvent(eventId),
-      eventIsHackathon(event),
-      listTracks(eventId).catch(() => []),
-      TicketingService.listTiers(eventId).catch(() => []),
-    ]);
+  const [
+    regs,
+    teams,
+    groups,
+    recentRegistrations,
+    shareable,
+    hackathon,
+    tracks,
+    dbTiers,
+    isOwner,
+    hackathonModuleOk,
+  ] = await Promise.all([
+    RegService.getRegsOfEvent(eventId),
+    listTeamsOfEvent(eventId).catch(() => []),
+    event.registration?.groupRegistration ? listRegistrationGroups(eventId) : Promise.resolve([]),
+    EventService.getRecentRegEvents(eventId, organizer_id),
+    getPublicEvent(eventId),
+    eventIsHackathon(event),
+    listTracks(eventId).catch(() => []),
+    TicketingService.listTiers(eventId).catch(() => []),
+    assertOwnedEvent(eventId)
+      .then(Boolean)
+      .catch(() => false),
+    hasModuleAccess(event.organizerId, "hackathon_ops").catch(() => false),
+  ]);
   const registrationsCount = teams.length
     ? occupyingHackathonRegs(regs, teams).length
     : groups.length
@@ -393,6 +410,17 @@ export default async function EventDetailsPage({
             sublabel="Amounts actually paid"
           />
         </Card>
+      ) : null}
+
+      {isOwner ? (
+        <HackathonModuleCard
+          eventId={eventId}
+          organizerId={event.organizerId}
+          enabled={hackathon}
+          moduleAvailable={hackathonModuleOk}
+          competitions={tracks.length}
+          registrations={regs.length}
+        />
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-3">

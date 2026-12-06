@@ -118,10 +118,14 @@ export const getOrganizerEventOccupancyTallies = cache(
     if (!eventIds.length) return empty;
 
     const hackIds = new Set(hackathonEventIds ?? []);
-    const groupEventIds = events
-      .filter((e) => allowGroup(e) && !isHackathon(e) && !hackIds.has(e.id))
-      .map((e) => e.id);
-    const teamEventIds = events.filter((e) => isHackathon(e) || hackIds.has(e.id)).map((e) => e.id);
+    // P11: the module switch (mirror column) decides when present; competitions only
+    // count as a signal for rows read before the migration.
+    const isHack = (e: EventModel) =>
+      typeof e.hackathonEnabled === "boolean"
+        ? e.hackathonEnabled
+        : isHackathon(e) || hackIds.has(e.id);
+    const groupEventIds = events.filter((e) => allowGroup(e) && !isHack(e)).map((e) => e.id);
+    const teamEventIds = events.filter((e) => isHack(e)).map((e) => e.id);
 
     const [regs, teamsByEvent, groupsByEvent] = await Promise.all([
       loadRegsByOrganizer(organizerId),
@@ -140,7 +144,7 @@ export const getOrganizerEventOccupancyTallies = cache(
     const tallies = new Map<string, EventOccupancyTally>();
     for (const event of events) {
       const eventRegs = regsByEvent.get(event.id) ?? [];
-      const hack = isHackathon(event) || hackIds.has(event.id);
+      const hack = isHack(event);
       tallies.set(
         event.id,
         tallyOccupancy({

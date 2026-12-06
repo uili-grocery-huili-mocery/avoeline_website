@@ -1,6 +1,8 @@
 import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+import { getEventModuleRows } from "@/src/features/modules/eventModules.service";
+import { resolveHackathonFlag } from "./hackathonFlag.logic";
 import { toIsoString } from "@/src/lib/datetime";
 import type { HackathonJudge, JudgeInviteStatus } from "./judging";
 import { normalizeJudgeInviteStatus } from "./judgeInvite.logic";
@@ -350,33 +352,29 @@ export async function joinCodeTaken(code: string): Promise<boolean> {
   return (data?.length ?? 0) > 0;
 }
 
-function hackathonNeedle(value: unknown): boolean {
-  const s = String(value || "").toLowerCase();
-  return s === "hackathon" || s.includes("hackathon");
-}
+type HackathonFlagEvent = {
+  id?: string;
+  title?: string;
+  name?: string;
+  eventFormatId?: string;
+  eventType?: string;
+  categoryFormatId?: string;
+  hackathonEnabled?: boolean;
+};
 
-/** True when this event runs on the hackathon format (spec 3.1). */
-export function isHackathon(
-  event:
-    | {
-        id?: string;
-        title?: string;
-        name?: string;
-        eventFormatId?: string;
-        eventType?: string;
-        categoryFormatId?: string;
-      }
-    | null
-    | undefined,
-): boolean {
+/**
+ * True when this event runs the Hackathon module (P11). Sync: uses the
+ * events.hackathon_enabled mirror when the row carried it, else the legacy
+ * format/type guess. Never the title. Prefer eventIsHackathon on the server.
+ */
+export function isHackathon(event: HackathonFlagEvent | null | undefined): boolean {
   if (!event) return false;
-  return (
-    hackathonNeedle(event.eventFormatId) ||
-    hackathonNeedle(event.categoryFormatId) ||
-    hackathonNeedle(event.eventType) ||
-    hackathonNeedle(event.title) ||
-    hackathonNeedle(event.name)
-  );
+  return resolveHackathonFlag({
+    mirror: event.hackathonEnabled,
+    eventFormatId: event.eventFormatId,
+    categoryFormatId: event.categoryFormatId,
+    eventType: event.eventType,
+  });
 }
 
 export const listHackathonEventIdsForOrganizer = cache(
@@ -391,24 +389,19 @@ export const listHackathonEventIdsForOrganizer = cache(
   },
 );
 
+/** Authoritative server check: the event_modules switch, then mirror, then legacy guess. */
 export async function eventIsHackathon(
-  event:
-    | {
-        id?: string;
-        title?: string;
-        name?: string;
-        eventFormatId?: string;
-        eventType?: string;
-        categoryFormatId?: string;
-      }
-    | null
-    | undefined,
+  event: HackathonFlagEvent | null | undefined,
 ): Promise<boolean> {
   if (!event) return false;
+  if (event.id) {
+    const rows = await getEventModuleRows(event.id);
+    const row = rows.find((r) => r.module_key === "hackathon_ops") ?? null;
+    if (row) return resolveHackathonFlag({ moduleRow: row });
+  }
+  if (typeof event.hackathonEnabled === "boolean") return event.hackathonEnabled;
   if (isHackathon(event)) return true;
   if (!event.id) return false;
-  const tracks = await listTracks(event.id);
-  if (tracks.length > 0) return true;
   const { data } = await supabaseAdmin
     .from(TABLES.HACKATHON_TRACKS)
     .select("id")

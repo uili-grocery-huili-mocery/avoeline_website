@@ -6,6 +6,7 @@ import {
   listTracks,
 } from "@/src/features/hackathon/hackathon.service";
 import { AssignLeftoverTeams } from "@/src/features/hackathon/components/AssignLeftoverTeams";
+import { AssignCompetitionsPanel } from "@/src/features/hackathon/components/AssignCompetitionsPanel";
 import { hackathonDashPath } from "@/src/features/hackathon/kinds";
 import {
   AttendeeService,
@@ -298,6 +299,17 @@ export default async function AttendeesPage({
   const teamedIds = new Set(hackTeams.flatMap((t) => t.members.map((m) => m.registrationId)));
   const leftover = attendeesWithUsers.filter((row) => !teamedIds.has(row.register.registrationId));
   const assignReturn = hackathonDashPath(eventForAccess.organizerId, event_id, "attendees");
+  // P11: people not on a team, for "Assign to competitions".
+  const assignPeople = leftover
+    .filter((row) => !["cancelled", "rejected"].includes(String(row.register.status)))
+    .map((row) => ({
+      registrationId: row.register.registrationId,
+      name: row.user?.profile?.fullName || row.register.attendee?.name || "Attendee",
+      email: row.register.attendee?.email || row.user?.email || "",
+      status: String(row.register.status),
+      trackId: row.register.hackathonTrackId || null,
+      answers: (row.register.customResponses || {}) as Record<string, unknown>,
+    }));
 
   const groups = groupRegistration
     ? regGroups.map((g) => {
@@ -395,23 +407,31 @@ export default async function AttendeesPage({
         importPanel={<AttendeeImportPanel eventId={event_id} />}
         extra={
           isHackathon ? (
-            <AssignLeftoverTeams
-              eventId={event_id}
-              returnTo={assignReturn}
-              leftover={leftover}
-              tracks={hackTracks.map((t) => ({
-                id: t.id,
-                name: t.name,
-                maxTeamSize: t.maxTeamSize,
-              }))}
-              teams={hackTeams.map((t) => ({
-                id: t.id,
-                name: t.name,
-                trackId: t.trackId,
-                size: t.members.length,
-                maxTeamSize: t.maxTeamSize,
-              }))}
-            />
+            <>
+              <AssignCompetitionsPanel
+                eventId={event_id}
+                tracks={hackTracks.map((t) => ({ id: t.id, name: t.name }))}
+                people={assignPeople}
+                questions={formQuestions.map((q) => ({ fieldId: q.fieldId, label: q.label }))}
+              />
+              <AssignLeftoverTeams
+                eventId={event_id}
+                returnTo={assignReturn}
+                leftover={leftover}
+                tracks={hackTracks.map((t) => ({
+                  id: t.id,
+                  name: t.name,
+                  maxTeamSize: t.maxTeamSize,
+                }))}
+                teams={hackTeams.map((t) => ({
+                  id: t.id,
+                  name: t.name,
+                  trackId: t.trackId,
+                  size: t.members.length,
+                  maxTeamSize: t.maxTeamSize,
+                }))}
+              />
+            </>
           ) : null
         }
       />
