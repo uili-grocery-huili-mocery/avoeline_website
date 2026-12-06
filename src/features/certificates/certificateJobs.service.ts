@@ -118,7 +118,7 @@ export async function upsertCertificateIndexSheet(
   const { absoluteUrl } = await import("@/src/lib/appUrl");
   const { sanitizeSheetMatrix } = await import("@/src/features/connections/lib/sheetSanitize");
   const { resolveEventUploadFolder } = await import("@/src/features/files/folders");
-  const { GoogleDriveClient } = await import("@/src/features/connections/providers/google/drive");
+  const { GoogleDriveClient } = await import("@/src/features/connections/server/googleFacade");
 
   const certs = (await listCertificatesForEvent(eventId)).filter((c) => c.status === "issued");
   const rows: unknown[][] = [["Name", "Code", "Link", "Date"]];
@@ -234,7 +234,7 @@ async function runShareJob(certificateId: string, eventId: string): Promise<void
   const accessToken = await getAccessTokenForConnection(drive.id);
   if (!accessToken) throw new Error("Could not refresh Drive token.");
 
-  const { GoogleDriveClient } = await import("@/src/features/connections/providers/google/drive");
+  const { GoogleDriveClient } = await import("@/src/features/connections/server/googleFacade");
   const shareUrl = await GoogleDriveClient.shareAnyoneWithLink(accessToken, providerFileId);
   await patchCertExtra(certificateId, {
     driveShareUrl: shareUrl,

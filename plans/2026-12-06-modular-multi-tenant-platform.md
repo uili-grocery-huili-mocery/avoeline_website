@@ -237,9 +237,24 @@ Per-module monthly prices: owner to set in `modules.price_monthly` (admin UI, no
 | P9 | Live infra on VPS | Redis + workers, check-in RPC/batch, offline scanner, broadcast counters, scoreboard snapshots |
 | P10 | Certificates v2 | **Code done 2026-12-06, migration awaiting owner apply** — `20261206170000_certificate_verifications.sql` (immutable, no FK, backfilled). AVO- code per certificate (`{{verifyCode}}`), sealed record (payload SHA-256 + HMAC with `CERTIFICATE_SIGNING_SECRET`, template hash, image-free render payload); `/verify` works by long or AVO- code and after event deletion (plain PDF from the record); revocation synced. Real QR + images + background in PDF. Editor: upload own design (PNG/JPG/WebP → compressed, quota) + optional Gemini field detection confirmed by organizer. Not yet: PDF design upload (export PNG), revoke button in UI, custom fonts in PDF, non-Latin names in PDF (standard fonts) |
 | P11 | Hackathon as module | **Code done 2026-12-06, migration awaiting owner apply** — `20261206180000_hackathon_module_flag.sql`: backfills `event_modules.hackathon_ops` for events that have competitions; `events.hackathon_enabled` mirror kept in sync by trigger. `eventIsHackathon` = event_modules row → mirror → legacy (format/type/competitions; title matching removed). Overview card turns Hackathon on/off per event (needs the module; off hides tabs/portal, keeps data). Attendees → "Assign to competitions": pick people or route by a registration answer, optional one-person teams. Participant portal already keys on registrations (teams store registration ids). Not yet: hackathon tabs not plan-gated for events already on; only the owner can toggle |
-| P12 | QA + load | Doc 25 matrix extended per module; k6 check-in burst test on staging |
+| P12 | QA + load | **Code done 2026-12-06 (no migration)** — `npm run test:unit` green end to end for the first time (561 tests): C6 boundary fixed via `connections/server/googleFacade.ts`, `server-only` stub + placeholder env for unit runs. Check-in write extracted to `checkInWrite.ts` (action + harness share it); `npm run test:load:checkin` burst harness (20 scanners × 5/s, double scans, exactly-once verdict, local Supabase only — refuses prod/cloud). Doc 25 matrix extended per module (`docs/testing/test-matrix.md`) + manual click-through `docs/testing/p12-module-qa.md`. Not yet: harness run (needs local stack), k6 HTTP check-in after P9, staging runs, Unicode/Urdu PDF fonts |
 
 P0–P2 are prerequisites; P3–P11 can then run largely in parallel by area.
+
+### 12.1 Order decided 2026-12-07
+
+Stabilize first → mobile API + Flutter app (separate private repo) → deploy (P9a/P9 on AWS, $100 credits, free plan ends 2027-06-06; launch EC2 only when ready).
+
+| # | Stabilization item | Source |
+| --- | --- | --- |
+| S1 | Re-verify the 7 known bugs in `docs/PROJECT_CONTEXT.md` §4 (attendee list shows organizer, "Closed" before open, public upload errors, Drive Picker key, live scoreboard, double title, capacity/staff duplicates) and fix any still present | PROJECT_CONTEXT §4 |
+| S2 | Owner runs `docs/testing/p12-module-qa.md`; fix every ❌ | P12 |
+| S3 | Non-Latin (Urdu) names in certificate PDFs — render complex-script text via sharp/Pango to an image inside the PDF | P10 gap |
+| S4 | Module follow-ups: renewal reminder emails, club/department installs, read-only during grace, hackathon tabs plan-gated, staff toggle | P4/P11 gaps |
+| S5 | Admin editor for recommended modules per event type; staff seat limits; vendor storage quota | P3/P5/P6 gaps |
+| S6 | Import undo removes created teams / reverts updates; >500-row batches | P7 gap |
+| S7 | Lint debt: 271 errors repo-wide (mostly `no-explicit-any`, setState-in-effect) — fix by area, keep CI lint green going forward | `npm run lint` |
+| S8 | Flow polish pass: organizer journey (sign-up → first event → registrations → emails → check-in → certificates) end to end, fixing friction found | owner |
 
 ## 13. Owner decisions
 

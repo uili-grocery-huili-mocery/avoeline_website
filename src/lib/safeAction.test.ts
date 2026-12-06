@@ -1,3 +1,5 @@
+// Must load before ./safeAction (Supabase client validates env at import).
+import "@/src/test/placeholderSupabaseEnv";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { z } from "zod";
