@@ -9,7 +9,7 @@ Limits per plan live in `public.plan_limits` (one row per `subscription_plans.ke
 | Storage (MB) | `organizer_profiles.storage_bytes_used` — public images + private files (tenant bucket) | Every upload: `fileStore.put` (proofs, submissions, exports, certificates) and public media |
 | Staff seats | Staff/team members | Later phase |
 
-Email caps are separate and already live: `subscription_plans.email_daily_cap` / `email_monthly_cap` and `plan_email_limits` (same admin form).
+Email caps are separate and already live: `subscription_plans.email_daily_cap` / `email_monthly_cap` and `plan_email_limits` (same admin form). P8 values (migration `20261206160000_email_caps_v2.sql`): free 300/month · 100/day · 100 per send; basic 3,000 · 500 · 500; pro 15,000 · 1,500 · 2,000; enterprise 50,000 · 1,500 · 5,000. Large sends are queued and spread over days within the daily cap and Google's own limit.
 
 ## Draft limits seeded (§11.1)
 

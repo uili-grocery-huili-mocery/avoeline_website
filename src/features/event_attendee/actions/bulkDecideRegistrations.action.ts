@@ -7,10 +7,9 @@ import { supabaseAdmin } from "@/data/supabase";
 import { regStatusToDb } from "@/data/statusMaps";
 import { assertEventActor } from "@/src/features/events/ownership";
 import { approveDisabledReason } from "@/src/features/event_attendee/approveDisabledReason";
-import {
-  maybeAutoEventEmail,
-  sendOrganizerEmail,
-} from "@/src/features/event_attendee/eventEmail.service";
+import { maybeAutoEventEmail } from "@/src/features/event_attendee/eventEmail.service";
+import { queueTicketEmails } from "@/src/features/event_attendee/queueEmails.service";
+import { AuthService } from "@/src/features/auth/authService";
 import { maybeRevealHackathonAccessCodes } from "@/src/features/hackathon/accessCodes.service";
 import { isPaidEvent } from "@/src/features/registration/registration.service";
 import { EventService } from "@/src/services/event.service";
@@ -45,6 +44,7 @@ export const bulkDecideRegistrationsAction = safeAction({
     let approved = 0;
     let rejected = 0;
     let skipped = 0;
+    const approvedIds: string[] = [];
 
     for (const id of input.registrationIds) {
       const reg = byId.get(id);
@@ -83,17 +83,8 @@ export const bulkDecideRegistrationsAction = safeAction({
           .eq("id", id);
         if (error) throw error;
         await maybeRevealHackathonAccessCodes(id);
-        const updated = (await RegService.getRegsOfEvent(input.eventId)).find(
-          (r) => r.registrationId === id,
-        );
-        if (updated?.attendee?.email) {
-          await sendOrganizerEmail({
-            registration: updated,
-            event: fullEvent,
-            kind: "registration_confirmed",
-            skipIfSent: false,
-          }).catch(() => null);
-        }
+        // P8: confirmation emails are queued once after the loop (no per-row re-read/send).
+        approvedIds.push(id);
         await maybeAutoEventEmail(id).catch(() => null);
         approved += 1;
       } else {
@@ -140,6 +131,26 @@ export const bulkDecideRegistrationsAction = safeAction({
         }
         rejected += 1;
       }
+    }
+
+    // P8: approvals are time-sensitive (reserve lane), rendered per attendee at send time.
+    if (approvedIds.length) {
+      const actor = await AuthService.getCurrentUser();
+      const approvedSet = new Set(approvedIds);
+      const fresh = (await RegService.getRegsOfEvent(input.eventId)).filter((r) =>
+        approvedSet.has(r.registrationId),
+      );
+      await queueTicketEmails({
+        event: fullEvent,
+        actorId: actor?.userId || fullEvent.organizerId,
+        registrations: fresh,
+        bulk: false,
+      }).catch((err) => {
+        console.warn(
+          "[bulkDecide] confirmation emails not queued",
+          err instanceof Error ? err.message : err,
+        );
+      });
     }
 
     revalidatePath(`/organizer/${event.organizerId}/events/${input.eventId}/attendees`);

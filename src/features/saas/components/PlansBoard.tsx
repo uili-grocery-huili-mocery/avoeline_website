@@ -171,7 +171,13 @@ function PlanForm({
           min={1}
           max={5000}
           label="Max recipients per send"
-          defaultValue={plan?.key === "free" ? "100" : "500"}
+          defaultValue={
+            plan?.email_max_per_send != null
+              ? String(plan.email_max_per_send)
+              : plan?.key === "free"
+                ? "100"
+                : "500"
+          }
         />
         <p className="text-xs text-ink-soft sm:col-span-2">
           Limits — leave a field empty for unlimited.

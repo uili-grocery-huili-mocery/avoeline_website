@@ -242,6 +242,7 @@ export const sendImportedAttendeeEmailsAction = safeAction({
       const result = await sendImportedAttendeeConfirmations({
         eventId: input.eventId,
         registrationIds: input.registrationIds,
+        actorId: user.userId,
       });
       return safeOk(result);
     } catch (err) {
@@ -268,7 +269,7 @@ export const sendImportTeamPacksAction = safeAction({
     const limited = rateLimit(`attendee-import:email:${user.userId}`, 3, 60);
     if (!limited.ok) return safeFail("RATE_LIMIT", "Too many email sends.");
     try {
-      const result = await sendImportTeamPacks(input);
+      const result = await sendImportTeamPacks({ ...input, actorId: user.userId });
       return safeOk(result);
     } catch (err) {
       return safeFail("UPDATE", err instanceof Error ? err.message : "Could not send emails.");

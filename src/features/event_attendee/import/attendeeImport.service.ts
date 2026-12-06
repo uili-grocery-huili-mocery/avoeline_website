@@ -17,7 +17,6 @@ import { generateAndHostQr } from "@/src/features/registration/qr";
 import { generateShortCode } from "@/src/features/registration/shortCode";
 import { isShortCodeUniqueViolation } from "@/src/features/registration/allocateShortCode";
 import { readSpreadsheetValuesForActor } from "@/src/features/connections/server/sheetRead.service";
-import { sendOrganizerEmail } from "@/src/features/event_attendee/eventEmail.service";
 import {
   ATTENDEE_IMPORT_CHUNK_SIZE,
   ATTENDEE_IMPORT_ROW_CAP,
@@ -45,6 +44,10 @@ import {
   patchRegistration,
 } from "@/src/features/hackathon/teamWrite";
 import type { EmailIncludeBlock } from "@/src/features/event_attendee/emailTypes";
+import {
+  queueTicketEmails,
+  type QueuedEmails,
+} from "@/src/features/event_attendee/queueEmails.service";
 
 /** Tracks = competitions; present only on hackathon events. Read failure → none. */
 async function importTracks(eventId: string) {
@@ -634,35 +637,23 @@ export async function undoAttendeeImport(opts: {
   return { cancelled: updated?.length ?? 0 };
 }
 
-/** Optional post-import confirmation emails (default off in UI). */
+/**
+ * Optional post-import ticket emails (default off in UI). P8: queued through the
+ * outbox (bulk lane) — plan caps apply and big lists spread over days.
+ */
 export async function sendImportedAttendeeConfirmations(opts: {
   eventId: string;
   registrationIds: string[];
-}): Promise<{ sent: number; failed: number }> {
+  actorId: string;
+}): Promise<QueuedEmails> {
   const event = await EventService.getEventByID(opts.eventId);
   if (!event) throw new Error("Event not found.");
-  const ids = [...new Set(opts.registrationIds)].slice(0, ATTENDEE_IMPORT_ROW_CAP);
-  if (!ids.length) return { sent: 0, failed: 0 };
-  const regs = await RegService.getRegsOfEvent(opts.eventId);
-  const byId = new Map(regs.map((r) => [r.registrationId, r]));
-  let sent = 0;
-  let failed = 0;
-  for (const id of ids) {
-    const reg = byId.get(id);
-    if (!reg?.attendee?.email || reg.status === "cancelled") {
-      failed += 1;
-      continue;
-    }
-    const ok = await sendOrganizerEmail({
-      registration: reg,
-      event,
-      kind: "registration_confirmed",
-      skipIfSent: false,
-    }).catch(() => false);
-    if (ok) sent += 1;
-    else failed += 1;
-  }
-  return { sent, failed };
+  const ids = new Set([...new Set(opts.registrationIds)].slice(0, ATTENDEE_IMPORT_ROW_CAP));
+  if (!ids.size) return { batchId: null, sentNow: 0, queued: 0, notQueued: 0 };
+  const regs = (await RegService.getRegsOfEvent(opts.eventId)).filter((r) =>
+    ids.has(r.registrationId),
+  );
+  return queueTicketEmails({ event, actorId: opts.actorId, registrations: regs });
 }
 
 const TEAM_PACK_BLOCKS: EmailIncludeBlock[] = [
@@ -677,14 +668,15 @@ const TEAM_PACK_BLOCKS: EmailIncludeBlock[] = [
 
 /**
  * P7 team QR packs: one email per imported team, to the lead, listing every member
- * with their QR code. People not on an imported team get their own confirmation.
- * Sent through the organizer's connected Gmail only (sendOrganizerEmail).
+ * with their QR code. People not on an imported team get their own ticket email.
+ * P8: both go through the outbox (bulk lane) so plan caps and multi-day spreading apply.
  */
 export async function sendImportTeamPacks(opts: {
   eventId: string;
   teamIds: string[];
   registrationIds: string[];
-}): Promise<{ teamEmails: number; soloEmails: number; failed: number }> {
+  actorId: string;
+}): Promise<{ teams: QueuedEmails; solo: QueuedEmails }> {
   const event = await EventService.getEventByID(opts.eventId);
   if (!event) throw new Error("Event not found.");
   const teamIds = [...new Set(opts.teamIds)].slice(0, ATTENDEE_IMPORT_ROW_CAP);
@@ -701,10 +693,7 @@ export async function sendImportTeamPacks(opts: {
   const regs = await RegService.getRegsOfEvent(opts.eventId);
   const byId = new Map(regs.map((r) => [r.registrationId, r]));
   const covered = new Set<string>();
-  let teamEmails = 0;
-  let soloEmails = 0;
-  let failed = 0;
-
+  const leads = [];
   for (const t of teams ?? []) {
     const memberIds = (t.member_registration_ids as string[] | null) ?? [];
     memberIds.forEach((id) => covered.add(id));
@@ -712,36 +701,24 @@ export async function sendImportTeamPacks(opts: {
       ?.members ?? []) as Array<{ registrationId: string; isOwner?: boolean }>;
     const leadId = members.find((m) => m.isOwner)?.registrationId ?? memberIds[0];
     const lead = leadId ? byId.get(leadId) : undefined;
-    if (!lead?.attendee?.email) {
-      failed += 1;
-      continue;
-    }
-    const ok = await sendOrganizerEmail({
-      registration: lead,
-      event,
-      kind: "registration_confirmed",
-      includeBlocks: TEAM_PACK_BLOCKS,
-      skipIfSent: false,
-    }).catch(() => false);
-    if (ok) teamEmails += 1;
-    else failed += 1;
+    if (lead) leads.push(lead);
   }
+  const solos = [...new Set(opts.registrationIds)]
+    .filter((id) => !covered.has(id))
+    .map((id) => byId.get(id))
+    .filter((r): r is NonNullable<typeof r> => Boolean(r));
 
-  for (const id of [...new Set(opts.registrationIds)].slice(0, ATTENDEE_IMPORT_ROW_CAP)) {
-    if (covered.has(id)) continue;
-    const reg = byId.get(id);
-    if (!reg?.attendee?.email || reg.status === "cancelled") {
-      failed += 1;
-      continue;
-    }
-    const ok = await sendOrganizerEmail({
-      registration: reg,
-      event,
-      kind: "registration_confirmed",
-      skipIfSent: false,
-    }).catch(() => false);
-    if (ok) soloEmails += 1;
-    else failed += 1;
-  }
-  return { teamEmails, soloEmails, failed };
+  const none: QueuedEmails = { batchId: null, sentNow: 0, queued: 0, notQueued: 0 };
+  const teamsQueued = leads.length
+    ? await queueTicketEmails({
+        event,
+        actorId: opts.actorId,
+        registrations: leads,
+        includeBlocks: TEAM_PACK_BLOCKS,
+      })
+    : none;
+  const soloQueued = solos.length
+    ? await queueTicketEmails({ event, actorId: opts.actorId, registrations: solos })
+    : none;
+  return { teams: teamsQueued, solo: soloQueued };
 }

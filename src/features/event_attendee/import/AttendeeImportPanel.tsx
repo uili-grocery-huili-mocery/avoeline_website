@@ -309,8 +309,14 @@ export function AttendeeImportPanel({ eventId }: { eventId: string }) {
           setError(r.error.message);
           return;
         }
+        const t = r.data.teams;
+        const so = r.data.solo;
         setEmailsSent(
-          `Sent ${r.data.teamEmails} team QR pack(s) to leads and ${r.data.soloEmails} individual ticket(s)${r.data.failed ? `, ${r.data.failed} failed` : ""}.`,
+          queuedMessage(
+            t.queued + t.sentNow + so.queued + so.sentNow,
+            t.notQueued + so.notQueued,
+            `${t.queued + t.sentNow} team QR pack(s) to leads and ${so.queued + so.sentNow} individual ticket(s)`,
+          ),
         );
         setError(null);
         return;
@@ -321,7 +327,11 @@ export function AttendeeImportPanel({ eventId }: { eventId: string }) {
         return;
       }
       setEmailsSent(
-        `Sent ${r.data.sent} ticket email(s) with QR codes${r.data.failed ? `, ${r.data.failed} failed` : ""}.`,
+        queuedMessage(
+          r.data.queued + r.data.sentNow,
+          r.data.notQueued,
+          `${r.data.queued + r.data.sentNow} ticket email(s) with QR codes`,
+        ),
       );
       setError(null);
     });
@@ -625,6 +635,16 @@ export function AttendeeImportPanel({ eventId }: { eventId: string }) {
       ) : null}
     </section>
   );
+}
+
+/** P8: emails go through the queue; big lists spread over days within plan limits. */
+function queuedMessage(total: number, notQueued: number, what: string): string {
+  const base = total
+    ? `Queued ${what}. They go out from your Gmail within your daily limit; big lists continue over the next days (see Settings → Connections → Email batches).`
+    : "Nothing was queued.";
+  return notQueued
+    ? `${base} ${notQueued} not queued (already emailed in the last 24h, or over your plan's per-send limit) — send them later from Attendees → Email.`
+    : base;
 }
 
 function loadPickerScript(): Promise<void> {

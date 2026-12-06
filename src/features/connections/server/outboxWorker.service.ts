@@ -368,7 +368,8 @@ export async function processEmailOutbox(limit = 40): Promise<{
         const event = await EventService.getEventByID(String(payload.eventId));
         const regs = await RegService.getRegsOfEvent(String(payload.eventId));
         const registration = regs.find((r) => r.registrationId === String(payload.registrationId));
-        const kindEmail = String(payload.kind || "custom");
+        // P8: renderKind lets a bulk capacity lane (e.g. import_ticket) render a normal ticket email.
+        const kindEmail = String(payload.renderKind || payload.kind || "custom");
         if (event && registration && isEventEmailKind(kindEmail)) {
           const blocks = Array.isArray(payload.includeBlocks)
             ? (payload.includeBlocks as import("@/src/features/event_attendee/emailTypes").EmailIncludeBlock[])
