@@ -15,6 +15,7 @@ export function PlanSelectStep({
   billing,
   billingPeriod = "month",
   initialPlanKey,
+  bestFitKey,
   onSelectFree,
   onSubmitPaid,
 }: {
@@ -22,6 +23,8 @@ export function PlanSelectStep({
   billing: PlatformBillingSettings;
   billingPeriod?: PlanBillingPeriod;
   initialPlanKey?: string;
+  /** P5: plan that best covers the organizer's event types (overrides the default highlight). */
+  bestFitKey?: string | null;
   onSelectFree: (planKey: string) => Promise<{ success: boolean; error?: string } | void>;
   onSubmitPaid: (input: {
     planKey: string;
@@ -62,7 +65,9 @@ export function PlanSelectStep({
         <ul className="grid gap-4 sm:grid-cols-1">
           {plans.map((plan) => {
             const free = planIsFree(plan);
-            const recommended = plan.key === "pro" || plan.key === "organizer_pro";
+            const recommended = bestFitKey
+              ? plan.key === bestFitKey
+              : plan.key === "pro" || plan.key === "organizer_pro";
             const priceLabel = free ? "Free" : formatPlanPrice(plan, period);
             const annualSub =
               !free && period === "year" ? formatAnnualEffectiveMonthly(plan) : null;

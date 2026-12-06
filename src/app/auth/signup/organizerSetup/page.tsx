@@ -11,6 +11,10 @@ import { getUserOnboarding } from "@/src/features/onboarding/onboarding.service"
 import { logger } from "@/src/lib/logger";
 import { ConsentFlushClient } from "@/src/features/website/components/ConsentFlushClient";
 import { readSignupIntent } from "@/src/features/auth/signupIntent";
+import {
+  listEventTypeOptions,
+  saveOrganizerEventTypes,
+} from "@/src/features/modules/recommendations.service";
 
 export default async function SignUpOrganizerPage() {
   const user = await AuthService.getCurrentUser();
@@ -43,10 +47,11 @@ export default async function SignUpOrganizerPage() {
   }
 
   const { verified: initialVerified } = await AuthService.getEmailVerificationStatus();
-  const [plans, billing, signupIntent] = await Promise.all([
+  const [plans, billing, signupIntent, eventTypes] = await Promise.all([
     listPlansForAudience("organizer"),
     getPlatformBillingSettings(),
     readSignupIntent(),
+    listEventTypeOptions(),
   ]);
   const initialPlanKey =
     signupIntent?.plan && plans.some((p) => p.key === signupIntent.plan)
@@ -101,6 +106,15 @@ export default async function SignUpOrganizerPage() {
     }
   };
 
+  const handleSaveEventTypes = async (typeIds: string[]) => {
+    "use server";
+    const current = await AuthService.getCurrentUser();
+    if (!current?.userId) return { success: false, error: "Please sign in again." };
+    const ids = Array.isArray(typeIds) ? typeIds.map(String).slice(0, 20) : [];
+    const saved = await saveOrganizerEventTypes(current.userId, ids);
+    return saved ? { success: true } : { success: false, error: "Could not save. Try again." };
+  };
+
   const handleSelectFree = async (planKey: string) => {
     "use server";
     return selectFreePlanAction("organizer", planKey);
@@ -126,6 +140,8 @@ export default async function SignUpOrganizerPage() {
         onSubmitPaidPlan={handleSubmitPaid}
         initialPlanKey={initialPlanKey}
         billingPeriod={billingPeriod}
+        eventTypes={eventTypes}
+        onSaveEventTypes={handleSaveEventTypes}
       />
     </>
   );

@@ -4,6 +4,12 @@ import React, { useState } from "react";
 import EmailVerificationStep from "@/src/shared_components/auth/EmailVerificationStep";
 import OrganizerProfileStep from "@/src/shared_components/auth/OrganizerProfileStep";
 import { PlanSelectStep } from "@/src/features/onboarding/components/PlanSelectStep";
+import { EventTypesStep } from "@/src/features/onboarding/components/EventTypesStep";
+import {
+  bestFitPlan,
+  recommendedFor,
+  type EventTypeOption,
+} from "@/src/features/modules/recommendations.logic";
 import { Check } from "lucide-react";
 import type { OrganizerSetupProfileData } from "@/src/features/auth/authService";
 import type { PlanRow } from "@/src/features/saas/saas.service";
@@ -27,12 +33,16 @@ interface OrganizerSetupClientProps {
   onSubmitPaidPlan: (planKey: string, formData: FormData) => Promise<ActionResult | void>;
   initialPlanKey?: string;
   billingPeriod?: "month" | "year";
+  /** P5 onboarding "Your events" step. */
+  eventTypes?: EventTypeOption[];
+  onSaveEventTypes?: (typeIds: string[]) => Promise<ActionResult>;
 }
 
 const STEPS = [
   { id: 1, label: "Email" },
   { id: 2, label: "Profile" },
-  { id: 3, label: "Plan" },
+  { id: 3, label: "Events" },
+  { id: 4, label: "Plan" },
 ] as const;
 
 export default function OrganizerSetupClient({
@@ -47,9 +57,13 @@ export default function OrganizerSetupClient({
   onSubmitPaidPlan,
   initialPlanKey,
   billingPeriod = "month",
+  eventTypes = [],
+  onSaveEventTypes,
 }: OrganizerSetupClientProps) {
   const [currentStep, setCurrentStep] = useState<number>(initialVerified ? 2 : 1);
   const [verified, setVerified] = useState(initialVerified);
+  const [chosenTypes, setChosenTypes] = useState<string[]>([]);
+  const bestFitKey = bestFitPlan(plans, recommendedFor(chosenTypes, eventTypes));
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-canvas px-4 py-8 md:px-8">
@@ -121,7 +135,20 @@ export default function OrganizerSetupClient({
         )}
 
         {currentStep === 3 && verified && (
+          <EventTypesStep
+            types={eventTypes}
+            initial={chosenTypes}
+            onSave={async (ids) => (onSaveEventTypes ? onSaveEventTypes(ids) : { success: true })}
+            onNext={(ids) => {
+              setChosenTypes(ids);
+              setCurrentStep(4);
+            }}
+          />
+        )}
+
+        {currentStep === 4 && verified && (
           <PlanSelectStep
+            bestFitKey={bestFitKey}
             plans={plans}
             billing={billing}
             billingPeriod={billingPeriod}

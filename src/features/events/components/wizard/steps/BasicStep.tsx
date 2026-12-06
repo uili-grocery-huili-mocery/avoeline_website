@@ -13,6 +13,10 @@ import { MediaUpload } from "@/src/features/media/MediaUpload";
 import { AssetSpecGuide } from "@/src/features/media/AssetSpecGuide";
 import { isVideoUrl } from "@/src/features/media/media.utils";
 import { DescriptionEditor } from "@/src/features/events/components/wizard/DescriptionEditor";
+import {
+  RecommendedModulesHint,
+  type ModuleGuide,
+} from "@/src/features/modules/components/RecommendedModulesHint";
 
 export function BasicStep({
   formData,
@@ -25,6 +29,7 @@ export function BasicStep({
   hideHackathonFormats = true,
   skipCategory = false,
   canHackathon = false,
+  moduleGuide,
 }: {
   formData: EventFormData;
   updateForm: (field: keyof EventFormData, value: unknown) => void;
@@ -36,6 +41,8 @@ export function BasicStep({
   hideHackathonFormats?: boolean;
   skipCategory?: boolean;
   canHackathon?: boolean;
+  /** P5: recommended modules for the chosen event type. */
+  moduleGuide?: ModuleGuide;
 }) {
   const [tagInput, setTagInput] = useState("");
 
@@ -91,6 +98,15 @@ export function BasicStep({
           hideHackathonFormats={hideHackathonFormats}
         />
       )}
+
+      <RecommendedModulesHint
+        eventTypeId={
+          formData.isHackathon
+            ? "hackathon"
+            : formData.eventFormatId || formData.categoryFormatId || ""
+        }
+        guide={moduleGuide}
+      />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div className="space-y-6">
