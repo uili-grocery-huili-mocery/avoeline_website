@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 import ExcelJS from "exceljs";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+import { logger } from "@/src/lib/logger";
 import { EventService } from "@/src/services/event.service";
 import { checkPlanLimit } from "@/src/features/plans/planLimits.service";
 import { RegService } from "@/src/services/registeration.service";
@@ -19,12 +20,15 @@ import { isShortCodeUniqueViolation } from "@/src/features/registration/allocate
 import { readSpreadsheetValuesForActor } from "@/src/features/connections/server/sheetRead.service";
 import {
   ATTENDEE_IMPORT_CHUNK_SIZE,
+  ATTENDEE_IMPORT_FILE_CAP,
   ATTENDEE_IMPORT_ROW_CAP,
   filterUndoableImportIds,
+  IMPORT_UPDATE_COLUMNS,
   mapRows,
   matrixToTable,
   parseDelimitedText,
   planImportRows,
+  planImportUndo,
   planTeams,
   templateHeadersV2,
   withImportBatchExtra,
@@ -32,6 +36,7 @@ import {
   type ImportColumnKey,
   type ImportFieldOption,
   type ImportPlanRow,
+  type ImportUpdateRecord,
   type MappedImportRow,
   type ParsedImportTable,
   type TeamAssignment,
@@ -182,10 +187,8 @@ async function planImport(opts: {
 }) {
   const event = await EventService.getEventByID(opts.eventId);
   if (!event) throw new Error("Event not found.");
-  if (opts.table.rows.length > ATTENDEE_IMPORT_ROW_CAP) {
-    throw new Error(
-      `Too many rows (max ${ATTENDEE_IMPORT_ROW_CAP}). Split the file and import in batches.`,
-    );
+  if (opts.table.rows.length > ATTENDEE_IMPORT_FILE_CAP) {
+    throw new Error(`Too many rows (max ${ATTENDEE_IMPORT_FILE_CAP}). Split the file.`);
   }
   const [regs, tracks, { data: extraRows }] = await Promise.all([
     RegService.getRegsOfEvent(opts.eventId),
@@ -345,10 +348,12 @@ async function updateImportedRow(opts: {
   row: MappedImportRow;
   customForm: ReturnType<typeof fieldsToCustomForm>;
   assignment?: TeamAssignment;
-}): Promise<{ ok: true } | { ok: false; error: string }> {
+}): Promise<{ ok: true; before: ImportUpdateRecord["before"] } | { ok: false; error: string }> {
   const { data: current, error: readErr } = await supabaseAdmin
     .from(TABLES.REGISTRATIONS)
-    .select("extra, custom_responses")
+    .select(
+      "attendee_name, attendee_email, attendee_phone, tier, pricing_tier, custom_responses, extra",
+    )
     .eq("id", opts.registrationId)
     .maybeSingle();
   if (readErr || !current)
@@ -390,7 +395,15 @@ async function updateImportedRow(opts: {
       updated_at: new Date().toISOString(),
     })
     .eq("id", opts.registrationId);
-  return error ? { ok: false, error: error.message } : { ok: true };
+  if (error) return { ok: false, error: error.message };
+  // S6: what undo restores.
+  const before = Object.fromEntries(
+    IMPORT_UPDATE_COLUMNS.map((c) => [
+      c,
+      (current as unknown as Record<string, unknown>)[c] ?? null,
+    ]),
+  );
+  return { ok: true, before };
 }
 
 /** Create hackathon teams for planned groups whose members are not on a team yet. */
@@ -487,6 +500,9 @@ export async function commitAttendeeImport(opts: {
   table: ParsedImportTable;
   columnMap: ImportColumnKey[];
   paidConfirmed?: boolean;
+  /** S6: later chunks of one big file append to the first chunk's batch. */
+  batchId?: string | null;
+  actorId?: string | null;
 }): Promise<{
   batchId: string | null;
   registrationIds: string[];
@@ -536,7 +552,19 @@ export async function commitAttendeeImport(opts: {
 
   const fields = await listAllFields(opts.eventId).catch(() => []);
   const customForm = fieldsToCustomForm(fields);
-  const importBatchId = randomUUID();
+  const importBatchId = await openImportBatch({
+    eventId: opts.eventId,
+    organizerId: event.organizerId,
+    actorId: opts.actorId ?? null,
+    batchId: opts.batchId ?? null,
+  });
+  if (!importBatchId) {
+    return {
+      ...empty,
+      errors: [{ rowIndex: 0, error: "That import batch can no longer be added to." }],
+    };
+  }
+  const updates: ImportUpdateRecord[] = [];
   const errors: Array<{ rowIndex: number; error: string }> = [];
   const registrationIds: string[] = [];
   const regIdByRow = new Map<number, string>();
@@ -559,6 +587,7 @@ export async function commitAttendeeImport(opts: {
         if (r.ok) {
           updated += 1;
           regIdByRow.set(p.rowIndex, p.registrationId);
+          updates.push({ id: p.registrationId, before: r.before, afterUpdatedAt: null });
         } else errors.push({ rowIndex: p.rowIndex, error: r.error });
         continue;
       }
@@ -587,9 +616,25 @@ export async function commitAttendeeImport(opts: {
     tracks,
   });
 
+  // S6: stamp "after" times once teams are made (team creation touches members too),
+  // so undo can tell whether anyone edited the row since.
+  if (updates.length) {
+    const { data: stamps } = await supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .select("id, updated_at")
+      .in(
+        "id",
+        updates.map((u) => u.id),
+      );
+    const at = new Map((stamps ?? []).map((r) => [String(r.id), String(r.updated_at ?? "")]));
+    for (const u of updates) u.afterUpdatedAt = at.get(u.id) || null;
+  }
+  await appendImportBatch(importBatchId, { registrationIds, teamIds, updates });
+
   const created = registrationIds.length;
+  const changed = created + updated + teamIds.length > 0;
   return {
-    batchId: created > 0 ? importBatchId : null,
+    batchId: changed || opts.batchId ? importBatchId : null,
     registrationIds,
     created,
     updated,
@@ -600,41 +645,205 @@ export async function commitAttendeeImport(opts: {
   };
 }
 
+type BatchRow = {
+  id: string;
+  event_id: string;
+  registration_ids: string[] | null;
+  team_ids: string[] | null;
+  updates: ImportUpdateRecord[] | null;
+  undone_at: string | null;
+};
+
+/** S6 · New batch, or the existing one when a later chunk appends (same event, not undone). */
+async function openImportBatch(opts: {
+  eventId: string;
+  organizerId: string;
+  actorId: string | null;
+  batchId: string | null;
+}): Promise<string | null> {
+  if (opts.batchId) {
+    const { data } = await supabaseAdmin
+      .from(TABLES.ATTENDEE_IMPORT_BATCHES)
+      .select("id, event_id, undone_at")
+      .eq("id", opts.batchId)
+      .maybeSingle();
+    if (!data || data.event_id !== opts.eventId || data.undone_at) return null;
+    return String(data.id);
+  }
+  const id = randomUUID();
+  const { error } = await supabaseAdmin.from(TABLES.ATTENDEE_IMPORT_BATCHES).insert({
+    id,
+    event_id: opts.eventId,
+    organizer_id: opts.organizerId,
+    created_by: opts.actorId,
+  });
+  // Table missing (migration not applied) → still import; undo falls back to the extra marker.
+  if (error) logger.warn("[attendeeImport] batch insert failed", { err: error.message });
+  return id;
+}
+
+async function appendImportBatch(
+  batchId: string,
+  add: { registrationIds: string[]; teamIds: string[]; updates: ImportUpdateRecord[] },
+): Promise<void> {
+  if (!add.registrationIds.length && !add.teamIds.length && !add.updates.length) return;
+  const { data } = await supabaseAdmin
+    .from(TABLES.ATTENDEE_IMPORT_BATCHES)
+    .select("registration_ids, team_ids, updates")
+    .eq("id", batchId)
+    .maybeSingle();
+  if (!data) return;
+  const { error } = await supabaseAdmin
+    .from(TABLES.ATTENDEE_IMPORT_BATCHES)
+    .update({
+      registration_ids: [...((data.registration_ids as string[]) ?? []), ...add.registrationIds],
+      team_ids: [...((data.team_ids as string[]) ?? []), ...add.teamIds],
+      updates: [...((data.updates as ImportUpdateRecord[]) ?? []), ...add.updates],
+    })
+    .eq("id", batchId);
+  if (error) logger.warn("[attendeeImport] batch append failed", { err: error.message });
+}
+
+export type UndoImportResult = {
+  cancelled: number;
+  reverted: number;
+  teamsRemoved: number;
+  teamsKept: number;
+  changedSince: number;
+};
+
+/**
+ * S6 · Undo everything one import did: delete the teams it created (teams with
+ * submissions or task completions are kept), cancel the registrations it created,
+ * and restore re-imported registrations nobody has edited since.
+ */
 export async function undoAttendeeImport(opts: {
   eventId: string;
   batchId: string;
-}): Promise<{ cancelled: number }> {
-  const { data: rows, error } = await supabaseAdmin
-    .from(TABLES.REGISTRATIONS)
-    .select("id, status, extra")
-    .eq("event_id", opts.eventId)
-    .contains("extra", { importBatchId: opts.batchId })
-    .limit(ATTENDEE_IMPORT_ROW_CAP);
-  if (error) throw new Error(error.message);
+}): Promise<UndoImportResult> {
+  const { data: batch } = await supabaseAdmin
+    .from(TABLES.ATTENDEE_IMPORT_BATCHES)
+    .select("id, event_id, registration_ids, team_ids, updates, undone_at")
+    .eq("id", opts.batchId)
+    .maybeSingle();
+  const row = batch as BatchRow | null;
+  if (row && row.event_id !== opts.eventId)
+    throw new Error("That import belongs to another event.");
+  if (row?.undone_at) throw new Error("This import was already undone.");
 
-  const ids = filterUndoableImportIds(
-    (rows ?? []).map((r) => ({
-      id: String(r.id),
-      status: String(r.status || ""),
-      importBatchId:
-        r.extra && typeof r.extra === "object" && !Array.isArray(r.extra)
-          ? String((r.extra as Record<string, unknown>).importBatchId || "")
-          : null,
-    })),
-    opts.batchId,
-  );
-  if (!ids.length) return { cancelled: 0 };
+  // 1. Teams.
+  const teamIds = row?.team_ids ?? [];
+  let teamsWithWork = new Set<string>();
+  if (teamIds.length) {
+    const [{ data: subs }, { data: done }] = await Promise.all([
+      supabaseAdmin
+        .from(TABLES.HACKATHON_TASK_SUBMISSIONS)
+        .select("team_id")
+        .in("team_id", teamIds),
+      supabaseAdmin
+        .from(TABLES.HACKATHON_TASK_COMPLETIONS)
+        .select("hackathon_team_id")
+        .in("hackathon_team_id", teamIds),
+    ]);
+    teamsWithWork = new Set([
+      ...(subs ?? []).map((r) => String(r.team_id)),
+      ...(done ?? []).map((r) => String(r.hackathon_team_id)),
+    ]);
+  }
 
+  // 3. (read first) Which updated rows are untouched since the import.
+  const updates = row?.updates ?? [];
+  const { data: stamps } = updates.length
+    ? await supabaseAdmin
+        .from(TABLES.REGISTRATIONS)
+        .select("id, updated_at")
+        .eq("event_id", opts.eventId)
+        .in(
+          "id",
+          updates.map((u) => u.id),
+        )
+    : { data: [] as { id: string; updated_at: string | null }[] };
+  const plan = planImportUndo({
+    teamIds,
+    teamsWithWork,
+    updates,
+    currentUpdatedAt: new Map(
+      (stamps ?? []).map((r) => [String(r.id), r.updated_at ? String(r.updated_at) : null]),
+    ),
+  });
+
+  if (plan.removeTeams.length) {
+    const { error } = await supabaseAdmin
+      .from(TABLES.HACKATHON_TEAMS)
+      .delete()
+      .eq("event_id", opts.eventId)
+      .in("id", plan.removeTeams);
+    if (error) throw new Error(error.message);
+  }
+
+  // 2. Created registrations (batch record, else the legacy extra marker).
+  let created = row?.registration_ids ?? [];
+  if (!row) {
+    const { data: rows, error } = await supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .select("id, status, extra")
+      .eq("event_id", opts.eventId)
+      .contains("extra", { importBatchId: opts.batchId })
+      .limit(ATTENDEE_IMPORT_FILE_CAP);
+    if (error) throw new Error(error.message);
+    created = filterUndoableImportIds(
+      (rows ?? []).map((r) => ({
+        id: String(r.id),
+        status: String(r.status || ""),
+        importBatchId:
+          r.extra && typeof r.extra === "object" && !Array.isArray(r.extra)
+            ? String((r.extra as Record<string, unknown>).importBatchId || "")
+            : null,
+      })),
+      opts.batchId,
+    );
+  }
   const now = new Date().toISOString();
-  // Soft-cancel in one statement (D6). History append would need per-row reads; status is enough for undo.
-  const { data: updated, error: updError } = await supabaseAdmin
-    .from(TABLES.REGISTRATIONS)
-    .update({ status: "cancelled", updated_at: now } as never)
-    .in("id", ids)
-    .eq("event_id", opts.eventId)
-    .select("id");
-  if (updError) throw new Error(updError.message);
-  return { cancelled: updated?.length ?? 0 };
+  let cancelled = 0;
+  for (let i = 0; i < created.length; i += ATTENDEE_IMPORT_ROW_CAP) {
+    const ids = created.slice(i, i + ATTENDEE_IMPORT_ROW_CAP);
+    // Soft-cancel (D6): status is enough for undo; rows stay for the audit trail.
+    const { data: upd, error } = await supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .update({ status: "cancelled", updated_at: now } as never)
+      .in("id", ids)
+      .eq("event_id", opts.eventId)
+      .neq("status", "cancelled")
+      .select("id");
+    if (error) throw new Error(error.message);
+    cancelled += upd?.length ?? 0;
+  }
+
+  // 3. Restore updated registrations.
+  let reverted = 0;
+  for (const u of plan.revert) {
+    const { error } = await supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .update({ ...u.before, updated_at: now } as never)
+      .eq("id", u.id)
+      .eq("event_id", opts.eventId);
+    if (!error) reverted += 1;
+  }
+
+  const summary: UndoImportResult = {
+    cancelled,
+    reverted,
+    teamsRemoved: plan.removeTeams.length,
+    teamsKept: plan.keepTeams.length,
+    changedSince: plan.changedSince.length,
+  };
+  if (row) {
+    await supabaseAdmin
+      .from(TABLES.ATTENDEE_IMPORT_BATCHES)
+      .update({ undone_at: now, undo_summary: summary })
+      .eq("id", row.id);
+  }
+  return summary;
 }
 
 /**
@@ -648,7 +857,7 @@ export async function sendImportedAttendeeConfirmations(opts: {
 }): Promise<QueuedEmails> {
   const event = await EventService.getEventByID(opts.eventId);
   if (!event) throw new Error("Event not found.");
-  const ids = new Set([...new Set(opts.registrationIds)].slice(0, ATTENDEE_IMPORT_ROW_CAP));
+  const ids = new Set([...new Set(opts.registrationIds)].slice(0, ATTENDEE_IMPORT_FILE_CAP));
   if (!ids.size) return { batchId: null, sentNow: 0, queued: 0, notQueued: 0 };
   const regs = (await RegService.getRegsOfEvent(opts.eventId)).filter((r) =>
     ids.has(r.registrationId),
@@ -679,7 +888,7 @@ export async function sendImportTeamPacks(opts: {
 }): Promise<{ teams: QueuedEmails; solo: QueuedEmails }> {
   const event = await EventService.getEventByID(opts.eventId);
   if (!event) throw new Error("Event not found.");
-  const teamIds = [...new Set(opts.teamIds)].slice(0, ATTENDEE_IMPORT_ROW_CAP);
+  const teamIds = [...new Set(opts.teamIds)].slice(0, ATTENDEE_IMPORT_FILE_CAP);
   const { data: teams } = teamIds.length
     ? await supabaseAdmin
         .from(TABLES.HACKATHON_TEAMS)

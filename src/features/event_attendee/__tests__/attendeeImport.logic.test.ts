@@ -56,7 +56,10 @@ describe("attendee import logic", () => {
 });
 
 import {
+  chunkImportTable,
   parseTeamRole,
+  planImportUndo,
+  type ImportColumnKey,
   planImportRows,
   planTeams,
   templateHeadersV2,
@@ -254,5 +257,71 @@ describe("templateHeadersV2", () => {
       "Team role",
       "Team ID",
     ]);
+  });
+});
+
+describe("S6 chunkImportTable", () => {
+  const headers = ["Email", "Name", "Competition", "Team"];
+  const map = ["email", "name", "competition", "team_name"] as ImportColumnKey[];
+  const row = (i: number, team = "") => [`p${i}@x.com`, `P${i}`, team ? "AI" : "", team];
+
+  it("keeps a team in one chunk and respects the size", () => {
+    const rows = [row(1), row(2), row(3, "Alpha"), row(4, "Alpha"), row(5, "Alpha"), row(6)];
+    const chunks = chunkImportTable({ headers, rows }, map, 4);
+    // 2 solos fit, Alpha (3) would overflow → new chunk; then solo 6 joins Alpha's chunk.
+    assert.deepEqual(
+      chunks.map((c) => c.rows.map((r) => r[0])),
+      [
+        ["p1@x.com", "p2@x.com"],
+        ["p3@x.com", "p4@x.com", "p5@x.com", "p6@x.com"],
+      ],
+    );
+    assert.ok(chunks.every((c) => c.headers === headers));
+  });
+
+  it("gathers a team's rows even when they are spread out, and an oversize team goes alone", () => {
+    const rows = [row(1, "Big"), row(2), row(3, "Big"), row(4, "Big")];
+    const chunks = chunkImportTable({ headers, rows }, map, 2);
+    assert.deepEqual(
+      chunks.map((c) => c.rows.length),
+      [3, 1],
+    );
+    assert.deepEqual(
+      chunks[0]!.rows.map((r) => r[0]),
+      ["p1@x.com", "p3@x.com", "p4@x.com"],
+    );
+  });
+
+  it("splits 1200 solo rows into 500 / 500 / 200", () => {
+    const rows = Array.from({ length: 1200 }, (_, i) => row(i));
+    assert.deepEqual(
+      chunkImportTable({ headers, rows }, map).map((c) => c.rows.length),
+      [500, 500, 200],
+    );
+  });
+});
+
+describe("S6 planImportUndo", () => {
+  it("keeps teams with work and only reverts rows untouched since import", () => {
+    const plan = planImportUndo({
+      teamIds: ["t1", "t2"],
+      teamsWithWork: new Set(["t2"]),
+      updates: [
+        { id: "r1", before: { attendee_name: "Old" }, afterUpdatedAt: "2026-12-07T10:00:00.000Z" },
+        { id: "r2", before: { attendee_name: "Old2" }, afterUpdatedAt: "2026-12-07T10:00:00.000Z" },
+        { id: "r3", before: {}, afterUpdatedAt: "2026-12-07T10:00:00.000Z" },
+      ],
+      currentUpdatedAt: new Map([
+        ["r1", "2026-12-07T10:00:00+00:00"],
+        ["r2", "2026-12-07T11:30:00+00:00"],
+      ]),
+    });
+    assert.deepEqual(plan.removeTeams, ["t1"]);
+    assert.deepEqual(plan.keepTeams, ["t2"]);
+    assert.deepEqual(
+      plan.revert.map((u) => u.id),
+      ["r1"],
+    );
+    assert.deepEqual(plan.changedSince, ["r2"]);
   });
 });

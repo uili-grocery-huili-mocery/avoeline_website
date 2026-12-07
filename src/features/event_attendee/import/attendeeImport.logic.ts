@@ -440,3 +440,112 @@ export function templateHeadersV2(options: ImportFieldOption[], hackathon: boole
   const head = ["Unique ID", ...base];
   return hackathon ? [...head, "Competition", "Team name", "Team role", "Team ID"] : head;
 }
+
+/** S6 · Largest file accepted; it is committed in chunks of ATTENDEE_IMPORT_ROW_CAP rows. */
+export const ATTENDEE_IMPORT_FILE_CAP = 5000;
+
+/**
+ * S6 · Split a big table into commit chunks of at most `size` rows, keeping every
+ * row of one team in the same chunk (team external ID, else competition + team
+ * name) so team creation sees the whole team. A team larger than `size` gets a
+ * chunk of its own. Row order is otherwise kept.
+ */
+export function chunkImportTable(
+  table: ParsedImportTable,
+  columnMap: ImportColumnKey[],
+  size = ATTENDEE_IMPORT_ROW_CAP,
+): ParsedImportTable[] {
+  const col = (key: ImportColumnKey) => columnMap.indexOf(key);
+  const extCol = col("team_external_id");
+  const nameCol = col("team_name");
+  const compCol = col("competition");
+  const cell = (row: string[], i: number) =>
+    i >= 0
+      ? String(row[i] ?? "")
+          .trim()
+          .toLowerCase()
+      : "";
+
+  const groups: string[][][] = [];
+  const byKey = new Map<string, string[][]>();
+  for (const row of table.rows) {
+    const ext = cell(row, extCol);
+    const name = cell(row, nameCol);
+    const key = ext ? `x:${ext}` : name ? `n:${cell(row, compCol)}::${name}` : "";
+    if (!key) {
+      groups.push([row]);
+      continue;
+    }
+    let g = byKey.get(key);
+    if (!g) {
+      g = [];
+      byKey.set(key, g);
+      groups.push(g);
+    }
+    g.push(row);
+  }
+
+  const chunks: ParsedImportTable[] = [];
+  let current: string[][] = [];
+  for (const g of groups) {
+    if (current.length && current.length + g.length > size) {
+      chunks.push({ headers: table.headers, rows: current });
+      current = [];
+    }
+    current.push(...g);
+    if (current.length >= size) {
+      chunks.push({ headers: table.headers, rows: current });
+      current = [];
+    }
+  }
+  if (current.length) chunks.push({ headers: table.headers, rows: current });
+  return chunks;
+}
+
+/** Columns an import may change on an existing registration (restored by undo). */
+export const IMPORT_UPDATE_COLUMNS = [
+  "attendee_name",
+  "attendee_email",
+  "attendee_phone",
+  "tier",
+  "pricing_tier",
+  "custom_responses",
+  "extra",
+] as const;
+
+export type ImportUpdateRecord = {
+  id: string;
+  before: Partial<Record<(typeof IMPORT_UPDATE_COLUMNS)[number], unknown>>;
+  afterUpdatedAt: string | null;
+};
+
+/**
+ * S6 · Undo plan. Teams with competition work (submissions / completions) are
+ * kept; an updated registration is put back only if nobody changed it after the
+ * import (its updated_at still matches).
+ */
+export function planImportUndo(input: {
+  teamIds: string[];
+  teamsWithWork: ReadonlySet<string>;
+  updates: ImportUpdateRecord[];
+  currentUpdatedAt: ReadonlyMap<string, string | null>;
+}): {
+  removeTeams: string[];
+  keepTeams: string[];
+  revert: ImportUpdateRecord[];
+  changedSince: string[];
+} {
+  const removeTeams = input.teamIds.filter((id) => !input.teamsWithWork.has(id));
+  const keepTeams = input.teamIds.filter((id) => input.teamsWithWork.has(id));
+  const revert: ImportUpdateRecord[] = [];
+  const changedSince: string[] = [];
+  for (const u of input.updates) {
+    if (!input.currentUpdatedAt.has(u.id)) continue; // row gone
+    const now = input.currentUpdatedAt.get(u.id) ?? null;
+    const same =
+      now != null && u.afterUpdatedAt != null && Date.parse(now) === Date.parse(u.afterUpdatedAt);
+    if (same) revert.push(u);
+    else changedSince.push(u.id);
+  }
+  return { removeTeams, keepTeams, revert, changedSince };
+}

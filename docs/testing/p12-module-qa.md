@@ -2,7 +2,7 @@
 
 Run on **local** (`npm run build && npm run start`) or staging, never production. Emails only to Mailpit or the allowed test inboxes (CLAUDE.md → Testing and safety). Google sign-in uses the manually created session for avoeline@gmail.com.
 
-Before you start: all migrations up to `20261207120000_vendor_storage.sql` applied; `npm run test:unit` green; `/api/cron/email-outbox` triggered every minute (or call it by hand with `CRON_SECRET` during the run).
+Before you start: all migrations up to `20261207130000_attendee_import_batches.sql` applied; `npm run test:unit` green; `/api/cron/email-outbox` triggered every minute (or call it by hand with `CRON_SECRET` during the run).
 
 Mark each line ✅ / ❌ and note the event or account used.
 
@@ -58,6 +58,8 @@ Use the downloaded template.
 - [ ] Hackathon event: rows with competition + team name/role → real teams created with the lead; team too large → refused.
 - [ ] Paid event: import blocked until "already paid" is ticked.
 - [ ] "Email team QR packs" → each lead gets one email with every member's QR (Mailpit).
+- [ ] (S6) Import a file that creates 3 people, updates 2 (changed phone) and makes 1 team → Undo → the 3 are cancelled, the 2 have their old phone back, the team is gone. Edit one updated person by hand before undoing → that person is left alone and the message says so. A team that already has a submission is kept.
+- [ ] (S6) Import 1,200 rows (template) → "Importing part 1 of 3…" → all 1,200 in, one batch; a team listed at rows 499–502 lands whole; Undo cancels all 1,200.
 
 ## 7. Email queue (P8)
 

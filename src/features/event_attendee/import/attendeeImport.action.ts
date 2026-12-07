@@ -18,6 +18,7 @@ import {
   undoAttendeeImport,
 } from "./attendeeImport.service";
 import {
+  ATTENDEE_IMPORT_FILE_CAP,
   ATTENDEE_IMPORT_ROW_CAP,
   guessColumnMap,
   type ImportColumnKey,
@@ -88,10 +89,10 @@ export const parseAttendeeImportFileAction = safeAction({
     if (buf.length > 2_000_000) return safeFail("VALIDATION", "File too large (max 2MB).");
     const table = await parseUploadBuffer(buf, input.filename);
     if (!table.headers.length) return safeFail("VALIDATION", "No header row found.");
-    if (table.rows.length > ATTENDEE_IMPORT_ROW_CAP) {
+    if (table.rows.length > ATTENDEE_IMPORT_FILE_CAP) {
       return safeFail(
         "VALIDATION",
-        `Too many rows (max ${ATTENDEE_IMPORT_ROW_CAP}). Split the file and import in batches.`,
+        `Too many rows (max ${ATTENDEE_IMPORT_FILE_CAP}). Split the file.`,
       );
     }
     return safeOk({
@@ -124,10 +125,10 @@ export const parseAttendeeImportSheetAction = safeAction({
         spreadsheetId: input.spreadsheetId,
       });
       if (!table.headers.length) return safeFail("VALIDATION", "Sheet is empty.");
-      if (table.rows.length > ATTENDEE_IMPORT_ROW_CAP) {
+      if (table.rows.length > ATTENDEE_IMPORT_FILE_CAP) {
         return safeFail(
           "VALIDATION",
-          `Too many rows (max ${ATTENDEE_IMPORT_ROW_CAP}). Split the sheet and import in batches.`,
+          `Too many rows (max ${ATTENDEE_IMPORT_FILE_CAP}). Split the sheet.`,
         );
       }
       return safeOk({
@@ -178,23 +179,29 @@ export const commitAttendeeImportAction = safeAction({
     eventId: z.string().uuid(),
     paidConfirmed: z.boolean().optional(),
     columnMap: columnMapSchema,
+    /** S6: one chunk (≤ ATTENDEE_IMPORT_ROW_CAP rows); the client splits big files. */
     table: z.object({
       headers: z.array(z.string()),
-      rows: z.array(z.array(z.string())),
+      rows: z.array(z.array(z.string())).max(ATTENDEE_IMPORT_ROW_CAP),
     }),
+    /** Later chunks append to the first chunk's batch so one undo covers the file. */
+    batchId: z.string().uuid().nullable().optional(),
   }),
   run: async (input) => {
     const user = await AuthService.getCurrentUser();
     if (!user) return safeFail("FORBIDDEN", "Sign in required.");
     const event = await assertEventActor(input.eventId, "attendees");
     if (!event) return safeFail("FORBIDDEN", "You cannot import attendees for that event.");
-    const limited = rateLimit(`attendee-import:commit:${user.userId}`, 5, 60);
+    // A 5,000-row file is 10 chunks; allow that plus retries.
+    const limited = rateLimit(`attendee-import:commit:${user.userId}`, 30, 60);
     if (!limited.ok) return safeFail("RATE_LIMIT", "Too many imports.");
     const result = await commitAttendeeImport({
       eventId: input.eventId,
       table: input.table,
       columnMap: input.columnMap as ImportColumnKey[],
       paidConfirmed: input.paidConfirmed,
+      batchId: input.batchId ?? null,
+      actorId: user.userId,
     });
     revalidateImportPaths(event.organizerId, input.eventId);
     return safeOk(result);
@@ -229,7 +236,7 @@ export const undoAttendeeImportAction = safeAction({
 export const sendImportedAttendeeEmailsAction = safeAction({
   input: z.object({
     eventId: z.string().uuid(),
-    registrationIds: z.array(z.string().uuid()).min(1).max(ATTENDEE_IMPORT_ROW_CAP),
+    registrationIds: z.array(z.string().uuid()).min(1).max(ATTENDEE_IMPORT_FILE_CAP),
   }),
   run: async (input) => {
     const user = await AuthService.getCurrentUser();
@@ -258,8 +265,8 @@ export const sendImportedAttendeeEmailsAction = safeAction({
 export const sendImportTeamPacksAction = safeAction({
   input: z.object({
     eventId: z.string().uuid(),
-    teamIds: z.array(z.string().uuid()).max(ATTENDEE_IMPORT_ROW_CAP),
-    registrationIds: z.array(z.string().uuid()).max(ATTENDEE_IMPORT_ROW_CAP),
+    teamIds: z.array(z.string().uuid()).max(ATTENDEE_IMPORT_FILE_CAP),
+    registrationIds: z.array(z.string().uuid()).max(ATTENDEE_IMPORT_FILE_CAP),
   }),
   run: async (input) => {
     const user = await AuthService.getCurrentUser();

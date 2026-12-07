@@ -13,7 +13,7 @@ import {
   undoAttendeeImportAction,
 } from "./attendeeImport.action";
 import type { ImportColumnKey, ImportFieldOption, ParsedImportTable } from "./attendeeImport.logic";
-import { ATTENDEE_IMPORT_ROW_CAP } from "./attendeeImport.logic";
+import { ATTENDEE_IMPORT_FILE_CAP, chunkImportTable } from "./attendeeImport.logic";
 import { listMyDriveConnectionsAction } from "@/src/features/connections/actions/drive.action";
 import { formatPickerUserError } from "@/src/features/connections/lib/pickerErrors";
 import { buttonClass, fieldClass } from "@/src/lib/ui";
@@ -108,7 +108,7 @@ export function AttendeeImportPanel({ eventId }: { eventId: string }) {
     setWillCreate(0);
     setStep("map");
     setMessage(
-      `Loaded ${data.table.rows.length} data row(s) (max ${ATTENDEE_IMPORT_ROW_CAP}). Map columns, then preview.`,
+      `Loaded ${data.table.rows.length} data row(s) (max ${ATTENDEE_IMPORT_FILE_CAP}). Map columns, then preview.`,
     );
     setError(null);
   };
@@ -261,23 +261,56 @@ export function AttendeeImportPanel({ eventId }: { eventId: string }) {
   const runCommit = () => {
     if (!table || !(willCreate + willUpdate)) return;
     start(async () => {
-      const r = await commitAttendeeImportAction({ eventId, table, columnMap, paidConfirmed });
-      if (!r.ok) {
-        setError(r.error.message);
-        return;
+      // S6: commit only rows the whole-file preview accepted (so duplicates across
+      // chunks never turn into silent updates), in team-safe chunks of ≤500 rows
+      // that all append to one batch — one Undo covers the whole file.
+      const okRows = new Set((previews ?? []).filter((p) => p.ok).map((p) => p.rowIndex));
+      const accepted: ParsedImportTable = {
+        headers: table.headers,
+        rows: table.rows.filter((_, i) => okRows.has(i + 2)),
+      };
+      const chunks = chunkImportTable(accepted, columnMap);
+      let batch: string | null = null;
+      let created = 0;
+      let updated = 0;
+      const regIds: string[] = [];
+      const teamsMade: string[] = [];
+      const teamsNot: Array<{ team: string; reason: string }> = [];
+      const errors: string[] = [];
+      for (let i = 0; i < chunks.length; i += 1) {
+        if (chunks.length > 1) setMessage(`Importing part ${i + 1} of ${chunks.length}…`);
+        const r = await commitAttendeeImportAction({
+          eventId,
+          table: chunks[i]!,
+          columnMap,
+          paidConfirmed,
+          batchId: batch,
+        });
+        if (!r.ok) {
+          errors.push(r.error.message);
+          break;
+        }
+        batch = r.data.batchId ?? batch;
+        created += r.data.created;
+        updated += r.data.updated;
+        regIds.push(...r.data.registrationIds);
+        teamsMade.push(...r.data.teamIds);
+        teamsNot.push(...r.data.teamsSkipped);
+        errors.push(...r.data.errors.map((e) => e.error));
+        if (!r.data.created && !r.data.updated && r.data.errors.length && i === 0) break;
       }
-      setCreatedCount(r.data.created);
-      setUpdatedCount(r.data.updated);
-      setTeamIds(r.data.teamIds);
-      setTeamsSkipped(r.data.teamsSkipped);
-      setEmailMode(r.data.teamIds.length ? "team" : "each");
-      setBatchId(r.data.batchId);
-      setRegistrationIds(r.data.registrationIds);
+      setCreatedCount(created);
+      setUpdatedCount(updated);
+      setTeamIds(teamsMade);
+      setTeamsSkipped(teamsNot);
+      setEmailMode(teamsMade.length ? "team" : "each");
+      setBatchId(batch);
+      setRegistrationIds(regIds);
       setStep("done");
       setMessage(
-        r.data.errors.length && !r.data.created && !r.data.updated
-          ? r.data.errors[0]!.error
-          : `Imported ${r.data.created} new, updated ${r.data.updated}.`,
+        errors.length && !created && !updated
+          ? errors[0]!
+          : `Imported ${created} new, updated ${updated}${errors.length ? ` (${errors.length} row(s) failed)` : ""}.`,
       );
       setError(null);
     });
@@ -291,7 +324,21 @@ export function AttendeeImportPanel({ eventId }: { eventId: string }) {
         setError(r.error.message);
         return;
       }
-      setMessage(`Undid import — cancelled ${r.data.cancelled} registration(s).`);
+      const d = r.data;
+      setMessage(
+        [
+          `Undid import — cancelled ${d.cancelled} new registration(s)`,
+          d.reverted ? `restored ${d.reverted} updated one(s)` : "",
+          d.teamsRemoved ? `removed ${d.teamsRemoved} team(s)` : "",
+          d.teamsKept ? `kept ${d.teamsKept} team(s) that already have submissions or scores` : "",
+          d.changedSince
+            ? `left ${d.changedSince} updated registration(s) alone because they were edited after the import`
+            : "",
+        ]
+          .filter(Boolean)
+          .join(", ") + ".",
+      );
+      setTeamIds([]);
       setBatchId(null);
       setRegistrationIds([]);
       setSendEmails(false);
@@ -356,7 +403,8 @@ export function AttendeeImportPanel({ eventId }: { eventId: string }) {
         <p className="text-sm text-ink-soft">
           Upload Excel/CSV or pick a Google Sheet. Everyone gets their own QR ticket. Add a Unique
           ID column to update people on re-import instead of adding them twice. Hackathons can
-          include competition and team columns. Max {ATTENDEE_IMPORT_ROW_CAP} rows per import.
+          include competition and team columns. Up to {ATTENDEE_IMPORT_FILE_CAP} rows per file; big
+          files are imported in parts and undone together.
         </p>
       </div>
 
