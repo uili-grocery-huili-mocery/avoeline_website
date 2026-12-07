@@ -264,6 +264,19 @@ Stabilize first → mobile API + Flutter app (separate private repo) → deploy 
 | S10 (pass 1 ✅) | Lint warnings 162 → 0 (unused imports/code removed; `console` allowed only in scripts/tests/e2e; `_` prefix = intentionally unused; invalid `aria-disabled` on a form removed; remaining `<img>` documented — blob previews, signed links, any-host organizer URLs); browser-tab titles on every organizer page ("Attendees · <event> ", "Dashboard · Avoeline" — before, all 69 pages read the same) | ✅ 2026-12-07 |
 | S11 (code part ✅) | Browser-tab titles for vendor (template), department, club and admin pages (43 more); loading skeletons for every remaining organizer/vendor/club route (Forms, Modules, Connections, Email batches, Library, booking details, vendor profile, Ushers, Designer, AI chat, Email); table overflow audit (all wide tables already scroll on phones). Visual part (spacing, empty states, phone widths) still needs a running app on local or staging | code ✅ 2026-12-07; visual waiting on an environment |
 
+### 12.1c Module isolation + UI kit/theme (decided 2026-12-07)
+
+Standard: `docs/architecture/modules.md`. Keep `src/features/<module>` paths; modules talk through public APIs; cross-module relations are backend link tables.
+
+| # | Item | Status |
+| --- | --- | --- |
+| A | Standard doc; `module.ts` manifest + generated `index.ts`/`server.ts`/`ui.ts` for all 41 folders (`npm run modules:generate`, catalog in `scripts/modules/module-catalog.mjs`); `npm run check:modules` in `test:unit`/CI with baseline (1,490 known violations: 595 module→module, 895 app/lib/services→module internals) — new ones fail | ✅ 2026-12-07 |
+| B | Manifest-driven shell: event tabs (`eventTabs`), Overview module cards (`overviewCards`: recent registrations, speakers, certificate, hackathon switch — each card now lives in its module), organizer sidebar (`organizerNav`); registry `src/app/_shell/moduleRegistry.generated.ts`; pure builder `src/lib/moduleShell.ts` tested against the old hard-coded lists. Dashboard widgets need nothing (all dashboard-owned). Baseline 1,490 → 1,487 | ✅ 2026-12-08 |
+| C | Burn the boundary baseline to zero (UI cross-imports → two-way deps → legacy src/services), then strict | planned |
+| D | Link tables: hackathon_team_members (exists), staff assignment members, registration group members; backfill; old JSON/arrays dropped later (separate approval) | planned (migrations) |
+| E | Unbuilt modules → Coming soon; plan gates for Invites & Access, Sponsors, AI Planner | planned |
+| U | One UI kit (merge `src/components/ui` into `src/shared_components/ui`), shared shell/layout/card/text components everywhere, one theme source: product + marketing tokens from a single `design/theme` file with light/dark/primary, applied by a script from a DESIGN.md / token file | planned |
+
 ### 12.2 Mobile API (after stabilization)
 
 | # | Item | Status |

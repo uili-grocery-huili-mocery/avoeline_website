@@ -1,0 +1,105 @@
+# Module architecture standard
+
+Decided 2026-12-07. Every capability of Avoeline is a **module** with its own folder, its own
+tables and a small public API. Modules never reach into each other's internals or UI; when they
+are related, the relation is a **backend table**, not a component of one module rendered inside
+another.
+
+## 1. Layout of a module
+
+```
+src/features/<module>/
+  module.ts      manifest (data only): label, kind, plan gates, family, tables it owns
+  index.ts       public: types + plain isomorphic logic — safe from server and client
+  server.ts      public: server-only services and actions ("server-only")
+  ui.ts          public: components other modules / app pages may render
+  server/ …      private (or *.service.ts / actions/ while being migrated)
+  components/ …  private UI
+  logic/ …       private pure functions (+ __tests__)
+```
+
+- `module.ts` types: `src/lib/moduleManifest.ts`. The catalog of all modules (kind, gates, owned
+  tables) is `scripts/modules/module-catalog.mjs`; `npm run modules:generate` writes the
+  manifests and refreshes generated public files (files without the GENERATED marker are
+  hand-curated and never overwritten).
+- **product** modules are gated capabilities (`gates` = plan module keys checked with
+  `hasModuleAccess`). **platform** modules are shared infrastructure (auth, permissions,
+  connections, files, email…). Product modules may use platform modules; platform modules must
+  not depend on product modules (Phase C target).
+- A **family** groups product modules sold as one plan module (e.g. ticketing, custom forms and
+  group registration belong to `registration`).
+
+## 2. Import rules (checked in CI)
+
+1. Outside `src/features/<m>/`, import `<m>` only through `@/src/features/<m>/index|server|ui|module`.
+2. Never import another module's `components/`, `*.service`, `actions/` or logic files directly.
+3. Shared building blocks live outside modules: `src/lib` (helpers, `safeAction`, logger…),
+   `src/shared_components` (UI kit, chrome), `src/styles/theme.css` (all colours).
+4. `app/` pages are composition roots: they may import several modules' public APIs and place
+   them side by side; a module's component never imports another module's component.
+
+`npm run check:modules` (also part of `npm run test:unit`, so CI) enforces rule 1–2. It runs
+against `scripts/modules/boundary-baseline.json`: known violations are listed there and only
+**new** ones fail. Each Phase C clean-up lowers the baseline (`--update`); at zero CI switches to
+`--strict`.
+
+## 3. Relations between modules live in tables
+
+- A module **owns** the tables it writes (manifest `owns`). Other modules read them only through
+  the owner's `server.ts`.
+- When two modules are related, the relation is a **link table owned by the module that creates
+  the relation**, with real foreign keys / ids — e.g. hackathon membership is
+  `hackathon_team_members (team_id, registration_id, role)` owned by `hackathon`, not keys inside
+  `registrations.extra` or an id array on the team.
+- Never write another module's JSON (`extra`) to store your own state. Existing cases are listed
+  in §5 and move to link tables in Phase D (additive migration + backfill; the old JSON/array is
+  dropped later in a separately approved migration).
+- Turning a module on/off for an event is the `event_modules` row; installs are `tenant_modules`.
+  These are the only places "is module X on" is stored.
+
+## 4. The shell composes modules from manifests (Phase B ✅)
+
+The event console tabs, the event Overview's module cards and the organizer sidebar are built
+from manifests, not hard-coded lists. Adding or removing a module does not touch the shell.
+
+| Manifest field | Shows up as | Built by |
+| --- | --- | --- |
+| `eventTabs` | tab in the event console (label, path, order; `when`: registrations / hackathon; `gated`: hidden when no gate is at least read-only) | `buildEventTabs` |
+| `overviewCards` | card on the event Overview (`slot` full / side, order, `ownerOnly`) | `buildOverviewCards` + `src/app/_shell/overviewCards.tsx` |
+| `organizerNav` | organizer sidebar item (`gated`: needs full access; `hideInPreview`) | `buildOrganizerNav` |
+
+All three builders are pure functions in `src/lib/moduleShell.ts`.
+
+- Declare entries in `scripts/modules/module-catalog.mjs`, then run `npm run modules:generate`. It
+  rewrites the manifests and `src/app/_shell/moduleRegistry.generated.ts` (every manifest + the
+  `OverviewCardKey` union).
+- **Adding a tab:** add an `eventTabs` entry and a `TAB_PERMISSION` key (staff grants); the test
+  `src/lib/__tests__/moduleShell.test.ts` fails if the key is missing.
+- **Adding an Overview card:** write a server component in the module that loads its own data
+  (props `{ eventId, organizerId }`), name it in the catalog entry's `component` field (the
+  generator exports it through the module's `server.ts`), and map the key in
+  `src/app/_shell/overviewCards.tsx` — typecheck fails until it is mapped.
+- Shared look: `DetailCard` / `InfoRow` in `src/shared_components/ui/DetailCard.tsx`.
+- Designer and Ushers sidebar items are still added by the organizer layout (no module folder
+  yet — Phase E).
+
+## 5. Known exceptions being removed
+
+| Where | Today | Target |
+| --- | --- | --- |
+| Hackathon membership | `registrations.extra.hackathonTeamId/TrackId/Role` + `hackathon_teams.member_registration_ids` (array) | `hackathon_team_members` link table (exists, unused) — Phase D |
+| Staff assignment members | `event_staff_assignments.member_ids` (uuid[]) | `event_staff_assignment_members` link table — Phase D |
+| Registration groups | `registrations.extra.groupRole` + group member ids | `registration_group_members` — Phase D |
+| Legacy services | `src/services/{event,registeration,user,certificate*,notification*}.service.ts` | move into their modules' `server/` — Phase C |
+| Two UI kits | `src/components/ui` and `src/shared_components/ui` (both have Card) | one kit in `src/shared_components/ui` — Phase U |
+
+## 6. Phases
+
+| Phase | Work |
+| --- | --- |
+| A ✅ | This standard; manifests + generated public API for all 41 folders; boundary checker with baseline in CI |
+| B ✅ | Manifest-driven event tabs, Overview module cards, organizer sidebar |
+| C | Burn the baseline down module by module (UI cross-imports first, then two-way dependencies, then legacy services); then `--strict` |
+| D | Link tables for every cross-module relation (§5), backfill, read only the table; drop old JSON/arrays later |
+| E | Unbuilt modules marked "Coming soon"; missing plan gates (Invites & Access, Sponsors, AI Planner) |
+| U | One UI kit + one theme source (see `docs/architecture/theme.md` when it lands) |

@@ -13,10 +13,9 @@ import { ArchiveEventForm } from "@/src/features/events/components/ArchiveEventF
 import { PublishEventForm } from "@/src/features/events/components/PublishEventForm";
 import { EventHeaderMedia } from "@/src/shared_components/organizer/EventHeaderMedia";
 import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
-import {
-  getModuleAccessLevel,
-  hasModuleAccessMany,
-} from "@/src/features/permissions/permissions.service";
+import { MODULE_MANIFESTS } from "@/src/app/_shell/moduleRegistry.generated";
+import { moduleLevels } from "@/src/app/_shell/eventShell.server";
+import { buildEventTabs, eventShellGateKeys } from "@/src/lib/moduleShell";
 import {
   eventTabFromPath,
   getStaffEventGrant,
@@ -57,24 +56,14 @@ export default async function EventLayout({
   ]);
   if (!event) notFound();
 
-  // Session already warm — grant (cache-hits user/event), pathname, modules, and
+  // Session already warm — grant (cache-hits user/event), pathname, module levels and
   // hackathon flag can share one wave.
-  const [grant, pathname, moduleAccess, hackathonOn, hackathonLevel] = await Promise.all([
+  const [grant, pathname, levels, hackathonOn] = await Promise.all([
     getStaffEventGrant(eventId),
     headers().then((h) => h.get("x-pathname") || ""),
-    hasModuleAccessMany(organizer_id, ["certificates", "vendor_store"]),
+    moduleLevels(organizer_id, eventShellGateKeys(MODULE_MANIFESTS)),
     eventIsHackathon(event),
-    getModuleAccessLevel(organizer_id, "hackathon_ops"),
   ]);
-  // S9: tabs stay while a module is read-only after a lapse.
-  const [certLevel, vendorLevel] = await Promise.all([
-    moduleAccess.certificates ? "full" : getModuleAccessLevel(organizer_id, "certificates"),
-    moduleAccess.vendor_store ? "full" : getModuleAccessLevel(organizer_id, "vendor_store"),
-  ]);
-  const certsOk = certLevel !== "none";
-  const vendorsOk = vendorLevel !== "none";
-  // S4: hackathon tabs follow the plan too — shown while the module is on or read-only.
-  const hackathon = hackathonOn && hackathonLevel !== "none";
 
   const eventsListHref =
     current?.role === "department_admin"
@@ -83,35 +72,18 @@ export default async function EventLayout({
         ? `/clubs/${current.presidentOfOrgIds[0]}/events`
         : `/organizer/${organizer_id}/events`;
 
-  const takesRegistrations = event.requiresRegistration !== false;
   const ev = `/organizer/${organizer_id}/events/${eventId}`;
-  const tabs = [
-    { label: "Overview", value: "overview", href: ev },
-    ...(takesRegistrations
-      ? [{ label: "Attendees", value: "attendees", href: `${ev}/attendees` }]
-      : []),
-    { label: "Team", value: "staff", href: `${ev}/staff` },
-    { label: "Access", value: "access", href: `${ev}/access` },
-    { label: "Agenda", value: "agenda", href: `${ev}/agenda` },
-    { label: "Speakers", value: "speakers", href: `${ev}/speakers` },
-    ...(vendorsOk ? [{ label: "Vendors", value: "vendors", href: `${ev}/vendors` }] : []),
-    { label: "Sponsors", value: "sponsors", href: `${ev}/sponsors` },
-    { label: "Expenses", value: "expenses", href: `${ev}/expenses` },
-    ...(hackathon
-      ? [
-          { label: "Competitions", value: "competitions", href: `${ev}/competitions` },
-          { label: "Phases & Tasks", value: "tasks", href: `${ev}/tasks` },
-          { label: "Submissions", value: "submissions", href: `${ev}/submissions` },
-          { label: "Scoreboard", value: "scoreboard", href: `${ev}/scoreboard` },
-          { label: "Settings", value: "settings", href: `${ev}/settings` },
-        ]
-      : []),
-    ...(certsOk
-      ? [{ label: "Certificates", value: "certificates", href: `${ev}/certificates` }]
-      : []),
-    { label: "Files", value: "files", href: `${ev}/files` },
-    { label: "Exports", value: "exports", href: `${ev}/exports` },
-  ];
+  // Phase B: each module's manifest declares its tabs (label, path, order, gate). Gated
+  // tabs stay while a module is read-only after a lapse (S4/S9).
+  const tabs = buildEventTabs(
+    MODULE_MANIFESTS,
+    {
+      takesRegistrations: event.requiresRegistration !== false,
+      isHackathon: hackathonOn,
+      levels,
+    },
+    ev,
+  );
   const visibleTabs = tabs.filter((tab) => tabAllowedByGrant(grant, tab.value));
   const currentTab = eventTabFromPath(pathname, eventId);
   // Only staff grants may hide tabs; owners and non-staff keep full access.

@@ -6,6 +6,8 @@ import { AppFooter } from "@/src/shared_components/chrome/AppFooter";
 import { signInPath } from "@/src/lib/appUrl";
 import { NotificationServices } from "@/src/services/notification.services";
 import { redirect } from "next/navigation";
+import { MODULE_MANIFESTS } from "@/src/app/_shell/moduleRegistry.generated";
+import { buildOrganizerNav, organizerNavGateKeys } from "@/src/lib/moduleShell";
 import { accountIsLive } from "@/src/features/admin/types";
 import { RequireRole } from "@/src/features/auth/components/RequireRole";
 import {
@@ -132,21 +134,34 @@ export default async function OrganizerLayout({ children }: { children: React.Re
     : u.name?.trim() || u.email?.split("@")[0] || "";
 
   const { hasModuleAccessMany } = await import("@/src/features/permissions/permissions.service");
+  // Phase B: sidebar items come from module manifests (organizerNav). Designer and
+  // Ushers have no module folder yet (Phase E decides), so they are added here by order.
   const moduleAccess = await hasModuleAccessMany(viewedId, [
-    "events_dashboard",
-    "analytics_basic",
-    "vendor_store",
+    ...organizerNavGateKeys(MODULE_MANIFESTS),
     "ai_designer",
     "ushers_ops",
-    "teams_basic",
-    "teams_advanced_roles",
   ]);
-  const eventsOk = Boolean(moduleAccess.events_dashboard);
-  const analyticsOk = Boolean(moduleAccess.analytics_basic);
-  const storeOk = Boolean(moduleAccess.vendor_store);
-  const designerOk = Boolean(moduleAccess.ai_designer);
-  const ushersOk = Boolean(moduleAccess.ushers_ops);
-  const teamsOk = Boolean(moduleAccess.teams_basic || moduleAccess.teams_advanced_roles);
+  const navItems = buildOrganizerNav(MODULE_MANIFESTS, {
+    basePath,
+    access: moduleAccess,
+    previewing,
+    extra: [
+      {
+        label: "Designer",
+        path: "/designer",
+        icon: "analytics",
+        order: 50,
+        show: Boolean(moduleAccess.ai_designer),
+      },
+      {
+        label: "Ushers",
+        path: "/ushers",
+        icon: "bookings",
+        order: 60,
+        show: Boolean(moduleAccess.ushers_ops),
+      },
+    ],
+  });
 
   return (
     <RequireRole allow={["platform_admin", "department_admin", "organizer"]}>
@@ -156,46 +171,7 @@ export default async function OrganizerLayout({ children }: { children: React.Re
         name={displayName}
         logoUrl={organizer.organization.logo || undefined}
         unreadCount={unreadCount}
-        items={[
-          { label: "Dashboard", href: `${basePath}/dashboard`, icon: "dashboard" },
-          ...(eventsOk
-            ? [{ label: "My Events", href: `${basePath}/events`, icon: "events" as const }]
-            : []),
-          ...(analyticsOk
-            ? [{ label: "Analytics", href: `${basePath}/analytics`, icon: "analytics" as const }]
-            : []),
-          ...(storeOk
-            ? [
-                {
-                  label: "Marketplace",
-                  href: `${basePath}/vendor-marketplace`,
-                  icon: "vendors" as const,
-                },
-              ]
-            : []),
-          ...(designerOk
-            ? [{ label: "Designer", href: `${basePath}/designer`, icon: "analytics" as const }]
-            : []),
-          ...(ushersOk
-            ? [{ label: "Ushers", href: `${basePath}/ushers`, icon: "bookings" as const }]
-            : []),
-          ...(teamsOk
-            ? [{ label: "Teams", href: `${basePath}/teams`, icon: "teams" as const }]
-            : []),
-          { label: "Forms", href: `${basePath}/forms`, icon: "forms" as const },
-          ...(previewing
-            ? []
-            : [{ label: "Modules", href: `${basePath}/modules`, icon: "services" as const }]),
-          {
-            label: "Connections",
-            href: `${basePath}/settings/connections`,
-            icon: "connections" as const,
-            activePrefix: `${basePath}/settings`,
-          },
-          ...(storeOk
-            ? [{ label: "Quotes", href: `${basePath}/quotes`, icon: "quotes" as const }]
-            : []),
-        ]}
+        items={navItems}
       />
       <div className="flex min-h-screen flex-1 flex-col bg-canvas md:pl-52">
         <main className="flex-1 pb-12">{children}</main>

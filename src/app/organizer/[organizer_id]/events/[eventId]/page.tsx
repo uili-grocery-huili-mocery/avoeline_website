@@ -6,7 +6,6 @@ import {
   Users,
   Clock,
   Ticket,
-  Award,
   Image as ImageIcon,
   FileText,
   UserCheck,
@@ -16,6 +15,10 @@ import {
   Check,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { MODULE_MANIFESTS } from "@/src/app/_shell/moduleRegistry.generated";
+import { OverviewCards } from "@/src/app/_shell/overviewCards";
+import { buildOverviewCards } from "@/src/lib/moduleShell";
+import { DetailCard, InfoRow } from "@/src/shared_components/ui/DetailCard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { assertEventActor } from "@/src/features/events/ownership";
@@ -24,7 +27,6 @@ import { toggleChecklistItem } from "@/src/features/events/actions/toggleCheckli
 import { RegService } from "@/src/services/registeration.service";
 import { formatDate, formatTime, formatDateTime } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
-import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import ShareRow from "@/src/features/events/components/wizard/results/components/ShareRow";
 import { absoluteUrl, registrationPath } from "@/src/lib/appUrl";
 import { getPublicEvent } from "@/src/features/registration/registration.service";
@@ -42,7 +44,6 @@ import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { ImageLightbox } from "@/src/shared_components/ui/ImageLightbox";
 import { RichDescription } from "@/src/shared_components/ui/RichDescription";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
-import { HackathonModuleCard } from "@/src/features/hackathon/components/HackathonModuleCard";
 import { staffCanAct } from "@/src/features/hackathon/staffEventAccess";
 import { assertOwnedEvent } from "@/src/features/events/ownership";
 import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
@@ -145,22 +146,10 @@ export default async function EventDetailsPage({
   if (!event) notFound();
 
   // Live metrics from registrations — parallel after ownership/event load.
-  const [
-    regs,
-    teams,
-    groups,
-    recentRegistrations,
-    shareable,
-    hackathon,
-    tracks,
-    dbTiers,
-    isOwner,
-    hackathonModuleOk,
-  ] = await Promise.all([
+  const [regs, teams, groups, shareable, hackathon, tracks, dbTiers, isOwner] = await Promise.all([
     RegService.getRegsOfEvent(eventId),
     listTeamsOfEvent(eventId).catch(() => []),
     eventAllowsGroups(event) ? listRegistrationGroups(eventId) : Promise.resolve([]),
-    EventService.getRecentRegEvents(eventId, organizer_id),
     getPublicEvent(eventId),
     eventIsHackathon(event),
     listTracks(eventId).catch(() => []),
@@ -169,7 +158,6 @@ export default async function EventDetailsPage({
     assertOwnedEvent(eventId)
       .then((owned) => (owned ? true : staffCanAct(eventId, "settings")))
       .catch(() => false),
-    hasModuleAccess(event.organizerId, "hackathon_ops").catch(() => false),
   ]);
   // Same seat rule as My Events, the public page and registration enforcement.
   const registrationsCount = occupancyCount({
@@ -255,6 +243,8 @@ export default async function EventDetailsPage({
   // needs to hand out, since the direct link is one of the ways in. Only a
   // draft, cancelled or finished event has no link worth copying.
   const takesRegistrations = event.requiresRegistration !== false;
+  // Phase B: which module cards show (gates are checked inside each card).
+  const shellCtx = { takesRegistrations, isHackathon: hackathon, levels: {}, isOwner };
   const registrationUrl =
     takesRegistrations && shareable ? await absoluteUrl(registrationPath(event.id)) : null;
 
@@ -455,38 +445,34 @@ export default async function EventDetailsPage({
         </Card>
       ) : null}
 
-      {isOwner ? (
-        <HackathonModuleCard
-          eventId={eventId}
-          organizerId={event.organizerId}
-          enabled={hackathon}
-          moduleAvailable={hackathonModuleOk}
-          competitions={tracks.length}
-          registrations={regs.length}
-        />
-      ) : null}
+      {/* Phase B: module cards come from manifests (overviewCards); each module loads its own data. */}
+      <OverviewCards
+        cards={buildOverviewCards(MODULE_MANIFESTS, shellCtx, "full")}
+        eventId={eventId}
+        organizerId={organizer_id}
+      />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <OverviewCard icon={<Clock size={16} />} title="Schedule">
+            <DetailCard icon={<Clock size={16} />} title="Schedule">
               <div className="space-y-5">
-                <InfoBlock label="Start date" value={formatDate(event.schedule?.startDate)} />
-                <InfoBlock label="End date" value={formatDate(event.schedule?.endDate)} />
-                <InfoBlock label="Start time" value={formatTime(event.schedule?.startTime)} />
-                <InfoBlock label="End time" value={formatTime(event.schedule?.endTime)} />
-                <InfoBlock label="Timezone" value={event.schedule?.timezone} />
-                <InfoBlock label="Recurring" value={event.schedule?.isRecurring ? "Yes" : "No"} />
+                <InfoRow label="Start date" value={formatDate(event.schedule?.startDate)} />
+                <InfoRow label="End date" value={formatDate(event.schedule?.endDate)} />
+                <InfoRow label="Start time" value={formatTime(event.schedule?.startTime)} />
+                <InfoRow label="End time" value={formatTime(event.schedule?.endTime)} />
+                <InfoRow label="Timezone" value={event.schedule?.timezone} />
+                <InfoRow label="Recurring" value={event.schedule?.isRecurring ? "Yes" : "No"} />
               </div>
-            </OverviewCard>
+            </DetailCard>
 
-            <OverviewCard icon={<MapPin size={16} />} title="Location">
+            <DetailCard icon={<MapPin size={16} />} title="Location">
               <div className="space-y-5">
-                <InfoBlock label="Venue" value={event.location?.venueName} />
-                <InfoBlock label="Address" value={event.location?.address} />
-                <InfoBlock label="City" value={event.location?.city} />
-                <InfoBlock label="Country" value={event.location?.country} />
-                <InfoBlock label="Platform" value={event.location?.meetingPlatform} />
+                <InfoRow label="Venue" value={event.location?.venueName} />
+                <InfoRow label="Address" value={event.location?.address} />
+                <InfoRow label="City" value={event.location?.city} />
+                <InfoRow label="Country" value={event.location?.country} />
+                <InfoRow label="Platform" value={event.location?.meetingPlatform} />
                 {(() => {
                   const mapsHref = openInMapsHref(event.mapsUrl || event.mapUrl);
                   if (!mapsHref) return null;
@@ -511,39 +497,36 @@ export default async function EventDetailsPage({
                   );
                 })()}
               </div>
-            </OverviewCard>
+            </DetailCard>
 
             {takesRegistrations && hasCapacity ? (
-              <OverviewCard icon={<Users size={16} />} title="Capacity">
+              <DetailCard icon={<Users size={16} />} title="Capacity">
                 {(() => {
                   const total = Number(event.capacity.totalSeats) || 0;
                   const reserved = registrationsCount;
                   const available = Math.max(0, total - reserved);
                   return (
                     <div className="space-y-5">
-                      <InfoBlock label="Total seats" value={total.toLocaleString("en-US")} />
-                      <InfoBlock label="Reserved seats" value={reserved.toLocaleString("en-US")} />
-                      <InfoBlock
-                        label="Available seats"
-                        value={available.toLocaleString("en-US")}
-                      />
+                      <InfoRow label="Total seats" value={total.toLocaleString("en-US")} />
+                      <InfoRow label="Reserved seats" value={reserved.toLocaleString("en-US")} />
+                      <InfoRow label="Available seats" value={available.toLocaleString("en-US")} />
                     </div>
                   );
                 })()}
-              </OverviewCard>
+              </DetailCard>
             ) : null}
 
-            <OverviewCard icon={<FileText size={16} />} title="Key details">
+            <DetailCard icon={<FileText size={16} />} title="Key details">
               <div className="space-y-5">
-                <InfoBlock
+                <InfoRow
                   label="Dates"
                   value={formatDateRange(event.schedule?.startDate, event.schedule?.endDate)}
                 />
-                <InfoBlock
+                <InfoRow
                   label="Registration window"
                   value={takesRegistrations ? registrationWindow || "Not set" : "Registration off"}
                 />
-                <InfoBlock
+                <InfoRow
                   label="Venue"
                   value={
                     [event.location?.venueName, event.location?.address, event.location?.city]
@@ -551,11 +534,11 @@ export default async function EventDetailsPage({
                       .join(" · ") || "Not set"
                   }
                 />
-                <InfoBlock label="Format" value={event.format || "—"} />
-                <InfoBlock label="Category" value={event.category || "—"} />
-                <InfoBlock label="Visibility" value={visibilityLabel} />
-                <InfoBlock label="Description" value={descriptionSnippet || "Not set"} />
-                <InfoBlock
+                <InfoRow label="Format" value={event.format || "—"} />
+                <InfoRow label="Category" value={event.category || "—"} />
+                <InfoRow label="Visibility" value={visibilityLabel} />
+                <InfoRow label="Description" value={descriptionSnippet || "Not set"} />
+                <InfoRow
                   label={hackathon ? "Competitions" : "Tickets"}
                   value={
                     hackathon
@@ -567,7 +550,7 @@ export default async function EventDetailsPage({
                         : "—"
                   }
                 />
-                <InfoBlock
+                <InfoRow
                   label="Agenda"
                   value={
                     agendaSummary
@@ -576,34 +559,34 @@ export default async function EventDetailsPage({
                   }
                 />
               </div>
-            </OverviewCard>
+            </DetailCard>
 
             {takesRegistrations ? (
-              <OverviewCard icon={<UserCheck size={16} />} title="Registration">
+              <DetailCard icon={<UserCheck size={16} />} title="Registration">
                 <div className="space-y-5">
-                  <InfoBlock
+                  <InfoRow
                     label="Opens"
                     value={formatDate(event.registration?.registrationOpenDate)}
                   />
-                  <InfoBlock
+                  <InfoRow
                     label="Closes"
                     value={formatDate(event.registration?.registrationCloseDate)}
                   />
-                  <InfoBlock
+                  <InfoRow
                     label="Requires approval"
                     value={event.registration?.requiresApproval ? "Yes" : "No"}
                   />
                 </div>
-              </OverviewCard>
+              </DetailCard>
             ) : null}
           </div>
 
           {takesRegistrations ? (
-            <OverviewCard icon={<Ticket size={16} />} title="Pricing and tickets">
+            <DetailCard icon={<Ticket size={16} />} title="Pricing and tickets">
               <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
                 <div className="space-y-5">
-                  <InfoBlock label="Free event" value={event.pricing?.isFree ? "Yes" : "No"} />
-                  <InfoBlock label="Currency" value={event.pricing?.currency} />
+                  <InfoRow label="Free event" value={event.pricing?.isFree ? "Yes" : "No"} />
+                  <InfoRow label="Currency" value={event.pricing?.currency} />
                   {(event.pricing?.studentDiscount?.enabled ||
                     event.pricing?.groupDiscount?.enabled) && (
                     <div className="space-y-1 border-t border-line pt-4">
@@ -656,25 +639,25 @@ export default async function EventDetailsPage({
                   )}
                 </div>
               </div>
-            </OverviewCard>
+            </DetailCard>
           ) : null}
 
           {event.description && descriptionSnippet ? (
-            <OverviewCard icon={<FileText size={16} />} title="Full description">
+            <DetailCard icon={<FileText size={16} />} title="Full description">
               <div className="max-w-prose space-y-4">
                 <RichDescription
                   html={event.description}
                   className="text-base leading-relaxed text-ink"
                 />
               </div>
-            </OverviewCard>
+            </DetailCard>
           ) : null}
 
           {event.categoryFields && Object.keys(event.categoryFields).length ? (
-            <OverviewCard icon={<FileText size={16} />} title={`${event.category} details`}>
+            <DetailCard icon={<FileText size={16} />} title={`${event.category} details`}>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 {Object.entries(event.categoryFields).map(([key, value]) => (
-                  <InfoBlock
+                  <InfoRow
                     key={key}
                     label={humanizeFieldId(key)}
                     value={
@@ -683,11 +666,11 @@ export default async function EventDetailsPage({
                   />
                 ))}
               </div>
-            </OverviewCard>
+            </DetailCard>
           ) : null}
 
           {event.checklist?.length ? (
-            <OverviewCard icon={<ListChecks size={16} />} title="Checklist">
+            <DetailCard icon={<ListChecks size={16} />} title="Checklist">
               <p className="mb-4 text-xs text-ink-soft tabular-nums">
                 {event.checklist.filter((c) => c.done).length} of {event.checklist.length} done
                 {" · "}suggested for {event.eventType || "this format"}
@@ -724,61 +707,22 @@ export default async function EventDetailsPage({
                   </li>
                 ))}
               </ul>
-            </OverviewCard>
+            </DetailCard>
           ) : null}
         </div>
 
         <div className="space-y-4">
-          {takesRegistrations ? (
-            <OverviewCard
-              icon={<Users size={16} />}
-              title="Recent registrations"
-              action={
-                <Link
-                  href={`/organizer/${organizer_id}/events/${eventId}/attendees`}
-                  className="text-xs text-ink-soft hover:text-ink hover:underline"
-                >
-                  View all
-                </Link>
-              }
-            >
-              {recentRegistrations.length === 0 ? (
-                <EmptyState
-                  size="sm"
-                  icon={<Users className="h-5 w-5" />}
-                  title="No registrations yet"
-                  description="Share the event link — sign-ups land here as they come in."
-                  className="rounded-xl"
-                />
-              ) : (
-                <ul className="-mx-2 space-y-0.5">
-                  {recentRegistrations.map((reg, index) => (
-                    <li
-                      key={reg.id}
-                      className="flex items-center gap-4 rounded-lg px-2 py-2 transition-colors hover:bg-muted"
-                    >
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs text-ink-soft tabular-nums">
-                        {index + 1}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-ink">{reg.attendeeName}</p>
-                        <p className="truncate text-xs text-ink-soft tabular-nums">
-                          {formatCurrency(reg.amountPaid, currency)}
-                        </p>
-                      </div>
-                      <StatusBadge status={reg.status} size="sm" marker="dot" />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </OverviewCard>
-          ) : null}
+          <OverviewCards
+            cards={buildOverviewCards(MODULE_MANIFESTS, shellCtx, "side")}
+            eventId={eventId}
+            organizerId={organizer_id}
+          />
 
-          <OverviewCard icon={<Clock size={16} />} title="Timestamps">
+          <DetailCard icon={<Clock size={16} />} title="Timestamps">
             <div className="space-y-5">
-              <InfoBlock label="Created at" value={formatDateTime(event.createdAt)} />
-              <InfoBlock label="Updated at" value={formatDateTime(event.updatedAt)} />
-              <InfoBlock
+              <InfoRow label="Created at" value={formatDateTime(event.createdAt)} />
+              <InfoRow label="Updated at" value={formatDateTime(event.updatedAt)} />
+              <InfoRow
                 label="Event start"
                 value={
                   event.schedule?.startDate
@@ -786,7 +730,7 @@ export default async function EventDetailsPage({
                     : "N/A"
                 }
               />
-              <InfoBlock
+              <InfoRow
                 label="Event end"
                 value={
                   event.schedule?.endDate
@@ -795,52 +739,10 @@ export default async function EventDetailsPage({
                 }
               />
             </div>
-          </OverviewCard>
-
-          {event.speakers && event.speakers.length > 0 && (
-            <OverviewCard icon={<Users size={16} />} title="Speakers">
-              <ul className="space-y-3">
-                {event.speakers.map((speaker) => (
-                  <li key={speaker.speakerId} className="flex items-center gap-3">
-                    {speaker.profileImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={speaker.profileImage}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="size-8 rounded-full object-cover"
-                      />
-                    ) : (
-                      <span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs text-ink-soft">
-                        {speaker.name.charAt(0)}
-                      </span>
-                    )}
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-ink">{speaker.name}</p>
-                      <p className="truncate text-xs text-ink-soft">{speaker.designation}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </OverviewCard>
-          )}
-
-          {event.certificateConfig && (
-            <OverviewCard icon={<Award size={16} />} title="Certificate">
-              <div className="space-y-5">
-                <InfoBlock
-                  label="Issue certificates"
-                  value={event.certificateConfig.issueCertificates ? "Yes" : "No"}
-                />
-                <InfoBlock label="Type" value={event.certificateConfig.certificateType} />
-                <InfoBlock label="Template ID" value={event.certificateConfig.templateId} />
-              </div>
-            </OverviewCard>
-          )}
+          </DetailCard>
 
           {event.galleryImages && event.galleryImages.length > 0 && (
-            <OverviewCard icon={<ImageIcon size={16} />} title="Gallery">
+            <DetailCard icon={<ImageIcon size={16} />} title="Gallery">
               <div className="grid grid-cols-2 gap-3">
                 {event.galleryImages.map((url: string, i: number) => (
                   <div
@@ -872,11 +774,11 @@ export default async function EventDetailsPage({
                   </div>
                 ))}
               </div>
-            </OverviewCard>
+            </DetailCard>
           )}
 
           {event.promoVideoUrl && (
-            <OverviewCard icon={<ImageIcon size={16} />} title="Promo video">
+            <DetailCard icon={<ImageIcon size={16} />} title="Promo video">
               {isVideoUrl(event.promoVideoUrl) ? (
                 <video src={event.promoVideoUrl} controls className="w-full rounded-xl bg-panel" />
               ) : (
@@ -889,7 +791,7 @@ export default async function EventDetailsPage({
                   Watch promo video
                 </a>
               )}
-            </OverviewCard>
+            </DetailCard>
           )}
         </div>
       </div>
@@ -902,35 +804,6 @@ function getPercent(value: number, total: number) {
   return Math.min(100, Math.round((value / total) * 100));
 }
 
-function OverviewCard({
-  icon,
-  title,
-  action,
-  children,
-}: {
-  icon: ReactNode;
-  title: ReactNode;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <Card
-      tone="raised"
-      title={
-        <span className="flex items-center gap-2">
-          <span className="text-ink-faint" aria-hidden="true">
-            {icon}
-          </span>
-          {title}
-        </span>
-      }
-      action={action}
-    >
-      <CardBody>{children}</CardBody>
-    </Card>
-  );
-}
-
 /**
  * "cuisine-type" -> "Cuisine type". The stored key is a slug of the admin's
  * label, and the label itself is not copied onto the event -- so this rebuilds
@@ -939,13 +812,4 @@ function OverviewCard({
 function humanizeFieldId(fieldId: string): string {
   const words = fieldId.replace(/[-_]+/g, " ").trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
-function InfoBlock({ label, value }: { label: string | null; value: string | null }) {
-  return (
-    <div>
-      <p className="text-2xs font-medium uppercase tracking-wide text-ink-soft">{label}</p>
-      <p className="mt-0.5 break-words text-sm text-ink tabular-nums">{value ?? "N/A"}</p>
-    </div>
-  );
 }
