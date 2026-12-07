@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { hackathonDashPath } from "@/src/features/hackathon/kinds";
+import { hackathonDashPath } from "@/src/features/hackathon";
 
 export default async function LegacyHackathonHubRedirect({
   params,

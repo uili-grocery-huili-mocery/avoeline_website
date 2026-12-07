@@ -2,7 +2,7 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { hasModuleAccess } from "@/src/features/permissions/server";
 
 /** Shown to participants when the organizer's Hackathon module has lapsed (read-only). */
 export const HACKATHON_READ_ONLY_MESSAGE =

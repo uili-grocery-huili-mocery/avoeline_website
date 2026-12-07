@@ -2,7 +2,7 @@
 
 import { ImageLightbox } from "@/src/shared_components/ui/ImageLightbox";
 import { VideoPreview } from "@/src/shared_components/ui/VideoPreview";
-import { isVideoUrl } from "@/src/features/media/media.utils";
+import { isVideoUrl } from "@/src/features/media";
 
 export function EventHeaderMedia({
   banner,

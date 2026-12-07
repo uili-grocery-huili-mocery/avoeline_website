@@ -1,5 +1,5 @@
-import { sendViaOrganizerConnection } from "@/src/features/email/organizerTransport.service";
-import { renderAccessInviteEmail } from "@/src/features/email/renderAttendeeEmail";
+import { sendViaOrganizerConnection } from "@/src/features/email/server";
+import { renderAccessInviteEmail } from "@/src/features/email/server";
 
 export type GuestAccessEmailOpts = {
   subject?: string;

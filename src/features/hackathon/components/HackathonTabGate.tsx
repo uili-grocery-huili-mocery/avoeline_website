@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { LockedModulePanel } from "@/src/features/permissions/components/LockedModulePanel";
-import { getModuleAccessLevel } from "@/src/features/permissions/permissions.service";
+import { LockedModulePanel } from "@/src/features/permissions/ui";
+import { getModuleAccessLevel } from "@/src/features/permissions/server";
 import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
 import { EventService } from "@/src/services/event.service";
 import { notFound } from "next/navigation";

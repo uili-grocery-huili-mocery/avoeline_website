@@ -10,9 +10,9 @@ import {
   listClubOverviews,
   listTenuresForOrg,
   resolveDepartment,
-} from "@/src/features/department/department.service";
+} from "@/src/features/department/server";
 import { eventLifecycle } from "@/src/lib/eventState";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
+import { TeamEngineService } from "@/src/features/teams/server";
 
 export const metadata = { title: "Tenures — Department — Avoeline" };
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { runModuleRenewalReminders } from "@/src/features/modules/moduleRenewals.service";
+import { runModuleRenewalReminders } from "@/src/features/modules/server";
 
 export const runtime = "nodejs";
 

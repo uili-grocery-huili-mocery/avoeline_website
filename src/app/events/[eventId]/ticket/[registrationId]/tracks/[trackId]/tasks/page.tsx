@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { getModuleAccessLevel } from "@/src/features/permissions/permissions.service";
-import { HACKATHON_READ_ONLY_MESSAGE } from "@/src/features/hackathon/hackathonWritable";
+import { getModuleAccessLevel } from "@/src/features/permissions/server";
+import { HACKATHON_READ_ONLY_MESSAGE } from "@/src/features/hackathon/server";
 import { notFound } from "next/navigation";
 import { ChevronLeft, Clock, Flag, Lightbulb, Trophy } from "lucide-react";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
@@ -11,12 +11,12 @@ import { Badge } from "@/src/shared_components/ui/Badge";
 import { Input } from "@/src/shared_components/ui/Input";
 import { buttonClass } from "@/src/lib/ui";
 import { formatDateMedium } from "@/src/lib/datetime";
-import { assertParticipant } from "@/src/features/events/ownership";
+import { assertParticipant } from "@/src/features/events/server";
 import {
   eventIsHackathon,
   getTrack,
   teamForRegistrationInTrack,
-} from "@/src/features/hackathon/hackathon.service";
+} from "@/src/features/hackathon/server";
 import {
   readTeamTaskState,
   taskCutoff,
@@ -25,13 +25,9 @@ import {
   trackConfig,
   trackTaskScoreboard,
   visibleTasksForTeam,
-} from "@/src/features/hackathon/tasks.service";
-import {
-  revealHint,
-  startTask,
-  submitTaskFlag,
-} from "@/src/features/hackathon/actions/tasks.action";
-import { LiveRefresh } from "@/src/features/hackathon/components/LiveRefresh";
+} from "@/src/features/hackathon/server";
+import { revealHint, startTask, submitTaskFlag } from "@/src/features/hackathon/actions";
+import { LiveRefresh } from "@/src/features/hackathon/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Track tasks — Avoeline" };

@@ -21,40 +21,36 @@ import { buildOverviewCards } from "@/src/lib/moduleShell";
 import { DetailCard, InfoRow } from "@/src/shared_components/ui/DetailCard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { isVideoUrl } from "@/src/features/media/media.utils";
-import { toggleChecklistItem } from "@/src/features/events/actions/toggleChecklistItem.action";
+import { assertEventActor } from "@/src/features/events/server";
+import { isVideoUrl } from "@/src/features/media";
+import { toggleChecklistItem } from "@/src/features/events/actions";
 import { RegService } from "@/src/services/registeration.service";
 import { formatDate, formatTime, formatDateTime } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
-import ShareRow from "@/src/features/events/components/wizard/results/components/ShareRow";
+import { ShareRow } from "@/src/features/events/ui";
 import { absoluteUrl, registrationPath } from "@/src/lib/appUrl";
-import { getPublicEvent } from "@/src/features/registration/registration.service";
-import { eventAllowsGroups, occupancyCount } from "@/src/features/events/organizerEvents.occupancy";
-import {
-  eventIsHackathon,
-  listTeamsOfEvent,
-  listTracks,
-} from "@/src/features/hackathon/hackathon.service";
-import { trackDueAmount } from "@/src/features/hackathon/types";
-import { listRegistrationGroups } from "@/src/features/registration_groups/groups.service";
+import { getPublicEvent } from "@/src/features/registration/server";
+import { eventAllowsGroups, occupancyCount } from "@/src/features/events";
+import { eventIsHackathon, listTeamsOfEvent, listTracks } from "@/src/features/hackathon/server";
+import { trackDueAmount } from "@/src/features/hackathon";
+import { listRegistrationGroups } from "@/src/features/registration_groups/server";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { Meter } from "@/src/shared_components/ui/charts/Meter";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { ImageLightbox } from "@/src/shared_components/ui/ImageLightbox";
 import { RichDescription } from "@/src/shared_components/ui/RichDescription";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
-import { staffCanAct } from "@/src/features/hackathon/staffEventAccess";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
-import { eventNextStep } from "@/src/features/events/eventNextStep.logic";
+import { staffCanAct } from "@/src/features/hackathon/server";
+import { assertOwnedEvent } from "@/src/features/events/server";
+import { hasModuleAccess } from "@/src/features/permissions/server";
+import { eventNextStep } from "@/src/features/events";
 import { eventLifecycle } from "@/src/lib/eventState";
 import { buttonClass } from "@/src/lib/ui";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
 import { isGoogleEmbedUrl, openInMapsHref } from "@/src/lib/mapsUrl";
-import { accessTypeOf } from "@/src/features/access/access.service";
-import { ACCESS_TYPE_META } from "@/src/features/access/types";
+import { accessTypeOf } from "@/src/features/access/server";
+import { ACCESS_TYPE_META } from "@/src/features/access";
 import {
   formatTrackFeeLine,
   hasLimitedCapacity,
@@ -62,9 +58,9 @@ import {
   organizerTierAdmissionLabel,
   overviewAgendaSummary,
   overviewRegistrationWindow,
-} from "@/src/features/events/overviewFacts";
-import { HackathonFeesHeroFact } from "@/src/features/events/components/HackathonFeesHeroFact";
-import { TicketingService } from "@/src/features/ticketing/ticketing.service";
+} from "@/src/features/events";
+import { HackathonFeesHeroFact } from "@/src/features/events/ui";
+import { TicketingService } from "@/src/features/ticketing/server";
 import { Eyebrow } from "@/src/shared_components/ui/Text";
 
 /**

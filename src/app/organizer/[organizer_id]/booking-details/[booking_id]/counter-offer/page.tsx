@@ -1,9 +1,9 @@
-import { BookingServices } from "@/src/features/bookings/bookings.service";
+import { BookingServices } from "@/src/features/bookings/server";
 import { NotificationServices } from "@/src/services/notification.services";
-import { BookingData } from "@/src/features/bookings/types";
-import { NegotiationMessage } from "@/src/features/bookings/types";
+import type { BookingData } from "@/src/features/bookings";
+import type { NegotiationMessage } from "@/src/features/bookings";
 import { notFound } from "next/navigation";
-import { StatusHistoryEntry } from "@/src/features/bookings/types";
+import type { StatusHistoryEntry } from "@/src/features/bookings";
 import OrganizerCounterOfferForm from "./ClientCounterOffer";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { PageShell } from "@/src/shared_components/ui/PageShell";

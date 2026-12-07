@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { AuthService } from "@/src/features/auth/server";
+import { assertEventActor } from "@/src/features/events/server";
 import {
   createEventTemplateDoc,
   exportOrSyncSheet,

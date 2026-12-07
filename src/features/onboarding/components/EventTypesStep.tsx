@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { EventTypeOption } from "@/src/features/modules/recommendations.logic";
+import type { EventTypeOption } from "@/src/features/modules";
 
 /**
  * Onboarding "Your events" step (P5): which kinds of events the organizer runs.

@@ -1,8 +1,8 @@
 import "server-only";
 
-import { fileStore } from "@/src/features/files/fileStore";
-import { publicFileUrl } from "@/src/features/files/storedFiles.repo";
-import type { EventFolderKind, FileCategory } from "@/src/features/files/types";
+import { fileStore } from "@/src/features/files/server";
+import { publicFileUrl } from "@/src/features/files/server";
+import type { EventFolderKind, FileCategory } from "@/src/features/files";
 
 export type EventDriveFolderKind = Exclude<EventFolderKind, never>;
 

@@ -9,7 +9,7 @@ import {
   ORGANIZER_MODULE_KEYS,
   VENDOR_MODULE_KEYS,
   type ModuleKey,
-} from "@/src/features/permissions/moduleKeys";
+} from "@/src/features/permissions";
 import type {
   ClubOption,
   PlanOption,

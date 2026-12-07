@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
 import { useKeyChange } from "@/src/lib/useKeyChange";
-import type { PublicPricingTier } from "@/src/features/events/types";
+import type { PublicPricingTier } from "@/src/features/events";
 import { newClientRequestId } from "@/src/lib/clientRequestId";
 import { registerAttendeeAction } from "../actions/registerAttendee.action";
 import { previewPromo } from "../actions/previewPromo.action";

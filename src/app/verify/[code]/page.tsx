@@ -13,16 +13,16 @@ import {
   getCertificateById,
   renderCertSvg,
   renderFromRecord,
-} from "@/src/features/certificates/certificates.service";
+} from "@/src/features/certificates/server";
 import {
   ensureVerificationForCert,
   getVerification,
   signatureStatus,
   syncStatus,
-  type VerificationRecord,
-} from "@/src/features/certificates/verification.service";
-import { looksLikeShortCode } from "@/src/features/certificates/verification.logic";
-import type { SignatureCheck } from "@/src/features/certificates/verification.logic";
+} from "@/src/features/certificates/server";
+import type { VerificationRecord } from "@/src/features/certificates";
+import { looksLikeShortCode } from "@/src/features/certificates";
+import type { SignatureCheck } from "@/src/features/certificates";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { Heading } from "@/src/shared_components/ui/Text";
 

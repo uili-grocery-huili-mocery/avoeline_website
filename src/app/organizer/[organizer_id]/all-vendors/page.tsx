@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookingServices } from "@/src/features/bookings/bookings.service";
+import { BookingServices } from "@/src/features/bookings/server";
 import { Store } from "lucide-react";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";

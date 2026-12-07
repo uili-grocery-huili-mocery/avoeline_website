@@ -2,15 +2,15 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { getAuthenticatedUser } from "@/src/features/auth/rbac.service";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
+import { getAuthenticatedUser } from "@/src/features/auth/server";
+import { TeamEngineService } from "@/src/features/teams/server";
 import {
   ALL_MODULE_KEYS,
   isModuleKey,
   MODULE_LABELS,
   type ModuleKey,
-} from "@/src/features/permissions/moduleKeys";
-import type { OrgDoc } from "@/src/features/teams/teamEngine.types";
+} from "@/src/features/permissions";
+import type { OrgDoc } from "@/src/features/teams";
 import type { User } from "@/src/services/models/user.type";
 import type { NavItem } from "@/src/shared_components/DashboardNav";
 
@@ -66,7 +66,7 @@ export async function getClubWorkspacePlan(clubId: string): Promise<DepartmentPl
 
 export async function getPlanForOrganizer(userId: string): Promise<DepartmentPlan | null> {
   if (!userId) return null;
-  const { clubsLedByUser } = await import("@/src/features/permissions/permissions.service");
+  const { clubsLedByUser } = await import("@/src/features/permissions/server");
   const [{ data: profile }, ledClubs] = await Promise.all([
     supabaseAdmin
       .from(TABLES.ORGANIZER_PROFILES)

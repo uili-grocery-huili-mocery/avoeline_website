@@ -1,12 +1,12 @@
 import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { EventService } from "@/src/services/event.service";
 import type { HackathonTrack } from "@/src/features/hackathon/types";
 import { TAB_PERMISSION, normalizePermissionList } from "@/src/lib/permissions";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import { can } from "@/src/features/permissions/can";
+import { TeamEngineService } from "@/src/features/teams/server";
+import { can } from "@/src/features/permissions/server";
 
 export type StaffEventGrant = {
   isOwner: boolean;

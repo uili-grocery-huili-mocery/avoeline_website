@@ -61,8 +61,7 @@ async function runArchiveJob(certificateId: string, eventId: string): Promise<vo
   if (priorExtra.driveRef || priorExtra.storedFileId) return;
 
   const pdf = await renderCertPdfBytes(cert);
-  const { uploadEventAssetToOrganizerDrive } =
-    await import("@/src/features/connections/server/eventDriveUpload.service");
+  const { uploadEventAssetToOrganizerDrive } = await import("@/src/features/connections/server");
   const uploaded = await uploadEventAssetToOrganizerDrive({
     organizerId: cert.organizerId,
     eventId,
@@ -99,7 +98,7 @@ export async function upsertCertificateIndexSheet(
   organizerId: string,
 ): Promise<void> {
   const { listConnections, getAccessTokenForConnection } =
-    await import("@/src/features/connections/server/connections.service");
+    await import("@/src/features/connections/server");
   const conns = await listConnections({
     ownerType: "user",
     ownerId: organizerId,
@@ -116,9 +115,9 @@ export async function upsertCertificateIndexSheet(
 
   const { listCertificatesForEvent } = await import("./certificates.service");
   const { absoluteUrl } = await import("@/src/lib/appUrl");
-  const { sanitizeSheetMatrix } = await import("@/src/features/connections/lib/sheetSanitize");
-  const { resolveEventUploadFolder } = await import("@/src/features/files/folders");
-  const { GoogleDriveClient } = await import("@/src/features/connections/server/googleFacade");
+  const { sanitizeSheetMatrix } = await import("@/src/features/connections");
+  const { resolveEventUploadFolder } = await import("@/src/features/files/server");
+  const { GoogleDriveClient } = await import("@/src/features/connections/server");
 
   const certs = (await listCertificatesForEvent(eventId)).filter((c) => c.status === "issued");
   const rows: unknown[][] = [["Name", "Code", "Link", "Date"]];
@@ -202,7 +201,7 @@ async function runShareJob(certificateId: string, eventId: string): Promise<void
     providerFileId = String(extra.driveRef).slice("drive:".length);
   }
   if (!providerFileId && String(extra.driveRef || "").startsWith("file:")) {
-    const { fileStore } = await import("@/src/features/files/fileStore");
+    const { fileStore } = await import("@/src/features/files/server");
     const row = await fileStore.get(String(extra.driveRef).slice("file:".length));
     if (row?.provider === "drive") providerFileId = row.providerFileId;
   }
@@ -219,7 +218,7 @@ async function runShareJob(certificateId: string, eventId: string): Promise<void
   if (!providerFileId) throw new Error("No Drive file to share.");
 
   const { listConnections, getAccessTokenForConnection } =
-    await import("@/src/features/connections/server/connections.service");
+    await import("@/src/features/connections/server");
   const conns = await listConnections({
     ownerType: "user",
     ownerId: cert.organizerId,
@@ -234,14 +233,14 @@ async function runShareJob(certificateId: string, eventId: string): Promise<void
   const accessToken = await getAccessTokenForConnection(drive.id);
   if (!accessToken) throw new Error("Could not refresh Drive token.");
 
-  const { GoogleDriveClient } = await import("@/src/features/connections/server/googleFacade");
+  const { GoogleDriveClient } = await import("@/src/features/connections/server");
   const shareUrl = await GoogleDriveClient.shareAnyoneWithLink(accessToken, providerFileId);
   await patchCertExtra(certificateId, {
     driveShareUrl: shareUrl,
     driveSharedAt: new Date().toISOString(),
   });
 
-  const { writeConnectionAudit } = await import("@/src/features/connections/server/audit.service");
+  const { writeConnectionAudit } = await import("@/src/features/connections/server");
   await writeConnectionAudit({
     connectionId: drive.id,
     ownerType: "user",

@@ -7,7 +7,7 @@ import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { buttonClass } from "@/src/lib/ui";
 import { formatDate } from "@/src/lib/datetime";
 import { eventLifecycle } from "@/src/lib/eventState";
-import type { DeptEventRow } from "@/src/features/department/department.service";
+import type { DeptEventRow } from "@/src/features/department";
 
 type Props = {
   rows: DeptEventRow[];

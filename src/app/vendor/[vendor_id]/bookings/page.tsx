@@ -2,8 +2,8 @@ import type { DbRow } from "@/src/lib/dbRow";
 // app/vendor/[vendor_id]/bookings/page.tsx
 // Fully Server Component
 
-import { BookingServices } from "@/src/features/bookings/bookings.service";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { BookingServices } from "@/src/features/bookings/server";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { EventService } from "@/src/services/event.service";
 import { OrganizerService } from "@/src/services/organizer.service";
 import Link from "next/link";

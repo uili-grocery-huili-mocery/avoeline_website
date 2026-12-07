@@ -2,11 +2,8 @@
  * Client-safe public event shapes. Do not put secrets, contacts, or raw EventModel here.
  */
 
-import type {
-  FormFieldScope,
-  FormFieldType,
-} from "@/src/features/registration/forms/formFields.types";
-import type { HackathonKind } from "@/src/features/hackathon/kinds";
+import type { FormFieldScope, FormFieldType } from "@/src/features/registration";
+import type { HackathonKind } from "@/src/features/hackathon";
 import type { EventLifecycle } from "@/src/lib/eventState";
 import type { RegistrationState } from "@/src/lib/registrationState";
 import type { EventStatus, EventVisibility } from "@/src/services/models/event.model";

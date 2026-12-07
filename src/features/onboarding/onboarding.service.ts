@@ -3,21 +3,20 @@ import "server-only";
 import { randomUUID } from "crypto";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { listPlans, type PlanRow } from "@/src/features/saas/saas.service";
-import { recordPayment } from "@/src/features/payments/payments.service";
-import {
-  sendPlanChangedEmail,
-  sendTenantInviteEmail,
-} from "@/src/features/email/platformMail.service";
+import { listPlans } from "@/src/features/saas/server";
+import type { PlanRow } from "@/src/features/saas";
+import { recordPayment } from "@/src/features/payments/server";
+import { sendPlanChangedEmail, sendTenantInviteEmail } from "@/src/features/email/server";
 import { sendPlatformEmail } from "@/src/lib/email/resend";
 import { createElement } from "react";
 import { PlatformPlanChangedEmail } from "@/emails/platform-plan-changed";
 import { GenericNotificationEmail } from "@/emails/generic-notification";
 import { logger } from "@/src/lib/logger";
-import { logModeration } from "@/src/features/admin/actions/moderation";
-import type { AdminIdentity } from "@/src/features/admin/types";
+import { logModeration } from "@/src/features/admin/server";
+import type { AdminIdentity } from "@/src/features/admin";
 import { planIsFree } from "@/src/features/onboarding/planHelpers";
-import { planAmountForBilling, type SignupBillingPeriod } from "@/src/features/auth/signupIntent";
+import { planAmountForBilling } from "@/src/features/auth/server";
+import type { SignupBillingPeriod } from "@/src/features/auth";
 
 export type PlanAudience = "organizer" | "vendor";
 export { planIsFree };
@@ -97,7 +96,7 @@ export async function selectFreePlan(opts: {
       tenantLabel: opts.audience,
     }).catch((err) => logger.warn("[selectFreePlan] welcome email", { err: String(err) }));
   }
-  const { clearSignupIntent } = await import("@/src/features/auth/signupIntent");
+  const { clearSignupIntent } = await import("@/src/features/auth/server");
   await clearSignupIntent().catch(() => undefined);
   return { ok: true };
 }
@@ -173,7 +172,7 @@ export async function submitPaidPlanScreenshot(opts: {
     }).catch(() => undefined);
   }
 
-  const { clearSignupIntent } = await import("@/src/features/auth/signupIntent");
+  const { clearSignupIntent } = await import("@/src/features/auth/server");
   await clearSignupIntent().catch(() => undefined);
   return { ok: true };
 }
@@ -204,8 +203,7 @@ export async function approveSubscriptionPayment(opts: {
 
   // P4: module purchase → activate the install; never touches plan or onboarding.
   if (payment.reference_type === "module") {
-    const { activateModuleFromPayment } =
-      await import("@/src/features/modules/tenantModules.service");
+    const { activateModuleFromPayment } = await import("@/src/features/modules/server");
     const r = await activateModuleFromPayment(payment);
     if (!r.ok) return r;
     await logModeration({
@@ -347,7 +345,7 @@ export async function rejectSubscriptionPayment(opts: {
 
   // P4: module purchase rejection must not reset onboarding (would lock the tenant out).
   if (payment.reference_type === "module") {
-    const { rejectModulePayment } = await import("@/src/features/modules/tenantModules.service");
+    const { rejectModulePayment } = await import("@/src/features/modules/server");
     await rejectModulePayment(payment, opts.reason);
     await logModeration({
       admin: opts.admin,

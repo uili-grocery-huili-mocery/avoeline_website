@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
+import { assertOwnedEvent } from "@/src/features/events/server";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 import { rateLimit } from "@/src/lib/rateLimit";
 
@@ -22,7 +22,7 @@ export const revokeCertificateAction = safeAction({
   run: async ({ eventId, certificateId }) => {
     const event = await assertOwnedEvent(eventId);
     if (!event) return safeFail("FORBIDDEN", "You cannot revoke certificates for that event.");
-    const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
+    const { hasModuleAccess } = await import("@/src/features/permissions/server");
     if (!(await hasModuleAccess(event.organizerId, "certificates"))) {
       return safeFail("MODULE", "Renew the Certificates module to revoke certificates.");
     }

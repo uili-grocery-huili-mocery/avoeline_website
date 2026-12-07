@@ -3,7 +3,7 @@ import Link from "next/link";
 import { buttonClass } from "@/src/lib/ui";
 import { formatCurrency } from "@/src/lib/money";
 import { formatDate } from "@/src/lib/datetime";
-import { HACKATHON_KIND_LABELS } from "@/src/features/hackathon/kinds";
+import { HACKATHON_KIND_LABELS } from "@/src/features/hackathon";
 import type { PublicCompetition } from "@/src/features/events/types";
 
 function registerLabel(track: PublicCompetition): string {

@@ -1,26 +1,26 @@
-'use client'
-import React, { useState, useTransition } from 'react';
-import { BookingData } from '@/src/features/bookings/types';
-import { useRouter } from 'next/navigation';
-import { buttonClass, fieldClass, labelClass } from '@/src/lib/ui';
-import { FormFeedback } from '@/src/shared_components/ui/FormFeedback';
-import { formatCurrency } from '@/src/lib/money';
+"use client";
+import React, { useState, useTransition } from "react";
+import type { BookingData } from "@/src/features/bookings";
+import { useRouter } from "next/navigation";
+import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
+import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
+import { formatCurrency } from "@/src/lib/money";
 
 interface OrganizerCounterProps {
   bookingData: BookingData;
   onSubmitCounter: (targetBudget: number, message: string) => void;
 }
 
-export default function OrganizerCounterOfferForm ({ 
-  bookingData, 
-  onSubmitCounter, 
-} : OrganizerCounterProps) {
+export default function OrganizerCounterOfferForm({
+  bookingData,
+  onSubmitCounter,
+}: OrganizerCounterProps) {
   const currentTotal = bookingData.quote.vendorQuote?.totalAmount || 0;
   const router = useRouter();
   // State variables
   const [targetBudget, setTargetBudget] = useState<number>(currentTotal);
-  const [organizerMessage, setOrganizerMessage] = useState<string>('');
-  const [error, setError] = useState<string>('');
+  const [organizerMessage, setOrganizerMessage] = useState<string>("");
+  const [error, setError] = useState<string>("");
   const [isPending, startTransition] = useTransition();
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -31,7 +31,7 @@ export default function OrganizerCounterOfferForm ({
     // enforced them, so an organizer could send a counter-offer of zero with
     // no message and the vendor could not. Same rules, both directions.
     if (targetBudget <= 0) {
-      setError('Please enter a valid counter-offer amount.');
+      setError("Please enter a valid counter-offer amount.");
       return;
     }
     // Only meaningful when there IS a sane current total. Applied against a missing
@@ -39,29 +39,34 @@ export default function OrganizerCounterOfferForm ({
     // the positive check above admits no number at all, and the form can never be
     // submitted. A quote with no valid total is one you can counter freely.
     if (currentTotal > 0 && targetBudget >= currentTotal) {
-      setError('Your counter-offer should generally be less than the current total price.');
+      setError("Your counter-offer should generally be less than the current total price.");
       return;
     }
     if (!organizerMessage.trim()) {
-      setError('Please include a message to explain your requested changes to the vendor.');
+      setError("Please include a message to explain your requested changes to the vendor.");
       return;
     }
 
-    setError('');
+    setError("");
     startTransition(async () => {
       try {
         await onSubmitCounter(targetBudget, organizerMessage);
-        router.push(`/organizer/${bookingData.organizerId}/booking-details/${bookingData.bookingId}`);
+        router.push(
+          `/organizer/${bookingData.organizerId}/booking-details/${bookingData.bookingId}`,
+        );
       } catch {
-        setError('Something went wrong sending your counter offer. Please try again.');
+        setError("Something went wrong sending your counter offer. Please try again.");
       }
     });
   };
   const OnCancel = () => {
     router.push(`/organizer/${bookingData.organizerId}/dashboard`);
-  }
+  };
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-xl space-y-5 rounded-2xl border border-line bg-paper p-6 shadow-sm">
+    <form
+      onSubmit={handleSubmit}
+      className="mx-auto max-w-xl space-y-5 rounded-2xl border border-line bg-paper p-6 shadow-sm"
+    >
       <div>
         <h2 className="text-xl font-bold text-ink">Make a Counter Offer</h2>
         <p className="text-sm text-ink-soft">
@@ -79,7 +84,7 @@ export default function OrganizerCounterOfferForm ({
               it as though it were, and the counter-offer rules below skip the
               "must be lower" check when there is no sane figure to be lower than. */}
           <span className="font-semibold text-ink">
-            {currentTotal > 0 ? formatCurrency(currentTotal, 'PKR') : 'Not quoted yet'}
+            {currentTotal > 0 ? formatCurrency(currentTotal, "PKR") : "Not quoted yet"}
           </span>
         </div>
         <div className="text-right">
@@ -89,7 +94,7 @@ export default function OrganizerCounterOfferForm ({
                 as a fact rather than a blank. */}
             {bookingData.requirements?.guestCount
               ? `${bookingData.requirements.guestCount} guests`
-              : 'Not specified'}
+              : "Not specified"}
           </span>
         </div>
       </div>
@@ -111,7 +116,7 @@ export default function OrganizerCounterOfferForm ({
             // which is how the -20 got in here in the first place.
             min={1}
             step={1}
-            value={targetBudget || ''}
+            value={targetBudget || ""}
             onChange={(e) => setTargetBudget(parseFloat(e.target.value) || 0)}
             placeholder="e.g. 130000"
             className={`${fieldClass} pl-12`}
@@ -142,22 +147,18 @@ export default function OrganizerCounterOfferForm ({
 
       {/* ACTIONS */}
       <div className="flex justify-end gap-3 pt-2">
-        <button
-          type="button"
-          onClick={OnCancel}
-          className={buttonClass('ghost')}
-        >
+        <button type="button" onClick={OnCancel} className={buttonClass("ghost")}>
           Cancel
         </button>
         <button
           type="submit"
           disabled={isPending}
           aria-busy={isPending}
-          className={buttonClass('primary')}
+          className={buttonClass("primary")}
         >
-          {isPending ? 'Sending…' : 'Send Counter Offer'}
+          {isPending ? "Sending…" : "Send Counter Offer"}
         </button>
       </div>
     </form>
   );
-};
+}

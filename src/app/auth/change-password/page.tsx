@@ -1,11 +1,11 @@
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { UserService } from "@/src/services/user.service";
 import { redirect } from "next/navigation";
 import { Input } from "@/src/shared_components/ui/Input";
 import {
   completeForcedPasswordChange,
   completeOptionalPasswordChange,
-} from "@/src/features/auth/actions/changePassword.action";
+} from "@/src/features/auth/actions";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { buttonClass } from "@/src/lib/ui";
@@ -14,7 +14,7 @@ import {
   AUTH_LEFT_STATS,
   AUTH_TESTIMONIAL,
 } from "@/src/shared_components/auth/authMarketingDefaults";
-import { resolvePostAuthDestination } from "@/src/features/auth/postAuthDestination";
+import { resolvePostAuthDestination } from "@/src/features/auth/server";
 
 export default async function ChangePasswordPage({
   searchParams,

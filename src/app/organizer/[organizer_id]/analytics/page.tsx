@@ -1,6 +1,6 @@
 import { AnalyticsService } from "@/src/services/anaylService";
-import { analyzeOrganizerFeedback } from "@/src/features/analytics/feedbackAnalysis.service";
-import { parseAnalyticsFilters } from "@/src/features/analytics/analytics.filters";
+import { analyzeOrganizerFeedback } from "@/src/features/analytics/server";
+import { parseAnalyticsFilters } from "@/src/features/analytics";
 import { CalendarDays, ClipboardCheck, Smile, TrendingUp, Users, Wallet } from "lucide-react";
 import EventFeedbackAnalysis from "./EventFeedbackAnalysis";
 import AnalyticsFiltersBar from "./AnalyticsFiltersBar";

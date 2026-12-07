@@ -8,7 +8,7 @@ import {
   fetchMyNotificationsAction,
   markMyNotificationReadAction,
   markAllMyNotificationsReadAction,
-} from "@/src/features/notifications/actions/notification.actions";
+} from "@/src/features/notifications/actions";
 import type { NotificationDoc } from "@/src/lib/notifications.types";
 
 function formatTimeAgo(isoString: string): string {

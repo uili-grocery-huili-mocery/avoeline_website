@@ -6,10 +6,10 @@ import { z } from "zod";
 import { type ActionResult, fail, toLegacyResult } from "@/src/lib/action";
 import { safeAction, safeFail } from "@/src/lib/safeAction";
 import { rateLimit } from "@/src/lib/rateLimit";
-import { AuthService } from "@/src/features/auth/authService";
-import { mapSignInAuthError } from "@/src/features/auth/authErrors";
-import { signOutAction } from "@/src/features/auth/actions/signOut.action";
-import { signInSchema } from "@/src/features/auth/auth.schema";
+import { AuthService } from "@/src/features/auth/server";
+import { mapSignInAuthError } from "@/src/features/auth";
+import { signOutAction } from "@/src/features/auth/actions";
+import { signInSchema } from "@/src/features/auth";
 import { logger } from "@/src/lib/logger";
 
 const adminSignInInner = safeAction({

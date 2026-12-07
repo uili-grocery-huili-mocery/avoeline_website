@@ -5,11 +5,11 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { AuthService } from "@/src/features/auth/authService";
-import { canTenantCap } from "@/src/features/admin/types";
+import { AuthService } from "@/src/features/auth/server";
+import { canTenantCap } from "@/src/features/admin";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 import { rateLimit } from "@/src/lib/rateLimit";
-import { mailAccountReady, mailApprovalDecision } from "@/src/features/email/tenantMail.service";
+import { mailAccountReady, mailApprovalDecision } from "@/src/features/email/server";
 import { absoluteUrl } from "@/src/lib/appUrl";
 import { logger } from "@/src/lib/logger";
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { processCertificateJobs } from "@/src/features/certificates/certificateJobs.service";
+import { processCertificateJobs } from "@/src/features/certificates/server";
 import { logger } from "@/src/lib/logger";
 
 export const runtime = "nodejs";

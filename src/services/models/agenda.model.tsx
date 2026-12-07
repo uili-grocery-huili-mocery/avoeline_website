@@ -1,4 +1,4 @@
-import type { AgendaSessionType } from "@/src/features/agendas/agendaTypes";
+import type { AgendaSessionType } from "@/src/features/agendas";
 
 export interface Speaker {
   id: string;

@@ -1,8 +1,8 @@
 "use server";
 
 import { z } from "zod";
-import { requireWebsiteCap } from "@/src/features/admin/guard";
-import { logModeration } from "@/src/features/admin/actions/moderation";
+import { requireWebsiteCap } from "@/src/features/admin/server";
+import { logModeration } from "@/src/features/admin/server";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 import {
   deleteFaq,

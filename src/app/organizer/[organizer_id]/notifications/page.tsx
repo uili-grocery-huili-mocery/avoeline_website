@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
-import { NotificationsView } from "@/src/features/notifications/NotificationsView";
-import { resolveNotificationRecipient } from "@/src/features/notifications/recipient";
-import { AuthService } from "@/src/features/auth/authService";
-import { isSupportViewer } from "@/src/features/admin/supportPreview";
+import { NotificationsView } from "@/src/features/notifications/server";
+import { resolveNotificationRecipient } from "@/src/features/notifications/server";
+import { AuthService } from "@/src/features/auth/server";
+import { isSupportViewer } from "@/src/features/admin/server";
 
 export const metadata = { title: "Notifications" };
 

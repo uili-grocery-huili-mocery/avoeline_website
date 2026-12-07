@@ -1,7 +1,7 @@
 import "server-only";
 
-import { enqueueBatch } from "@/src/features/connections/server/batch.service";
-import { findActiveEmailConnection } from "@/src/features/connections/server/connections.service";
+import { enqueueBatch } from "@/src/features/connections/server";
+import { findActiveEmailConnection } from "@/src/features/connections/server";
 import { renderEmailPreview } from "@/src/features/event_attendee/eventEmail.service";
 import type { EmailIncludeBlock } from "@/src/features/event_attendee/emailTypes";
 import type { EventModel } from "@/src/services/models/event.model";

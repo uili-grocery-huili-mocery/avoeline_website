@@ -10,19 +10,19 @@ import { formatDateMedium } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
 import { CERTIFICATES_BUCKET, getSignedUrl } from "@/data/supabase";
 import { absoluteUrl } from "@/src/lib/appUrl";
-import { accessUnlockCookieName } from "@/src/features/access/lib/accessUnlock";
-import { getEventForVisitor } from "@/src/features/registration/registration.service";
-import { getEventOrganizations } from "@/src/features/organizations/organizations.service";
+import { accessUnlockCookieName } from "@/src/features/access";
+import { getEventForVisitor } from "@/src/features/registration/server";
+import { getEventOrganizations } from "@/src/features/organizations/server";
 import {
   eventIsHackathon,
   getTrack,
   listPrizesForTracks,
   listTeams,
-} from "@/src/features/hackathon/hackathon.service";
-import { trackDueAmount, trackSponsor } from "@/src/features/hackathon/types";
+} from "@/src/features/hackathon/server";
+import { trackDueAmount, trackSponsor } from "@/src/features/hackathon";
 import { getRegistrationState } from "@/src/lib/registrationState";
-import { PublicShareMenu } from "@/src/features/events/components/public/PublicShareMenu";
-import { RegistrationReminderButton } from "@/src/features/events/components/public/RegistrationReminderButton";
+import { PublicShareMenu } from "@/src/features/events/ui";
+import { RegistrationReminderButton } from "@/src/features/events/ui";
 import { RichDescription } from "@/src/shared_components/ui/RichDescription";
 import { Heading } from "@/src/shared_components/ui/Text";
 

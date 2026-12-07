@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { CalendarSearch } from "lucide-react";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
-import { getEventsDirectory } from "@/src/features/events/browse.service";
-import { parseBrowseFilters, eventsBrowseHref } from "@/src/features/events/browseFilters";
-import { EventsBrowseToolbar } from "@/src/features/events/components/browse/EventsBrowseToolbar";
-import { EventsSpotlight } from "@/src/features/events/components/browse/EventsSpotlight";
-import { EventsBrowseCard } from "@/src/features/events/components/browse/EventsBrowseCard";
-import { EventsBrowseCtas } from "@/src/features/events/components/browse/EventsBrowseCtas";
+import { getEventsDirectory } from "@/src/features/events/server";
+import { parseBrowseFilters, eventsBrowseHref } from "@/src/features/events";
+import { EventsBrowseToolbar } from "@/src/features/events/ui";
+import { EventsSpotlight } from "@/src/features/events/ui";
+import { EventsBrowseCard } from "@/src/features/events/ui";
+import { EventsBrowseCtas } from "@/src/features/events/ui";
 
 export const metadata = {
   title: "Discover events — Avoeline",

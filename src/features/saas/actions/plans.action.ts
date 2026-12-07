@@ -4,10 +4,10 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
-import { AuthService } from "@/src/features/auth/authService";
-import { isModuleKey } from "@/src/features/permissions/moduleKeys";
+import { AuthService } from "@/src/features/auth/server";
+import { isModuleKey } from "@/src/features/permissions";
 import { finishForm } from "@/src/lib/formRedirect";
-import { SITE_ALL, SITE_PLANS } from "@/src/features/website/cacheTags";
+import { SITE_ALL, SITE_PLANS } from "@/src/features/website";
 
 function toNumberOrNull(v: FormDataEntryValue | null): number | null {
   const s = String(v ?? "").trim();

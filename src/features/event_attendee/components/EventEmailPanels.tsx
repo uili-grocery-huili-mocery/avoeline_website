@@ -27,7 +27,7 @@ import { useSearchParams } from "next/navigation";
 import { CapacityStrip } from "@/src/features/connections/components/CapacityStrip";
 import { CapacityDialog } from "@/src/features/connections/components/CapacityDialog";
 import { SenderPicker } from "@/src/features/connections/components/SenderPicker";
-import type { PreviewSendResult } from "@/src/features/connections/types";
+import type { PreviewSendResult } from "@/src/features/connections";
 import { useEffect } from "react";
 
 function TokenInsertMenu({

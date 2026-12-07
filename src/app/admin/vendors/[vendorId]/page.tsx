@@ -9,17 +9,14 @@ import StarRating from "@/src/shared_components/ui/StarRating";
 import { VideoPreview } from "@/src/shared_components/ui/VideoPreview";
 import { ImageLightbox } from "@/src/shared_components/ui/ImageLightbox";
 import { formatDateMedium } from "@/src/lib/datetime";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { canManageArea } from "@/src/features/admin/types";
-import { listVendorReviews, listVendors, moderationFor } from "@/src/features/admin/admin.service";
-import { ModerationForm, QuickAction } from "@/src/features/admin/components/ModerationForm";
-import { setVendorStatus } from "@/src/features/admin/actions/vendors.action";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { canManageArea } from "@/src/features/admin";
+import { listVendorReviews, listVendors, moderationFor } from "@/src/features/admin/server";
+import { ModerationForm, QuickAction } from "@/src/features/admin/ui";
+import { setVendorStatus } from "@/src/features/admin/actions";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { AdminDeleteForm, AdminEditNameForm } from "@/src/features/admin/components/AdminCrudForms";
-import {
-  deleteVendorAccount,
-  updateVendorAccount,
-} from "@/src/features/admin/actions/tenancy.action";
+import { AdminDeleteForm, AdminEditNameForm } from "@/src/features/admin/ui";
+import { deleteVendorAccount, updateVendorAccount } from "@/src/features/admin/actions";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Vendor — Admin — Avoeline" };

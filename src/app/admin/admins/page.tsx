@@ -1,13 +1,9 @@
 import { redirect } from "next/navigation";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { listAdmins } from "@/src/features/admin/admin.service";
-import { PlatformStaffBoard } from "@/src/features/admin/components/AdminForms";
-import {
-  createAdmin,
-  revokeAdmin,
-  setAdminPermissions,
-} from "@/src/features/admin/actions/admins.action";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { listAdmins } from "@/src/features/admin/server";
+import { PlatformStaffBoard } from "@/src/features/admin/ui";
+import { createAdmin, revokeAdmin, setAdminPermissions } from "@/src/features/admin/actions";
 
 export const metadata = { title: "Admins — Admin — Avoeline" };
 

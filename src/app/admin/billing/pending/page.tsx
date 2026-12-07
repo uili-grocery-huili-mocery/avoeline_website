@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { listPendingSubscriptionPayments } from "@/src/features/onboarding/onboarding.service";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { listPendingSubscriptionPayments } from "@/src/features/onboarding/server";
 import { TABLES } from "@/data/collections";
 import { getSignedUrlsByPath, PAYMENT_SCREENSHOTS_BUCKET, supabaseAdmin } from "@/data/supabase";
 import { PendingPaymentsClient } from "./PendingPaymentsClient";
-import { moduleNamesByInstallId } from "@/src/features/modules/tenantModules.service";
+import { moduleNamesByInstallId } from "@/src/features/modules/server";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Pending payments — Admin — Avoeline" };

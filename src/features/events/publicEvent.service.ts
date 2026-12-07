@@ -9,31 +9,28 @@ import { rateLimit } from "@/src/lib/rateLimit";
 import { eventLifecycle } from "@/src/lib/eventState";
 import { publicEventPresentation } from "@/src/lib/publicEventStatus";
 import { getRegistrationState } from "@/src/lib/registrationState";
-import { isSupportViewer } from "@/src/features/admin/supportPreview";
-import { accessTypeOf, resolveEventAccess } from "@/src/features/access/access.service";
+import { isSupportViewer } from "@/src/features/admin/server";
+import { accessTypeOf, resolveEventAccess } from "@/src/features/access/server";
 import {
   getCollaboratingEventIds,
   getEventOrganizations,
-} from "@/src/features/organizations/organizations.service";
-import { publicOrder, type EventOrganization } from "@/src/features/organizations/types";
-import {
-  listActiveFields,
-  seedDefaultsForEvent,
-} from "@/src/features/registration/forms/formFields.service";
-import type { EventFormField } from "@/src/features/registration/forms/formFields.types";
-import { isPaidEvent, ticketFor } from "@/src/features/registration/registration.service";
+} from "@/src/features/organizations/server";
+import { publicOrder, type EventOrganization } from "@/src/features/organizations";
+import { listActiveFields, seedDefaultsForEvent } from "@/src/features/registration/server";
+import type { EventFormField } from "@/src/features/registration";
+import { isPaidEvent, ticketFor } from "@/src/features/registration/server";
 import { eventAllowsGroups, occupancyCount } from "@/src/features/events/organizerEvents.occupancy";
-import { listRegistrationGroups } from "@/src/features/registration_groups/groups.service";
+import { listRegistrationGroups } from "@/src/features/registration_groups/server";
 import {
   eventIsHackathon,
   listPrizesForTracks,
   listTeamsOfEvent,
   listTracks,
-  type TrackPrize,
-} from "@/src/features/hackathon/hackathon.service";
-import { trackDueAmount, trackSponsor } from "@/src/features/hackathon/types";
-import { isHackathonKind, type HackathonKind } from "@/src/features/hackathon/kinds";
-import { TicketingService } from "@/src/features/ticketing/ticketing.service";
+} from "@/src/features/hackathon/server";
+import type { TrackPrize } from "@/src/features/hackathon";
+import { trackDueAmount, trackSponsor } from "@/src/features/hackathon";
+import { isHackathonKind, type HackathonKind } from "@/src/features/hackathon";
+import { TicketingService } from "@/src/features/ticketing/server";
 import { RegService } from "@/src/services/registeration.service";
 import { EventService } from "@/src/services/event.service";
 import type { EventModel, EventFormat } from "@/src/services/models/event.model";
@@ -48,9 +45,9 @@ import type {
   PublicFormField,
   PublicOrgCredit,
 } from "./types";
-import { sortPublicAgendaItems } from "@/src/features/agendas/agendaSort";
-import { AgendaService } from "@/src/features/agendas/agenda.service";
-import { normalizeAgendaType } from "@/src/features/agendas/agendaTypes";
+import { sortPublicAgendaItems } from "@/src/features/agendas";
+import { AgendaService } from "@/src/features/agendas/server";
+import { normalizeAgendaType } from "@/src/features/agendas";
 
 export { dtoContainsForbiddenKey, filterPublicOrgCredits } from "./publicEvent.logic";
 
@@ -458,8 +455,7 @@ async function buildDto(
 
   void opts.attempt;
 
-  const { getOrganizerDriveGmailStatus } =
-    await import("@/src/features/connections/server/assertOrganizerDriveAndGmail");
+  const { getOrganizerDriveGmailStatus } = await import("@/src/features/connections/server");
   const connections = await getOrganizerDriveGmailStatus(event.organizerId);
 
   return {

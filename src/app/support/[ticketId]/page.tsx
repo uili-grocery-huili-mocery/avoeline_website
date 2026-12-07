@@ -3,10 +3,10 @@ import { notFound, redirect } from "next/navigation";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
-import { AuthService } from "@/src/features/auth/authService";
-import { getSupportTicketById } from "@/src/features/admin/admin.service";
-import { listTicketMessages } from "@/src/features/admin/supportThread.service";
-import { TicketThread } from "@/src/features/admin/components/SupportThread";
+import { AuthService } from "@/src/features/auth/server";
+import { getSupportTicketById } from "@/src/features/admin/server";
+import { listTicketMessages } from "@/src/features/admin/server";
+import { TicketThread } from "@/src/features/admin/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Support ticket — Avoeline" };

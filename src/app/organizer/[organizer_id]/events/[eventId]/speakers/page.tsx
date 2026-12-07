@@ -1,13 +1,13 @@
-import { SpeakerService } from "@/src/features/event_speakers/types/speakers.service";
+import { SpeakerService } from "@/src/features/event_speakers/server";
 import Link from "next/link";
-import { SpeakerSearchBar } from "@/src/features/event_speakers/components/SpeakerSearchBar";
-import { SpeakerCard } from "@/src/features/event_speakers/components/SpeakerCard";
+import { SpeakerSearchBar } from "@/src/features/event_speakers/ui";
+import { SpeakerCard } from "@/src/features/event_speakers/ui";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { buttonClass } from "@/src/lib/ui";
 import { UserRoundCog, Plus } from "lucide-react";
-import { sessionsBySpeakerIds } from "@/src/features/agendas/agendaSpeakers.service";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { sessionsBySpeakerIds } from "@/src/features/agendas/server";
+import { assertEventActor } from "@/src/features/events/server";
 import { notFound } from "next/navigation";
 import { Heading } from "@/src/shared_components/ui/Text";
 

@@ -1,4 +1,4 @@
-import { ASSET_SPEC } from "@/src/features/files/uploadKinds";
+import { ASSET_SPEC } from "@/src/features/files";
 
 /** Compact media-spec callout under hero (organizer guidance mirrored for visitors). */
 export function PublicMediaGuidelineStrip() {

@@ -16,21 +16,18 @@ import {
   type RegistrationConfirmedProps,
 } from "@/src/features/email/attendeeEmail.model";
 import { publicSiteUrl } from "@/src/features/email/publicSiteUrl";
-import {
-  googleCalendarTemplateUrl,
-  type CalendarFallbackInput,
-} from "@/src/features/connections/lib/calendarFallbacks";
+import { googleCalendarTemplateUrl, type CalendarFallbackInput } from "@/src/features/connections";
 import { parseScheduleDateTime, formatDateMedium, formatTime } from "@/src/lib/datetime";
 import { openInMapsHref } from "@/src/lib/mapsUrl";
 import {
   formatFormAnswers,
   isEventFree,
   shouldInlineMemberQrs,
-} from "@/src/features/event_attendee/emailCompose.logic";
-import type { EmailIncludeBlock, EventEmailKind } from "@/src/features/event_attendee/emailTypes";
+} from "@/src/features/event_attendee";
+import type { EmailIncludeBlock, EventEmailKind } from "@/src/features/event_attendee";
 import type { EventModel } from "@/src/services/models/event.model";
 import type { Registration } from "@/src/services/models/reg.type";
-import type { CertificateRow } from "@/src/features/certificates/types";
+import type { CertificateRow } from "@/src/features/certificates";
 
 export type CidAttachment = {
   filename: string;

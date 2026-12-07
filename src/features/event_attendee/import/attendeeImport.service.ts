@@ -6,18 +6,15 @@ import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { logger } from "@/src/lib/logger";
 import { EventService } from "@/src/services/event.service";
-import { checkPlanLimit } from "@/src/features/plans/planLimits.service";
+import { checkPlanLimit } from "@/src/features/plans/server";
 import { RegService } from "@/src/services/registeration.service";
-import { isPaidEvent } from "@/src/features/registration/registration.service";
-import {
-  listAllFields,
-  fieldsToCustomForm,
-} from "@/src/features/registration/forms/formFields.service";
+import { isPaidEvent } from "@/src/features/registration/server";
+import { listAllFields, fieldsToCustomForm } from "@/src/features/registration/server";
 import { sanitizeAnswers } from "@/src/lib/customFields";
-import { generateAndHostQr } from "@/src/features/registration/qr";
-import { generateShortCode } from "@/src/features/registration/shortCode";
-import { isShortCodeUniqueViolation } from "@/src/features/registration/allocateShortCode";
-import { readSpreadsheetValuesForActor } from "@/src/features/connections/server/sheetRead.service";
+import { generateAndHostQr } from "@/src/features/registration";
+import { generateShortCode } from "@/src/features/registration";
+import { isShortCodeUniqueViolation } from "@/src/features/registration/server";
+import { readSpreadsheetValuesForActor } from "@/src/features/connections/server";
 import {
   ATTENDEE_IMPORT_CHUNK_SIZE,
   ATTENDEE_IMPORT_FILE_CAP,
@@ -42,12 +39,9 @@ import {
   type TeamAssignment,
   type TeamPlan,
 } from "./attendeeImport.logic";
-import { listTracks, joinCodeTaken } from "@/src/features/hackathon/hackathon.service";
-import { makeJoinCode } from "@/src/features/hackathon/types";
-import {
-  createHackathonTeamWithMembers,
-  patchRegistration,
-} from "@/src/features/hackathon/teamWrite";
+import { listTracks, joinCodeTaken } from "@/src/features/hackathon/server";
+import { makeJoinCode } from "@/src/features/hackathon";
+import { createHackathonTeamWithMembers, patchRegistration } from "@/src/features/hackathon/server";
 import type { EmailIncludeBlock } from "@/src/features/event_attendee/emailTypes";
 import {
   queueTicketEmails,

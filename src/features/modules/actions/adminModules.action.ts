@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { fail, ok, type ActionResult } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
-import { isModuleKey } from "@/src/features/permissions/moduleKeys";
+import { isModuleKey } from "@/src/features/permissions";
 
 function priceOrNull(v: FormDataEntryValue | null): number | null {
   const s = String(v ?? "").trim();

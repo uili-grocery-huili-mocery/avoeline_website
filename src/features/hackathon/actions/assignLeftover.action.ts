@@ -1,6 +1,6 @@
 "use server";
 
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventActor } from "@/src/features/events/server";
 import { getTrack, listTeamsOfEvent } from "../hackathon.service";
 import { finishForm } from "@/src/lib/formRedirect";
 import { fail, ok } from "@/src/lib/action";

@@ -13,14 +13,14 @@ import {
   LayoutDashboard,
   BadgeCheck,
 } from "lucide-react";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { PricingPackage } from "@/src/services/models/vendor.model";
-import { listExternalVendors } from "@/src/features/event_external_vendors/externalVendors.service";
-import { AddOwnVendorModal } from "@/src/features/event_external_vendors/components/AddOwnVendorModal";
-import { deleteExternalVendorAction } from "@/src/features/event_external_vendors/actions/externalVendors.action";
-import { getModuleAccessLevel } from "@/src/features/permissions/permissions.service";
-import { assertEventViewer } from "@/src/features/events/ownership";
-import { ReadOnlyModuleBanner } from "@/src/features/permissions/components/ReadOnlyModuleBanner";
+import { listExternalVendors } from "@/src/features/event_external_vendors/server";
+import { AddOwnVendorModal } from "@/src/features/event_external_vendors/ui";
+import { deleteExternalVendorAction } from "@/src/features/event_external_vendors/actions";
+import { getModuleAccessLevel } from "@/src/features/permissions/server";
+import { assertEventViewer } from "@/src/features/events/server";
+import { ReadOnlyModuleBanner } from "@/src/features/permissions/ui";
 import { notFound } from "next/navigation";
 import { Heading } from "@/src/shared_components/ui/Text";
 
@@ -40,8 +40,7 @@ export default async function Vendors({
 
   const vendorLevel = await getModuleAccessLevel(organizer_id, "vendor_store");
   if (vendorLevel === "none") {
-    const { LockedModulePanel } =
-      await import("@/src/features/permissions/components/LockedModulePanel");
+    const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return <LockedModulePanel moduleKey="vendor_store" />;
   }
 

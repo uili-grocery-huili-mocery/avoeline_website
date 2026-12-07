@@ -2,12 +2,12 @@ import Link from "next/link";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { FilterTabs } from "@/src/shared_components/ui/FilterTabs";
 import { buttonClass } from "@/src/lib/ui";
-import { ScopedEventsTable } from "@/src/features/events/components/ScopedEventsTable";
+import { ScopedEventsTable } from "@/src/features/events/ui";
 import {
   listClubOverviews,
   listScopedEvents,
   resolveDepartment,
-} from "@/src/features/department/department.service";
+} from "@/src/features/department/server";
 
 export const metadata = { title: "Department events — Avoeline" };
 

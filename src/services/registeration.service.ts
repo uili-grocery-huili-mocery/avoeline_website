@@ -4,7 +4,7 @@ import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { regStatusFromDb, regStatusToDb, payStatusFromDb, payStatusToDb } from "@/data/statusMaps";
 import { toIsoString } from "@/src/lib/datetime";
-import { checkInQrImagePath, signCheckInToken } from "@/src/features/registration/checkInToken";
+import { checkInQrImagePath, signCheckInToken } from "@/src/features/registration";
 
 type RegRow = Record<string, unknown>;
 

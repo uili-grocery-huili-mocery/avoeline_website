@@ -5,16 +5,16 @@ import { z } from "zod";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { regStatusToDb } from "@/data/statusMaps";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventActor } from "@/src/features/events/server";
 import { approveDisabledReason } from "@/src/features/event_attendee/approveDisabledReason";
 import { maybeAutoEventEmail } from "@/src/features/event_attendee/eventEmail.service";
 import { queueTicketEmails } from "@/src/features/event_attendee/queueEmails.service";
-import { AuthService } from "@/src/features/auth/authService";
-import { maybeRevealHackathonAccessCodes } from "@/src/features/hackathon/accessCodes.service";
-import { isPaidEvent } from "@/src/features/registration/registration.service";
+import { AuthService } from "@/src/features/auth/server";
+import { maybeRevealHackathonAccessCodes } from "@/src/features/hackathon/server";
+import { isPaidEvent } from "@/src/features/registration/server";
 import { EventService } from "@/src/services/event.service";
 import { RegService } from "@/src/services/registeration.service";
-import { sendViaOrganizerConnection } from "@/src/features/email/organizerTransport.service";
+import { sendViaOrganizerConnection } from "@/src/features/email/server";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 
 const schema = z.object({
@@ -105,8 +105,7 @@ export const bulkDecideRegistrationsAction = safeAction({
         if (error) throw error;
         const email = reg.attendee?.email;
         if (email) {
-          const { renderRegistrationKindEmail } =
-            await import("@/src/features/email/renderAttendeeEmail");
+          const { renderRegistrationKindEmail } = await import("@/src/features/email/server");
           const subject = `About your registration for ${fullEvent.title}`;
           const rendered = await renderRegistrationKindEmail({
             kind: "registration_rejected",

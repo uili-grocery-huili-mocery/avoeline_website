@@ -14,7 +14,7 @@ import {
 } from "./attendeeImport.action";
 import type { ImportColumnKey, ImportFieldOption, ParsedImportTable } from "./attendeeImport.logic";
 import { ATTENDEE_IMPORT_FILE_CAP, chunkImportTable } from "./attendeeImport.logic";
-import { listMyDriveConnectionsAction } from "@/src/features/connections/actions/drive.action";
+import { listMyDriveConnectionsAction } from "@/src/features/connections/actions";
 import { formatPickerUserError } from "@/src/features/connections/lib/pickerErrors";
 import { buttonClass, fieldClass } from "@/src/lib/ui";
 import { PAID_IMPORT_TOOLTIP } from "@/src/features/event_attendee/importGate";

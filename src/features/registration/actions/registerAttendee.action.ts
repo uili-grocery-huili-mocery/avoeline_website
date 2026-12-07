@@ -7,29 +7,29 @@ import { headers } from "next/headers";
 import { ActionResult, fail } from "@/src/lib/action";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { createPublicRegistration, getPublicEvent, isPaidEvent } from "../registration.service";
-import { getTrack, listTracks } from "@/src/features/hackathon/hackathon.service";
-import { createHackathonTeamWithMembers } from "@/src/features/hackathon/teamWrite";
-import { joinCodeTaken } from "@/src/features/hackathon/hackathon.service";
-import { makeJoinCode } from "@/src/features/hackathon/types";
-import { trackDueAmount } from "@/src/features/hackathon/types";
-import { maybeAutoEventEmail } from "@/src/features/event_attendee/eventEmail.service";
+import { getTrack, listTracks } from "@/src/features/hackathon/server";
+import { createHackathonTeamWithMembers } from "@/src/features/hackathon/server";
+import { joinCodeTaken } from "@/src/features/hackathon/server";
+import { makeJoinCode } from "@/src/features/hackathon";
+import { trackDueAmount } from "@/src/features/hackathon";
+import { maybeAutoEventEmail } from "@/src/features/event_attendee/server";
 import type { RegistrationRefusal } from "@/src/features/registration/types";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import {
   attachRegistrationsToGroup,
   createRegistrationGroup,
-} from "@/src/features/registration_groups/groups.service";
+} from "@/src/features/registration_groups/server";
 import { listActiveFields } from "../forms/formFields.service";
 import {
   buildMemberRegistrationSchema,
   buildRegistrationSchema,
 } from "../forms/buildRegistrationSchema";
 import { registrationUploadExists } from "./requestRegistrationUpload.action";
-import { TicketingService } from "@/src/features/ticketing/ticketing.service";
+import { TicketingService } from "@/src/features/ticketing/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import type { EventFormField } from "../forms/formFields.types";
-import { assertOrganizerGmail } from "@/src/features/connections/server/assertOrganizerDriveAndGmail";
+import { assertOrganizerGmail } from "@/src/features/connections/server";
 
 const REFUSAL_MESSAGE: Record<RegistrationRefusal, string> = {
   event_not_found: "This event is no longer open for registration.",
@@ -175,7 +175,7 @@ async function registerAttendeeActionImpl(
     }
 
     const { cookies } = await import("next/headers");
-    const { accessUnlockCookieName } = await import("@/src/features/access/lib/accessUnlock");
+    const { accessUnlockCookieName } = await import("@/src/features/access");
     const jar = await cookies();
     const unlockToken = jar.get(accessUnlockCookieName(eventId))?.value ?? null;
     const attempt = {
@@ -451,8 +451,8 @@ async function registerAttendeeActionImpl(
 
     try {
       const { recordLegalAcceptance, grantMarketingConsent } =
-        await import("@/src/features/website/consent.service");
-      const { hashIp } = await import("@/src/features/website/consent.logic");
+        await import("@/src/features/website/server");
+      const { hashIp } = await import("@/src/features/website");
       const ipHash = hashIp(ip);
       await recordLegalAcceptance({
         userId: signedIn?.userId ?? null,
@@ -471,8 +471,7 @@ async function registerAttendeeActionImpl(
       console.error("[registerAttendeeAction] consent", consentErr);
     }
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(eventId, tracks.length ? ["attendees", "hackathon_teams"] : ["attendees"]);
 
     revalidatePath(`/organizer/${event.organizerId}/events/${eventId}/attendees`);

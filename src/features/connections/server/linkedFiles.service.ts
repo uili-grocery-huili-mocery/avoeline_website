@@ -214,7 +214,7 @@ export async function createAndLinkFile(opts: {
     const token = await getAccessTokenForConnection(opts.connectionId);
     let folderId = await ensureAvoelineFolder(opts.connectionId, token);
     if (opts.entityType === "event") {
-      const { resolveEventRootFolderId } = await import("@/src/features/files/folders");
+      const { resolveEventRootFolderId } = await import("@/src/features/files/server");
       folderId = await resolveEventRootFolderId({
         connectionId: opts.connectionId,
         accessToken: token,

@@ -3,8 +3,8 @@
 import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { TeamEngineService } from "../teamEngine.service";
-import { AuthService } from "@/src/features/auth/authService";
-import { syncPresidentOrganizerProfile } from "@/src/features/clubs/club.service";
+import { AuthService } from "@/src/features/auth/server";
+import { syncPresidentOrganizerProfile } from "@/src/features/clubs/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import type { ActionResult } from "@/src/lib/action";
@@ -14,9 +14,9 @@ import { sendEmail, escapeHtml } from "@/src/lib/email";
 import { absoluteUrl } from "@/src/lib/appUrl";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { logger } from "@/src/lib/logger";
-import { isModuleKey } from "@/src/features/permissions/moduleKeys";
-import { getDepartmentPlan } from "@/src/features/department/department.service";
-import { createClubSchema } from "@/src/features/department/schemas";
+import { isModuleKey } from "@/src/features/permissions";
+import { getDepartmentPlan } from "@/src/features/department/server";
+import { createClubSchema } from "@/src/features/department";
 
 async function createAuthUser(input: {
   email: string;

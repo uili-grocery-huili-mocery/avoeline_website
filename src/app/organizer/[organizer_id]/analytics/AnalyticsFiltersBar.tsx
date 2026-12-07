@@ -9,7 +9,7 @@ import {
   analyticsHref,
   type AnalyticsFilters,
   type AnalyticsPreset,
-} from "@/src/features/analytics/analytics.filters";
+} from "@/src/features/analytics";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 

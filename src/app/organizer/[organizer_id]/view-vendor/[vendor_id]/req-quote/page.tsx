@@ -1,5 +1,5 @@
-import { BookingServices } from "@/src/features/bookings/bookings.service";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { BookingServices } from "@/src/features/bookings/server";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { EventService } from "@/src/services/event.service";
 import { EventModel } from "@/src/services/models/event.model";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
@@ -11,7 +11,7 @@ import { CalendarPlus } from "lucide-react";
 import Link from "next/link";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { redirect } from "next/navigation";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { hasModuleAccess } from "@/src/features/permissions/server";
 import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Request a quote" };
@@ -24,8 +24,7 @@ export default async function ReqQuotePage({
   const { organizer_id, vendor_id } = await params;
 
   if (!(await hasModuleAccess(organizer_id, "vendor_store"))) {
-    const { LockedModulePanel } =
-      await import("@/src/features/permissions/components/LockedModulePanel");
+    const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return <LockedModulePanel moduleKey="vendor_store" />;
   }
 

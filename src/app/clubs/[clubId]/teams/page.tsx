@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { listClubModules } from "@/src/features/department/department.service";
-import { requireClubPresident } from "@/src/features/clubs/club.service";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import { TeamsManager } from "@/src/features/teams/components/TeamsManager";
+import { listClubModules } from "@/src/features/department/server";
+import { requireClubPresident } from "@/src/features/clubs/server";
+import { TeamEngineService } from "@/src/features/teams/server";
+import { TeamsManager } from "@/src/features/teams/ui";
 
 export const metadata = { title: "Teams — Club — Avoeline" };
 

@@ -1,6 +1,6 @@
-import { v1, ApiError } from "@/src/features/mobileApi/v1";
-import { assertEventViewer } from "@/src/features/events/ownership";
-import { searchAttendees } from "@/src/features/mobileApi/mobile.service";
+import { v1, ApiError } from "@/src/features/mobileApi/server";
+import { assertEventViewer } from "@/src/features/events/server";
+import { searchAttendees } from "@/src/features/mobileApi/server";
 
 export const runtime = "nodejs";
 

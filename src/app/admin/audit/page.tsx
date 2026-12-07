@@ -5,9 +5,9 @@ import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { formatDateMedium } from "@/src/lib/datetime";
-import { AuthService } from "@/src/features/auth/authService";
-import { listModerationLog } from "@/src/features/admin/admin.service";
-import { canManageArea, holdsArea } from "@/src/features/admin/types";
+import { AuthService } from "@/src/features/auth/server";
+import { listModerationLog } from "@/src/features/admin/server";
+import { canManageArea, holdsArea } from "@/src/features/admin";
 
 export const metadata = { title: "Audit log — Admin — Avoeline" };
 

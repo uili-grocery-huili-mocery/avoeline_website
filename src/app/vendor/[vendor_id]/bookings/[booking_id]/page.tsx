@@ -1,9 +1,9 @@
-import { BookingServices } from "@/src/features/bookings/bookings.service";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { BookingServices } from "@/src/features/bookings/server";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { EventService } from "@/src/services/event.service";
 import { OrganizerService } from "@/src/services/organizer.service";
-import { AuthService } from "@/src/features/auth/authService";
-import { isSupportViewer } from "@/src/features/admin/supportPreview";
+import { AuthService } from "@/src/features/auth/server";
+import { isSupportViewer } from "@/src/features/admin/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDate, formatDateTime, formatTime } from "@/src/lib/datetime";
@@ -16,7 +16,7 @@ import { CalendarDays, Check, FileText, History, Users, Wallet } from "lucide-re
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
-import { EntityFilesPanel } from "@/src/features/connections/components/EntityFilesPanel";
+import { EntityFilesPanel } from "@/src/features/connections/ui";
 
 export const metadata = { title: "Booking" };
 

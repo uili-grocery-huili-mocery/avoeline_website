@@ -1,13 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { logger } from "@/src/lib/logger";
-import { fileStore } from "@/src/features/files/fileStore";
-import { validateAndNormalizeProof } from "@/src/features/files/validateUpload";
-import { assertPublicRegistrationEvent } from "@/src/features/registration/publicRegistrationEligibility";
-import {
-  mapProofUploadClientError,
-  UPLOAD_FILE_HELP,
-} from "@/src/features/registration/registrationErrors";
+import { fileStore } from "@/src/features/files/server";
+import { validateAndNormalizeProof } from "@/src/features/files";
+import { assertPublicRegistrationEvent } from "@/src/features/registration/server";
+import { mapProofUploadClientError, UPLOAD_FILE_HELP } from "@/src/features/registration";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;

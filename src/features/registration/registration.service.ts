@@ -16,17 +16,18 @@ import { PublicRegistrationInput, RegistrationRefusal } from "./types";
 import { generateAndHostQr } from "./qr";
 import { generateShortCode } from "@/src/features/registration/shortCode";
 import { isShortCodeUniqueViolation } from "@/src/features/registration/allocateShortCode";
-import { resolveEventAccess, type AccessAttempt } from "@/src/features/access/access.service";
-import type { AccessDenial } from "@/src/features/access/types";
+import { resolveEventAccess } from "@/src/features/access/server";
+import type { AccessAttempt } from "@/src/features/access";
+import type { AccessDenial } from "@/src/features/access";
 import type { RegistrationStatus } from "@/src/services/models/reg.type";
 import { sanitizeAnswers } from "@/src/lib/customFields";
-import { TicketingService } from "@/src/features/ticketing/ticketing.service";
-import { recordPayment } from "@/src/features/payments/payments.service";
-import { markInviteRegistered } from "@/src/features/access/access.service";
-import { listTracks } from "@/src/features/hackathon/hackathon.service";
-import { trackDueAmount } from "@/src/features/hackathon/types";
-import { listRegistrationGroups } from "@/src/features/registration_groups/groups.service";
-import { checkPlanLimit } from "@/src/features/plans/planLimits.service";
+import { TicketingService } from "@/src/features/ticketing/server";
+import { recordPayment } from "@/src/features/payments/server";
+import { markInviteRegistered } from "@/src/features/access/server";
+import { listTracks } from "@/src/features/hackathon/server";
+import { trackDueAmount } from "@/src/features/hackathon";
+import { listRegistrationGroups } from "@/src/features/registration_groups/server";
+import { checkPlanLimit } from "@/src/features/plans/server";
 
 /**
  * One refusal code per access denial, so the form explains what is missing

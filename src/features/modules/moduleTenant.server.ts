@@ -3,7 +3,7 @@ import "server-only";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import type { CurrentUserData } from "@/src/services/models/user.type";
-import { canLeadClub, canManageOrg } from "@/src/features/department/orgScope";
+import { canLeadClub, canManageOrg } from "@/src/features/department/server";
 import type { ModuleAudience, ModuleTenant } from "./tenantModules.service";
 
 /**

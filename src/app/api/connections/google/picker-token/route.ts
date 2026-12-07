@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertMayUseConnection } from "@/src/features/connections/server/assertConnectionsAccess";
-import { getAccessTokenForConnection } from "@/src/features/connections/server/connections.service";
-import { sanitizePickerTokenResponse } from "@/src/features/connections/lib/linkedFiles.logic";
+import { AuthService } from "@/src/features/auth/server";
+import { assertMayUseConnection } from "@/src/features/connections/server";
+import { getAccessTokenForConnection } from "@/src/features/connections/server";
+import { sanitizePickerTokenResponse } from "@/src/features/connections";
 import { getGoogleOAuthConfig, getGooglePickerConfig } from "@/src/env";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { logger } from "@/src/lib/logger";

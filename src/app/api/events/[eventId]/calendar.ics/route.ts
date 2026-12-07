@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { EventService } from "@/src/services/event.service";
 import { parseScheduleDateTime } from "@/src/lib/datetime";
-import { buildIcs, sanitizeHeaderValue } from "@/src/features/connections/lib/calendarFallbacks";
-import { publicSiteUrl } from "@/src/features/email/publicSiteUrl";
+import { buildIcs, sanitizeHeaderValue } from "@/src/features/connections";
+import { publicSiteUrl } from "@/src/features/email";
 
 export const runtime = "nodejs";
 

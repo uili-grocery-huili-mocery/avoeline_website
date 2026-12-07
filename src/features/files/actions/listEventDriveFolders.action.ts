@@ -1,11 +1,11 @@
 "use server";
 
 import { z } from "zod";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertMayUseConnection } from "@/src/features/connections/server/assertConnectionsAccess";
-import { getAccessTokenForConnection } from "@/src/features/connections/server/connections.service";
-import { listDriveConnectionsForUser } from "@/src/features/connections/server/linkedFiles.service";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { AuthService } from "@/src/features/auth/server";
+import { assertMayUseConnection } from "@/src/features/connections/server";
+import { getAccessTokenForConnection } from "@/src/features/connections/server";
+import { listDriveConnectionsForUser } from "@/src/features/connections/server";
+import { assertEventActor } from "@/src/features/events/server";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { safeFail, safeOk, type SafeActionResult } from "@/src/lib/safeAction";
 import { listEventDriveFolders } from "../folders";

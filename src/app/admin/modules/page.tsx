@@ -1,17 +1,17 @@
 import { redirect } from "next/navigation";
-import { requireAdminArea } from "@/src/features/admin/guard";
+import { requireAdminArea } from "@/src/features/admin/server";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { Input } from "@/src/shared_components/ui/Input";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { buttonClass } from "@/src/lib/ui";
-import { listModuleCatalog } from "@/src/features/modules/tenantModules.service";
+import { listModuleCatalog } from "@/src/features/modules/server";
 import {
   saveEventTypeRecommendationsAction,
   saveModuleCatalogAction,
-} from "@/src/features/modules/actions/adminModules.action";
-import { listEventTypeOptions } from "@/src/features/modules/recommendations.service";
+} from "@/src/features/modules/actions";
+import { listEventTypeOptions } from "@/src/features/modules/server";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Modules — Admin — Avoeline" };

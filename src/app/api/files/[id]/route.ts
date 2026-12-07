@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fileStore } from "@/src/features/files/fileStore";
+import { fileStore } from "@/src/features/files/server";
 import {
   authorizeStoredFileAccess,
   contentDisposition,
   shouldInline,
-} from "@/src/features/files/authorizeFileAccess";
+} from "@/src/features/files/server";
 import { logger } from "@/src/lib/logger";
 
 export const runtime = "nodejs";

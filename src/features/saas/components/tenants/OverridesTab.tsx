@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@/src/shared_components/ui/ConfirmDialog";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { adminTenantsHref } from "@/src/features/saas/tenantBoard.filters";
 import type { OverrideListRow, TenantBoardFilters } from "@/src/features/saas/tenantBoard.types";
-import { MODULE_LABELS } from "@/src/features/permissions/moduleKeys";
+import { MODULE_LABELS } from "@/src/features/permissions";
 import { bulkClearOverridesAction } from "@/src/features/saas/actions/subscriptions.action";
 
 export function OverridesTab({

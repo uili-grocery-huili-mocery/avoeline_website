@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Users, Key } from "lucide-react";
-import { AuthService } from "@/src/features/auth/authService";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import { TeamRosterView } from "@/src/features/teams/components/TeamRosterView";
+import { AuthService } from "@/src/features/auth/server";
+import { TeamEngineService } from "@/src/features/teams/server";
+import { TeamRosterView } from "@/src/features/teams/ui";
 import { buttonClass } from "@/src/lib/ui";
-import type { TeamWithMembers } from "@/src/features/teams/teamEngine.types";
+import type { TeamWithMembers } from "@/src/features/teams";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = {

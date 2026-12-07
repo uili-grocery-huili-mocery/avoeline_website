@@ -1,6 +1,6 @@
 import { DashboardNav } from "@/src/shared_components/DashboardNav";
 import { SupportPreviewBanner } from "@/src/shared_components/SupportPreviewBanner";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { OrganizerService } from "@/src/services/organizer.service";
 import { AppFooter } from "@/src/shared_components/chrome/AppFooter";
 import { signInPath } from "@/src/lib/appUrl";
@@ -8,18 +8,14 @@ import { NotificationServices } from "@/src/services/notification.services";
 import { redirect } from "next/navigation";
 import { MODULE_MANIFESTS } from "@/src/app/_shell/moduleRegistry.generated";
 import { buildOrganizerNav, organizerNavGateKeys } from "@/src/lib/moduleShell";
-import { accountIsLive } from "@/src/features/admin/types";
-import { RequireRole } from "@/src/features/auth/components/RequireRole";
-import {
-  idAfterPrefix,
-  isSupportViewer,
-  requestPathname,
-} from "@/src/features/admin/supportPreview";
+import { accountIsLive } from "@/src/features/admin";
+import { RequireRole } from "@/src/features/auth/server";
+import { idAfterPrefix, isSupportViewer, requestPathname } from "@/src/features/admin/server";
 import {
   departmentChrome,
   departmentRedirectFromOrganizer,
-} from "@/src/features/department/department.service";
-import { clubChrome, clubRedirectFromOrganizer } from "@/src/features/clubs/club.service";
+} from "@/src/features/department/server";
+import { clubChrome, clubRedirectFromOrganizer } from "@/src/features/clubs/server";
 
 export const metadata = {
   robots: { index: false, follow: false },
@@ -133,7 +129,7 @@ export default async function OrganizerLayout({ children }: { children: React.Re
     ? organizer.organization.name || "Organizer"
     : u.name?.trim() || u.email?.split("@")[0] || "";
 
-  const { hasModuleAccessMany } = await import("@/src/features/permissions/permissions.service");
+  const { hasModuleAccessMany } = await import("@/src/features/permissions/server");
   // Phase B: sidebar items come from module manifests (organizerNav). Designer and
   // Ushers are not built yet (Phase E, COMING_SOON_MODULE_KEYS), so they have no item.
   const moduleAccess = await hasModuleAccessMany(viewedId, organizerNavGateKeys(MODULE_MANIFESTS));

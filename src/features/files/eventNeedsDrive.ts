@@ -2,7 +2,7 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { assertOrganizerGmail } from "@/src/features/connections/server/assertOrganizerDriveAndGmail";
+import { assertOrganizerGmail } from "@/src/features/connections/server";
 
 export type EventFileNeeds = {
   needsDrive: boolean;

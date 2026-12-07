@@ -1,8 +1,8 @@
 import "server-only";
 
-import { GoogleDriveClient } from "@/src/features/connections/providers/google/drive";
-import { getAccessTokenForConnection } from "@/src/features/connections/server/connections.service";
-import { writeConnectionAudit } from "@/src/features/connections/server/audit.service";
+import { GoogleDriveClient } from "@/src/features/connections/server";
+import { getAccessTokenForConnection } from "@/src/features/connections/server";
+import { writeConnectionAudit } from "@/src/features/connections/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { resolveEventUploadFolder, safeFileName } from "./folders";

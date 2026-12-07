@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { EventService } from "@/src/services/event.service";
-import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
-import { EnterCompeteForm } from "@/src/features/hackathon/components/EnterCompeteForm";
-import { readCompeteCookie } from "@/src/features/hackathon/competeSession";
-import { getParticipantAccess } from "@/src/features/hackathon/participantAccess";
-import { HackathonCountdown } from "@/src/features/hackathon/components/HackathonCountdown";
+import { eventIsHackathon } from "@/src/features/hackathon/server";
+import { EnterCompeteForm } from "@/src/features/hackathon/ui";
+import { readCompeteCookie } from "@/src/features/hackathon/server";
+import { getParticipantAccess } from "@/src/features/hackathon/server";
+import { HackathonCountdown } from "@/src/features/hackathon/ui";
 import Link from "next/link";
 import { buttonClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";

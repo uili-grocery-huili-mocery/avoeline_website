@@ -1,10 +1,10 @@
-import { BookingServices } from "@/src/features/bookings/bookings.service";
-import { BookingData, Quote, VendorQuote } from "@/src/features/bookings/types";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { BookingServices } from "@/src/features/bookings/server";
+import type { BookingData, Quote, VendorQuote } from "@/src/features/bookings";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { NotificationServices } from "@/src/services/notification.services";
 import { revalidatePath } from "next/cache";
 import Link from "next/link";
-import { AcceptQuoteButton } from "@/src/features/bookings/components/AcceptQuoteButton";
+import { AcceptQuoteButton } from "@/src/features/bookings/ui";
 import { ok, fail, type ActionResult } from "@/src/lib/action";
 import { VendorData } from "@/src/services/models/vendor.model";
 import { formatDate, timeAgo, toIsoString } from "@/src/lib/datetime";

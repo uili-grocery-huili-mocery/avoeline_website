@@ -1,4 +1,4 @@
-import { v1 } from "@/src/features/mobileApi/v1";
+import { v1 } from "@/src/features/mobileApi/server";
 
 export const runtime = "nodejs";
 

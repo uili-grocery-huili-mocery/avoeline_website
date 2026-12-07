@@ -2,7 +2,7 @@ import type { DbRow } from "@/src/lib/dbRow";
 import type { EventModel } from "@/src/services/models/event.model";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
-import type { InviteLinkDoc, InviteLinkStatus } from "@/src/features/access/accessEngine.types";
+import type { InviteLinkDoc, InviteLinkStatus } from "@/src/features/access";
 
 export interface AccessUser {
   email?: string | null;

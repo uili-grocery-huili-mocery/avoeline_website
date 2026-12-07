@@ -8,11 +8,8 @@ import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
 import { absoluteUrl } from "@/src/lib/appUrl";
-import {
-  requireConnectedSender,
-  sendViaOrganizerConnection,
-} from "@/src/features/email/organizerTransport.service";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { requireConnectedSender, sendViaOrganizerConnection } from "@/src/features/email/server";
+import { assertEventActor } from "@/src/features/events/server";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { findJudgeByToken, listTracks } from "../hackathon.service";
 import { applyJudgeInviteTemplate, statusAfterOpen, statusAfterResend } from "../judgeInvite.logic";
@@ -65,7 +62,7 @@ async function sendJudgeInviteMail(opts: {
   };
   const subject = applyJudgeInviteTemplate(opts.subjectTpl || DEFAULT_SUBJECT, vars);
   const text = applyJudgeInviteTemplate(opts.bodyTpl || DEFAULT_BODY, vars);
-  const { renderJudgeInviteEmail } = await import("@/src/features/email/renderAttendeeEmail");
+  const { renderJudgeInviteEmail } = await import("@/src/features/email/server");
   const rendered = await renderJudgeInviteEmail({
     organizerName: "Organizer",
     judgeName: opts.name,

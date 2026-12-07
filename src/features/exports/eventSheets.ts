@@ -2,7 +2,7 @@ import type { CsvColumn } from "@/src/lib/csv";
 import { formatDate, formatDateTime } from "@/src/lib/datetime";
 import { answerText } from "@/src/lib/customFields";
 import type { CustomFieldOption } from "@/src/services/models/event.model";
-import type { EventOrganization } from "@/src/features/organizations/types";
+import type { EventOrganization } from "@/src/features/organizations";
 import type { Registration, RegistrationStatus } from "@/src/services/models/reg.type";
 
 /**

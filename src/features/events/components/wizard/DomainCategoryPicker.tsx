@@ -20,8 +20,8 @@ import {
   Layers,
   Calendar,
 } from "lucide-react";
-import type { TaxonomyEntry } from "@/src/features/taxonomy/types";
-import { slugifyId } from "@/src/features/taxonomy/types";
+import type { TaxonomyEntry } from "@/src/features/taxonomy";
+import { slugifyId } from "@/src/features/taxonomy";
 
 export interface DomainCategoryPickerProps {
   selectedSuperId: string;

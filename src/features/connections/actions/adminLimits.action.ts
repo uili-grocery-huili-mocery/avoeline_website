@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { writeConnectionAudit } from "@/src/features/connections/server/audit.service";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 
@@ -84,7 +84,7 @@ export const pauseOrganizerSendingAction = safeAction({
     });
 
     try {
-      const { createPlatformAlert } = await import("@/src/features/admin/platformAlerts.service");
+      const { createPlatformAlert } = await import("@/src/features/admin/server");
       await createPlatformAlert({
         kind: "email_sending_paused",
         targetUserId: input.ownerId,

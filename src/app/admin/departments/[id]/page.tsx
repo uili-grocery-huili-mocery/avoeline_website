@@ -8,20 +8,20 @@ import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { EventThumb } from "@/src/shared_components/ui/EventThumb";
 import { fieldClass, labelClass, buttonClass } from "@/src/lib/ui";
 import { formatDateMedium } from "@/src/lib/datetime";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { canManageArea } from "@/src/features/admin/types";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { canManageArea } from "@/src/features/admin";
 import {
   getAdminOrg,
   listClubTenuresForDepartment,
   listClubsForDepartment,
   listEventsForOrg,
-} from "@/src/features/admin/orgDetail.service";
-import { updateDepartment } from "@/src/features/admin/actions/department.action";
-import { updateOrg } from "@/src/features/admin/actions/tenancy.action";
-import { getOrganizerRow, moderationFor } from "@/src/features/admin/admin.service";
-import { listPlans } from "@/src/features/saas/saas.service";
+} from "@/src/features/admin/server";
+import { updateDepartment } from "@/src/features/admin/actions";
+import { updateOrg } from "@/src/features/admin/actions";
+import { getOrganizerRow, moderationFor } from "@/src/features/admin/server";
+import { listPlans } from "@/src/features/saas/server";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
-import { DepartmentAccountForm } from "@/src/features/admin/components/DepartmentAccountForm";
+import { DepartmentAccountForm } from "@/src/features/admin/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Department — Admin — Avoeline" };

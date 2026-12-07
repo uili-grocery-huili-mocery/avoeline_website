@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { notFound } from "next/navigation";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { ensureTemplateForEvent } from "@/src/features/certificates/certificates.service";
-import { CertificateEditorLazy } from "@/src/features/certificates/components/CertificateEditorLazy";
+import { assertOwnedEvent } from "@/src/features/events/server";
+import { ensureTemplateForEvent } from "@/src/features/certificates/server";
+import { CertificateEditorLazy } from "@/src/features/certificates/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Certificate template" };
@@ -18,15 +18,14 @@ export default async function MakingTemplate({
   const event = await assertOwnedEvent(eventId);
   if (!event) notFound();
 
-  const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
+  const { hasModuleAccess } = await import("@/src/features/permissions/server");
   if (!(await hasModuleAccess(organizer_id, "certificates"))) {
-    const { LockedModulePanel } =
-      await import("@/src/features/permissions/components/LockedModulePanel");
+    const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return <LockedModulePanel moduleKey="certificates" />;
   }
 
   const template = await ensureTemplateForEvent(eventId, event.organizerId);
-  const { listActiveFields } = await import("@/src/features/registration/forms/formFields.service");
+  const { listActiveFields } = await import("@/src/features/registration/server");
   const fields = await listActiveFields(eventId).catch(() => []);
   const formFieldKeys = fields
     .map((f) => f.key)

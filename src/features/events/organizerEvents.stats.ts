@@ -6,8 +6,8 @@
 import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { mapToTeam } from "@/src/features/hackathon/hackathon.service";
-import { isHackathon } from "@/src/features/hackathon/hackathon.service";
+import { mapToTeam } from "@/src/features/hackathon/server";
+import { isHackathon } from "@/src/features/hackathon/server";
 import { hydrateRegistrationRow, mapToRegistration } from "@/src/services/registeration.service";
 import type { EventModel } from "@/src/services/models/event.model";
 import type { Registration } from "@/src/services/models/reg.type";

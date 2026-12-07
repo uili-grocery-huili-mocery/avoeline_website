@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { AuthService } from "@/src/features/auth/authService";
 import { UserService } from "@/src/services/user.service";
 import type { User, UserRole } from "@/src/services/models/user.type";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import type { TeamMemberDoc } from "@/src/features/teams/teamEngine.types";
+import { TeamEngineService } from "@/src/features/teams/server";
+import type { TeamMemberDoc } from "@/src/features/teams";
 
 /**
  * Resolves the authenticated user with a fresh `users` row.

@@ -3,11 +3,11 @@ import { createServerClient } from "@supabase/ssr";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { logger } from "@/src/lib/logger";
-import { maybeBootstrapGoogleWorkspaceFromAuth } from "@/src/features/connections/server/bootstrapFromAuth.service";
-import { WORKSPACE_OAUTH_CAPABILITY } from "@/src/features/connections/lib/workspaceScopes.logic";
-import { parseSignupIntentCookie, SIGNUP_INTENT_COOKIE } from "@/src/features/auth/signupIntent";
-import { resolvePostAuthDestination } from "@/src/features/auth/postAuthDestination";
-import { oauthRoleUpgrade } from "@/src/features/auth/oauthRoleUpgrade.logic";
+import { maybeBootstrapGoogleWorkspaceFromAuth } from "@/src/features/connections/server";
+import { WORKSPACE_OAUTH_CAPABILITY } from "@/src/features/connections";
+import { parseSignupIntentCookie, SIGNUP_INTENT_COOKIE } from "@/src/features/auth/server";
+import { resolvePostAuthDestination } from "@/src/features/auth/server";
+import { oauthRoleUpgrade } from "@/src/features/auth";
 import { safeNextPath } from "@/src/lib/appUrl";
 
 export const runtime = "nodejs";

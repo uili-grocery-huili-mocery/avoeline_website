@@ -5,8 +5,8 @@ import {
   getPublicEvent,
   getRegistrationById,
   isPaidEvent,
-} from "@/src/features/registration/registration.service";
-import { AgendaService, sessionsForTier } from "@/src/features/agendas/agenda.service";
+} from "@/src/features/registration/server";
+import { AgendaService, sessionsForTier } from "@/src/features/agendas/server";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { formatDate, formatDateMedium, formatTime } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
@@ -16,18 +16,18 @@ import {
   getTrack,
   listTracks,
   teamsForRegistration,
-} from "@/src/features/hackathon/hackathon.service";
+} from "@/src/features/hackathon/server";
 import { eventLifecycle } from "@/src/lib/eventState";
-import TicketFeedbackForm from "@/src/features/analytics/components/TicketFeedbackForm";
-import { TicketCalendarMenu } from "@/src/features/registration/components/ticket/TicketCalendarMenu";
-import { CopyShortCode } from "@/src/features/registration/components/ticket/CopyShortCode";
+import { TicketFeedbackForm } from "@/src/features/analytics/ui";
+import { TicketCalendarMenu } from "@/src/features/registration/ui";
+import { CopyShortCode } from "@/src/features/registration/ui";
 import {
   registrationDisplayCode,
   ticketHeroCopy,
   ticketHeroState,
   ticketShowsQr,
   whatHappensNextLine,
-} from "@/src/features/registration/ticketPage.logic";
+} from "@/src/features/registration";
 import { RegService } from "@/src/services/registeration.service";
 import { EventService } from "@/src/services/event.service";
 import { Heading } from "@/src/shared_components/ui/Text";

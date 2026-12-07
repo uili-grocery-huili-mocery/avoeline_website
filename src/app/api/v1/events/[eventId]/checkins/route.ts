@@ -1,6 +1,6 @@
-import { v1, ApiError, readJson } from "@/src/features/mobileApi/v1";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { lookupAndCheckIn } from "@/src/features/event_attendee/lookupCheckIn.service";
+import { v1, ApiError, readJson } from "@/src/features/mobileApi/server";
+import { assertEventActor } from "@/src/features/events/server";
+import { lookupAndCheckIn } from "@/src/features/event_attendee/server";
 
 export const runtime = "nodejs";
 
@@ -22,8 +22,7 @@ export const POST = v1<{ eventId: string }>(
       throw new ApiError(result.code === "NOT_FOUND" ? 404 : 422, result.code, result.message);
     }
     if (!result.alreadyCheckedIn) {
-      const { scheduleSheetRefresh } =
-        await import("@/src/features/connections/server/sheetSync.service");
+      const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
       scheduleSheetRefresh(event.id, ["checkin", "attendees"]);
     }
     return {

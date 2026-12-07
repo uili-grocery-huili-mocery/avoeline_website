@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
+import { AuthService } from "@/src/features/auth/server";
+import { assertOwnedEvent } from "@/src/features/events/server";
 import { fail, ok } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
 import { rateLimit } from "@/src/lib/rateLimit";

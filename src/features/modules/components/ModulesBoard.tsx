@@ -4,7 +4,7 @@ import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { formatCurrency } from "@/src/lib/money";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
-import type { PlatformBillingSettings } from "@/src/features/billing/billing.service";
+import type { PlatformBillingSettings } from "@/src/features/billing";
 import {
   installModuleAction,
   removeModuleAction,

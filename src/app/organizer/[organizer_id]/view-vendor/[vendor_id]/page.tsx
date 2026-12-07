@@ -1,10 +1,10 @@
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { EventService } from "@/src/services/event.service";
 import { Service } from "@/src/services/models/vendor.model";
 import Link from "next/link";
 import { formatDate } from "@/src/lib/datetime";
 import { FeedbackService } from "@/src/services/feedback.service";
-import { BookingServices } from "@/src/features/bookings/bookings.service";
+import { BookingServices } from "@/src/features/bookings/server";
 import { formatCurrency } from "@/src/lib/money";
 import { StarRating } from "@/src/shared_components/ui/StarRating";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";

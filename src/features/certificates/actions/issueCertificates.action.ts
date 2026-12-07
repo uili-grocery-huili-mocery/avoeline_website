@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { assertOwnedEvent } from "@/src/features/events/server";
+import { hasModuleAccess } from "@/src/features/permissions/server";
 import {
   issueCertificatesForRegistrations,
   BULK_CAP,

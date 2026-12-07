@@ -3,11 +3,8 @@
 import { useMemo, useState } from "react";
 import { formatDateMedium } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
-import {
-  RegistrationForm,
-  type CompetitionChoice,
-  type RegistrationFormProps,
-} from "@/src/features/registration/components/RegistrationForm";
+import { RegistrationForm } from "@/src/features/registration/ui";
+import type { CompetitionChoice, RegistrationFormProps } from "@/src/features/registration";
 import type { PublicPricingTier } from "@/src/features/events/types";
 
 type Props = Omit<

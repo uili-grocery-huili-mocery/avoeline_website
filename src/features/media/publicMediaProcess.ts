@@ -1,12 +1,12 @@
 import sharp from "sharp";
-import type { UploadKind } from "@/src/features/files/uploadKinds";
+import type { UploadKind } from "@/src/features/files";
 import {
   getUploadKindConfig,
   isLogoKind,
   mimeAllowedForKind,
   softDimensionWarnings,
-} from "@/src/features/files/uploadKinds";
-import { sha256Hex, safeRandomName } from "@/src/features/files/validateUpload";
+} from "@/src/features/files";
+import { sha256Hex, safeRandomName } from "@/src/features/files";
 
 export type PublicMediaOk = {
   ok: true;

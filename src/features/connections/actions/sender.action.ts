@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { listConnections } from "@/src/features/connections/server/connections.service";

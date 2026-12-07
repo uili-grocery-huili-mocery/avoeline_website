@@ -2,8 +2,8 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import type { AdminIdentity } from "@/src/features/admin/types";
-import { canTenantCap } from "@/src/features/admin/types";
+import type { AdminIdentity } from "@/src/features/admin";
+import { canTenantCap } from "@/src/features/admin";
 import {
   PAGE_SIZE,
   type TenantBoardBundle,

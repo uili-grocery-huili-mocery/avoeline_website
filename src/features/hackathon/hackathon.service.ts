@@ -2,7 +2,7 @@ import type { DbRow } from "@/src/lib/dbRow";
 import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { getEventModuleRows } from "@/src/features/modules/eventModules.service";
+import { getEventModuleRows } from "@/src/features/modules/server";
 import { resolveHackathonFlag } from "./hackathonFlag.logic";
 import { toIsoString } from "@/src/lib/datetime";
 import type { HackathonJudge, JudgeInviteStatus } from "./judging";

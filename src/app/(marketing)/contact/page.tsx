@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { getPublishedBlocks, getPublishedPage } from "@/src/features/website/siteContent.service";
-import { buildPageMetadata } from "@/src/features/website/pageMetadata";
-import { MarketingPageBlocks } from "@/src/features/website/components/MarketingPageBlocks";
-import { ContactForm } from "@/src/features/website/components/ContactForm";
-import { ContactHubRenderer } from "@/src/features/website/blocks/renderers/ContactHub";
-import { parseBlockDraft } from "@/src/features/website/blocks/schemas";
+import { getPublishedBlocks, getPublishedPage } from "@/src/features/website/server";
+import { buildPageMetadata } from "@/src/features/website";
+import { MarketingPageBlocks } from "@/src/features/website/server";
+import { ContactForm } from "@/src/features/website/ui";
+import { ContactHubRenderer } from "@/src/features/website";
+import { parseBlockDraft } from "@/src/features/website";
 
 export const revalidate = 60;
 

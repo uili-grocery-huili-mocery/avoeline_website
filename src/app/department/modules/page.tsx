@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { AuthService } from "@/src/features/auth/authService";
-import { ModulesPage } from "@/src/features/modules/components/ModulesPage";
+import { AuthService } from "@/src/features/auth/server";
+import { ModulesPage } from "@/src/features/modules/server";
 
 export const metadata = { title: "Department modules — Avoeline" };
 

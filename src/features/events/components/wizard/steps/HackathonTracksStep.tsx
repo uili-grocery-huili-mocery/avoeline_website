@@ -1,11 +1,11 @@
 "use client";
 
 import type { EventFormData, WizardTrackDraft } from "@/src/services/models/event.model";
-import { MediaUpload } from "@/src/features/media/MediaUpload";
-import { AssetSpecGuide } from "@/src/features/media/AssetSpecGuide";
+import { MediaUpload } from "@/src/features/media/ui";
+import { AssetSpecGuide } from "@/src/features/media";
 import { DateField } from "@/src/shared_components/DateField";
 import { emptyTrack } from "../wizardUtils";
-import type { HackathonKind } from "@/src/features/hackathon/kinds";
+import type { HackathonKind } from "@/src/features/hackathon";
 
 export function HackathonTracksStep({
   formData,

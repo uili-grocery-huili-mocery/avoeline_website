@@ -1,16 +1,16 @@
 import { notFound, redirect } from "next/navigation";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { AuthService } from "@/src/features/auth/authService";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import type { TeamWithMembers } from "@/src/features/teams/teamEngine.types";
-import { hasModuleAccessMany } from "@/src/features/permissions/permissions.service";
-import { staffMayOpenTab } from "@/src/features/hackathon/staffEventAccess";
-import { LockedModulePanel } from "@/src/features/permissions/components/LockedModulePanel";
+import { assertOwnedEvent } from "@/src/features/events/server";
+import { AuthService } from "@/src/features/auth/server";
+import { TeamEngineService } from "@/src/features/teams/server";
+import type { TeamWithMembers } from "@/src/features/teams";
+import { hasModuleAccessMany } from "@/src/features/permissions/server";
+import { staffMayOpenTab } from "@/src/features/hackathon/server";
+import { LockedModulePanel } from "@/src/features/permissions/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { saveEventStaffAssignmentsAction } from "@/src/features/teams/actions/teamEngine.action";
-import { TeamsManager } from "@/src/features/teams/components/TeamsManager";
-import { can } from "@/src/features/permissions/can";
-import { memberInSubset } from "@/src/features/teams/teamMemberDedupe.logic";
+import { saveEventStaffAssignmentsAction } from "@/src/features/teams/actions";
+import { TeamsManager } from "@/src/features/teams/ui";
+import { can } from "@/src/features/permissions/server";
+import { memberInSubset } from "@/src/features/teams";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Team" };

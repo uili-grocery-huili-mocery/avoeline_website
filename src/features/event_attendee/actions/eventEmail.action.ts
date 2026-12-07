@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventActor } from "@/src/features/events/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
 import { EventService } from "@/src/services/event.service";
 import { RegService } from "@/src/services/registeration.service";
-import { listTeamsOfEvent, listTracks } from "@/src/features/hackathon/hackathon.service";
-import { listRegistrationGroups } from "@/src/features/registration_groups/groups.service";
+import { listTeamsOfEvent, listTracks } from "@/src/features/hackathon/server";
+import { listRegistrationGroups } from "@/src/features/registration_groups/server";
 import {
   EMAIL_INCLUDE_BLOCKS,
   isEventEmailKind,
@@ -27,13 +27,10 @@ import {
 } from "@/src/features/event_attendee/roster";
 import type { Registration } from "@/src/services/models/reg.type";
 import { rateLimit } from "@/src/lib/rateLimit";
-import { AuthService } from "@/src/features/auth/authService";
-import { enqueueBatch, previewSend } from "@/src/features/connections/server/batch.service";
-import { getCapacity } from "@/src/features/connections/server/capacity.service";
-import {
-  findActiveEmailConnection,
-  getConnectionById,
-} from "@/src/features/connections/server/connections.service";
+import { AuthService } from "@/src/features/auth/server";
+import { enqueueBatch, previewSend } from "@/src/features/connections/server";
+import { getCapacity } from "@/src/features/connections/server";
+import { findActiveEmailConnection, getConnectionById } from "@/src/features/connections/server";
 import { renderEmailPreview as renderForBatch } from "@/src/features/event_attendee/eventEmail.service";
 
 function blocksFromForm(formData: FormData): EmailIncludeBlock[] {
@@ -341,7 +338,7 @@ export async function previewBulkAttendeeEmailAction(formData: FormData): Promis
     count?: number;
     sampleEmails?: string[];
     sendNow?: number;
-    capacityPreview?: import("@/src/features/connections/types").PreviewSendResult;
+    capacityPreview?: import("@/src/features/connections").PreviewSendResult;
     recipients?: Array<{ email: string; registrationId: string }>;
   }
 > {

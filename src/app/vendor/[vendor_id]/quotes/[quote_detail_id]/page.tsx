@@ -1,4 +1,4 @@
-import { BookingServices } from "@/src/features/bookings/bookings.service";
+import { BookingServices } from "@/src/features/bookings/server";
 import { EventService } from "@/src/services/event.service";
 import { OrganizerService } from "@/src/services/organizer.service";
 import Link from "next/link";

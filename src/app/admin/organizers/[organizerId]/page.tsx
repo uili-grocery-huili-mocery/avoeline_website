@@ -9,27 +9,24 @@ import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { EventThumb } from "@/src/shared_components/ui/EventThumb";
 import { formatDate, formatDateMedium } from "@/src/lib/datetime";
 import { eventLifecycle } from "@/src/lib/eventState";
-import { accessTypeOf } from "@/src/features/access/access.service";
+import { accessTypeOf } from "@/src/features/access/server";
 import { EventService } from "@/src/services/event.service";
 import { OrganizerService } from "@/src/services/organizer.service";
 import type { EventModel } from "@/src/services/models/event.model";
-import { requireAdminArea } from "@/src/features/admin/guard";
+import { requireAdminArea } from "@/src/features/admin/server";
 import {
   departmentOrgIdForUser,
   getOrganizerRow,
   moderationFor,
-} from "@/src/features/admin/admin.service";
-import { ModerationForm, QuickAction } from "@/src/features/admin/components/ModerationForm";
-import { setOrganizerStatus } from "@/src/features/admin/actions/organizers.action";
-import { listPlans } from "@/src/features/saas/saas.service";
+} from "@/src/features/admin/server";
+import { ModerationForm, QuickAction } from "@/src/features/admin/ui";
+import { setOrganizerStatus } from "@/src/features/admin/actions";
+import { listPlans } from "@/src/features/saas/server";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { AdminDeleteForm, AdminEditNameForm } from "@/src/features/admin/components/AdminCrudForms";
-import {
-  deleteOrganizerAccount,
-  updateOrganizerAccount,
-} from "@/src/features/admin/actions/tenancy.action";
-import { AdminConnectionStatus } from "@/src/features/connections/components/AdminConnectionStatus";
-import { listConnections } from "@/src/features/connections/server/connections.service";
+import { AdminDeleteForm, AdminEditNameForm } from "@/src/features/admin/ui";
+import { deleteOrganizerAccount, updateOrganizerAccount } from "@/src/features/admin/actions";
+import { AdminConnectionStatus } from "@/src/features/connections/ui";
+import { listConnections } from "@/src/features/connections/server";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Organizer — Admin — Avoeline" };

@@ -1,19 +1,16 @@
-import EventWizardLayout from "@/src/features/events/components/wizard/EventWizardLayout";
+import { EventWizardLayout } from "@/src/features/events/ui";
 import { EventService } from "@/src/services/event.service";
 import { EventFormData } from "@/src/services/models/event.model";
-import { CategoryEngineService } from "@/src/features/taxonomy/categoryEngine.service";
-import { listTaxonomy } from "@/src/features/taxonomy/taxonomy.service";
-import { selectable } from "@/src/features/taxonomy/types";
+import { CategoryEngineService } from "@/src/features/taxonomy/server";
+import { listTaxonomy } from "@/src/features/taxonomy/server";
+import { selectable } from "@/src/features/taxonomy";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { redirect } from "next/navigation";
-import { AuthService } from "@/src/features/auth/authService";
-import {
-  hasModuleAccess,
-  hasModuleAccessMany,
-} from "@/src/features/permissions/permissions.service";
-import { listEventTypeOptions, moduleNames } from "@/src/features/modules/recommendations.service";
-import { isModuleKey } from "@/src/features/permissions/moduleKeys";
-import type { ModuleGuide } from "@/src/features/modules/components/RecommendedModulesHint";
+import { AuthService } from "@/src/features/auth/server";
+import { hasModuleAccess, hasModuleAccessMany } from "@/src/features/permissions/server";
+import { listEventTypeOptions, moduleNames } from "@/src/features/modules/server";
+import { isModuleKey } from "@/src/features/permissions";
+import type { ModuleGuide } from "@/src/features/modules";
 
 export const metadata = { title: "Create event" };
 

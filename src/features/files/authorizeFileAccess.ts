@@ -2,9 +2,9 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { requireCompeteRegistration } from "@/src/features/hackathon/competeSession";
+import { AuthService } from "@/src/features/auth/server";
+import { assertEventActor } from "@/src/features/events/server";
+import { requireCompeteRegistration } from "@/src/features/hackathon/server";
 import type { FileCategory, StoredFileRow } from "./types";
 
 export type FileAccessDecision =

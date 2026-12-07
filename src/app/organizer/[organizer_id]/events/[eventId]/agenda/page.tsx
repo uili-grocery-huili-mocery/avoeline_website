@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
-import { AgendaService } from "@/src/features/agendas/agenda.service";
-import AgendaClientContent from "@/src/features/agendas/components/AgendaClientContent";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { SpeakerService } from "@/src/features/event_speakers/types/speakers.service";
-import { eventIsHackathon, listTracks } from "@/src/features/hackathon/hackathon.service";
+import { AgendaService } from "@/src/features/agendas/server";
+import { AgendaClientContent } from "@/src/features/agendas/ui";
+import { assertOwnedEvent } from "@/src/features/events/server";
+import { SpeakerService } from "@/src/features/event_speakers/server";
+import { eventIsHackathon, listTracks } from "@/src/features/hackathon/server";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Agenda" };

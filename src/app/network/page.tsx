@@ -1,9 +1,9 @@
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { redirect } from "next/navigation";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Select } from "@/src/shared_components/ui/Select";
-import { ProfileCard } from "@/src/features/networking/components/ProfileCard";
-import { listDirectory, listMeetups } from "@/src/features/networking/badges.service";
+import { ProfileCard } from "@/src/features/networking/ui";
+import { listDirectory, listMeetups } from "@/src/features/networking/server";
 import { Button } from "@/src/shared_components/ui/Button";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 

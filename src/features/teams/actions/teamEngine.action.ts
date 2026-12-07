@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { ActionResult } from "@/src/lib/action";
 import { TeamEngineService } from "../teamEngine.service";
 import type { TeamContextType, TeamMemberRole, OrgType } from "../teamEngine.types";
@@ -37,7 +37,7 @@ export async function createTeamAction(
     }
 
     if (contextType === "event_staff") {
-      const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
+      const { hasModuleAccess } = await import("@/src/features/permissions/server");
       const basic = await hasModuleAccess(organizerId, "teams_basic");
       const advanced = await hasModuleAccess(organizerId, "teams_advanced_roles");
       if (!basic && !advanced) return teamFail("Teams is not on this plan.");
@@ -237,7 +237,7 @@ export async function updateMemberRoleAction(formData: FormData): Promise<Action
       const ownerId = team.organizerId || team.createdBy || "";
       const advanced = ownerId
         ? await (
-            await import("@/src/features/permissions/permissions.service")
+            await import("@/src/features/permissions/server")
           ).hasModuleAccess(ownerId, "teams_advanced_roles")
         : false;
       if (!advanced)
@@ -276,7 +276,7 @@ export async function removeTeamMemberAction(formData: FormData): Promise<Action
       const ownerId = team.organizerId || team.createdBy || "";
       const advanced = ownerId
         ? await (
-            await import("@/src/features/permissions/permissions.service")
+            await import("@/src/features/permissions/server")
           ).hasModuleAccess(ownerId, "teams_advanced_roles")
         : false;
       if (!advanced)
@@ -359,7 +359,7 @@ export async function renameTeamAction(formData: FormData): Promise<ActionResult
     const ownerId = team.organizerId || team.createdBy || "";
     const advanced = ownerId
       ? await (
-          await import("@/src/features/permissions/permissions.service")
+          await import("@/src/features/permissions/server")
         ).hasModuleAccess(ownerId, "teams_advanced_roles")
       : false;
     if (!advanced)
@@ -397,7 +397,7 @@ export async function deleteTeamAction(formData: FormData): Promise<ActionResult
     const ownerId = team.organizerId || team.createdBy || "";
     const advanced = ownerId
       ? await (
-          await import("@/src/features/permissions/permissions.service")
+          await import("@/src/features/permissions/server")
         ).hasModuleAccess(ownerId, "teams_advanced_roles")
       : false;
     if (!advanced)
@@ -464,7 +464,7 @@ export async function updateDirectMemberAction(formData: FormData): Promise<Acti
 
 export async function saveEventStaffAssignmentsAction(formData: FormData): Promise<void> {
   const { finishForm } = await import("@/src/lib/formRedirect");
-  const { assertOwnedEvent } = await import("@/src/features/events/ownership");
+  const { assertOwnedEvent } = await import("@/src/features/events/server");
   const eventId = String(formData.get("eventId") ?? "").trim();
   const organizerId = String(formData.get("organizerId") ?? "").trim();
   const fallback = `/organizer/${organizerId}/events/${eventId}/staff`;
@@ -503,7 +503,7 @@ export async function saveEventStaffAssignmentsAction(formData: FormData): Promi
 
 export async function removeEventStaffAssignmentAction(formData: FormData): Promise<void> {
   const { finishForm } = await import("@/src/lib/formRedirect");
-  const { assertOwnedEvent } = await import("@/src/features/events/ownership");
+  const { assertOwnedEvent } = await import("@/src/features/events/server");
   const eventId = String(formData.get("eventId") ?? "").trim();
   const organizerId = String(formData.get("organizerId") ?? "").trim();
   const teamId = String(formData.get("teamId") ?? "").trim();

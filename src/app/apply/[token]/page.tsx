@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import { applyByTokenFormAction } from "@/src/features/teams/actions/applyForm.action";
+import { TeamEngineService } from "@/src/features/teams/server";
+import { applyByTokenFormAction } from "@/src/features/teams/actions";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { CustomFieldsRenderer } from "@/src/features/events/components/CustomFieldsRenderer";
+import { CustomFieldsRenderer } from "@/src/features/events/ui";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import type { CustomField } from "@/src/services/models/event.model";

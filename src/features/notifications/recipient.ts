@@ -1,4 +1,4 @@
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 
 /**
  * Who the signed-in user is, for notification purposes: the id their
@@ -18,15 +18,15 @@ import { AuthService } from "@/src/features/auth/authService";
  * Returns null when nobody is signed in.
  */
 export async function resolveNotificationRecipient() {
-    const user = await AuthService.getCurrentUser();
-    if (!user) return null;
+  const user = await AuthService.getCurrentUser();
+  if (!user) return null;
 
-    const isVendor = String(user.userType).trim().toLowerCase() === "vendor";
-    const ownerId = isVendor ? user.roleId : user.userId;
-    if (!ownerId) return null;
+  const isVendor = String(user.userType).trim().toLowerCase() === "vendor";
+  const ownerId = isVendor ? user.roleId : user.userId;
+  if (!ownerId) return null;
 
-    return {
-        ownerId,
-        basePath: isVendor ? `/vendor/${user.roleId}` : `/organizer/${user.userId}`,
-    };
+  return {
+    ownerId,
+    basePath: isVendor ? `/vendor/${user.roleId}` : `/organizer/${user.userId}`,
+  };
 }

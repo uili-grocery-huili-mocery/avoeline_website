@@ -5,10 +5,10 @@ import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { formatDateMedium } from "@/src/lib/datetime";
-import { AuthService } from "@/src/features/auth/authService";
-import { ticketsForUser } from "@/src/features/admin/admin.service";
-import { NewTicketForm } from "@/src/features/admin/components/SupportForms";
-import { submitTicket } from "@/src/features/admin/actions/support.action";
+import { AuthService } from "@/src/features/auth/server";
+import { ticketsForUser } from "@/src/features/admin/server";
+import { NewTicketForm } from "@/src/features/admin/ui";
+import { submitTicket } from "@/src/features/admin/actions";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Support — Avoeline" };

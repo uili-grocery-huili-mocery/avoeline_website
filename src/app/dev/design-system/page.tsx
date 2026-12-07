@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { Calendar, Users } from "lucide-react";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { Button } from "@/src/shared_components/ui/Button";
 import { Badge } from "@/src/shared_components/ui/Badge";
 import { Input } from "@/src/shared_components/ui/Input";

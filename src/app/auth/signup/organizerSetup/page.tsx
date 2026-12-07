@@ -1,20 +1,15 @@
-import { AuthService, OrganizerSetupProfileData } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
+import type { OrganizerSetupProfileData } from "@/src/features/auth";
 import { redirect } from "next/navigation";
 import OrganizerSetupClient from "./OrganizerSetupClient";
-import { listPlansForAudience } from "@/src/features/onboarding/onboarding.service";
-import { getPlatformBillingSettings } from "@/src/features/billing/billing.service";
-import {
-  selectFreePlanAction,
-  submitPaidPlanAction,
-} from "@/src/features/onboarding/actions/onboarding.action";
-import { getUserOnboarding } from "@/src/features/onboarding/onboarding.service";
+import { listPlansForAudience } from "@/src/features/onboarding/server";
+import { getPlatformBillingSettings } from "@/src/features/billing/server";
+import { selectFreePlanAction, submitPaidPlanAction } from "@/src/features/onboarding/actions";
+import { getUserOnboarding } from "@/src/features/onboarding/server";
 import { logger } from "@/src/lib/logger";
-import { ConsentFlushClient } from "@/src/features/website/components/ConsentFlushClient";
-import { readSignupIntent } from "@/src/features/auth/signupIntent";
-import {
-  listEventTypeOptions,
-  saveOrganizerEventTypes,
-} from "@/src/features/modules/recommendations.service";
+import { ConsentFlushClient } from "@/src/features/website/ui";
+import { readSignupIntent } from "@/src/features/auth/server";
+import { listEventTypeOptions, saveOrganizerEventTypes } from "@/src/features/modules/server";
 
 export default async function SignUpOrganizerPage() {
   const user = await AuthService.getCurrentUser();

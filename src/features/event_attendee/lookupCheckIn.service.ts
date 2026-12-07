@@ -3,8 +3,8 @@ import "server-only";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { regStatusFromDb, regStatusToDb } from "@/data/statusMaps";
-import { verifyCheckInToken } from "@/src/features/registration/checkInToken";
-import { formatShortCode } from "@/src/features/registration/shortCode";
+import { verifyCheckInToken } from "@/src/features/registration";
+import { formatShortCode } from "@/src/features/registration";
 
 export type LookupCheckInResult =
   | {

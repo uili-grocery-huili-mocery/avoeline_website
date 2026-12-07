@@ -1,6 +1,6 @@
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
+import { TeamEngineService } from "@/src/features/teams/server";
 import { eventLifecycle } from "@/src/lib/eventState";
 import { listClubModules, listTenuresForOrg } from "./department.service";
 

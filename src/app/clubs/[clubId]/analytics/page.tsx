@@ -1,13 +1,13 @@
 import { redirect } from "next/navigation";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
-import { listClubModules } from "@/src/features/department/department.service";
+import { listClubModules } from "@/src/features/department/server";
 import {
   countClubEvents,
   listClubRequests,
   listClubTeams,
   requireClubPresident,
-} from "@/src/features/clubs/club.service";
+} from "@/src/features/clubs/server";
 
 export const metadata = { title: "Analytics — Club — Avoeline" };
 

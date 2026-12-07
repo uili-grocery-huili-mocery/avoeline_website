@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
-import { ADMIN_AREAS } from "@/src/features/admin/types";
+import { ADMIN_AREAS } from "@/src/features/admin";
 import { AuthService } from "@/src/features/auth/authService";
 import { createSupabaseServer } from "@/data/supabase";
 

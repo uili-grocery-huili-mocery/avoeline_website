@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import {
   approveSubscriptionPaymentAction,
   rejectSubscriptionPaymentAction,
-} from "@/src/features/billing/actions/billing.action";
+} from "@/src/features/billing/actions";
 import { formatCurrency } from "@/src/lib/money";
 
 type Row = {

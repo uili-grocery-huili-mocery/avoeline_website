@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { AnalyticsService } from "@/src/services/anaylService";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
@@ -8,18 +8,15 @@ import { Calendar, Plus, Star, Users, Wallet, Bot } from "lucide-react";
 import Link from "next/link";
 import { buttonClass } from "@/src/lib/ui";
 
-import TodaysSchedule from "@/src/features/dashboard/components/TodaysSchedule";
-import RecentRegistrations from "@/src/features/dashboard/components/RecentRegistrations";
-import RegistrationTrendChart from "@/src/features/dashboard/components/RegistrationTrendChart.lazy";
+import { TodaysSchedule } from "@/src/features/dashboard/ui";
+import { RecentRegistrations } from "@/src/features/dashboard/ui";
+import { RegistrationTrendChartLazy as RegistrationTrendChart } from "@/src/features/dashboard/ui";
 import { CurrentUserData } from "@/src/services/models/user.type";
 import { redirect } from "next/navigation";
-import UpcomingEvents from "@/src/features/dashboard/components/UpcomingEvents";
-import { GettingStartedCard } from "@/src/features/dashboard/components/GettingStartedCard";
-import {
-  gettingStartedComplete,
-  gettingStartedSteps,
-} from "@/src/features/dashboard/gettingStarted.logic";
-import { hasActiveOrganizerEmailConnection } from "@/src/features/email/organizerEmailConnection.service";
+import { UpcomingEvents } from "@/src/features/dashboard/ui";
+import { GettingStartedCard } from "@/src/features/dashboard/ui";
+import { gettingStartedComplete, gettingStartedSteps } from "@/src/features/dashboard";
+import { hasActiveOrganizerEmailConnection } from "@/src/features/email/server";
 import { hasModuleAccess } from "@/src/features/permissions/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";

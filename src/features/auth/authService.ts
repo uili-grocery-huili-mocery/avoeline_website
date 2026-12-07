@@ -9,7 +9,7 @@ import {
   sanitizeAreas,
   type AdminArea,
   type AdminIdentity,
-} from "@/src/features/admin/types";
+} from "@/src/features/admin";
 import { UserService } from "@/src/services/user.service";
 import { CurrentUserData, User } from "@/src/services/models/user.type";
 

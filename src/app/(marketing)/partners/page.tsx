@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { getPublishedPage } from "@/src/features/website/siteContent.service";
-import { buildPageMetadata } from "@/src/features/website/pageMetadata";
-import { MarketingPageBlocks } from "@/src/features/website/components/MarketingPageBlocks";
-import { PartnerApplicationForm } from "@/src/features/website/components/PartnerApplicationForm";
+import { getPublishedPage } from "@/src/features/website/server";
+import { buildPageMetadata } from "@/src/features/website";
+import { MarketingPageBlocks } from "@/src/features/website/server";
+import { PartnerApplicationForm } from "@/src/features/website/ui";
 
 /** Ensure CMS/partner seed updates are visible without waiting on forever Data Cache. */
 export const revalidate = 60;

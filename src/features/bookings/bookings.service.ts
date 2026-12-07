@@ -1,12 +1,12 @@
 import type { DbRow, DbValue } from "@/src/lib/dbRow";
 import { randomUUID } from "crypto";
 import { BookingData } from "./types";
-import { EventVendorService } from "../event_vendors/event_venders.services";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { NotificationServices } from "@/src/services/notification.services";
 import { formatDate, formatTime, toDate } from "@/src/lib/datetime";
-import { recordPayment } from "@/src/features/payments/payments.service";
+import { recordPayment } from "@/src/features/payments/server";
 import type { Database, Json } from "@/src/lib/database.types";
 
 type BookingRow = Database["public"]["Tables"]["bookings"]["Row"];
@@ -502,7 +502,7 @@ export const BookingServices = {
     eventId: string = "",
     vendorId: string = "",
   ) {
-    const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
+    const { hasModuleAccess } = await import("@/src/features/permissions/server");
     const allowed = await hasModuleAccess(organizerId, "vendor_store");
     if (!allowed) {
       throw new Error("MODULE: Vendor Store is not enabled for this organizer.");

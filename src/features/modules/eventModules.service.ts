@@ -4,8 +4,8 @@ import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { logger } from "@/src/lib/logger";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
-import type { ModuleKey } from "@/src/features/permissions/moduleKeys";
+import { hasModuleAccess } from "@/src/features/permissions/server";
+import type { ModuleKey } from "@/src/features/permissions";
 import { EVENT_OPT_IN_MODULES, eventModuleEnabled } from "./tenantModules.logic";
 
 type EventModuleRow = { module_key: string; enabled: boolean | null };

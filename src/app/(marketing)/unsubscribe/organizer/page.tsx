@@ -1,4 +1,4 @@
-import { applyOrganizerUnsubscribe } from "@/src/features/connections/server/suppressions.service";
+import { applyOrganizerUnsubscribe } from "@/src/features/connections/server";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export default async function OrganizerUnsubscribePage({

@@ -7,12 +7,8 @@ import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { EventThumb } from "@/src/shared_components/ui/EventThumb";
 import { formatDateMedium } from "@/src/lib/datetime";
 import { buttonClass } from "@/src/lib/ui";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import {
-  getAdminOrg,
-  getClubTenureBundle,
-  listEventsForOrg,
-} from "@/src/features/admin/orgDetail.service";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { getAdminOrg, getClubTenureBundle, listEventsForOrg } from "@/src/features/admin/server";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Club — Admin — Avoeline" };

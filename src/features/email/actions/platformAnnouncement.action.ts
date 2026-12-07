@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { sendPlatformAnnouncementEmail } from "@/src/features/email/platformMail.service";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";

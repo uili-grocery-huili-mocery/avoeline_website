@@ -8,13 +8,13 @@ import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { buttonClass } from "@/src/lib/ui";
 import { formatDate } from "@/src/lib/datetime";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { RegService } from "@/src/services/registeration.service";
-import { CertificateService } from "@/src/services/certificate.service";
+import { certsForUser } from "@/src/features/certificates/server";
 import { EventService } from "@/src/services/event.service";
 import type { Registration } from "@/src/services/models/reg.type";
-import type { CertificateRow } from "@/src/features/certificates/types";
-import { DownloadCertificate } from "@/src/features/certificates/components/DownloadCertificate";
+import type { CertificateRow } from "@/src/features/certificates";
+import { DownloadCertificate } from "@/src/features/certificates/ui";
 
 type TicketRow = { reg: Registration; eventTitle: string };
 
@@ -32,7 +32,7 @@ export default async function AttendeeDashboard({
 
   const [regs, certificates] = await Promise.all([
     RegService.getRegsOfUser(attendee_id),
-    CertificateService.certsForUser(attendee_id),
+    certsForUser(attendee_id),
   ]);
 
   // Titles come from the events the registrations point at; a registration

@@ -13,8 +13,8 @@ import { buttonClass, fieldClass, labelClass, tableCell, tableHead, tableRow } f
 import { formatDate, formatDateMedium } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
 import { CERTIFICATES_BUCKET, getSignedUrl } from "@/data/supabase";
-import { assertEventViewer } from "@/src/features/events/ownership";
-import { getEventOrganizations } from "@/src/features/organizations/organizations.service";
+import { assertEventViewer } from "@/src/features/events/server";
+import { getEventOrganizations } from "@/src/features/organizations/server";
 import {
   getHackathonSettings,
   getTrack,
@@ -48,7 +48,7 @@ import {
   saveHackathonTask,
 } from "@/src/features/hackathon/actions/tasks.action";
 import { CtfAttachmentFields } from "@/src/features/hackathon/components/CtfAttachmentFields";
-import { TeamCreator } from "@/src/features/teams/components/TeamCreator";
+import { TeamCreator } from "@/src/features/teams/ui";
 import { Input } from "@/src/shared_components/ui/Input";
 import {
   HACKATHON_KIND_LABELS,
@@ -57,7 +57,7 @@ import {
 } from "@/src/features/hackathon/kinds";
 import { judgeLink } from "@/src/features/hackathon/actions/judging.action";
 import { HackathonJudgeInvitePanel } from "@/src/features/hackathon/components/HackathonJudgeInvitePanel";
-import { requireConnectedSender } from "@/src/features/email/organizerTransport.service";
+import { requireConnectedSender } from "@/src/features/email/server";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 /**

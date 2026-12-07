@@ -8,10 +8,10 @@ import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { formatDateMedium } from "@/src/lib/datetime";
 import { buttonClass } from "@/src/lib/ui";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { listSupportTickets } from "@/src/features/admin/admin.service";
-import { queueOrder, queueSummary, TICKET_STATUSES } from "@/src/features/admin/types";
-import { TicketStatusHelp } from "@/src/features/admin/components/SupportThread";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { listSupportTickets } from "@/src/features/admin/server";
+import { queueOrder, queueSummary, TICKET_STATUSES } from "@/src/features/admin";
+import { TicketStatusHelp } from "@/src/features/admin/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Support — Admin — Avoeline" };

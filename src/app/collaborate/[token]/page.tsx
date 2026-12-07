@@ -3,10 +3,10 @@ import { Handshake } from "lucide-react";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
 import { buttonClass } from "@/src/lib/ui";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { EventService } from "@/src/services/event.service";
-import { findCollaboratorByToken } from "@/src/features/organizations/organizations.service";
-import { AcceptCollaboration } from "@/src/features/organizations/components/AcceptCollaboration";
+import { findCollaboratorByToken } from "@/src/features/organizations/server";
+import { AcceptCollaboration } from "@/src/features/organizations/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Collaboration invitation — Avoeline" };

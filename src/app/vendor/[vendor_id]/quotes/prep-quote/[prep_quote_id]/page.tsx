@@ -2,29 +2,26 @@
 // Server Component - handles data fetching
 
 import type { DbRow } from "@/src/lib/dbRow";
-import { BookingServices } from "@/src/features/bookings/bookings.service";
+import { BookingServices } from "@/src/features/bookings/server";
 import { EventService } from "@/src/services/event.service";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { NotificationServices } from "@/src/services/notification.services";
-import { hasVendorModuleAccess } from "@/src/features/permissions/permissions.service";
-import { applyQuotationTemplate } from "@/src/features/vendor_quotes/interpolate";
-import {
-  getTemplateById,
-  listTemplates,
-} from "@/src/features/vendor_quotes/quotationTemplates.service";
+import { hasVendorModuleAccess } from "@/src/features/permissions/server";
+import { applyQuotationTemplate } from "@/src/features/vendor_quotes";
+import { getTemplateById, listTemplates } from "@/src/features/vendor_quotes/server";
 import { formatDate } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import PrepareQuoteClient from "@/src/features/bookings/shared_components/VendorPrepBookingClient";
+import { VendorPrepBookingClient as PrepareQuoteClient } from "@/src/features/bookings/ui";
 
-import {
+import type {
   BookingData,
   BreakdownItem,
   VendorQuote,
   Communication,
   Documents,
-} from "@/src/features/bookings/types";
+} from "@/src/features/bookings";
 
 import { VendorData } from "@/src/services/models/vendor.model";
 
@@ -129,8 +126,7 @@ export default async function PrepareQuotePage({ params }: { params: Promise<Pag
 
   const quotesAllowed = await hasVendorModuleAccess(vendor_id, "vendor_quotes");
   if (!quotesAllowed) {
-    const { LockedModulePanel } =
-      await import("@/src/features/permissions/components/LockedModulePanel");
+    const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return <LockedModulePanel moduleKey="vendor_quotes" />;
   }
 

@@ -1,4 +1,4 @@
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { safeFail, type SafeActionResult } from "@/src/lib/safeAction";
 import { canWebsiteCap, type AdminArea, type AdminIdentity, type WebsiteCap } from "./types";
 

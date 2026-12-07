@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { parseAdminEventFilters } from "@/src/features/admin/eventModeration.filters";
-import { getAdminEventsBundle } from "@/src/features/admin/eventModeration.service";
-import { AdminEventsPageClient } from "@/src/features/admin/components/events/AdminEventsPageClient";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { parseAdminEventFilters } from "@/src/features/admin";
+import { getAdminEventsBundle } from "@/src/features/admin/server";
+import { AdminEventsPageClient } from "@/src/features/admin/ui";
 
 export const metadata: Metadata = {
   title: "Events · Admin",

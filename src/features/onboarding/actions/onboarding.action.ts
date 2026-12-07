@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { randomUUID } from "crypto";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import {
   selectFreePlan,
   submitPaidPlanScreenshot,
@@ -13,7 +13,7 @@ import { PAYMENT_SCREENSHOTS_BUCKET, supabaseAdmin } from "@/data/supabase";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { logger } from "@/src/lib/logger";
 import { safeAction, safeFail, toLegacyResult } from "@/src/lib/safeAction";
-import { readSignupIntent } from "@/src/features/auth/signupIntent";
+import { readSignupIntent } from "@/src/features/auth/server";
 
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
 const EXT_FOR_MIME: Record<string, string> = {

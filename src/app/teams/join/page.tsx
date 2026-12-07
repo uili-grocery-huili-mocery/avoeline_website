@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Users, LogIn, CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react";
 import { useToast } from "@/src/shared_components/ui/Toast";
-import { joinTeamByCodeAction } from "@/src/features/teams/actions/teamEngine.action";
+import { joinTeamByCodeAction } from "@/src/features/teams/actions";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 function JoinTeamContent() {

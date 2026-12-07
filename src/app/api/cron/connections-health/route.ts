@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { runConnectionsHealthJob } from "@/src/features/connections/server/health.service";
+import { runConnectionsHealthJob } from "@/src/features/connections/server";
 import { logger } from "@/src/lib/logger";
 
 export const runtime = "nodejs";

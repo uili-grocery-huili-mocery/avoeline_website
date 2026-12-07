@@ -1,10 +1,10 @@
 import type { DbValue } from "@/src/lib/dbRow";
-import { AcceptQuoteButton } from "@/src/features/bookings/components/AcceptQuoteButton";
+import { AcceptQuoteButton } from "@/src/features/bookings/ui";
 import { ok, fail, type ActionResult } from "@/src/lib/action";
 import { revalidatePath } from "next/cache";
-import { BookingServices } from "@/src/features/bookings/bookings.service";
-import { BookingData } from "@/src/features/bookings/types";
-import { hasVendorModuleAccess } from "@/src/features/permissions/permissions.service";
+import { BookingServices } from "@/src/features/bookings/server";
+import type { BookingData } from "@/src/features/bookings";
+import { hasVendorModuleAccess } from "@/src/features/permissions/server";
 import { EventService } from "@/src/services/event.service";
 import Link from "next/link";
 import { formatDate, timeAgo, toIsoString } from "@/src/lib/datetime";
@@ -71,8 +71,7 @@ export default async function VendorQuoteManagementPage({
 
   const quotesAllowed = await hasVendorModuleAccess(vendor_id, "vendor_quotes");
   if (!quotesAllowed) {
-    const { LockedModulePanel } =
-      await import("@/src/features/permissions/components/LockedModulePanel");
+    const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return <LockedModulePanel moduleKey="vendor_quotes" />;
   }
 

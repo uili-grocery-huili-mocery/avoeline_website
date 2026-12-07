@@ -7,10 +7,7 @@ import { GenericNotificationEmail } from "@/emails/generic-notification";
 import { sendPlatformEmail } from "@/src/lib/email/resend";
 import { logger } from "@/src/lib/logger";
 import { absoluteUrl } from "@/src/lib/appUrl";
-import {
-  createPlatformAlert,
-  hasRecentPlatformAlert,
-} from "@/src/features/admin/platformAlerts.service";
+import { createPlatformAlert, hasRecentPlatformAlert } from "@/src/features/admin/server";
 import {
   READ_ONLY_DAYS,
   RENEWAL_LEEWAY_DAYS,

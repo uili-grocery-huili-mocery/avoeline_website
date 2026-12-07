@@ -1,11 +1,11 @@
 import { notFound, redirect } from "next/navigation";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { EntityFilesPanel } from "@/src/features/connections/components/EntityFilesPanel";
-import { StorageUsageBanner } from "@/src/features/files/components/StorageUsageBanner";
-import { DriveBackupPanel } from "@/src/features/files/components/DriveBackupPanel";
-import { EventDriveFoldersPanel } from "@/src/features/files/components/EventDriveFoldersPanel";
-import { staffMayOpenTab } from "@/src/features/hackathon/staffEventAccess";
+import { AuthService } from "@/src/features/auth/server";
+import { assertOwnedEvent } from "@/src/features/events/server";
+import { EntityFilesPanel } from "@/src/features/connections/ui";
+import { StorageUsageBanner } from "@/src/features/files/server";
+import { DriveBackupPanel } from "@/src/features/files/server";
+import { EventDriveFoldersPanel } from "@/src/features/files/ui";
+import { staffMayOpenTab } from "@/src/features/hackathon/server";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { Heading } from "@/src/shared_components/ui/Text";
 

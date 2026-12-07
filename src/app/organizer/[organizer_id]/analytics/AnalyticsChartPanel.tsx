@@ -14,8 +14,8 @@ import {
 } from "recharts";
 import { LineChart } from "lucide-react";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
-import type { DailySeriesPoint } from "@/src/features/analytics/analyticsDerive";
-import { topEventStackKeys } from "@/src/features/analytics/analyticsDerive";
+import type { DailySeriesPoint } from "@/src/features/analytics";
+import { topEventStackKeys } from "@/src/features/analytics";
 import { buttonClass } from "@/src/lib/ui";
 
 /** Cap three brand series; overflow stacks use muted/ink tokens (not status hues). */

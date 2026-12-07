@@ -1,5 +1,5 @@
-import { ModulesPage } from "@/src/features/modules/components/ModulesPage";
-import { resolveClub } from "@/src/features/clubs/club.service";
+import { ModulesPage } from "@/src/features/modules/server";
+import { resolveClub } from "@/src/features/clubs/server";
 
 export const metadata = { title: "Club modules — Avoeline" };
 

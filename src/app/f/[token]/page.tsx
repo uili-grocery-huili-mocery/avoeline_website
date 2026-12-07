@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import { getCustomFormByToken } from "@/src/features/custom_forms/customForms.service";
-import { PublicFormClient } from "@/src/features/custom_forms/components/PublicFormClient";
-import { sanitizeLibraryFields } from "@/src/features/custom_forms/types";
+import { getCustomFormByToken } from "@/src/features/custom_forms/server";
+import { PublicFormClient } from "@/src/features/custom_forms/ui";
+import { sanitizeLibraryFields } from "@/src/features/custom_forms";
 
 export default async function PublicCustomFormPage({
   params,

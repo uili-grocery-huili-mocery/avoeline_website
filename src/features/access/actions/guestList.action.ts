@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventActor } from "@/src/features/events/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 import { absoluteUrl } from "@/src/lib/appUrl";
 import { sendInviteEmail, sendWhitelistEmail } from "../guestEmails";

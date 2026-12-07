@@ -2,12 +2,12 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { Lock } from "lucide-react";
-import { AccessGate } from "@/src/features/access/components/AccessGate";
-import { accessUnlockCookieName } from "@/src/features/access/lib/accessUnlock";
-import { AuthService } from "@/src/features/auth/authService";
-import { PublicCompetitions } from "@/src/features/events/components/public/PublicCompetitions";
-import { PublicShareMenu } from "@/src/features/events/components/public/PublicShareMenu";
-import { getPublicEventView } from "@/src/features/events/publicEvent.service";
+import { AccessGate } from "@/src/features/access/ui";
+import { accessUnlockCookieName } from "@/src/features/access";
+import { AuthService } from "@/src/features/auth/server";
+import { PublicCompetitions } from "@/src/features/events/ui";
+import { PublicShareMenu } from "@/src/features/events/ui";
+import { getPublicEventView } from "@/src/features/events/server";
 import { buttonClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
 

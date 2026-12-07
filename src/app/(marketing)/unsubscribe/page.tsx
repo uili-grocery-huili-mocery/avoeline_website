@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { withdrawByToken } from "@/src/features/website/consent.service";
+import { withdrawByToken } from "@/src/features/website/server";
 
 export const dynamic = "force-dynamic";
 

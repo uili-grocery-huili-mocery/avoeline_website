@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyStaleLinkedFiles } from "@/src/features/connections/server/linkedFiles.service";
+import { verifyStaleLinkedFiles } from "@/src/features/connections/server";
 import { logger } from "@/src/lib/logger";
 
 export const runtime = "nodejs";

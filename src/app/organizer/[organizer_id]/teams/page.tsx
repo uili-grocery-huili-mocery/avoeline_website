@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
-import { AuthService } from "@/src/features/auth/authService";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
-import { LockedModulePanel } from "@/src/features/permissions/components/LockedModulePanel";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import { OrganizerTeamsShell } from "@/src/features/teams/components/OrganizerTeamsShell";
-import { parseOrganizerTeamsFilters } from "@/src/features/teams/organizerTeams.filters";
-import type { TeamWithMembers } from "@/src/features/teams/teamEngine.types";
+import { AuthService } from "@/src/features/auth/server";
+import { hasModuleAccess } from "@/src/features/permissions/server";
+import { LockedModulePanel } from "@/src/features/permissions/ui";
+import { TeamEngineService } from "@/src/features/teams/server";
+import { OrganizerTeamsShell } from "@/src/features/teams/ui";
+import { parseOrganizerTeamsFilters } from "@/src/features/teams";
+import type { TeamWithMembers } from "@/src/features/teams";
 
 export const metadata = { title: "Teams" };
 
@@ -78,8 +78,8 @@ export default async function OrganizerTeamsPage({
 
   // S9: staff seats used (same counting as enforcement) against the plan limit.
   const [{ seatDelta }, { getOrganizerPlanLimits }] = await Promise.all([
-    import("@/src/features/teams/staffSeats.logic"),
-    import("@/src/features/plans/planLimits.service"),
+    import("@/src/features/teams"),
+    import("@/src/features/plans/server"),
   ]);
   const seatLimits = await getOrganizerPlanLimits(organizer_id);
   const seatsUsed = seatDelta(

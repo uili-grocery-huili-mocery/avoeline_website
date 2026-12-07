@@ -1,22 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { CategoryStep } from "@/src/features/taxonomy/components/CategoryStep";
-import type { TaxonomyEntry } from "@/src/features/taxonomy/types";
+import { CategoryStep } from "@/src/features/taxonomy/ui";
+import type { TaxonomyEntry } from "@/src/features/taxonomy";
 import type {
   SuperCategoryDoc,
   EventFormatDoc,
   CategoryFieldSetDoc,
-} from "@/src/features/taxonomy/categoryEngine.types";
+} from "@/src/features/taxonomy";
 import type { EventFormData } from "@/src/services/models/event.model";
-import { MediaUpload } from "@/src/features/media/MediaUpload";
-import { AssetSpecGuide } from "@/src/features/media/AssetSpecGuide";
-import { isVideoUrl } from "@/src/features/media/media.utils";
+import { MediaUpload } from "@/src/features/media/ui";
+import { AssetSpecGuide } from "@/src/features/media";
+import { isVideoUrl } from "@/src/features/media";
 import { DescriptionEditor } from "@/src/features/events/components/wizard/DescriptionEditor";
-import {
-  RecommendedModulesHint,
-  type ModuleGuide,
-} from "@/src/features/modules/components/RecommendedModulesHint";
+import { RecommendedModulesHint } from "@/src/features/modules/ui";
+import type { ModuleGuide } from "@/src/features/modules";
 
 export function BasicStep({
   formData,

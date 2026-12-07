@@ -5,20 +5,17 @@ import { z } from "zod";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
-import { AuthService } from "@/src/features/auth/authService";
-import { can } from "@/src/features/permissions/can";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { AuthService } from "@/src/features/auth/server";
+import { can } from "@/src/features/permissions/server";
+import { hasModuleAccess } from "@/src/features/permissions/server";
 import {
   createAccessGrant,
   revokeAccessGrant,
   updateAccessGrant,
-} from "@/src/features/permissions/grants.service";
+} from "@/src/features/permissions/server";
 import { ALL_PERMISSION_KEYS } from "@/src/lib/permissions";
 import { escapeHtml } from "@/src/lib/email";
-import {
-  requireConnectedSender,
-  sendViaOrganizerConnection,
-} from "@/src/features/email/organizerTransport.service";
+import { requireConnectedSender, sendViaOrganizerConnection } from "@/src/features/email/server";
 import { absoluteUrl } from "@/src/lib/appUrl";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { logger } from "@/src/lib/logger";

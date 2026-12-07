@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { promoteFallbackFiles } from "@/src/features/files/promote";
+import { promoteFallbackFiles } from "@/src/features/files/server";
 import { logger } from "@/src/lib/logger";
 
 export const runtime = "nodejs";

@@ -3,8 +3,8 @@ import "server-only";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { logger } from "@/src/lib/logger";
-import { getOrganizerPlanLimits, planLimitMode } from "@/src/features/plans/planLimits.service";
-import { evaluateLimit } from "@/src/features/plans/planLimits.logic";
+import { getOrganizerPlanLimits, planLimitMode } from "@/src/features/plans/server";
+import { evaluateLimit } from "@/src/features/plans";
 import { formatBytes, storageLimitBytes } from "./storageQuota.logic";
 
 export type StorageUsage = { usedBytes: number; limitBytes: number | null };

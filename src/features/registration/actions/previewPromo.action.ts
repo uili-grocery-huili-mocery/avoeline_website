@@ -3,9 +3,9 @@
 import { z } from "zod";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 import { rateLimit } from "@/src/lib/rateLimit";
-import { TicketingService } from "@/src/features/ticketing/ticketing.service";
+import { TicketingService } from "@/src/features/ticketing/server";
 import { getPublicEvent, isPaidEvent, ticketFor } from "../registration.service";
-import { getTrack, listTracks } from "@/src/features/hackathon/hackathon.service";
+import { getTrack, listTracks } from "@/src/features/hackathon/server";
 import { headers } from "next/headers";
 
 /**

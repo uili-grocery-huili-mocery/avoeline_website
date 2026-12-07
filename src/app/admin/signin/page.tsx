@@ -2,9 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
-import { AuthService } from "@/src/features/auth/authService";
-import { AdminSignInForm } from "@/src/features/admin/components/AdminSignInForm";
-import { adminSignIn } from "@/src/features/admin/actions/signin.action";
+import { AuthService } from "@/src/features/auth/server";
+import { AdminSignInForm } from "@/src/features/admin/ui";
+import { adminSignIn } from "@/src/features/admin/actions";
 
 export const metadata = {
   title: "Admin sign in — Avoeline",

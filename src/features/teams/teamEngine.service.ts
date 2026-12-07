@@ -628,7 +628,7 @@ export const TeamEngineService = {
       email: owner?.email ?? null,
     });
     if (!adding) return;
-    const { checkPlanLimit } = await import("@/src/features/plans/planLimits.service");
+    const { checkPlanLimit } = await import("@/src/features/plans/server");
     const check = await checkPlanLimit({ organizerId, kind: "staff", current, adding });
     if (!check.allowed) throw new Error(check.message);
   },

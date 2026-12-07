@@ -1,4 +1,4 @@
-import { ModulesPage } from "@/src/features/modules/components/ModulesPage";
+import { ModulesPage } from "@/src/features/modules/server";
 
 export const metadata = { title: "Modules" };
 

@@ -1,8 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { EventService } from "@/src/services/event.service";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { EditBasicsForm } from "@/src/features/events/components/EditBasicsForm";
+import { assertOwnedEvent } from "@/src/features/events/server";
+import { EditBasicsForm } from "@/src/features/events/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { buttonClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";

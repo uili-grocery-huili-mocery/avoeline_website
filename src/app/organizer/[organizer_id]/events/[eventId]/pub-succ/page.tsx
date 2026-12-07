@@ -1,19 +1,19 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import ShareRow from "@/src/features/events/components/wizard/results/components/ShareRow";
+import { ShareRow } from "@/src/features/events/ui";
 import { EventService } from "@/src/services/event.service";
 import { formatDate } from "@/src/lib/datetime";
 import { buttonClass } from "@/src/lib/ui";
 import { absoluteUrl, registrationPath } from "@/src/lib/appUrl";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { notFound } from "next/navigation";
-import { listActiveFields } from "@/src/features/registration/forms/formFields.service";
-import { listTracks } from "@/src/features/hackathon/hackathon.service";
-import { isPaidEvent } from "@/src/features/registration/registration.service";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { hasActiveOrganizerEmailConnection } from "@/src/features/email/organizerEmailConnection.service";
-import { hasLimitedCapacity } from "@/src/features/events/overviewFacts";
+import { listActiveFields } from "@/src/features/registration/server";
+import { listTracks } from "@/src/features/hackathon/server";
+import { isPaidEvent } from "@/src/features/registration/server";
+import { assertEventActor } from "@/src/features/events/server";
+import { hasActiveOrganizerEmailConnection } from "@/src/features/email/server";
+import { hasLimitedCapacity } from "@/src/features/events";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Saved" };

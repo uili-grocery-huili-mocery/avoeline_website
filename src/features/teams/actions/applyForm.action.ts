@@ -3,7 +3,7 @@
 import { finishForm } from "@/src/lib/formRedirect";
 import { ok, fail } from "@/src/lib/action";
 import { rateLimit } from "@/src/lib/rateLimit";
-import { looksLikeEmail, normalizeEmail } from "@/src/features/access/types";
+import { looksLikeEmail, normalizeEmail } from "@/src/features/access";
 import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
 
 export async function applyByTokenFormAction(formData: FormData): Promise<void> {

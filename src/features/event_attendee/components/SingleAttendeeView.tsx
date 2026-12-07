@@ -34,7 +34,7 @@ import { ConfirmDialog, ConfirmSubmit } from "@/src/shared_components/ui/Confirm
 import { ImageLightbox } from "@/src/shared_components/ui/ImageLightbox";
 import { buttonClass } from "@/src/lib/ui";
 import { setCheckIn } from "@/src/features/event_attendee/actions/checkIn.action";
-import { decideRegistration } from "@/src/features/access/actions/registrationDecision.action";
+import { decideRegistration } from "@/src/features/access/actions";
 import { updateAttendeeDetailsAction } from "@/src/features/event_attendee/actions/updateAttendeeDetails.action";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import type { ActionResult } from "@/src/lib/action";

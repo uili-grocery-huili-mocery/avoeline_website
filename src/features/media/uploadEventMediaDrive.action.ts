@@ -1,11 +1,11 @@
 "use server";
 
 import { z } from "zod";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
+import { AuthService } from "@/src/features/auth/server";
+import { assertOwnedEvent } from "@/src/features/events/server";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
-import { uploadEventAssetToOrganizerDrive } from "@/src/features/connections/server/eventDriveUpload.service";
+import { uploadEventAssetToOrganizerDrive } from "@/src/features/connections/server";
 
 const MAX_BYTES = 50 * 1024 * 1024;
 

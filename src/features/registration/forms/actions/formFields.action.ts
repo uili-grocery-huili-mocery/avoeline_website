@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventActor } from "@/src/features/events/server";
 import { FORM_FIELD_TYPES, FORM_FIELD_SCOPES } from "../formFields.types";
 import {
   archiveField,

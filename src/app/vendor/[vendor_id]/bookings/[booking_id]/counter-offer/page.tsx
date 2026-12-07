@@ -1,14 +1,14 @@
-import { BookingServices } from "@/src/features/bookings/bookings.service";
+import { BookingServices } from "@/src/features/bookings/server";
 import { NotificationServices } from "@/src/services/notification.services";
-import { BookingData } from "@/src/features/bookings/types";
-import { NegotiationMessage } from "@/src/features/bookings/types";
+import type { BookingData } from "@/src/features/bookings";
+import type { NegotiationMessage } from "@/src/features/bookings";
 import { notFound } from "next/navigation";
-import { StatusHistoryEntry } from "@/src/features/bookings/types";
+import type { StatusHistoryEntry } from "@/src/features/bookings";
 import VendorCounterOfferForm from "./VendorCounterOffer";
 import Link from "next/link";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { buttonClass } from "@/src/lib/ui";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Counter offer" };

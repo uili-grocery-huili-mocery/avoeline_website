@@ -458,7 +458,7 @@ export async function issueCertificatesForRegistrations(input: {
   /** Opt-in only (P6): enqueue private archive jobs after insert. */
   archiveToDrive?: boolean;
 }): Promise<{ issued: number; skipped: number; archiveQueued: number }> {
-  const { listConnections } = await import("@/src/features/connections/server/connections.service");
+  const { listConnections } = await import("@/src/features/connections/server");
   const conns = await listConnections({
     ownerType: "user",
     ownerId: input.organizerId,

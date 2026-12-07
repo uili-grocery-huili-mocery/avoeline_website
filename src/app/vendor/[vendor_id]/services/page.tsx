@@ -1,16 +1,13 @@
 import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";
-import {
-  EventVendorService,
-  patchVendorProfile,
-} from "@/src/features/event_vendors/event_venders.services";
-import { AuthService } from "@/src/features/auth/authService";
+import { EventVendorService, patchVendorProfile } from "@/src/features/event_vendors/server";
+import { AuthService } from "@/src/features/auth/server";
 import { Service, VendorData } from "@/src/services/models/vendor.model";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { formatCurrency } from "@/src/lib/money";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
-import { StorageUsageBanner } from "@/src/features/files/components/StorageUsageBanner";
+import { StorageUsageBanner } from "@/src/features/files/server";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { FilterTabs } from "@/src/shared_components/ui/FilterTabs";

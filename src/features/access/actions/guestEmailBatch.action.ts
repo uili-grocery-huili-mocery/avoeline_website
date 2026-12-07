@@ -3,20 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventActor } from "@/src/features/events/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { absoluteUrl } from "@/src/lib/appUrl";
-import { AuthService } from "@/src/features/auth/authService";
-import {
-  requireConnectedSender,
-  sendViaOrganizerConnection,
-} from "@/src/features/email/organizerTransport.service";
-import { getCapacity } from "@/src/features/connections/server/capacity.service";
-import {
-  findActiveEmailConnection,
-  getConnectionById,
-} from "@/src/features/connections/server/connections.service";
+import { AuthService } from "@/src/features/auth/server";
+import { requireConnectedSender, sendViaOrganizerConnection } from "@/src/features/email/server";
+import { getCapacity } from "@/src/features/connections/server";
+import { findActiveEmailConnection, getConnectionById } from "@/src/features/connections/server";
 import { getEventGuestList } from "../access.service";
 import {
   applyGuestEmailTokens,

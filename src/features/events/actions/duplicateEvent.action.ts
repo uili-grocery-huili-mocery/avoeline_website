@@ -7,8 +7,8 @@ import { supabaseAdmin } from "@/data/supabase";
 import { fail } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
 import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { copyEventModules } from "@/src/features/modules/eventModules.service";
-import { checkPlanLimit } from "@/src/features/plans/planLimits.service";
+import { copyEventModules } from "@/src/features/modules/server";
+import { checkPlanLimit } from "@/src/features/plans/server";
 
 const SKIP_COLS = new Set([
   "id",

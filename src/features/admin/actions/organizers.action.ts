@@ -6,7 +6,7 @@ import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { NotificationServices } from "@/src/services/notification.services";
 import { canManageArea } from "../types";
 import { getOrganizerRow } from "../admin.service";

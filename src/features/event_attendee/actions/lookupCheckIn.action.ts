@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { AuthService } from "@/src/features/auth/server";
+import { assertEventActor } from "@/src/features/events/server";
 import { lookupAndCheckIn } from "@/src/features/event_attendee/lookupCheckIn.service";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
@@ -53,8 +53,7 @@ export const lookupAndCheckInAction = safeAction({
     };
     if (result.alreadyCheckedIn) return safeOk(payload);
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(String(event.id), ["checkin", "attendees"]);
 
     revalidatePath(`/organizer/${event.organizerId}/events/${event.id}/attendees`);

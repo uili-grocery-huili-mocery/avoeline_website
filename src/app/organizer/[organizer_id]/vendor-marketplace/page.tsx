@@ -1,4 +1,4 @@
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { VendorData } from "@/src/services/models/vendor.model";
 import Link from "next/link";
 import { formatCurrency } from "@/src/lib/money";
@@ -46,10 +46,9 @@ export default async function Vendor_Marketplace({
   listingPath?: string;
 }) {
   const { organizer_id } = await params;
-  const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
+  const { hasModuleAccess } = await import("@/src/features/permissions/server");
   if (!(await hasModuleAccess(organizer_id, "vendor_store"))) {
-    const { LockedModulePanel } =
-      await import("@/src/features/permissions/components/LockedModulePanel");
+    const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return (
       <PageShell>
         <LockedModulePanel moduleKey="vendor_store" />

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireSelfOrAdmin } from "@/src/lib/assertSession";
-import { hasVendorModuleAccess } from "@/src/features/permissions/permissions.service";
+import { hasVendorModuleAccess } from "@/src/features/permissions/server";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 import {
   deleteTemplate,

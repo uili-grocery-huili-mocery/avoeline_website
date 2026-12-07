@@ -1,8 +1,8 @@
 import { Registration, CommunicationLog } from "@/src/services/models/reg.type";
 import { EventModel } from "@/src/services/models/event.model";
 import { escapeHtml } from "@/src/lib/email";
-import { sendViaOrganizerConnection } from "@/src/features/email/organizerTransport.service";
-import { assertOrganizerGmail } from "@/src/features/connections/server/assertOrganizerDriveAndGmail";
+import { sendViaOrganizerConnection } from "@/src/features/email/server";
+import { assertOrganizerGmail } from "@/src/features/connections/server";
 import { generateQrPng } from "./qr";
 import { buildRegistrationEmail, type TeamMemberMailRow } from "./registrationEmail.logic";
 

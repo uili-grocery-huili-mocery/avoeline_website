@@ -20,7 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const BASELINE = "scripts/modules/boundary-baseline.json";
-const PUBLIC = new Set(["index", "server", "ui", "module"]);
+const PUBLIC = new Set(["index", "server", "actions", "ui", "module"]);
 const args = new Set(process.argv.slice(2));
 
 function walk(d, out = []) {

@@ -1,16 +1,13 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { AuthService } from "@/src/features/auth/authService";
-import { ConnectionsPage } from "@/src/features/connections/components/ConnectionsPage";
-import {
-  googleConnectionsConfigured,
-  listConnections,
-} from "@/src/features/connections/server/connections.service";
-import { canManageConnections } from "@/src/features/connections/server/assertConnectionsAccess";
-import { consumeReconnectToken } from "@/src/features/connections/server/reconnectTokens.service";
-import { buildBlockedByAdminNote } from "@/src/features/connections/lib/blockedByAdminCopy";
+import { AuthService } from "@/src/features/auth/server";
+import { ConnectionsPage } from "@/src/features/connections/ui";
+import { googleConnectionsConfigured, listConnections } from "@/src/features/connections/server";
+import { canManageConnections } from "@/src/features/connections/server";
+import { consumeReconnectToken } from "@/src/features/connections/server";
+import { buildBlockedByAdminNote } from "@/src/features/connections";
 import { getGoogleOAuthConfig } from "@/src/env";
-import { resolveDepartment } from "@/src/features/department/department.service";
+import { resolveDepartment } from "@/src/features/department/server";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 
 export const metadata = { title: "Connections — Department — Avoeline" };

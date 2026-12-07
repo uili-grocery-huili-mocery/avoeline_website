@@ -7,12 +7,12 @@ import { EventService } from "@/src/services/event.service";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { eventLifecycle } from "@/src/lib/eventState";
-import { AuthService } from "@/src/features/auth/authService";
-import { DeleteEventForm } from "@/src/features/events/components/DeleteEventForm";
-import { ArchiveEventForm } from "@/src/features/events/components/ArchiveEventForm";
-import { PublishEventForm } from "@/src/features/events/components/PublishEventForm";
+import { AuthService } from "@/src/features/auth/server";
+import { DeleteEventForm } from "@/src/features/events/ui";
+import { ArchiveEventForm } from "@/src/features/events/ui";
+import { PublishEventForm } from "@/src/features/events/ui";
 import { EventHeaderMedia } from "@/src/shared_components/organizer/EventHeaderMedia";
-import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
+import { eventIsHackathon } from "@/src/features/hackathon/server";
 import { MODULE_MANIFESTS } from "@/src/app/_shell/moduleRegistry.generated";
 import { moduleLevels } from "@/src/app/_shell/eventShell.server";
 import { buildEventTabs, eventShellGateKeys } from "@/src/lib/moduleShell";
@@ -20,7 +20,7 @@ import {
   eventTabFromPath,
   getStaffEventGrant,
   tabAllowedByGrant,
-} from "@/src/features/hackathon/staffEventAccess";
+} from "@/src/features/hackathon/server";
 import { buttonClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
 import { PageShell } from "@/src/shared_components/ui/PageShell";

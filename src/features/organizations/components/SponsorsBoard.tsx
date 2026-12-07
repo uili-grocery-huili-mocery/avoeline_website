@@ -18,7 +18,7 @@ import {
   sponsorTierTone,
   type EventOrganization,
 } from "../types";
-import type { PublicOrgCredit } from "@/src/features/events/types";
+import type { PublicOrgCredit } from "@/src/features/events";
 
 function toPublicCredit(o: EventOrganization): PublicOrgCredit {
   return {

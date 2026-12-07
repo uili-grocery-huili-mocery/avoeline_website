@@ -1,14 +1,14 @@
 "use client";
 
 import { ConfirmButton } from "@/src/shared_components/ui/ConfirmDialog";
-import type { ModuleGuide } from "@/src/features/modules/components/RecommendedModulesHint";
+import type { ModuleGuide } from "@/src/features/modules";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import type { TaxonomyEntry } from "@/src/features/taxonomy/types";
+import type { TaxonomyEntry } from "@/src/features/taxonomy";
 import type {
   SuperCategoryDoc,
   EventFormatDoc,
   CategoryFieldSetDoc,
-} from "@/src/features/taxonomy/categoryEngine.types";
+} from "@/src/features/taxonomy";
 import { useMemo, useState, useTransition } from "react";
 import { EventFormData } from "@/src/services/models/event.model";
 import { BasicStep } from "./steps/BasicStep";

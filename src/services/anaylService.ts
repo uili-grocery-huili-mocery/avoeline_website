@@ -5,11 +5,11 @@ import {
   AnalyticsMetric,
   DailyAnalyticsRegistration,
 } from "@/src/services/models/feedback.model";
-import {
+import type {
   DashboardEvent,
   RecentRegistration,
   DailyRegistrationTrend,
-} from "@/src/features/dashboard/types";
+} from "@/src/features/dashboard";
 import { formatDate, parseScheduleDateTime, toDate as parseDate } from "@/src/lib/datetime";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
@@ -17,7 +17,7 @@ import { formatCurrencyCompact } from "@/src/lib/money";
 import { UserService } from "@/src/services/user.service";
 import { fetchOrganizerEventReviewRows } from "@/src/services/feedback.service";
 import { hydrateRegistrationRow, mapToRegistration } from "@/src/services/registeration.service";
-import { mapToTeam } from "@/src/features/hackathon/hackathon.service";
+import { mapToTeam } from "@/src/features/hackathon/server";
 import type { Registration } from "@/src/services/models/reg.type";
 import {
   applyAttendeeNames,
@@ -30,13 +30,13 @@ import {
   type EventTally,
   type GroupLite,
   type TeamLite,
-} from "@/src/features/dashboard/dashboardDerive";
+} from "@/src/features/dashboard";
 import {
   parseAnalyticsFilters,
   resolveAnalyticsDateRange,
   formatRangeLabel,
   type AnalyticsFilters,
-} from "@/src/features/analytics/analytics.filters";
+} from "@/src/features/analytics";
 import {
   deriveAnalyticsTiles,
   deriveDailyRegistrations,
@@ -47,7 +47,7 @@ import {
   type EventDocLite,
   type AnalyticsEventRow,
   type DailySeriesPoint,
-} from "@/src/features/analytics/analyticsDerive";
+} from "@/src/features/analytics";
 
 type QueryDocumentSnapshot = { id: string; data: () => DbRow };
 type QuerySnapshot = { empty: boolean; size: number; docs: QueryDocumentSnapshot[] };

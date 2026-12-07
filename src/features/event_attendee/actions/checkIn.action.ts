@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
 import { writeCheckIn } from "@/src/features/event_attendee/checkInWrite";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { AuthService } from "@/src/features/auth/server";
+import { assertEventActor } from "@/src/features/events/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 
 /**
@@ -65,8 +65,7 @@ async function setCheckInImpl(formData: FormData): Promise<ActionResult> {
     // "already": a concurrent scan won (double-tap safe) — same outcome for the user.
     if (result.kind === "already") return ok();
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(String(event.id), ["checkin", "attendees"]);
 
     revalidatePath(`/organizer/${event.organizerId}/events/${event.id}/attendees`);

@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { CheckCircle2, Circle } from "lucide-react";
 import { buttonClass } from "@/src/lib/ui";
-import { dismissConnectionsChecklistAction } from "@/src/features/connections/actions/connections.action";
+import { dismissConnectionsChecklistAction } from "@/src/features/connections/actions";
 import type { GettingStartedStep } from "../gettingStarted.logic";
 
 /** S8 · First-run checklist for the organizer journey (dismissible). */

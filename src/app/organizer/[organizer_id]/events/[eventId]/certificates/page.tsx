@@ -1,14 +1,14 @@
-import { getCertsOfEventByRegistration } from "@/src/features/certificates/certificates.service";
-import { issueCertificatesAction } from "@/src/features/certificates/actions/issueCertificates.action";
-import { registrantIdentity } from "@/src/features/event_attendee/registrantIdentity";
-import { emailCertificatesLegacy } from "@/src/features/certificates/actions/emailCertificates.action";
-import { rankTeamMembersForCertificates } from "@/src/features/certificates/recipientPresets";
+import { getCertsOfEventByRegistration } from "@/src/features/certificates/server";
+import { issueCertificatesAction } from "@/src/features/certificates/actions";
+import { registrantIdentity } from "@/src/features/event_attendee";
+import { emailCertificatesLegacy } from "@/src/features/certificates/actions";
+import { rankTeamMembersForCertificates } from "@/src/features/certificates";
 import { RegService } from "@/src/services/registeration.service";
 import { UserService } from "@/src/services/user.service";
 import CertificateIssuanceClient, { type AttendeeCertProp } from "./certificateClient";
-import { StorageUsageBanner } from "@/src/features/files/components/StorageUsageBanner";
-import { assertEventViewer } from "@/src/features/events/ownership";
-import { ReadOnlyModuleBanner } from "@/src/features/permissions/components/ReadOnlyModuleBanner";
+import { StorageUsageBanner } from "@/src/features/files/server";
+import { assertEventViewer } from "@/src/features/events/server";
+import { ReadOnlyModuleBanner } from "@/src/features/permissions/ui";
 import { notFound } from "next/navigation";
 import { Heading } from "@/src/shared_components/ui/Text";
 
@@ -25,11 +25,10 @@ export default async function CertificateIssuancePage({
   const owned = await assertEventViewer(eventId, "certificates");
   if (!owned) notFound();
 
-  const { getModuleAccessLevel } = await import("@/src/features/permissions/permissions.service");
+  const { getModuleAccessLevel } = await import("@/src/features/permissions/server");
   const certLevel = await getModuleAccessLevel(organizer_id, "certificates");
   if (certLevel === "none") {
-    const { LockedModulePanel } =
-      await import("@/src/features/permissions/components/LockedModulePanel");
+    const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return <LockedModulePanel moduleKey="certificates" />;
   }
 
@@ -37,7 +36,7 @@ export default async function CertificateIssuancePage({
 
   const rankByReg = new Map<string, { teamName: string; competitionName?: string; rank: number }>();
   try {
-    const { listTeamsOfEvent } = await import("@/src/features/hackathon/hackathon.service");
+    const { listTeamsOfEvent } = await import("@/src/features/hackathon/server");
     const teams = await listTeamsOfEvent(eventId);
     if (teams.length) {
       const trackIds = [...new Set(teams.map((t) => t.trackId).filter(Boolean))];
@@ -157,7 +156,7 @@ export default async function CertificateIssuancePage({
     return emailCertificatesLegacy(eventId, resend, opts);
   }
 
-  const { listConnections } = await import("@/src/features/connections/server/connections.service");
+  const { listConnections } = await import("@/src/features/connections/server");
   const conns = await listConnections({
     ownerType: "user",
     ownerId: organizer_id,

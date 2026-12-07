@@ -7,7 +7,7 @@ import {
   togglePromoCode,
   toggleTicketTier,
 } from "@/src/features/ticketing/actions/ticketing.action";
-import { listTracks } from "@/src/features/hackathon/hackathon.service";
+import { listTracks } from "@/src/features/hackathon/server";
 import { buttonClass } from "@/src/lib/ui";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";

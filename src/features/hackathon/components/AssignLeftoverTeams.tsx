@@ -5,7 +5,7 @@ import { registrantIdentity } from "@/src/features/event_attendee/registrantIden
 import { assignLeftoverToTeam } from "../actions/assignLeftover.action";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
-import type { AttendeeClientSideProp } from "@/src/features/event_attendee/components/AttendeeClientSide";
+import type { AttendeeClientSideProp } from "@/src/features/event_attendee";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export function AssignLeftoverTeams({

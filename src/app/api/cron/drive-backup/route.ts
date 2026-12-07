@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { processDriveBackups } from "@/src/features/files/driveBackup.service";
+import { processDriveBackups } from "@/src/features/files/server";
 import { logger } from "@/src/lib/logger";
 
 export const runtime = "nodejs";

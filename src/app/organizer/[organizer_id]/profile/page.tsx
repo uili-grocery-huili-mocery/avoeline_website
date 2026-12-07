@@ -12,7 +12,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { OrganizerService } from "@/src/services/organizer.service";
 import { AnalyticsService } from "@/src/services/anaylService";
 import { EventService } from "@/src/services/event.service";
@@ -25,20 +25,17 @@ import {
   ProfileEventSummary,
 } from "@/src/shared_components/organizer/ProfileEventsTabs";
 import { OrganizerLogoUpload } from "@/src/shared_components/organizer/OrganizerLogoUpload";
-import { OrganizerPartnerOptIn } from "@/src/features/website/components/OrganizerPartnerOptIn";
+import { OrganizerPartnerOptIn } from "@/src/features/website/ui";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { buttonClass, labelClass } from "@/src/lib/ui";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import {
-  getClubWorkspacePlan,
-  getOrganizerPlanBlock,
-} from "@/src/features/department/department.service";
-import { PlanStatusBanner } from "@/src/features/department/components/PlanStatusBanner";
-import { MODULE_LABELS, moduleDisplayLabel } from "@/src/features/permissions/moduleKeys";
-import { getOrganizerEmailConnection } from "@/src/features/email/organizerEmailConnection.service";
+import { TeamEngineService } from "@/src/features/teams/server";
+import { getClubWorkspacePlan, getOrganizerPlanBlock } from "@/src/features/department/server";
+import { PlanStatusBanner } from "@/src/features/department/ui";
+import { MODULE_LABELS, moduleDisplayLabel } from "@/src/features/permissions";
+import { getOrganizerEmailConnection } from "@/src/features/email/server";
 import Link from "next/link";
 
 export const metadata = { title: "Profile" };

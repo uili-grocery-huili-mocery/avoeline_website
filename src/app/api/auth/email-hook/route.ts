@@ -9,7 +9,7 @@ import {
   buildAuthEmails,
   verifyHookSignature,
   type AuthEmailHookPayload,
-} from "@/src/features/auth/authEmailHook.logic";
+} from "@/src/features/auth";
 
 export const runtime = "nodejs";
 

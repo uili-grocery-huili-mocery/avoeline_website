@@ -7,14 +7,14 @@ import type {
   CertificateGenerationAttendeeResult,
   CertificateGenerationResult,
   CertificateRow,
-} from "@/src/features/certificates/types";
+} from "@/src/features/certificates";
 import { CERTIFICATE_ROLES } from "@/src/features/certificates/types";
 import { formatDateMedium } from "@/src/lib/datetime";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { ConfirmButton } from "@/src/shared_components/ui/ConfirmDialog";
-import { DownloadCertificate } from "@/src/features/certificates/components/DownloadCertificate";
-import { RevokeCertificateButton } from "@/src/features/certificates/components/RevokeCertificateButton";
+import { DownloadCertificate } from "@/src/features/certificates/ui";
+import { RevokeCertificateButton } from "@/src/features/certificates/ui";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { Card } from "@/src/shared_components/ui/Card";
 import { CapacityStrip } from "@/src/features/connections/components/CapacityStrip";

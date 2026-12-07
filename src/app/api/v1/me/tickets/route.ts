@@ -1,5 +1,5 @@
-import { v1 } from "@/src/features/mobileApi/v1";
-import { myTickets } from "@/src/features/mobileApi/mobile.service";
+import { v1 } from "@/src/features/mobileApi/server";
+import { myTickets } from "@/src/features/mobileApi/server";
 
 export const runtime = "nodejs";
 

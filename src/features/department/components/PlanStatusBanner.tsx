@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { DepartmentPlan } from "../department.service";
-import { moduleDisplayLabel } from "@/src/features/permissions/moduleKeys";
+import { moduleDisplayLabel } from "@/src/features/permissions";
 
 export function PlanStatusBanner({
   plan,

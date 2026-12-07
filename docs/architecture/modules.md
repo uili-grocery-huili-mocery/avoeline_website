@@ -11,7 +11,8 @@ another.
 src/features/<module>/
   module.ts      manifest (data only): label, kind, plan gates, family, tables it owns
   index.ts       public: types + plain isomorphic logic — safe from server and client
-  server.ts      public: server-only services and actions ("server-only")
+  server.ts      public: server-only services ("server-only"); also server components
+  actions.ts     public: server actions ("use server") — safe to import from client components
   ui.ts          public: components other modules / app pages may render
   server/ …      private (or *.service.ts / actions/ while being migrated)
   components/ …  private UI
@@ -31,7 +32,8 @@ src/features/<module>/
 
 ## 2. Import rules (checked in CI)
 
-1. Outside `src/features/<m>/`, import `<m>` only through `@/src/features/<m>/index|server|ui|module`.
+1. Outside `src/features/<m>/`, import `<m>` only through
+   `@/src/features/<m>` (index) `|server|actions|ui|module`.
 2. Never import another module's `components/`, `*.service`, `actions/` or logic files directly.
 3. Shared building blocks live outside modules: `src/lib` (helpers, `safeAction`, logger…),
    `src/shared_components` (UI kit, chrome), `src/styles/theme.tokens.json` (all colours, generates `theme.css`).
@@ -42,6 +44,24 @@ src/features/<module>/
 against `scripts/modules/boundary-baseline.json`: known violations are listed there and only
 **new** ones fail. Each Phase C clean-up lowers the baseline (`--update`); at zero CI switches to
 `--strict`.
+
+Two more checks run with it (Phase C), because module barrels change how code is bundled:
+
+- **Client graph** (`scripts/modules/check-client-graph.mjs`): follows every value import from a
+  `'use client'` file — through barrels — and fails if it reaches `server-only`,
+  `@/data/supabase` or `next/headers`. This is what `next build` would reject, checked
+  statically. The generator classifies files by what they reach transitively, so `index.ts`
+  only ever re-exports browser-safe code.
+- **Cycle hazards** (`scripts/modules/check-cycle-hazards.mjs`): barrels join modules with
+  two-way dependencies into import cycles. A cycle is safe while imported bindings are only
+  used inside functions; this fails on any binding used at load time inside a cycle
+  (top-level `const x = imported(...)`, `class A extends Imported`, …), which would be
+  `undefined` / a TDZ error at runtime.
+
+Tools: `npm run modules:fix-imports` rewrites deep imports to the public files (never points
+client code at `server.ts`, and leaves a client import deep when the barrel would add files to
+the browser bundle). Public files keep every export they have (exports only accumulate) plus a
+hand-written tail after `// ── curated`.
 
 ## 3. Relations between modules live in tables
 
@@ -113,7 +133,8 @@ event-type recommendations (never recommended) and sidebars (no item). Their old
 | --- | --- |
 | A ✅ | This standard; manifests + generated public API for all 41 folders; boundary checker with baseline in CI |
 | B ✅ | Manifest-driven event tabs, Overview module cards, organizer sidebar |
-| C | Burn the baseline down module by module (UI cross-imports first, then two-way dependencies, then legacy services); then `--strict` |
+| C ✅ (1,483 → 44) | Deep imports rewritten to public files; client-graph + cycle-hazard checks in CI; `actions.ts` public file; legacy certificate facades removed |
+| C2 | The last 44: client components using another module's components/logic (barrel would grow the browser bundle). Needs `"sideEffects"` in package.json verified by a local `next build` (after the Docker stack); then `--strict`. Also: move `src/services/{event,registeration,user}` into their modules |
 | D | Link tables for every cross-module relation (§5), backfill, read only the table; drop old JSON/arrays later |
 | E ✅ | Unbuilt modules marked "Coming soon" (§4b); plan gates for Invites & Access, Sponsors, AI Planner |
 | U ✅ | One UI kit + one theme source — `docs/architecture/theme.md` |

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import MyEventsPage from "@/src/app/organizer/[organizer_id]/events/page";
-import { listClubModules } from "@/src/features/department/department.service";
-import { requireClubPresident } from "@/src/features/clubs/club.service";
+import { listClubModules } from "@/src/features/department/server";
+import { requireClubPresident } from "@/src/features/clubs/server";
 
 export const metadata = { title: "Events — Club — Avoeline" };
 

@@ -1,23 +1,17 @@
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { registrantIdentity } from "@/src/features/event_attendee/registrantIdentity";
-import {
-  eventIsHackathon,
-  listTeamsOfEvent,
-  listTracks,
-} from "@/src/features/hackathon/hackathon.service";
-import { AssignLeftoverTeams } from "@/src/features/hackathon/components/AssignLeftoverTeams";
-import { AssignCompetitionsPanel } from "@/src/features/hackathon/components/AssignCompetitionsPanel";
-import { hackathonDashPath } from "@/src/features/hackathon/kinds";
+import { registrantIdentity } from "@/src/features/event_attendee";
+import { eventIsHackathon, listTeamsOfEvent, listTracks } from "@/src/features/hackathon/server";
+import { AssignLeftoverTeams } from "@/src/features/hackathon/ui";
+import { AssignCompetitionsPanel } from "@/src/features/hackathon/ui";
+import { hackathonDashPath } from "@/src/features/hackathon";
 import {
   AttendeeService,
   emptyAttendeeForUser,
   userFromRegistration,
-} from "@/src/features/event_attendee/attendee.service";
-import {
-  AttendeeClientSide,
-  AttendeeClientSideProp,
-} from "@/src/features/event_attendee/components/AttendeeClientSide";
+} from "@/src/features/event_attendee/server";
+import { AttendeeClientSide } from "@/src/features/event_attendee/ui";
+import type { AttendeeClientSideProp } from "@/src/features/event_attendee";
 import { RegService } from "@/src/services/registeration.service";
 import { EventService } from "@/src/services/event.service";
 import { UserService } from "@/src/services/user.service";
@@ -27,34 +21,25 @@ import {
   CERTIFICATES_BUCKET,
   PAYMENT_SCREENSHOTS_BUCKET,
 } from "@/data/supabase";
-import {
-  fieldsToCustomForm,
-  listAllFields,
-} from "@/src/features/registration/forms/formFields.service";
-import { exportEventSheetAction } from "@/src/features/exports/actions/exportEventSheet.action";
-import { promoteFromWaitlist } from "@/src/features/access/actions/registrationDecision.action";
-import { maybeRevealHackathonAccessCodes } from "@/src/features/hackathon/accessCodes.service";
-import {
-  maybeAutoEventEmail,
-  listEventEmailTemplates,
-} from "@/src/features/event_attendee/eventEmail.service";
-import {
-  occupyingGroupRegs,
-  occupyingHackathonRegs,
-} from "@/src/features/registration/registration.service";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { listRegistrationGroups } from "@/src/features/registration_groups/groups.service";
-import { teamFeeDisplay } from "@/src/features/event_attendee/roster";
-import { trackDueAmount } from "@/src/features/hackathon/types";
-import { hasActiveOrganizerEmailConnection } from "@/src/features/email/organizerEmailConnection.service";
-import { AttendeeImportPanel } from "@/src/features/event_attendee/import/AttendeeImportPanel";
+import { fieldsToCustomForm, listAllFields } from "@/src/features/registration/server";
+import { exportEventSheetAction } from "@/src/features/exports/actions";
+import { promoteFromWaitlist } from "@/src/features/access/actions";
+import { maybeRevealHackathonAccessCodes } from "@/src/features/hackathon/server";
+import { maybeAutoEventEmail, listEventEmailTemplates } from "@/src/features/event_attendee/server";
+import { occupyingGroupRegs, occupyingHackathonRegs } from "@/src/features/registration";
+import { assertEventActor } from "@/src/features/events/server";
+import { listRegistrationGroups } from "@/src/features/registration_groups/server";
+import { teamFeeDisplay } from "@/src/features/event_attendee";
+import { trackDueAmount } from "@/src/features/hackathon";
+import { hasActiveOrganizerEmailConnection } from "@/src/features/email/server";
+import { AttendeeImportPanel } from "@/src/features/event_attendee/ui";
 import { parseScheduleDateTime } from "@/src/lib/datetime";
-import { listConnections } from "@/src/features/connections/server/connections.service";
-import { StorageUsageBanner } from "@/src/features/files/components/StorageUsageBanner";
-import { RegistrationQuestionsCard } from "@/src/features/registration/forms/components/RegistrationQuestionsCard";
-import { getSheetSyncForEvent } from "@/src/features/connections/server/sheetSync.service";
-import { listPhasesForEvent } from "@/src/features/hackathon/tasks.service";
-import { joinCodeValidUntilIso } from "@/src/features/hackathon/joinCodeValidity";
+import { listConnections } from "@/src/features/connections/server";
+import { StorageUsageBanner } from "@/src/features/files/server";
+import { RegistrationQuestionsCard } from "@/src/features/registration/server";
+import { getSheetSyncForEvent } from "@/src/features/connections/server";
+import { listPhasesForEvent } from "@/src/features/hackathon/server";
+import { joinCodeValidUntilIso } from "@/src/features/hackathon";
 
 export const metadata = { title: "Attendees" };
 
@@ -183,9 +168,8 @@ export default async function AttendeesPage({
       !p.includes("drive.google.com/"),
   );
   const regProofs = proofPaths.filter((p) => p.startsWith("registration/"));
-  const { storedFileIdFromProofPath } =
-    await import("@/src/features/event_attendee/approveDisabledReason");
-  const { getStoredFilesByIds } = await import("@/src/features/files/storedFiles.repo");
+  const { storedFileIdFromProofPath } = await import("@/src/features/event_attendee");
+  const { getStoredFilesByIds } = await import("@/src/features/files/server");
   const fileIds = [
     ...new Set(
       proofPaths.map((p) => storedFileIdFromProofPath(p)).filter((id): id is string => Boolean(id)),

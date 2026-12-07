@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { ok, fail, type ActionResult } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
+import { assertOwnedEvent } from "@/src/features/events/server";
 import { TicketingService } from "../ticketing.service";
 
 async function owned(eventId: string) {

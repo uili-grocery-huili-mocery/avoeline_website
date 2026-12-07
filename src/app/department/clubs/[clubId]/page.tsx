@@ -8,10 +8,10 @@ import { EventThumb } from "@/src/shared_components/ui/EventThumb";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { formatCurrency } from "@/src/lib/money";
 import { formatDate } from "@/src/lib/datetime";
-import { moduleDisplayLabel } from "@/src/features/permissions/moduleKeys";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import { resolveDepartment } from "@/src/features/department/department.service";
-import { getClubDetailBundle, parseClubTab } from "@/src/features/department/clubDetail.service";
+import { moduleDisplayLabel } from "@/src/features/permissions";
+import { TeamEngineService } from "@/src/features/teams/server";
+import { resolveDepartment } from "@/src/features/department/server";
+import { getClubDetailBundle, parseClubTab } from "@/src/features/department/server";
 
 export const metadata = { title: "Club — Department — Avoeline" };
 

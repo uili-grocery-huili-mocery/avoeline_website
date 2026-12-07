@@ -1,8 +1,9 @@
 import "server-only";
 
 import { NextResponse, type NextRequest } from "next/server";
-import { AuthService } from "@/src/features/auth/authService";
-import { runAsBearer, verifyBearer, type BearerUser } from "@/src/features/auth/bearerActor";
+import { AuthService } from "@/src/features/auth/server";
+import { runAsBearer, verifyBearer } from "@/src/features/auth/server";
+import type { BearerUser } from "@/src/features/auth";
 import type { CurrentUserData } from "@/src/services/models/user.type";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { logger } from "@/src/lib/logger";

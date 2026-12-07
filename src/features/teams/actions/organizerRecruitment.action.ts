@@ -2,12 +2,12 @@
 
 import { z } from "zod";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
-import { AuthService } from "@/src/features/auth/authService";
-import { can } from "@/src/features/permissions/can";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { AuthService } from "@/src/features/auth/server";
+import { can } from "@/src/features/permissions/server";
+import { hasModuleAccess } from "@/src/features/permissions/server";
 import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
 import { APPLICANT_STATUSES, type ApplicantStatus } from "@/src/features/teams/teamEngine.types";
-import { requireConnectedSender } from "@/src/features/email/organizerTransport.service";
+import { requireConnectedSender } from "@/src/features/email/server";
 import { buildInterviewIcs, interviewIcsDataUrl } from "@/src/features/teams/interviewIcs";
 import type { DynamicFieldDefinition } from "@/src/shared_components/DynamicFieldBuilder";
 

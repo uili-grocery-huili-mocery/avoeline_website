@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AuthService } from "@/src/features/auth/authService";
-import { handleOAuthCallback } from "@/src/features/connections/server/oauth.service";
+import { AuthService } from "@/src/features/auth/server";
+import { handleOAuthCallback } from "@/src/features/connections/server";
 import { logger } from "@/src/lib/logger";
 
 export const runtime = "nodejs";

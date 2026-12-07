@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { MessageSquareText } from "lucide-react";
-import type { OrganizerFeedbackAnalysis } from "@/src/features/analytics/feedbackAnalysis.service";
+import type { OrganizerFeedbackAnalysis } from "@/src/features/analytics";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { buttonClass, tableCell, tableHead, tableRow } from "@/src/lib/ui";
 import { Eyebrow, Heading } from "@/src/shared_components/ui/Text";

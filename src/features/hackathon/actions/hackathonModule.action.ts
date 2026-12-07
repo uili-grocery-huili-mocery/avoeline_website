@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { setEventModule } from "@/src/features/modules/eventModules.service";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { AuthService } from "@/src/features/auth/server";
+import { assertOwnedEvent } from "@/src/features/events/server";
+import { setEventModule } from "@/src/features/modules/server";
+import { hasModuleAccess } from "@/src/features/permissions/server";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 import { staffCanAct } from "@/src/features/hackathon/staffEventAccess";
 import { EventService } from "@/src/services/event.service";

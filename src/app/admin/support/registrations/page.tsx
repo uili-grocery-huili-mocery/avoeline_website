@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { requireAdminArea } from "@/src/features/admin/guard";
+import { requireAdminArea } from "@/src/features/admin/server";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
-import { RegistrationPiiViewer } from "@/src/features/admin/components/RegistrationPiiViewer";
+import { RegistrationPiiViewer } from "@/src/features/admin/ui";
 
 export const metadata = { title: "Registration support — Admin — Avoeline" };
 

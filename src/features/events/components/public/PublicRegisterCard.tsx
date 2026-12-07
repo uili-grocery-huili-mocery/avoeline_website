@@ -1,7 +1,7 @@
 import { Users } from "lucide-react";
 import type { RegistrationState } from "@/src/lib/registrationState";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
-import type { EventFormField } from "@/src/features/registration/forms/formFields.types";
+import type { EventFormField } from "@/src/features/registration";
 import type { PublicEventDto } from "@/src/features/events/types";
 import { whatHappensNextLine } from "./publicPage.logic";
 import { RegistrationReminderButton } from "./RegistrationReminderButton";

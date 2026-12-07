@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { NotificationServices } from "@/src/services/notification.services";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 import type { CustomFieldOption } from "@/src/services/models/event.model";

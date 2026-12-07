@@ -1,47 +1,44 @@
 import { redirect } from "next/navigation";
-import { requireWebsiteCap } from "@/src/features/admin/guard";
-import { canWebsiteCap } from "@/src/features/admin/types";
+import { requireWebsiteCap } from "@/src/features/admin/server";
+import { canWebsiteCap } from "@/src/features/admin";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { FilterTabs } from "@/src/shared_components/ui/FilterTabs";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
-import { isWebsiteTab, WEBSITE_TABS, type WebsiteTab } from "@/src/features/website/adminTabs";
+import { isWebsiteTab, WEBSITE_TABS, type WebsiteTab } from "@/src/features/website";
 import {
   listAdminBlocks,
   listAdminPages,
   listPageRevisions,
   getPublicStats,
   getLegalSuiteSettings,
-} from "@/src/features/website/siteContent.service";
+} from "@/src/features/website/server";
 import {
   listPlansForDisplay,
   listSiteSettings,
   listStatsSettings,
-} from "@/src/features/website/settingsCms.service";
-import { listPartnersAdmin } from "@/src/features/website/partnersCms.service";
-import { listLegalDocuments, listLegalVersions } from "@/src/features/website/legalCms.service";
+} from "@/src/features/website/server";
+import { listPartnersAdmin } from "@/src/features/website/server";
+import { listLegalDocuments, listLegalVersions } from "@/src/features/website/server";
 import {
   listContactMessages,
   listFaqsAdmin,
   listTestimonialsAdmin,
-} from "@/src/features/website/contentCms.service";
-import { listSiteMedia, siteMediaPublicUrl } from "@/src/features/website/mediaCms.service";
-import { formatStatValue } from "@/src/features/website/marketingData.logic";
-import { PagesCmsClient } from "@/src/features/website/components/admin/PagesCmsClient";
-import { PlansDisplayPanel } from "@/src/features/website/components/admin/PlansDisplayPanel";
-import { StatsCmsPanel } from "@/src/features/website/components/admin/StatsCmsPanel";
-import { JsonSettingsPanel } from "@/src/features/website/components/admin/JsonSettingsPanel";
-import { PartnersCmsPanel } from "@/src/features/website/components/admin/PartnersCmsPanel";
-import { LegalCmsPanel } from "@/src/features/website/components/admin/LegalCmsPanel";
-import { FaqTestimonialsPanel } from "@/src/features/website/components/admin/FaqTestimonialsPanel";
-import { ContactInboxPanel } from "@/src/features/website/components/admin/ContactInboxPanel";
-import { MediaLibraryPanel } from "@/src/features/website/components/admin/MediaLibraryPanel";
-import { SeoCmsPanel } from "@/src/features/website/components/admin/SeoCmsPanel";
-import { CommunityCmsPanel } from "@/src/features/website/components/admin/CommunityCmsPanel";
-import { InsightsCmsPanel } from "@/src/features/website/components/admin/InsightsCmsPanel";
-import {
-  getMarketingInsights,
-  listMarketingConsents,
-} from "@/src/features/website/consent.service";
+} from "@/src/features/website/server";
+import { listSiteMedia, siteMediaPublicUrl } from "@/src/features/website/server";
+import { formatStatValue } from "@/src/features/website";
+import { PagesCmsClient } from "@/src/features/website/ui";
+import { PlansDisplayPanel } from "@/src/features/website/ui";
+import { StatsCmsPanel } from "@/src/features/website/ui";
+import { JsonSettingsPanel } from "@/src/features/website/ui";
+import { PartnersCmsPanel } from "@/src/features/website/ui";
+import { LegalCmsPanel } from "@/src/features/website/ui";
+import { FaqTestimonialsPanel } from "@/src/features/website/ui";
+import { ContactInboxPanel } from "@/src/features/website/ui";
+import { MediaLibraryPanel } from "@/src/features/website/ui";
+import { SeoCmsPanel } from "@/src/features/website/ui";
+import { CommunityCmsPanel } from "@/src/features/website/ui";
+import { InsightsCmsPanel } from "@/src/features/website/ui";
+import { getMarketingInsights, listMarketingConsents } from "@/src/features/website/server";
 
 export const metadata = { title: "Website — Admin — Avoeline" };
 

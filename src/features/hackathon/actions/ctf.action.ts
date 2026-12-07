@@ -11,7 +11,7 @@ import { logger } from "@/src/lib/logger";
 import { submitFlagSchema } from "../compete.schema";
 import { checkFlag, getChallenge, mapToPhase } from "../ctf.service";
 import type { CTFTaskCategory, AnomalyType, DockerSandboxInstance } from "../types";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventActor } from "@/src/features/events/server";
 import { pickExtra, patchHackathonTeam } from "../teamWrite";
 
 const NOT_OWNER = { success: false, error: "Only this event's organizer can do that." } as const;

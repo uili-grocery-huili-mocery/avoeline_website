@@ -12,12 +12,12 @@ import { PasswordField } from "@/src/shared_components/ui/PasswordField";
 import { Button } from "@/src/shared_components/ui/Button";
 import { Input } from "@/src/shared_components/ui/Input";
 import { Select } from "@/src/shared_components/ui/Select";
-import { GoogleAuthButton } from "@/src/features/auth/components/GoogleAuthButton";
+import { GoogleAuthButton } from "@/src/features/auth/ui";
 import {
   ConsentCheckboxes,
   defaultConsentState,
 } from "@/src/features/website/components/ConsentCheckboxes";
-import { persistSignupIntentAction } from "@/src/features/auth/actions/persistSignupIntent.action";
+import { persistSignupIntentAction } from "@/src/features/auth/actions";
 import { Check, ChevronLeft } from "lucide-react";
 
 type SignupResult = { success: boolean; error?: string } | void;

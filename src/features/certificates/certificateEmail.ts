@@ -53,7 +53,7 @@ export async function buildCertificateEmailAsync(
     organizerName?: string;
   },
 ): Promise<{ subject: string; html: string; text: string }> {
-  const { renderCertificateReadyEmail } = await import("@/src/features/email/renderAttendeeEmail");
+  const { renderCertificateReadyEmail } = await import("@/src/features/email/server");
   const rendered = await renderCertificateReadyEmail({
     certificate,
     organizerName: opts?.organizerName || "Organizer",

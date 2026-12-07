@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { CalendarPlus } from "lucide-react";
 import { buttonClass } from "@/src/lib/ui";
-import type { PublicEventDto } from "@/src/features/events/types";
+import type { PublicEventDto } from "@/src/features/events";
 import {
   downloadEventIcs,
   eventGoogleCalendarUrl,

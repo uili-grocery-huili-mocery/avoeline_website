@@ -8,7 +8,7 @@ import {
   activeInstalledKeys,
   readOnlyInstalledKeys,
   type ModuleAccessLevel,
-} from "@/src/features/modules/tenantModules.logic";
+} from "@/src/features/modules";
 
 /** Clubs this user presidents or owns — not only organizer_profiles.org_id. */
 export const clubsLedByUser = cache(async (userId: string): Promise<string[]> => {

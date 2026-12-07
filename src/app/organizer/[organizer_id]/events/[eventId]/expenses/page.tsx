@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { ExpensesClient } from "@/src/features/event_expenses/components/ExpensesClient";
+import { assertEventActor } from "@/src/features/events/server";
+import { ExpensesClient } from "@/src/features/event_expenses/ui";
 import {
   getEventBudgetTotal,
   getEventLedgerTotals,
   listEventExpenses,
   listEventLedgerLines,
-} from "@/src/features/event_expenses/expenses.service";
+} from "@/src/features/event_expenses/server";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Expenses" };

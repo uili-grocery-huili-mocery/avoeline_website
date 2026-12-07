@@ -7,7 +7,7 @@ import { rateLimit } from "@/src/lib/rateLimit";
 import {
   shouldBootstrapGoogleWorkspace,
   WORKSPACE_GOOGLE_SCOPES,
-} from "@/src/features/connections/lib/workspaceScopes.logic";
+} from "@/src/features/connections";
 import { mergeSignupIntent } from "@/src/features/auth/signupIntent";
 
 export async function startGoogleAuthAction(input: {

@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
+import { TeamEngineService } from "@/src/features/teams/server";
 
 /** Legacy URL → public token apply route. */
 export default async function StaffApplyRedirectPage({

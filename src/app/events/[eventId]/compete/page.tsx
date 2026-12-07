@@ -7,16 +7,12 @@ import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { formatExactSecond } from "@/src/lib/datetime";
 import { RichDescription } from "@/src/shared_components/ui/RichDescription";
-import {
-  eventIsHackathon,
-  getTrack,
-  listTeamsOfEvent,
-} from "@/src/features/hackathon/hackathon.service";
-import { requireCompeteRegistration } from "@/src/features/hackathon/competeSession";
-import { getParticipantAccess } from "@/src/features/hackathon/participantAccess";
-import { HackathonCountdown } from "@/src/features/hackathon/components/HackathonCountdown";
-import { CompeteMonitoring } from "@/src/features/hackathon/components/CompeteMonitoring";
-import { CompeteRulesGate } from "@/src/features/hackathon/components/CompeteRulesGate";
+import { eventIsHackathon, getTrack, listTeamsOfEvent } from "@/src/features/hackathon/server";
+import { requireCompeteRegistration } from "@/src/features/hackathon/server";
+import { getParticipantAccess } from "@/src/features/hackathon/server";
+import { HackathonCountdown } from "@/src/features/hackathon/ui";
+import { CompeteMonitoring } from "@/src/features/hackathon/ui";
+import { CompeteRulesGate } from "@/src/features/hackathon/ui";
 import {
   getEffectiveConfig,
   listPhasesForTrack,
@@ -30,20 +26,20 @@ import {
   taskOrganizerAttachment,
   taskOrganizerBrief,
   fileStoreProxyUrl,
-} from "@/src/features/hackathon/tasks.service";
-import { listTaskSubmissionsForEvent } from "@/src/features/hackathon/taskSubmissions.service";
+} from "@/src/features/hackathon/server";
+import { listTaskSubmissionsForEvent } from "@/src/features/hackathon/server";
 import {
   revealHint,
   startTask,
   submitTaskFlag,
   submitTaskWork,
-} from "@/src/features/hackathon/actions/tasks.action";
-import { LiveRefresh } from "@/src/features/hackathon/components/LiveRefresh";
-import { TaskWorkSubmit } from "@/src/features/hackathon/components/TaskWorkSubmit";
+} from "@/src/features/hackathon/actions";
+import { LiveRefresh } from "@/src/features/hackathon/ui";
+import { TaskWorkSubmit } from "@/src/features/hackathon/ui";
 import { EventService } from "@/src/services/event.service";
-import { getModuleAccessLevel } from "@/src/features/permissions/permissions.service";
-import { HACKATHON_READ_ONLY_MESSAGE } from "@/src/features/hackathon/hackathonWritable";
-import { HACKATHON_CONFIG_KEYS } from "@/src/features/hackathon/configKeys";
+import { getModuleAccessLevel } from "@/src/features/permissions/server";
+import { HACKATHON_READ_ONLY_MESSAGE } from "@/src/features/hackathon/server";
+import { HACKATHON_CONFIG_KEYS } from "@/src/features/hackathon";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Compete — Avoeline" };

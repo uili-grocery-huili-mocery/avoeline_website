@@ -13,8 +13,8 @@ import {
   totalsFromEventRows,
   type AnalyticsEventRow,
   type EventSortKey,
-} from "@/src/features/analytics/analyticsDerive";
-import { analyticsHref, type AnalyticsFilters } from "@/src/features/analytics/analytics.filters";
+} from "@/src/features/analytics";
+import { analyticsHref, type AnalyticsFilters } from "@/src/features/analytics";
 
 function SortBtn({
   label,

@@ -3,10 +3,10 @@ import { redirect } from "next/navigation";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
 import { ThemeToggle } from "@/src/shared_components/ui/ThemeToggle";
 import { AdminRail, type AdminRailItem } from "@/src/shared_components/AdminRail";
-import { AuthService } from "@/src/features/auth/authService";
-import { areasFor, type AdminArea } from "@/src/features/admin/types";
-import { signOutAction } from "@/src/features/auth/actions/signOut.action";
-import { RequireRole } from "@/src/features/auth/components/RequireRole";
+import { AuthService } from "@/src/features/auth/server";
+import { areasFor, type AdminArea } from "@/src/features/admin";
+import { signOutAction } from "@/src/features/auth/actions";
+import { RequireRole } from "@/src/features/auth/server";
 
 export const metadata = { robots: { index: false, follow: false } };
 

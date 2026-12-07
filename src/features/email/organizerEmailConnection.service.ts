@@ -10,7 +10,7 @@ import {
   findActiveEmailConnection,
   googleConnectionsConfigured,
   listConnections,
-} from "@/src/features/connections/server/connections.service";
+} from "@/src/features/connections/server";
 import type {
   EmailConnectionCreatedBy,
   EmailConnectionProvider,
@@ -69,8 +69,7 @@ export function buildGoogleAuthUrl(_state: string, _loginHint?: string): string 
 }
 
 export async function revokeOrganizerEmailConnection(organizerId: string): Promise<void> {
-  const { disconnectConnection } =
-    await import("@/src/features/connections/server/connections.service");
+  const { disconnectConnection } = await import("@/src/features/connections/server");
   const list = await listConnections({ ownerType: "user", ownerId: organizerId });
   for (const c of list) {
     await disconnectConnection({ connectionId: c.id, actorId: organizerId });

@@ -7,8 +7,8 @@ import {
   isServerActionRequest,
   isSupportPreviewPath,
   isSupportViewer,
-} from "@/src/features/admin/supportPreview";
-import { AuthService } from "@/src/features/auth/authService";
+} from "@/src/features/admin/server";
+import { AuthService } from "@/src/features/auth/server";
 import { revalidatePath } from "next/cache";
 
 /**

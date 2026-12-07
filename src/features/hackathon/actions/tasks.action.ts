@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin, HACKATHON_SUBMISSIONS_BUCKET } from "@/data/supabase";
-import { assertEventActor, assertParticipant } from "@/src/features/events/ownership";
+import { assertEventActor, assertParticipant } from "@/src/features/events/server";
 import { staffCanAct } from "@/src/features/hackathon/staffEventAccess";
 import {
   getHackathonSettings,
@@ -92,8 +92,7 @@ export async function saveHackathonTask(formData: FormData): Promise<void> {
   const maxBytes = Math.max(1, settings.maxAttachmentMb || 10) * 1024 * 1024;
   const newId = taskId || crypto.randomUUID();
 
-  const { uploadEventAssetToOrganizerDrive } =
-    await import("@/src/features/connections/server/eventDriveUpload.service");
+  const { uploadEventAssetToOrganizerDrive } = await import("@/src/features/connections/server");
 
   const uploadTaskFile = async (file: File, category: "hackathon_task", entityId: string) => {
     if (file.size > maxBytes) {
@@ -406,8 +405,7 @@ export async function saveHackathonPhase(formData: FormData): Promise<void> {
       );
     }
     const bytes = Buffer.from(await attachmentFile.arrayBuffer());
-    const { uploadEventAssetToOrganizerDrive } =
-      await import("@/src/features/connections/server/eventDriveUpload.service");
+    const { uploadEventAssetToOrganizerDrive } = await import("@/src/features/connections/server");
     try {
       const uploaded = await uploadEventAssetToOrganizerDrive({
         organizerId: uploadOrganizerId,
@@ -958,8 +956,7 @@ export async function submitTaskWork(
       });
     }
     const bytes = Buffer.from(await file.arrayBuffer());
-    const { uploadEventAssetToOrganizerDrive } =
-      await import("@/src/features/connections/server/eventDriveUpload.service");
+    const { uploadEventAssetToOrganizerDrive } = await import("@/src/features/connections/server");
     try {
       const uploaded = await uploadEventAssetToOrganizerDrive({
         organizerId,
@@ -989,7 +986,7 @@ export async function submitTaskWork(
       });
     }
   } else if (storedFileId && /^[0-9a-f-]{36}$/i.test(storedFileId)) {
-    const { fileStore } = await import("@/src/features/files/fileStore");
+    const { fileStore } = await import("@/src/features/files/server");
     const meta = await fileStore.get(storedFileId);
     if (!meta || meta.eventId !== eventId || meta.category !== "hackathon_submission") {
       bounceParticipant(eventId, registrationId, track.id, formData, {

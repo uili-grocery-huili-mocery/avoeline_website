@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { hasVendorModuleAccess } from "@/src/features/permissions/permissions.service";
-import { QuotationTemplatesBoard } from "@/src/features/vendor_quotes/components/QuotationTemplatesBoard";
-import { listTemplates } from "@/src/features/vendor_quotes/quotationTemplates.service";
+import { hasVendorModuleAccess } from "@/src/features/permissions/server";
+import { QuotationTemplatesBoard } from "@/src/features/vendor_quotes/ui";
+import { listTemplates } from "@/src/features/vendor_quotes/server";
 import { buttonClass } from "@/src/lib/ui";
 
 export const metadata = { title: "Quote templates" };
@@ -15,8 +15,7 @@ export default async function VendorQuoteTemplatesPage({
 
   const allowed = await hasVendorModuleAccess(vendor_id, "vendor_quotes");
   if (!allowed) {
-    const { LockedModulePanel } =
-      await import("@/src/features/permissions/components/LockedModulePanel");
+    const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return <LockedModulePanel moduleKey="vendor_quotes" />;
   }
 

@@ -6,9 +6,9 @@ import { regStatusFromDb } from "@/data/statusMaps";
 import { EventService } from "@/src/services/event.service";
 import { EventModel } from "@/src/services/models/event.model";
 import { eventLifecycle } from "@/src/lib/eventState";
-import { getStaffEventGrant, tabAllowedByGrant } from "@/src/features/hackathon/staffEventAccess";
-import { signCheckInToken } from "@/src/features/registration/checkInToken";
-import type { BearerUser } from "@/src/features/auth/bearerActor";
+import { getStaffEventGrant, tabAllowedByGrant } from "@/src/features/hackathon/server";
+import { signCheckInToken } from "@/src/features/registration";
+import type { BearerUser } from "@/src/features/auth";
 
 /** Event as the app shows it in lists and headers. */
 export type MobileEvent = {

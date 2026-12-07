@@ -4,10 +4,10 @@ import sharp from "sharp";
 import { z } from "zod";
 import { MEDIA_BUCKET, supabaseAdmin } from "@/data/supabase";
 import { getPublicEnv } from "@/src/env";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
-import { pathForUploadKind } from "@/src/features/files/uploadKinds";
-import { assertMediaQuota, recordMediaUsage } from "@/src/features/media/mediaQuota.service";
+import { assertOwnedEvent } from "@/src/features/events/server";
+import { hasModuleAccess } from "@/src/features/permissions/server";
+import { pathForUploadKind } from "@/src/features/files";
+import { assertMediaQuota, recordMediaUsage } from "@/src/features/media/server";
 import {
   buildDetectPrompt,
   DESIGN_MAX_EDGE_PX,

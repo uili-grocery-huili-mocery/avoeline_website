@@ -49,7 +49,7 @@ async function renderCertificateOutboxPayload(payload: Record<string, unknown>):
     markCertificatesEmailed,
     getTemplateForEvent,
     renderCertPdfBytes,
-  } = await import("@/src/features/certificates/certificates.service");
+  } = await import("@/src/features/certificates/server");
   const byReg = await getCertsOfEventByRegistration(eventId);
   const cert = byReg.get(registrationId);
   if (!cert || cert.status === "revoked") return { ok: false, reason: "certificate_missing" };
@@ -57,16 +57,14 @@ async function renderCertificateOutboxPayload(payload: Record<string, unknown>):
   const includeDriveLink = payload.includeDriveLink === true;
   let driveShareUrl: string | null = cert.driveShareUrl;
   if (includeDriveLink) {
-    const { ensureCertificateShared } =
-      await import("@/src/features/certificates/certificateJobs.service");
+    const { ensureCertificateShared } = await import("@/src/features/certificates/server");
     driveShareUrl = await ensureCertificateShared(cert.id, eventId).catch(() => cert.driveShareUrl);
   }
 
   const { absoluteUrl } = await import("@/src/lib/appUrl");
   const viewerUrl = await absoluteUrl(`/certificate/${cert.verificationCode}`);
   const verifyUrl = await absoluteUrl(`/verify/${cert.verificationCode}`);
-  const { buildCertificateEmailAsync } =
-    await import("@/src/features/certificates/certificateEmail");
+  const { buildCertificateEmailAsync } = await import("@/src/features/certificates/server");
   const built = await buildCertificateEmailAsync(cert, verifyUrl, viewerUrl, {
     includeDriveLink,
     driveShareUrl,
@@ -208,7 +206,7 @@ export async function applyCircuitBreaker(opts: {
       details: { until, message: opts.message.slice(0, 200) },
     });
     try {
-      const { createPlatformAlert } = await import("@/src/features/admin/platformAlerts.service");
+      const { createPlatformAlert } = await import("@/src/features/admin/server");
       await createPlatformAlert({
         kind: "email_quota_exhausted",
         targetUserId: opts.ownerId,
@@ -363,8 +361,8 @@ export async function processEmailOutbox(limit = 40): Promise<{
         const { EventService } = await import("@/src/services/event.service");
         const { RegService } = await import("@/src/services/registeration.service");
         const { renderOrganizerEmailPayload } =
-          await import("@/src/features/event_attendee/eventEmail.service");
-        const { isEventEmailKind } = await import("@/src/features/event_attendee/emailTypes");
+          await import("@/src/features/event_attendee/server");
+        const { isEventEmailKind } = await import("@/src/features/event_attendee");
         const event = await EventService.getEventByID(String(payload.eventId));
         const regs = await RegService.getRegsOfEvent(String(payload.eventId));
         const registration = regs.find((r) => r.registrationId === String(payload.registrationId));
@@ -372,7 +370,7 @@ export async function processEmailOutbox(limit = 40): Promise<{
         const kindEmail = String(payload.renderKind || payload.kind || "custom");
         if (event && registration && isEventEmailKind(kindEmail)) {
           const blocks = Array.isArray(payload.includeBlocks)
-            ? (payload.includeBlocks as import("@/src/features/event_attendee/emailTypes").EmailIncludeBlock[])
+            ? (payload.includeBlocks as import("@/src/features/event_attendee").EmailIncludeBlock[])
             : undefined;
           const rendered = await renderOrganizerEmailPayload({
             registration,
@@ -429,8 +427,7 @@ export async function processEmailOutbox(limit = 40): Promise<{
         .update({ status: "sent", last_error: null })
         .eq("id", raw.id);
       if (certificateIdForStamp) {
-        const { markCertificatesEmailed } =
-          await import("@/src/features/certificates/certificates.service");
+        const { markCertificatesEmailed } = await import("@/src/features/certificates/server");
         await markCertificatesEmailed([certificateIdForStamp]).catch(() => null);
       }
       if (raw.batch_id) {

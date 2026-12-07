@@ -4,7 +4,7 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { MediaUpload } from "./MediaUpload";
 import { isVideoUrl } from "./media.utils";
-import type { UploadKind } from "@/src/features/files/uploadKinds";
+import type { UploadKind } from "@/src/features/files";
 
 interface MediaUploadFieldProps {
   /** Form field name; uploaded URL(s) are emitted as hidden input(s) with this name. */

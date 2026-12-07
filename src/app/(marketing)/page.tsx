@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getPublishedPage } from "@/src/features/website/siteContent.service";
-import {
-  MarketingPageBlocks,
-  loadLiveMarketingData,
-} from "@/src/features/website/components/MarketingPageBlocks";
-import { buildPageMetadata, getSiteOrigin } from "@/src/features/website/pageMetadata";
-import { shouldHideEmptySection } from "@/src/features/website/marketingData.logic";
-import { listVisibleFaqs } from "@/src/features/website/marketingData.service";
-import { buildFaqPageJsonLd } from "@/src/features/website/seo.logic";
+import { getPublishedPage } from "@/src/features/website/server";
+import { MarketingPageBlocks, loadLiveMarketingData } from "@/src/features/website/server";
+import { buildPageMetadata, getSiteOrigin } from "@/src/features/website";
+import { shouldHideEmptySection } from "@/src/features/website";
+import { listVisibleFaqs } from "@/src/features/website/server";
+import { buildFaqPageJsonLd } from "@/src/features/website";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPublishedPage("home");

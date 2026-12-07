@@ -13,7 +13,7 @@ import {
 } from "@/src/services/models/vendor.model";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { vendorIsBookable } from "@/src/features/admin/types";
+import { vendorIsBookable } from "@/src/features/admin";
 import type { Database, Json } from "@/src/lib/database.types";
 
 type VendorRow = Database["public"]["Tables"]["vendor_profiles"]["Row"];

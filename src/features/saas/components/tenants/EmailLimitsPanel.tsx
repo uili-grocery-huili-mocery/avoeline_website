@@ -6,7 +6,7 @@ import {
   getOrganizerEmailUsageAction,
   pauseOrganizerSendingAction,
   upsertEmailLimitOverrideAction,
-} from "@/src/features/connections/actions/adminLimits.action";
+} from "@/src/features/connections/actions";
 
 export function EmailLimitsPanel({ ownerId, canManage }: { ownerId: string; canManage: boolean }) {
   const [dailyCap, setDailyCap] = useState("");

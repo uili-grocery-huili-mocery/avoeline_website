@@ -3,7 +3,7 @@ import "server-only";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { logger } from "@/src/lib/logger";
-import { assertStorageQuota, recordStorageUsage } from "@/src/features/files/storageQuota.service";
+import { assertStorageQuota, recordStorageUsage } from "@/src/features/files/server";
 
 /**
  * Public media quota (docs/23 A8) — since P6 this is the tenant's single storage

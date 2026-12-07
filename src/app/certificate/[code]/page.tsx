@@ -8,7 +8,7 @@ import {
   getCertificateByCode,
   getCertificateById,
   renderCertSvg,
-} from "@/src/features/certificates/certificates.service";
+} from "@/src/features/certificates/server";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { Heading } from "@/src/shared_components/ui/Text";
 

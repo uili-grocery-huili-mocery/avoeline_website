@@ -2,7 +2,7 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { getAppOrigin } from "@/src/features/website/consent.service";
+import { getAppOrigin } from "@/src/features/website/server";
 import {
   buildOrganizerUnsubscribeToken,
   normalizeEmail,

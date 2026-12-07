@@ -1,18 +1,14 @@
-import { AuthService } from "@/src/features/auth/authService";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { AuthService } from "@/src/features/auth/server";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { DashboardNav } from "@/src/shared_components/DashboardNav";
 import { SupportPreviewBanner } from "@/src/shared_components/SupportPreviewBanner";
 import { NotificationServices } from "@/src/services/notification.services";
 import { AppFooter } from "@/src/shared_components/chrome/AppFooter";
-import { accountIsLive } from "@/src/features/admin/types";
+import { accountIsLive } from "@/src/features/admin";
 import { signInPath } from "@/src/lib/appUrl";
 import { redirect } from "next/navigation";
-import {
-  idAfterPrefix,
-  isSupportViewer,
-  requestPathname,
-} from "@/src/features/admin/supportPreview";
-import { hasVendorModuleAccess } from "@/src/features/permissions/permissions.service";
+import { idAfterPrefix, isSupportViewer, requestPathname } from "@/src/features/admin/server";
+import { hasVendorModuleAccess } from "@/src/features/permissions/server";
 
 export const metadata = {
   robots: { index: false, follow: false },

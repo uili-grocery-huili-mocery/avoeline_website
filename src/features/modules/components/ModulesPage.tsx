@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { AuthService } from "@/src/features/auth/authService";
-import { getPlatformBillingSettings } from "@/src/features/billing/billing.service";
+import { AuthService } from "@/src/features/auth/server";
+import { getPlatformBillingSettings } from "@/src/features/billing/server";
 import {
   getModulesPageData,
   type ModuleAudience,

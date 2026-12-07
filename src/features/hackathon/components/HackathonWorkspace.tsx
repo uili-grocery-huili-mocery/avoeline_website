@@ -10,8 +10,8 @@ import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";
 import { buttonClass, tableCell, tableHead, tableRow } from "@/src/lib/ui";
 import { formatDate } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
-import { assertEventViewer } from "@/src/features/events/ownership";
-import { getEventOrganizations } from "@/src/features/organizations/organizations.service";
+import { assertEventViewer } from "@/src/features/events/server";
+import { getEventOrganizations } from "@/src/features/organizations/server";
 import {
   getHackathonSettings,
   listPrizesForTracks,
@@ -22,7 +22,7 @@ import { rosterLocked, trackSponsor } from "@/src/features/hackathon/types";
 import { HackathonSettingsForm } from "@/src/features/hackathon/components/LiveForms";
 import { saveHackathonSettings } from "@/src/features/hackathon/actions/live.action";
 import { RegService } from "@/src/services/registeration.service";
-import { occupyingHackathonRegs } from "@/src/features/registration/registration.service";
+import { occupyingHackathonRegs } from "@/src/features/registration";
 import { CompetitionModal } from "@/src/features/hackathon/components/CompetitionModal";
 import { endTrack, removeTrack, saveTrack } from "@/src/features/hackathon/actions/tracks.action";
 import { HACKATHON_KIND_LABELS, hackathonDashPath } from "@/src/features/hackathon/kinds";

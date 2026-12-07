@@ -1,6 +1,6 @@
-import { SpeakerService } from "@/src/features/event_speakers/types/speakers.service";
-import CreateSpeakerForm from "@/src/features/event_speakers/components/CreateSpeakerForm";
-import { listAgendaItemOptions } from "@/src/features/agendas/agendaSpeakers.service";
+import { SpeakerService } from "@/src/features/event_speakers/server";
+import { CreateSpeakerForm } from "@/src/features/event_speakers/ui";
+import { listAgendaItemOptions } from "@/src/features/agendas/server";
 import { redirect } from "next/navigation";
 
 export const metadata = { title: "Add speaker" };

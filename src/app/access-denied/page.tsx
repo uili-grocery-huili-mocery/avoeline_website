@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ShieldAlert, LogOut, Home } from "lucide-react";
 import { buttonClass } from "@/src/lib/ui";
-import { signOutAction } from "@/src/features/auth/actions/signOut.action";
-import { AuthService } from "@/src/features/auth/authService";
-import { resolvePostAuthDestination } from "@/src/features/auth/postAuthDestination";
+import { signOutAction } from "@/src/features/auth/actions";
+import { AuthService } from "@/src/features/auth/server";
+import { resolvePostAuthDestination } from "@/src/features/auth/server";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = {

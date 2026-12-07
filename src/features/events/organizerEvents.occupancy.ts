@@ -7,7 +7,7 @@ import {
   occupyingGroupRegs,
   occupyingHackathonRegs,
   registrationCountsTowardCapacity,
-} from "@/src/features/registration/occupancy";
+} from "@/src/features/registration";
 import type { Registration } from "@/src/services/models/reg.type";
 
 export type OccupancyTeam = {

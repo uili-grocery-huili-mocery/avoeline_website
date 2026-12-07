@@ -3,7 +3,7 @@ import "server-only";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { getCertificateSigningSecret } from "@/src/env";
-import { generateShortCode, normalizeShortCode } from "@/src/features/registration/shortCode";
+import { generateShortCode, normalizeShortCode } from "@/src/features/registration";
 import { logger } from "@/src/lib/logger";
 import type { CertificateData, CertificateLayout } from "./layout.types";
 import type { CertificateRow } from "./types";

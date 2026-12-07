@@ -2,10 +2,7 @@
 
 import { useState, useTransition } from "react";
 import type { CustomField } from "@/src/services/models/event.model";
-import type {
-  EventFormField,
-  FormFieldDraft,
-} from "@/src/features/registration/forms/formFields.types";
+import type { EventFormField, FormFieldDraft } from "@/src/features/registration";
 import { mapProofUploadClientError } from "@/src/features/registration/registrationErrors";
 import { fieldClass, labelClass } from "@/src/lib/ui";
 

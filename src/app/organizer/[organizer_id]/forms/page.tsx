@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { AuthService } from "@/src/features/auth/authService";
-import { listCustomForms } from "@/src/features/custom_forms/customForms.service";
-import { FormsListClient } from "@/src/features/custom_forms/components/FormsListClient";
+import { AuthService } from "@/src/features/auth/server";
+import { listCustomForms } from "@/src/features/custom_forms/server";
+import { FormsListClient } from "@/src/features/custom_forms/ui";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 

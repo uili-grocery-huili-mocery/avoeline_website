@@ -3,17 +3,17 @@
 import React, { useState } from "react";
 import EmailVerificationStep from "@/src/shared_components/auth/EmailVerificationStep";
 import OrganizerProfileStep from "@/src/shared_components/auth/OrganizerProfileStep";
-import { PlanSelectStep } from "@/src/features/onboarding/components/PlanSelectStep";
-import { EventTypesStep } from "@/src/features/onboarding/components/EventTypesStep";
+import { PlanSelectStep } from "@/src/features/onboarding/ui";
+import { EventTypesStep } from "@/src/features/onboarding/ui";
 import {
   bestFitPlan,
   recommendedFor,
   type EventTypeOption,
 } from "@/src/features/modules/recommendations.logic";
 import { Check } from "lucide-react";
-import type { OrganizerSetupProfileData } from "@/src/features/auth/authService";
-import type { PlanRow } from "@/src/features/saas/saas.service";
-import type { PlatformBillingSettings } from "@/src/features/billing/billing.service";
+import type { OrganizerSetupProfileData } from "@/src/features/auth";
+import type { PlanRow } from "@/src/features/saas";
+import type { PlatformBillingSettings } from "@/src/features/billing";
 
 type ActionResult = { success: boolean; error?: string };
 

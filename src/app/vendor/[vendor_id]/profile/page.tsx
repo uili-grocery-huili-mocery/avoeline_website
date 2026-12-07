@@ -2,21 +2,21 @@ import type { DbRow } from "@/src/lib/dbRow";
 // app/vendor/[vendor_id]/profile/page.tsx
 // Fully Server Component
 
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
-import { BookingServices } from "@/src/features/bookings/bookings.service";
+import { EventVendorService } from "@/src/features/event_vendors/server";
+import { BookingServices } from "@/src/features/bookings/server";
 import { EventService } from "@/src/services/event.service";
-import { AuthService } from "@/src/features/auth/authService";
-import { VendorLogoUpload } from "@/src/features/event_vendors/components/VendorLogoUpload";
-import { VendorCoverUpload } from "@/src/features/event_vendors/components/VendorCoverUpload";
-import { PortfolioImageManager } from "@/src/features/event_vendors/components/PortfolioImageManager";
-import { PortfolioVideoManager } from "@/src/features/event_vendors/components/PortfolioVideoManager";
+import { AuthService } from "@/src/features/auth/server";
+import { VendorLogoUpload } from "@/src/features/event_vendors/ui";
+import { VendorCoverUpload } from "@/src/features/event_vendors/ui";
+import { PortfolioImageManager } from "@/src/features/event_vendors/ui";
+import { PortfolioVideoManager } from "@/src/features/event_vendors/ui";
 import { FeedbackService } from "@/src/services/feedback.service";
-import { hasVendorModuleAccess } from "@/src/features/permissions/permissions.service";
+import { hasVendorModuleAccess } from "@/src/features/permissions/server";
 import { formatDate } from "@/src/lib/datetime";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { patchVendorProfile } from "@/src/features/event_vendors/event_venders.services";
+import { patchVendorProfile } from "@/src/features/event_vendors/server";
 import { formatCurrency } from "@/src/lib/money";
 import { StarRating } from "@/src/shared_components/ui/StarRating";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";

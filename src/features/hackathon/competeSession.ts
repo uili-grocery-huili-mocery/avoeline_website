@@ -3,7 +3,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { requireCompeteSecret } from "@/src/env";
-import { getRegistrationById } from "@/src/features/registration/registration.service";
+import { getRegistrationById } from "@/src/features/registration/server";
 import { teamsForRegistration } from "@/src/features/hackathon/hackathon.service";
 import type { Registration } from "@/src/services/models/reg.type";
 

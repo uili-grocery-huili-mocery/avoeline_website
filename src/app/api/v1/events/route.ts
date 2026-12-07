@@ -1,5 +1,5 @@
-import { v1 } from "@/src/features/mobileApi/v1";
-import { listWorkEvents } from "@/src/features/mobileApi/mobile.service";
+import { v1 } from "@/src/features/mobileApi/server";
+import { listWorkEvents } from "@/src/features/mobileApi/server";
 
 export const runtime = "nodejs";
 

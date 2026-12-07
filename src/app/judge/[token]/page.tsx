@@ -1,18 +1,13 @@
 import { notFound } from "next/navigation";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
-import { findJudgeByToken } from "@/src/features/hackathon/hackathon.service";
+import { findJudgeByToken } from "@/src/features/hackathon/server";
 import { EventService } from "@/src/services/event.service";
-import { JudgeInviteRespondForm } from "@/src/features/hackathon/components/JudgeInviteRespondForm";
-import {
-  JudgeScoringPanel,
-  type JudgeScoreRow,
-} from "@/src/features/hackathon/components/JudgeScoringPanel";
-import { markJudgeInviteOpened } from "@/src/features/hackathon/actions/judging.action";
-import { statusAfterOpen } from "@/src/features/hackathon/judgeInvite.logic";
-import {
-  getTaskMaxPoints,
-  listSubmissionsForJudgeTracks,
-} from "@/src/features/hackathon/judgeScoring.service";
+import { JudgeInviteRespondForm } from "@/src/features/hackathon/ui";
+import { JudgeScoringPanel } from "@/src/features/hackathon/ui";
+import type { JudgeScoreRow } from "@/src/features/hackathon";
+import { markJudgeInviteOpened } from "@/src/features/hackathon/actions";
+import { statusAfterOpen } from "@/src/features/hackathon";
+import { getTaskMaxPoints, listSubmissionsForJudgeTracks } from "@/src/features/hackathon/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 

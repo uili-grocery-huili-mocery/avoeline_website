@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { ChooseRoleClient } from "./ChooseRoleClient";
@@ -95,13 +95,10 @@ export default async function ChooseRolePage() {
     }
     const setupPath =
       role === "organizer" ? "/auth/signup/organizerSetup" : "/auth/signup/vendorSetup";
-    const { hasActiveGoogleConnection } =
-      await import("@/src/features/connections/server/bootstrapFromAuth.service");
-    const { googleConnectionsConfigured } =
-      await import("@/src/features/connections/server/connections.service");
+    const { hasActiveGoogleConnection } = await import("@/src/features/connections/server");
+    const { googleConnectionsConfigured } = await import("@/src/features/connections/server");
     if (googleConnectionsConfigured() && !(await hasActiveGoogleConnection(current.userId))) {
-      const { WORKSPACE_OAUTH_CAPABILITY } =
-        await import("@/src/features/connections/lib/workspaceScopes.logic");
+      const { WORKSPACE_OAUTH_CAPABILITY } = await import("@/src/features/connections");
       const returnTo = encodeURIComponent(setupPath);
       const hint = encodeURIComponent(current.email || "");
       redirect(

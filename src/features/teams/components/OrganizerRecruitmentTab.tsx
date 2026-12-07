@@ -23,8 +23,8 @@ import {
   type TeamPositionDoc,
   type TeamWithMembers,
 } from "../teamEngine.types";
-import { listCustomFormsAction } from "@/src/features/custom_forms/actions/customForms.action";
-import type { CustomFormPublic } from "@/src/features/custom_forms/types";
+import { listCustomFormsAction } from "@/src/features/custom_forms/actions";
+import type { CustomFormPublic } from "@/src/features/custom_forms";
 import Link from "next/link";
 import {
   deleteOrganizerRecruitmentFormAction,

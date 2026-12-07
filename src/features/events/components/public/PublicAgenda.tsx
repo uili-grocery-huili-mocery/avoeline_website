@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { compareAgendaDayKeys, comparePublicAgendaItems } from "@/src/features/agendas/agendaSort";
+import { compareAgendaDayKeys, comparePublicAgendaItems } from "@/src/features/agendas";
 import { formatDateMedium, formatTime } from "@/src/lib/datetime";
 import type { PublicAgendaItem } from "@/src/features/events/types";
 import { Heading } from "@/src/shared_components/ui/Text";

@@ -5,9 +5,9 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { TABLES } from "@/data/collections";
 import { CERTIFICATES_BUCKET, supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
-import { assertParticipant } from "@/src/features/events/ownership";
+import { assertParticipant } from "@/src/features/events/server";
 import { HACKATHON_READ_ONLY_MESSAGE, hackathonWritable } from "../hackathonWritable";
-import { uploadMedia } from "@/src/features/media/uploadMedia.action";
+import { uploadMedia } from "@/src/features/media/actions";
 import {
   getTrack,
   joinCodeTaken,
@@ -140,8 +140,7 @@ export async function createTeam(
       feeStatus: track.fee > 0 ? "fee_pending" : "not_required",
     });
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(who.event.id, ["hackathon_teams"]);
 
     revalidateAll(who.event.id, registrationId, who.event.organizerId, track.id);
@@ -241,8 +240,7 @@ export async function joinTeam(
       updatedAt: now,
     });
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(who.event.id, ["hackathon_teams"]);
 
     revalidateAll(who.event.id, registrationId, who.event.organizerId, found.trackId);
@@ -300,8 +298,7 @@ export async function leaveTeam(
       });
     }
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(who.event.id, ["hackathon_teams"]);
 
     revalidateAll(who.event.id, registrationId, who.event.organizerId, trackId);
@@ -349,8 +346,7 @@ export async function updateTeamPrefs(
 
     await patchHackathonTeam(team.id, { members, lookingForMembers, updatedAt: new Date() });
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(who.event.id, ["hackathon_teams"]);
 
     revalidateAll(who.event.id, registrationId, who.event.organizerId, team.trackId);

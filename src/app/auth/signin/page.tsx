@@ -1,5 +1,5 @@
-import { AuthService } from "@/src/features/auth/authService";
-import { mapSignInAuthError } from "@/src/features/auth/authErrors";
+import { AuthService } from "@/src/features/auth/server";
+import { mapSignInAuthError } from "@/src/features/auth";
 import SignInClient from "./signinClient";
 import { redirect } from "next/navigation";
 import { CurrentUserData } from "@/src/services/models/user.type";
@@ -7,7 +7,7 @@ import { UserService } from "@/src/services/user.service";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { safeNextPath } from "@/src/lib/appUrl";
-import { resolvePostAuthDestination } from "@/src/features/auth/postAuthDestination";
+import { resolvePostAuthDestination } from "@/src/features/auth/server";
 
 export default async function SignIn({
   searchParams,

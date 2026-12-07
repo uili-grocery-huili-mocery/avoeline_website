@@ -4,11 +4,11 @@ import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { formatDateMedium } from "@/src/lib/datetime";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { getSupportTicketById } from "@/src/features/admin/admin.service";
-import { listTicketMessages } from "@/src/features/admin/supportThread.service";
-import { TicketThread } from "@/src/features/admin/components/SupportThread";
-import { canManageArea } from "@/src/features/admin/types";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { getSupportTicketById } from "@/src/features/admin/server";
+import { listTicketMessages } from "@/src/features/admin/server";
+import { TicketThread } from "@/src/features/admin/ui";
+import { canManageArea } from "@/src/features/admin";
 
 export const metadata = { title: "Support ticket — Admin — Avoeline" };
 

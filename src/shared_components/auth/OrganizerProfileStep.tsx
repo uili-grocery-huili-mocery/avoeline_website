@@ -4,10 +4,10 @@ import React, { useState } from "react";
 import AddSocialsModal from "./AddSocialsModal";
 import ProfileLoadingState from "./ProfileLoadingState";
 import { ImagePlus } from "lucide-react";
-import { uploadMedia } from "@/src/features/media/uploadMedia.action";
+import { uploadMedia } from "@/src/features/media/actions";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import type { OrganizerSetupProfileData } from "@/src/features/auth/authService";
+import type { OrganizerSetupProfileData } from "@/src/features/auth";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 type ActionResult = { success: boolean; error?: string };

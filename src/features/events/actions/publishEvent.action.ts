@@ -5,7 +5,7 @@ import { fail, ok, type ActionResult } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
 import { assertOwnedEvent } from "@/src/features/events/ownership";
 import { EventService } from "@/src/services/event.service";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 
 /**
  * S8 · Publish a draft from the event page. Same legal step as publishing from the
@@ -25,8 +25,8 @@ async function publishEventImpl(formData: FormData): Promise<ActionResult> {
   const me = await AuthService.getCurrentUser();
   const email = String(me?.email || "").trim();
   if (!me?.userId || !email.includes("@")) return fail("Sign in again to publish.");
-  const { recordLegalAcceptance } = await import("@/src/features/website/consent.service");
-  const { EVENT_PUBLISH_LEGAL_SLUGS } = await import("@/src/features/website/consent.logic");
+  const { recordLegalAcceptance } = await import("@/src/features/website/server");
+  const { EVENT_PUBLISH_LEGAL_SLUGS } = await import("@/src/features/website");
   const legal = await recordLegalAcceptance({
     userId: me.userId,
     email,

@@ -7,7 +7,7 @@ import { Link2, AtSign, Globe, Mail, Phone, X } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
-import { MediaUpload } from "@/src/features/media/MediaUpload";
+import { MediaUpload } from "@/src/features/media/ui";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
 

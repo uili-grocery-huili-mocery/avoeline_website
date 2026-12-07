@@ -1,4 +1,4 @@
-import { ORGANIZATION_TYPE_META, sponsorLogoSize } from "@/src/features/organizations/types";
+import { ORGANIZATION_TYPE_META, sponsorLogoSize } from "@/src/features/organizations";
 import type { PublicOrgCredit } from "@/src/features/events/types";
 import { Heading } from "@/src/shared_components/ui/Text";
 

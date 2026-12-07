@@ -4,8 +4,8 @@ import {
   getCertificateByCode,
   renderCertPdfBytes,
   renderFromRecord,
-} from "@/src/features/certificates/certificates.service";
-import { getVerification, signatureStatus } from "@/src/features/certificates/verification.service";
+} from "@/src/features/certificates/server";
+import { getVerification, signatureStatus } from "@/src/features/certificates/server";
 import { rateLimit } from "@/src/lib/rateLimit";
 
 export const runtime = "nodejs";

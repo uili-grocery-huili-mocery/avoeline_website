@@ -14,12 +14,9 @@ import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { EventThumb } from "@/src/shared_components/ui/EventThumb";
 import { DataTable, CellStack, type Column } from "@/src/shared_components/ui/DataTable";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { AuthService } from "@/src/features/auth/authService";
-import {
-  isHackathon,
-  listHackathonEventIdsForOrganizer,
-} from "@/src/features/hackathon/hackathon.service";
-import { getOrganizerEventOccupancyTallies } from "@/src/features/events/organizerEvents.stats";
+import { AuthService } from "@/src/features/auth/server";
+import { isHackathon, listHackathonEventIdsForOrganizer } from "@/src/features/hackathon/server";
+import { getOrganizerEventOccupancyTallies } from "@/src/features/events/server";
 import {
   ORGANIZER_EVENTS_PAGE_SIZE,
   countOrganizerEventStatuses,
@@ -31,10 +28,10 @@ import {
   sortOrganizerEvents,
   type OrganizerEventFilters,
   type OrganizerEventListItem,
-} from "@/src/features/events/organizerEvents.filters";
-import { OrganizerEventsToolbar } from "@/src/features/events/components/OrganizerEventsToolbar";
-import { OrganizerEventRowMenu } from "@/src/features/events/components/OrganizerEventRowMenu";
-import type { EventOccupancyTally } from "@/src/features/events/organizerEvents.occupancy";
+} from "@/src/features/events";
+import { OrganizerEventsToolbar } from "@/src/features/events/ui";
+import { OrganizerEventRowMenu } from "@/src/features/events/ui";
+import type { EventOccupancyTally } from "@/src/features/events";
 
 export const metadata = { title: "My Events" };
 

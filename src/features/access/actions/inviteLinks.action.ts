@@ -4,7 +4,7 @@ import crypto from "crypto";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
-import { assertOwnedEvent, eventPassesModuleGate } from "@/src/features/events/ownership";
+import { assertOwnedEvent, eventPassesModuleGate } from "@/src/features/events/server";
 import { normalizeEmail, looksLikeEmail } from "@/src/features/access/types";
 import { absoluteUrl } from "@/src/lib/appUrl";
 import { sendInviteEmail } from "../guestEmails";

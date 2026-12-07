@@ -3,7 +3,7 @@ import "server-only";
 import { revalidateTag } from "next/cache";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { createPlatformAlert } from "@/src/features/admin/platformAlerts.service";
+import { createPlatformAlert } from "@/src/features/admin/server";
 import { sendPlatformEmail } from "@/src/lib/email/resend";
 import { logger } from "@/src/lib/logger";
 import { SITE_ALL, SITE_SETTINGS, sitePage } from "./cacheTags";

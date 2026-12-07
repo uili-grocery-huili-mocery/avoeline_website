@@ -5,8 +5,8 @@ import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { buttonClass } from "@/src/lib/ui";
-import { submitOrgRequest } from "@/src/features/clubs/actions/orgRequests.action";
-import { listClubRequests, requireClubPresident } from "@/src/features/clubs/club.service";
+import { submitOrgRequest } from "@/src/features/clubs/actions";
+import { listClubRequests, requireClubPresident } from "@/src/features/clubs/server";
 
 export const metadata = { title: "Requests — Club — Avoeline" };
 

@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import { toCsv, type CsvColumn } from "@/src/lib/csv";
-import { sanitizeSheetCell } from "@/src/features/connections/lib/sheetSanitize";
+import { sanitizeSheetCell } from "@/src/features/connections";
 import { deliverFile, type DeliveredFile } from "./deliverFile";
 
 /**

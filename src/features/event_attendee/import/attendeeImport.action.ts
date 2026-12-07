@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventActor } from "@/src/features/events/server";
 import { rateLimit } from "@/src/lib/rateLimit";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 import {
   buildAttendeeImportTemplateBuffer,

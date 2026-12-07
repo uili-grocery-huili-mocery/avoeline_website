@@ -1,12 +1,12 @@
-import { BookingServices } from "@/src/features/bookings/bookings.service";
-import { BookingData } from "@/src/features/bookings/types";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { BookingServices } from "@/src/features/bookings/server";
+import type { BookingData } from "@/src/features/bookings";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { EventService } from "@/src/services/event.service";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDate, formatTime } from "@/src/lib/datetime";
 import { FeedbackService } from "@/src/services/feedback.service";
-import { OrganizerReviewForm } from "@/src/features/bookings/components/OrganizerReviewForm";
+import { OrganizerReviewForm } from "@/src/features/bookings/ui";
 import { formatCurrency } from "@/src/lib/money";
 import { StarRating } from "@/src/shared_components/ui/StarRating";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
@@ -17,7 +17,7 @@ import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { buttonClass } from "@/src/lib/ui";
 import { Check, CalendarDays, FileText, Files, Users, Wallet } from "lucide-react";
-import { EntityFilesPanel } from "@/src/features/connections/components/EntityFilesPanel";
+import { EntityFilesPanel } from "@/src/features/connections/ui";
 
 export const metadata = { title: "Booking" };
 

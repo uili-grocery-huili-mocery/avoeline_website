@@ -1,21 +1,21 @@
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { UserService } from "@/src/services/user.service";
-import { accountIsLive } from "@/src/features/admin/types";
+import { accountIsLive } from "@/src/features/admin";
 import { EventService } from "@/src/services/event.service";
 import type { EventModel } from "@/src/services/models/event.model";
-import { getCollaboratingEventIds } from "@/src/features/organizations/organizations.service";
-import { staffCanAct } from "@/src/features/hackathon/staffEventAccess";
-import { getRegistrationById } from "@/src/features/registration/registration.service";
+import { getCollaboratingEventIds } from "@/src/features/organizations/server";
+import { staffCanAct } from "@/src/features/hackathon/server";
+import { getRegistrationById } from "@/src/features/registration/server";
 import type { Registration } from "@/src/services/models/reg.type";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { EVENT_TAB_GATES } from "@/src/lib/eventTabGates.generated";
-import { canManageOrg } from "@/src/features/department/orgScope";
+import { canManageOrg } from "@/src/features/department/server";
 import {
   isServerActionRequest,
   isSupportPreviewPath,
   isSupportViewer,
-} from "@/src/features/admin/supportPreview";
+} from "@/src/features/admin/server";
 
 /**
  * "May the signed-in user act on this event as owner/manager?" — organizer,
@@ -123,7 +123,7 @@ export async function eventPassesModuleGate(
   const keys = EVENT_TAB_GATES[tab];
   if (!keys?.length) return true;
   const { hasModuleAccess, getModuleAccessLevel } =
-    await import("@/src/features/permissions/permissions.service");
+    await import("@/src/features/permissions/server");
   for (const key of keys) {
     if (mode === "read") {
       if ((await getModuleAccessLevel(event.organizerId, key)) !== "none") return true;

@@ -7,11 +7,8 @@ import { GenericNotificationEmail } from "@/emails/generic-notification";
 import { sendPlatformEmail } from "@/src/lib/email/resend";
 import { logger } from "@/src/lib/logger";
 import { formatCurrency } from "@/src/lib/money";
-import {
-  hasModuleAccessMany,
-  hasVendorModuleAccess,
-} from "@/src/features/permissions/permissions.service";
-import { isModuleKey, type ModuleKey } from "@/src/features/permissions/moduleKeys";
+import { hasModuleAccessMany, hasVendorModuleAccess } from "@/src/features/permissions/server";
+import { isModuleKey, type ModuleKey } from "@/src/features/permissions";
 import { activeInstalledKeys } from "./tenantModules.logic";
 import {
   buildModuleCards,

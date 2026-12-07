@@ -1,4 +1,4 @@
-import type { PublicAgendaItem } from "@/src/features/events/types";
+import type { PublicAgendaItem } from "@/src/features/events";
 
 /** Chronological day key. ISO dates sort as written; DD/MM/YYYY is normalized. */
 export function compareAgendaDayKeys(a: string, b: string): number {

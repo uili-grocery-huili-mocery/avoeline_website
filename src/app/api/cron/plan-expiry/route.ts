@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import {
-  createPlatformAlert,
-  hasRecentPlatformAlert,
-} from "@/src/features/admin/platformAlerts.service";
-import { sendPlanExpiryReminderEmail } from "@/src/features/email/platformMail.service";
+import { createPlatformAlert, hasRecentPlatformAlert } from "@/src/features/admin/server";
+import { sendPlanExpiryReminderEmail } from "@/src/features/email/server";
 import { logger } from "@/src/lib/logger";
 
 export const runtime = "nodejs";

@@ -2,14 +2,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { AuthService } from "@/src/features/auth/authService";
-import { getUserOnboarding } from "@/src/features/onboarding/onboarding.service";
+import { AuthService } from "@/src/features/auth/server";
+import { getUserOnboarding } from "@/src/features/onboarding/server";
 import { AuthShell } from "@/src/shared_components/auth/AuthShell";
 import {
   AUTH_LEFT_STATS,
   AUTH_TESTIMONIAL,
 } from "@/src/shared_components/auth/authMarketingDefaults";
-import { signOutAction } from "@/src/features/auth/actions/signOut.action";
+import { signOutAction } from "@/src/features/auth/actions";
 
 export default async function AwaitingApprovalPage() {
   const user = await AuthService.getCurrentUser();

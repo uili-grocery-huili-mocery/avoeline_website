@@ -2,18 +2,15 @@ import type { DbValue } from "@/src/lib/dbRow";
 // app/vendor/[vendor_id]/services/add-service/page.tsx
 // Fully Server Component - Add New Service
 
-import {
-  EventVendorService,
-  patchVendorProfile,
-} from "@/src/features/event_vendors/event_venders.services";
-import { AuthService } from "@/src/features/auth/authService";
-import { hasVendorModuleAccess } from "@/src/features/permissions/permissions.service";
+import { EventVendorService, patchVendorProfile } from "@/src/features/event_vendors/server";
+import { AuthService } from "@/src/features/auth/server";
+import { hasVendorModuleAccess } from "@/src/features/permissions/server";
 import { Service, VendorData } from "@/src/services/models/vendor.model";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
-import { MediaUploadField } from "@/src/features/media/MediaUploadField";
-import { isVideoUrl } from "@/src/features/media/media.utils";
+import { MediaUploadField } from "@/src/features/media/ui";
+import { isVideoUrl } from "@/src/features/media";
 import AddCategoryButton from "./AddCategorybutton";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";

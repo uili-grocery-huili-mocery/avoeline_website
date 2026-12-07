@@ -12,6 +12,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { MODULES } from "./module-catalog.mjs";
+import { buildGraph, serverReach } from "./importGraph.mjs";
+
+// Phase C: classify by what a file reaches, not only what it imports directly, so
+// index.ts (isomorphic) never re-exports something that pulls server code in.
+const GRAPH = buildGraph();
+const reachesServer = serverReach(GRAPH);
 
 const ROOT = "src/features";
 const MARK =
@@ -28,7 +34,7 @@ function walk(d, out = []) {
   return out;
 }
 
-const PUBLIC_FILES = new Set(["index.ts", "server.ts", "ui.ts", "module.ts"]);
+const PUBLIC_FILES = new Set(["index.ts", "server.ts", "actions.ts", "ui.ts", "module.ts"]);
 const all = ["src/features", "src/app", "src/shared_components", "src/lib", "src/services"].flatMap(
   (d) => walk(d),
 );
@@ -61,6 +67,47 @@ for (const file of all) {
       }
     }
   }
+  // Dynamic form: const { a, b: c } = await import("@/src/features/m/sub")
+  const dyn =
+    /const\s*\{([^}]*)\}\s*=\s*await\s+import\(\s*["']@\/src\/features\/([^/"']+)\/([^"']+)["']\s*\)/g;
+  for (const m of src.matchAll(dyn)) {
+    const [, names, to, sub] = m;
+    if (to === from || PUBLIC_FILES.has(`${sub}.ts`) || sub === "index") continue;
+    const s = ((surface[to] ??= {})[sub] ??= { named: new Set(), types: new Set(), def: false });
+    for (const spec of names.split(",")) {
+      const name = spec.trim().split(/\s*:\s*/)[0];
+      if (name) s.named.add(name);
+    }
+  }
+}
+
+// Phase C: once importers use the public files there are no deep imports left to read,
+// so every export a public file already has is kept (exports only accumulate; a stale
+// one pointing at a deleted file fails typecheck).
+for (const feat of fs.readdirSync(ROOT)) {
+  for (const pub of ["index", "server", "actions", "ui"]) {
+    const p = `${ROOT}/${feat}/${pub}.ts`;
+    if (!fs.existsSync(p) || !fs.readFileSync(p, "utf8").startsWith(MARK)) continue;
+    let src = fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
+    const at = src.indexOf(CURATED);
+    if (at >= 0) src = src.slice(0, at); // curated tail is kept separately
+    for (const m of src.matchAll(/export\s+(type\s+)?\{([^}]*)\}\s*from\s*["']\.\/([^"']+)["']/g)) {
+      const sub = m[3];
+      const s = ((surface[feat] ??= {})[sub] ??= {
+        named: new Set(),
+        types: new Set(),
+        def: false,
+      });
+      for (let spec of m[2].split(",")) {
+        spec = spec.trim();
+        if (!spec) continue;
+        const inlineType = /^type\s+/.test(spec);
+        const [orig] = spec.replace(/^type\s+/, "").split(/\s+as\s+/);
+        if (orig === "default") s.def = true;
+        else (m[1] || inlineType ? s.types : s.named).add(orig);
+      }
+    }
+  }
 }
 
 // Phase B: Overview card components named in the catalog are public (server.ts) even
@@ -86,12 +133,16 @@ function resolve(feat, sub) {
   return null;
 }
 
-/** server | ui | shared — decides which public file a symbol goes through. */
+/**
+ * server | actions | ui | shared — decides which public file a symbol goes through.
+ * "use server" files go to actions.ts (no server-only), so client components can import
+ * them; Next turns them into RPC stubs.
+ */
 function kindOf(file) {
   const src = fs.readFileSync(file, "utf8");
   if (/^\s*["']use client["']/.test(src)) return "ui";
+  if (/^\s*["']use server["']/.test(src)) return "actions";
   if (
-    /^\s*["']use server["']/.test(src) ||
     /import\s+["']server-only["']/.test(src) ||
     /from\s+["']@\/data\/supabase["']/.test(src) ||
     /from\s+["']next\/(headers|cache)["']/.test(src) ||
@@ -99,6 +150,9 @@ function kindOf(file) {
     /^import\s+(?!type\b)[^;]*?from\s+["'][^"']*(\.service|\/services\/|authService)["']/m.test(src)
   )
     return "server";
+  if (reachesServer(file)) return "server";
+  // Convention: a module's server/ folder is server-only (e.g. connections/server/googleFacade).
+  if (/^src\/features\/[^/]+\/server\//.test(file)) return "server";
   if (file.endsWith(".tsx") && /\/components\//.test(file)) return "ui";
   return "shared";
 }
@@ -121,7 +175,7 @@ for (const feat of fs.readdirSync(ROOT).filter((d) => fs.statSync(`${ROOT}/${d}`
     report.push(`! ${feat}: not in module-catalog.mjs`);
     continue;
   }
-  const buckets = { shared: [], server: [], ui: [] };
+  const buckets = { shared: [], server: [], actions: [], ui: [] };
   const typeLines = [];
   const seen = new Set();
   for (const [sub, s] of Object.entries(surface[feat] ?? {}).sort()) {
@@ -160,7 +214,7 @@ for (const feat of fs.readdirSync(ROOT).filter((d) => fs.statSync(`${ROOT}/${d}`
   }
 
   const header = (what) =>
-    `${MARK}\n/**\n * ${meta.label} — ${what}.\n * Other modules and app/ pages import ${feat} only through index.ts / server.ts / ui.ts.\n */\n`;
+    `${MARK}\n/**\n * ${meta.label} — ${what}.\n * Other modules and app/ pages import ${feat} only through index.ts / server.ts / actions.ts / ui.ts.\n */\n`;
   const files = {
     "index.ts":
       header("public types and plain (isomorphic) logic") +
@@ -171,6 +225,10 @@ for (const feat of fs.readdirSync(ROOT).filter((d) => fs.statSync(`${ROOT}/${d}`
       'import "server-only";\n\n' +
       buckets.server.join("\n") +
       "\n",
+    "actions.ts":
+      header('server actions ("use server") — safe to import from client components') +
+      buckets.actions.join("\n") +
+      "\n",
     "ui.ts": header("components other modules may render") + buckets.ui.join("\n") + "\n",
   };
   for (const [name, generated] of Object.entries(files)) {
@@ -179,7 +237,34 @@ for (const feat of fs.readdirSync(ROOT).filter((d) => fs.statSync(`${ROOT}/${d}`
     // nothing imports through a deep path yet).
     const old = fs.existsSync(p) ? fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n") : "";
     const at = old.indexOf(CURATED);
-    const body = at >= 0 ? `${generated.trimEnd()}\n\n${old.slice(at).trimEnd()}\n` : generated;
+    let body = generated;
+    if (at >= 0) {
+      const tail = old.slice(at).trimEnd();
+      // Names the curated tail exports are dropped from the generated lines (no duplicates).
+      const curatedNames = new Set(
+        [...tail.matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g)].flatMap((m) =>
+          m[1].split(",").map((s) =>
+            s
+              .trim()
+              .split(/\s+as\s+/)
+              .pop(),
+          ),
+        ),
+      );
+      const kept = generated
+        .split("\n")
+        .map((line) => {
+          const m = /^export (type )?\{ (.*) \} from (".*");$/.exec(line);
+          if (!m) return line;
+          const names = m[2]
+            .split(", ")
+            .filter((n) => !curatedNames.has(n.split(/\s+as\s+/).pop()));
+          return names.length ? `export ${m[1] ?? ""}{ ${names.join(", ")} } from ${m[3]};` : null;
+        })
+        .filter((l) => l !== null)
+        .join("\n");
+      body = `${kept.trimEnd()}\n\n${tail}\n`;
+    }
     const empty = !body.split("\n").some((l) => l.startsWith("export"));
     if (empty && name !== "index.ts") {
       if (fs.existsSync(p) && canWrite(p)) fs.unlinkSync(p);

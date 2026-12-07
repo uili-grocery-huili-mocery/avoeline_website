@@ -2,11 +2,11 @@ import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { AuthService } from "@/src/features/auth/authService";
-import { listClubModules } from "@/src/features/department/department.service";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import type { OrgDoc } from "@/src/features/teams/teamEngine.types";
-import type { ModuleKey } from "@/src/features/permissions/moduleKeys";
+import { AuthService } from "@/src/features/auth/server";
+import { listClubModules } from "@/src/features/department/server";
+import { TeamEngineService } from "@/src/features/teams/server";
+import type { OrgDoc } from "@/src/features/teams";
+import type { ModuleKey } from "@/src/features/permissions";
 import type { NavItem } from "@/src/shared_components/DashboardNav";
 import type { ClubRequestRow, ClubRosterPerson, ClubTeamCard } from "./types";
 

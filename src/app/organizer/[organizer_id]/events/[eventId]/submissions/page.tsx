@@ -1,6 +1,6 @@
-import HackathonWorkspace from "@/src/features/hackathon/components/HackathonWorkspace";
-import { HackathonTabGate } from "@/src/features/hackathon/components/HackathonTabGate";
-import { StorageUsageBanner } from "@/src/features/files/components/StorageUsageBanner";
+import { HackathonWorkspace } from "@/src/features/hackathon/server";
+import { HackathonTabGate } from "@/src/features/hackathon/server";
+import { StorageUsageBanner } from "@/src/features/files/server";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Submissions" };

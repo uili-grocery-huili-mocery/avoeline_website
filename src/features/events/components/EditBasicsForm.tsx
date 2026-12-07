@@ -3,9 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { DescriptionEditor } from "@/src/features/events/components/wizard/DescriptionEditor";
-import { MediaUpload } from "@/src/features/media/MediaUpload";
-import { AssetSpecGuide } from "@/src/features/media/AssetSpecGuide";
-import { isVideoUrl } from "@/src/features/media/media.utils";
+import { MediaUpload } from "@/src/features/media/ui";
+import { AssetSpecGuide } from "@/src/features/media";
+import { isVideoUrl } from "@/src/features/media";
 import { updateEventBasics } from "@/src/features/events/actions/updateEventBasics.action";
 import { CalendarSyncControls } from "@/src/features/connections/components/CalendarSyncControls";
 import { parseScheduleDateTime } from "@/src/lib/datetime";

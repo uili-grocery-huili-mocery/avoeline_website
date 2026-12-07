@@ -1,5 +1,5 @@
-import { HackathonTabGate } from "@/src/features/hackathon/components/HackathonTabGate";
-import HackathonTrackManagePage from "@/src/features/hackathon/components/HackathonTrackManagePage";
+import { HackathonTabGate } from "@/src/features/hackathon/server";
+import { HackathonTrackManagePage } from "@/src/features/hackathon/server";
 
 export const metadata = { title: "Competition" };
 

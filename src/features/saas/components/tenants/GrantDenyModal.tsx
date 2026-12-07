@@ -4,11 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/src/shared_components/ui/Modal";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
-import {
-  MODULE_LABELS,
-  ALL_MODULE_KEYS,
-  type ModuleKey,
-} from "@/src/features/permissions/moduleKeys";
+import { MODULE_LABELS, ALL_MODULE_KEYS, type ModuleKey } from "@/src/features/permissions";
 import type { ClubOption, TenantBoardCard } from "@/src/features/saas/tenantBoard.types";
 import { grantDenyClearAction } from "@/src/features/saas/actions/subscriptions.action";
 

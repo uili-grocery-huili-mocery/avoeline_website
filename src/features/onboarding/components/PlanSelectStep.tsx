@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useKeyChange } from "@/src/lib/useKeyChange";
-import type { PlanRow } from "@/src/features/saas/saas.service";
-import type { PlatformBillingSettings } from "@/src/features/billing/billing.service";
+import type { PlanRow } from "@/src/features/saas";
+import type { PlatformBillingSettings } from "@/src/features/billing";
 import { planIsFree } from "@/src/features/onboarding/planHelpers";
 import {
   formatAnnualEffectiveMonthly,
