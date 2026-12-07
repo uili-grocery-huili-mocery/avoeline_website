@@ -12,6 +12,7 @@ import {
   hasVendorModuleAccess,
 } from "@/src/features/permissions/permissions.service";
 import { isModuleKey, type ModuleKey } from "@/src/features/permissions/moduleKeys";
+import { activeInstalledKeys } from "./tenantModules.logic";
 import {
   buildModuleCards,
   canRequestInstall,
@@ -25,6 +26,33 @@ import {
 } from "./modulesCatalog.logic";
 
 export type ModuleAudience = "organizer" | "vendor";
+
+/**
+ * Who a module is installed for (S4): a user account (organizer/vendor) or an
+ * organization (club or department). Org installs are made by their president /
+ * admin (`actorId`) and reach every organizer the resolver ties to that org;
+ * department installs also reach the department's clubs.
+ */
+export type ModuleTenant =
+  | { kind: "user"; userId: string; audience: ModuleAudience }
+  | { kind: "org"; orgId: string; orgType: "club" | "department"; actorId: string };
+
+export function userTenant(userId: string, audience: ModuleAudience): ModuleTenant {
+  return { kind: "user", userId, audience };
+}
+
+function tenantAudience(t: ModuleTenant): ModuleAudience {
+  return t.kind === "user" ? t.audience : "organizer";
+}
+
+/** The person acting (and paying / receiving billing mail). */
+function tenantActor(t: ModuleTenant): string {
+  return t.kind === "user" ? t.userId : t.actorId;
+}
+
+function tenantColumn(t: ModuleTenant): { user_id: string } | { org_id: string } {
+  return t.kind === "user" ? { user_id: t.userId } : { org_id: t.orgId };
+}
 
 const CATALOG_COLS =
   "key, name, description, audience, depends_on, price_monthly_pkr, price_yearly_pkr, price_monthly_usd, price_yearly_usd, is_active, coming_soon, sort_order";
@@ -42,28 +70,51 @@ export async function listModuleCatalog(opts: { includeInactive?: boolean } = {}
   return (data ?? []) as CatalogModule[];
 }
 
-async function listInstalls(userId: string): Promise<InstallRow[]> {
-  const { data } = await supabaseAdmin
-    .from(TABLES.TENANT_MODULES)
-    .select(INSTALL_COLS)
-    .eq("user_id", userId);
+async function listInstalls(t: ModuleTenant): Promise<InstallRow[]> {
+  let q = supabaseAdmin.from(TABLES.TENANT_MODULES).select(INSTALL_COLS);
+  q = t.kind === "user" ? q.eq("user_id", t.userId) : q.eq("org_id", t.orgId);
+  const { data } = await q;
   return (data ?? []) as InstallRow[];
 }
 
-async function includedKeysFor(
-  userId: string,
-  audience: ModuleAudience,
-  keys: ModuleKey[],
-): Promise<Set<string>> {
-  if (audience === "organizer") {
-    const map = await hasModuleAccessMany(userId, keys);
+async function includedKeysFor(t: ModuleTenant, keys: ModuleKey[]): Promise<Set<string>> {
+  if (t.kind === "org") {
+    // Already on for this org: admin-granted club access, or (for a club) an
+    // active install on its parent department.
+    const [{ data: granted }, { data: org }] = await Promise.all([
+      supabaseAdmin
+        .from(TABLES.ORG_MODULE_ACCESS)
+        .select("module_key, enabled")
+        .eq("org_id", t.orgId)
+        .in("module_key", keys),
+      supabaseAdmin
+        .from(TABLES.ORGANIZATIONS)
+        .select("parent_org_id")
+        .eq("id", t.orgId)
+        .maybeSingle(),
+    ]);
+    const out = new Set(
+      (granted ?? []).filter((r) => r.enabled !== false).map((r) => String(r.module_key)),
+    );
+    if (org?.parent_org_id) {
+      const { data: parentRows } = await supabaseAdmin
+        .from(TABLES.TENANT_MODULES)
+        .select("module_key, status, grace_until, current_period_end")
+        .eq("org_id", String(org.parent_org_id))
+        .in("status", ["active", "grace"]);
+      for (const k of activeInstalledKeys(parentRows ?? [], new Date().toISOString())) out.add(k);
+    }
+    return out;
+  }
+  if (t.audience === "organizer") {
+    const map = await hasModuleAccessMany(t.userId, keys);
     return new Set(
       Object.entries(map)
         .filter(([, v]) => v)
         .map(([k]) => k),
     );
   }
-  const results = await Promise.all(keys.map((k) => hasVendorModuleAccess(userId, k)));
+  const results = await Promise.all(keys.map((k) => hasVendorModuleAccess(t.userId, k)));
   return new Set(keys.filter((_, i) => results[i]));
 }
 
@@ -74,25 +125,29 @@ export type ModulesPageData = {
 };
 
 export async function getModulesPageData(opts: {
-  userId: string;
-  audience: ModuleAudience;
+  tenant: ModuleTenant;
   period?: ModuleBillingPeriod;
 }): Promise<ModulesPageData> {
   const period: ModuleBillingPeriod = opts.period === "year" ? "year" : "month";
+  const audience = tenantAudience(opts.tenant);
   const [catalog, installs, { data: user }] = await Promise.all([
     listModuleCatalog(),
-    listInstalls(opts.userId),
-    supabaseAdmin.from(TABLES.USERS).select("country").eq("id", opts.userId).maybeSingle(),
+    listInstalls(opts.tenant),
+    supabaseAdmin
+      .from(TABLES.USERS)
+      .select("country")
+      .eq("id", tenantActor(opts.tenant))
+      .maybeSingle(),
   ]);
   const keys = catalog
-    .filter((m) => m.audience === opts.audience || m.audience === "both")
+    .filter((m) => m.audience === audience || m.audience === "both")
     .map((m) => m.key)
     .filter(isModuleKey);
-  const includedKeys = await includedKeysFor(opts.userId, opts.audience, keys);
+  const includedKeys = await includedKeysFor(opts.tenant, keys);
   const currency = currencyForCountry(user?.country);
   const cards = buildModuleCards({
     catalog,
-    audience: opts.audience,
+    audience,
     includedKeys,
     installs,
     currency,
@@ -139,17 +194,13 @@ type Result = { ok: true; message: string } | { ok: false; error: string };
  * is restored without a new payment.
  */
 export async function requestModuleInstall(opts: {
-  userId: string;
-  audience: ModuleAudience;
+  tenant: ModuleTenant;
   moduleKey: string;
   period: ModuleBillingPeriod;
   screenshotPath?: string | null;
 }): Promise<Result> {
-  const { cards } = await getModulesPageData({
-    userId: opts.userId,
-    audience: opts.audience,
-    period: opts.period,
-  });
+  const actorId = tenantActor(opts.tenant);
+  const { cards } = await getModulesPageData({ tenant: opts.tenant, period: opts.period });
   const card = cards.find((c) => c.module.key === opts.moduleKey);
   const allowed = canRequestInstall(card);
   if (!allowed.ok) return allowed;
@@ -177,7 +228,7 @@ export async function requestModuleInstall(opts: {
           billing_period: opts.period,
           currency: c.currency,
           source: "purchase",
-          installed_by: opts.userId,
+          installed_by: actorId,
           removed_at: null,
           grace_until: null,
           updated_at: now,
@@ -188,13 +239,13 @@ export async function requestModuleInstall(opts: {
     const { data: inserted, error } = await supabaseAdmin
       .from(TABLES.TENANT_MODULES)
       .insert({
-        user_id: opts.userId,
+        ...tenantColumn(opts.tenant),
         module_key: c.module.key,
         status: "pending_payment",
         source: "purchase",
         billing_period: opts.period,
         currency: c.currency,
-        installed_by: opts.userId,
+        installed_by: actorId,
       })
       .select("id")
       .single();
@@ -233,7 +284,7 @@ export async function requestModuleInstall(opts: {
   }
 
   const { error: payErr } = await supabaseAdmin.from(TABLES.PAYMENTS).insert({
-    payer_id: opts.userId,
+    payer_id: actorId,
     purpose: "subscription",
     reference_type: "module",
     reference_id: rowId,
@@ -246,6 +297,9 @@ export async function requestModuleInstall(opts: {
       module_key: c.module.key,
       billing_period: opts.period,
       renewal: keepActive,
+      ...(opts.tenant.kind === "org"
+        ? { org_id: opts.tenant.orgId, org_type: opts.tenant.orgType }
+        : {}),
     },
   });
   if (payErr) {
@@ -256,14 +310,14 @@ export async function requestModuleInstall(opts: {
   const amount = formatCurrency(c.price, c.currency);
   await Promise.all([
     emailUser(
-      opts.userId,
+      actorId,
       `Payment received — ${c.module.name} pending approval`,
       "Payment screenshot received",
       `We received your payment of ${amount} for the ${c.module.name} module (${opts.period === "year" ? "yearly" : "monthly"}). It will switch on once approved, usually within 1–2 business days.`,
     ),
     notifyOwners(
       `Module payment pending — ${c.module.name}`,
-      `A tenant paid ${amount} for ${c.module.name} (${opts.period}). Review it under Admin → Billing pending.`,
+      `${opts.tenant.kind === "org" ? `A ${opts.tenant.orgType}` : "A tenant"} paid ${amount} for ${c.module.name} (${opts.period}). Review it under Admin → Billing pending.`,
     ),
   ]);
 
@@ -276,13 +330,19 @@ export async function requestModuleInstall(opts: {
 }
 
 /** Remove: keeps working until the paid term ends (grace), then switches off. Data is kept. */
-export async function removeModule(opts: { userId: string; moduleKey: string }): Promise<Result> {
-  const { data: row } = await supabaseAdmin
+export async function removeModule(opts: {
+  tenant: ModuleTenant;
+  moduleKey: string;
+}): Promise<Result> {
+  let q = supabaseAdmin
     .from(TABLES.TENANT_MODULES)
     .select("id, status, current_period_end, module_key")
-    .eq("user_id", opts.userId)
-    .eq("module_key", opts.moduleKey)
-    .maybeSingle();
+    .eq("module_key", opts.moduleKey);
+  q =
+    opts.tenant.kind === "user"
+      ? q.eq("user_id", opts.tenant.userId)
+      : q.eq("org_id", opts.tenant.orgId);
+  const { data: row } = await q.maybeSingle();
   if (!row) return { ok: false, error: "That module is not installed." };
   const now = new Date();
 
@@ -331,7 +391,7 @@ export async function activateModuleFromPayment(payment: ModulePayment): Promise
   const rowId = String(payment.reference_id || "");
   const { data: row } = await supabaseAdmin
     .from(TABLES.TENANT_MODULES)
-    .select("id, user_id, module_key, status, current_period_end, billing_period")
+    .select("id, user_id, installed_by, module_key, status, current_period_end, billing_period")
     .eq("id", rowId)
     .maybeSingle();
   if (!row) return { ok: false, error: "Install record not found." };
@@ -372,9 +432,10 @@ export async function activateModuleFromPayment(payment: ModulePayment): Promise
     .eq("key", row.module_key)
     .maybeSingle();
   const name = mod?.name || row.module_key;
-  if (row.user_id) {
+  const notifyId = row.user_id || row.installed_by;
+  if (notifyId) {
     await emailUser(
-      String(row.user_id),
+      String(notifyId),
       `${name} is active`,
       `${name} is active`,
       `Your payment was approved. ${name} is switched on until ${new Date(end).toDateString()}.`,

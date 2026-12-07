@@ -24,6 +24,7 @@ import { finishForm } from "@/src/lib/formRedirect";
 import { fail, ok } from "@/src/lib/action";
 import { fromEventLocalInput } from "@/src/lib/datetime";
 import { validatePhaseWindow } from "../competitionDates";
+import { HACKATHON_READ_ONLY_MESSAGE, hackathonWritable } from "../hackathonWritable";
 import {
   flagsMatch,
   hashFlag,
@@ -646,6 +647,10 @@ export async function startTask(
 ): Promise<void> {
   const taskId = String(formData.get("taskId") ?? "");
   const trackId = String(formData.get("trackId") ?? "");
+  if (!(await hackathonWritable(eventId)))
+    bounceParticipant(eventId, registrationId, trackId, formData, {
+      e: HACKATHON_READ_ONLY_MESSAGE,
+    });
   const ctx = await participantTask(eventId, registrationId, taskId);
   if (!ctx)
     bounceParticipant(eventId, registrationId, trackId, formData, {
@@ -675,6 +680,10 @@ export async function revealHint(
 ): Promise<void> {
   const taskId = String(formData.get("taskId") ?? "");
   const trackId = String(formData.get("trackId") ?? "");
+  if (!(await hackathonWritable(eventId)))
+    bounceParticipant(eventId, registrationId, trackId, formData, {
+      e: HACKATHON_READ_ONLY_MESSAGE,
+    });
   const ctx = await participantTask(eventId, registrationId, taskId);
   if (!ctx || !ctx.cfg.on("task_hints") || !taskHints(ctx.task).length) {
     bounceParticipant(eventId, registrationId, trackId, formData, {
@@ -696,6 +705,10 @@ export async function submitTaskFlag(
   const taskId = String(formData.get("taskId") ?? "");
   const trackId = String(formData.get("trackId") ?? "");
   const submitted = String(formData.get("flag") ?? "").trim();
+  if (!(await hackathonWritable(eventId)))
+    bounceParticipant(eventId, registrationId, trackId, formData, {
+      e: HACKATHON_READ_ONLY_MESSAGE,
+    });
   const ctx = await participantTask(eventId, registrationId, taskId);
   if (!ctx)
     bounceParticipant(eventId, registrationId, trackId, formData, {
@@ -833,6 +846,10 @@ export async function submitTaskWork(
   const uploadedPath = String(formData.get("filePath") ?? "").trim();
   const storedFileIdField = String(formData.get("storedFileId") ?? "").trim();
   const file = formData.get("artifact");
+  if (!(await hackathonWritable(eventId)))
+    bounceParticipant(eventId, registrationId, trackId, formData, {
+      e: HACKATHON_READ_ONLY_MESSAGE,
+    });
   const ctx = await participantTask(eventId, registrationId, taskId);
   if (!ctx)
     bounceParticipant(eventId, registrationId, trackId, formData, {

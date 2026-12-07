@@ -4,7 +4,11 @@ import { supabaseAdmin } from "@/data/supabase";
 import { isModuleKey, type ModuleKey } from "./moduleKeys";
 import { overrideLive } from "./overrideLive.logic";
 import { resolveModuleAccessFromRows } from "./resolveModuleAccess.logic";
-import { activeInstalledKeys } from "@/src/features/modules/tenantModules.logic";
+import {
+  activeInstalledKeys,
+  readOnlyInstalledKeys,
+  type ModuleAccessLevel,
+} from "@/src/features/modules/tenantModules.logic";
 
 /** Clubs this user presidents or owns — not only organizer_profiles.org_id. */
 export const clubsLedByUser = cache(async (userId: string): Promise<string[]> => {
@@ -28,6 +32,59 @@ export const clubsLedByUser = cache(async (userId: string): Promise<string[]> =>
     ]),
   ];
 });
+
+/** The user's orgs/clubs plus each one's parent department (one query). */
+const installScopeOrgIds = cache(async (orgIds: string[]): Promise<string[]> => {
+  const ids = [...new Set(orgIds.filter(Boolean))];
+  if (!ids.length) return [];
+  const { data } = await supabaseAdmin
+    .from(TABLES.ORGANIZATIONS)
+    .select("id, parent_org_id")
+    .in("id", ids);
+  const parents = (data ?? []).map((r) => r.parent_org_id).filter(Boolean) as string[];
+  return [...new Set([...ids, ...parents.map(String)])];
+});
+
+function installTenantFilter(userId: string, orgIds: string[]): string {
+  const uuid = /^[0-9a-f-]{36}$/i;
+  const safe = orgIds.filter((id) => uuid.test(id));
+  return safe.length
+    ? `user_id.eq.${userId},org_id.in.(${safe.join(",")})`
+    : `user_id.eq.${userId}`;
+}
+
+/** Installs (active/grace) that apply to this organizer: own, their clubs, those clubs' departments. */
+async function installRowsFor(organizerId: string, keys: readonly string[]) {
+  const { data: profile } = await supabaseAdmin
+    .from(TABLES.ORGANIZER_PROFILES)
+    .select("org_id")
+    .eq("user_id", organizerId)
+    .maybeSingle();
+  const ledClubs = await clubsLedByUser(organizerId);
+  const orgIds = await installScopeOrgIds(
+    [profile?.org_id as string | undefined, ...ledClubs].filter(Boolean) as string[],
+  );
+  const { data } = await supabaseAdmin
+    .from(TABLES.TENANT_MODULES)
+    .select("module_key, status, grace_until, current_period_end")
+    .in("module_key", [...keys])
+    .in("status", ["active", "grace"])
+    .or(installTenantFilter(organizerId, orgIds));
+  return data ?? [];
+}
+
+/**
+ * S4 · full = normal access; read = the install lapsed within READ_ONLY_DAYS, so
+ * pages show the data but every change is refused; none = locked.
+ */
+export const getModuleAccessLevel = cache(
+  async (organizerId: string, moduleKey: ModuleKey): Promise<ModuleAccessLevel> => {
+    if (!organizerId || !moduleKey) return "none";
+    if (await hasModuleAccess(organizerId, moduleKey)) return "full";
+    const rows = await installRowsFor(organizerId, [moduleKey]);
+    return readOnlyInstalledKeys(rows, new Date().toISOString()).has(moduleKey) ? "read" : "none";
+  },
+);
 
 /**
  * Batch plan + override gate for many module keys (one profile/plan/overrides wave).
@@ -69,6 +126,8 @@ export const hasModuleAccessMany = cache(
     const orgId = profile?.org_id as string | undefined;
     const ledClubs = await clubsLedByUser(organizerId);
     const clubIds = [...new Set([orgId, ...ledClubs].filter(Boolean))] as string[];
+    // S4: modules a department installed reach every club under it.
+    const installOrgIds = await installScopeOrgIds(clubIds);
 
     const [{ data: clubRows }, { data: plan }, { data: installRows }] = await Promise.all([
       clubIds.length
@@ -92,11 +151,7 @@ export const hasModuleAccessMany = cache(
         .select("module_key, status, grace_until, current_period_end")
         .in("module_key", keys)
         .in("status", ["active", "grace"])
-        .or(
-          clubIds.length
-            ? `user_id.eq.${organizerId},org_id.in.(${clubIds.join(",")})`
-            : `user_id.eq.${organizerId}`,
-        ),
+        .or(installTenantFilter(organizerId, installOrgIds)),
     ]);
 
     const installedKeys = activeInstalledKeys(installRows ?? [], nowIso);

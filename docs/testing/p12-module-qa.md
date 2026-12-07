@@ -28,6 +28,10 @@ Set `PLAN_LIMITS_MODE=enforce` locally, use a **free** organizer.
 - [ ] Admin approves → module shows Active; its tab or feature is now reachable. Reject → stays unavailable.
 - [ ] Remove → status grace until term end, data kept; restore within grace is free.
 - [ ] Installing a module whose dependency is missing is blocked with the dependency named.
+- [ ] (S4) Club president → `/clubs/{id}/modules` → install a module for the club → after approval the president's club events get it even on a Free personal plan. Department admin → `/department/modules` → install → every club under the department gets it.
+- [ ] (S4) Set a test install's `current_period_end` to 6 days ahead, run `/api/cron/module-renewals` with `CRON_SECRET` → one "renews on" email (Mailpit); run again → no second email. Repeat for 12 hours ahead ("ends tomorrow"), 2 days ago ("7 days to renew") and 9 days ago ("now read-only").
+- [ ] (S4) Hackathon install 9 days past term end → event tabs still show with a yellow read-only banner; creating a task / reviewing a submission is refused; participant portal shows the banner and submissions/team changes are refused. 40 days past → tabs and portal gone.
+- [ ] (S4) Staff member whose position has "Manage competitions… settings" sees the Hackathon card on Overview and can switch it.
 
 ## 4. Onboarding (P5)
 

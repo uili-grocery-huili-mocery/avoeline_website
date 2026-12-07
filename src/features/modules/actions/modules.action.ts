@@ -8,11 +8,8 @@ import { fail, ok } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
 import { logger } from "@/src/lib/logger";
 import { rateLimit } from "@/src/lib/rateLimit";
-import {
-  removeModule,
-  requestModuleInstall,
-  type ModuleAudience,
-} from "@/src/features/modules/tenantModules.service";
+import { removeModule, requestModuleInstall } from "@/src/features/modules/tenantModules.service";
+import { resolveModuleTenant } from "@/src/features/modules/moduleTenant.server";
 
 const MIME_BY_EXT: Record<string, string> = {
   jpg: "image/jpeg",
@@ -36,26 +33,22 @@ function uploadMime(file: File): string | null {
   return MIME_BY_EXT[ext] ?? null;
 }
 
-/** Only the tenant themself (organizer or vendor) manages their modules. */
-async function currentTenant(): Promise<{ userId: string; audience: ModuleAudience } | null> {
+/**
+ * The organizer/vendor themself, or (S4) a club president / department admin
+ * acting for their org — the form's hidden "tenant" field says which.
+ */
+async function currentTenant(formData: FormData) {
   const user = await AuthService.getCurrentUser();
-  if (!user?.userId) return null;
-  const t = String(user.userType || "").toLowerCase();
-  if (t !== "organizer" && t !== "vendor") return null;
-  return { userId: user.userId, audience: t };
-}
-
-function modulesPath(t: { userId: string; audience: ModuleAudience }) {
-  return `/${t.audience}/${t.userId}/modules`;
+  return resolveModuleTenant(user, String(formData.get("tenant") ?? "user"));
 }
 
 export async function installModuleAction(formData: FormData): Promise<void> {
-  const tenant = await currentTenant();
-  if (!tenant) finishForm(formData, "/auth/signin", fail("Please sign in."));
-  const t = tenant!;
-  const back = modulesPath(t);
+  const scope = await currentTenant(formData);
+  if (!scope) finishForm(formData, "/auth/signin", fail("You can't manage modules here."));
+  const { tenant, path: back } = scope!;
+  const actorId = tenant.kind === "user" ? tenant.userId : tenant.actorId;
 
-  const limited = rateLimit(`modules:install:${t.userId}`, 10, 600);
+  const limited = rateLimit(`modules:install:${actorId}`, 10, 600);
   if (!limited.ok) finishForm(formData, back, fail("Too many attempts. Try again shortly."));
 
   const moduleKey = String(formData.get("moduleKey") ?? "").trim();
@@ -68,7 +61,7 @@ export async function installModuleAction(formData: FormData): Promise<void> {
     if (file.size > MAX_BYTES) finishForm(formData, back, fail("File must be 8MB or smaller."));
     const mime = uploadMime(file);
     if (!mime) finishForm(formData, back, fail("Upload a JPEG, PNG, WebP, or PDF only."));
-    const path = `modules/${t.userId}/${randomUUID()}.${EXT_BY_MIME[mime!]}`;
+    const path = `modules/${actorId}/${randomUUID()}.${EXT_BY_MIME[mime!]}`;
     const { error } = await supabaseAdmin.storage
       .from(PAYMENT_SCREENSHOTS_BUCKET)
       .upload(path, file, { contentType: mime!, upsert: false });
@@ -80,8 +73,7 @@ export async function installModuleAction(formData: FormData): Promise<void> {
   }
 
   const result = await requestModuleInstall({
-    userId: t.userId,
-    audience: t.audience,
+    tenant,
     moduleKey,
     period,
     screenshotPath,
@@ -96,12 +88,11 @@ export async function installModuleAction(formData: FormData): Promise<void> {
 }
 
 export async function removeModuleAction(formData: FormData): Promise<void> {
-  const tenant = await currentTenant();
-  if (!tenant) finishForm(formData, "/auth/signin", fail("Please sign in."));
-  const t = tenant!;
-  const back = modulesPath(t);
+  const scope = await currentTenant(formData);
+  if (!scope) finishForm(formData, "/auth/signin", fail("You can't manage modules here."));
+  const { tenant, path: back } = scope!;
   const moduleKey = String(formData.get("moduleKey") ?? "").trim();
-  const result = await removeModule({ userId: t.userId, moduleKey });
+  const result = await removeModule({ tenant, moduleKey });
   revalidatePath(back);
   finishForm(
     formData,

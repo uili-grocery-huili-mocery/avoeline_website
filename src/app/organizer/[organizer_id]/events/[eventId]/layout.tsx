@@ -11,7 +11,10 @@ import { DeleteEventForm } from "@/src/features/events/components/DeleteEventFor
 import { ArchiveEventForm } from "@/src/features/events/components/ArchiveEventForm";
 import { EventHeaderMedia } from "@/src/shared_components/organizer/EventHeaderMedia";
 import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
-import { hasModuleAccessMany } from "@/src/features/permissions/permissions.service";
+import {
+  getModuleAccessLevel,
+  hasModuleAccessMany,
+} from "@/src/features/permissions/permissions.service";
 import {
   eventTabFromPath,
   getStaffEventGrant,
@@ -42,14 +45,17 @@ export default async function EventLayout({
 
   // Session already warm — grant (cache-hits user/event), pathname, modules, and
   // hackathon flag can share one wave.
-  const [grant, pathname, moduleAccess, hackathon] = await Promise.all([
+  const [grant, pathname, moduleAccess, hackathonOn, hackathonLevel] = await Promise.all([
     getStaffEventGrant(eventId),
     headers().then((h) => h.get("x-pathname") || ""),
     hasModuleAccessMany(organizer_id, ["certificates", "vendor_store"]),
     eventIsHackathon(event),
+    getModuleAccessLevel(organizer_id, "hackathon_ops"),
   ]);
   const certsOk = Boolean(moduleAccess.certificates);
   const vendorsOk = Boolean(moduleAccess.vendor_store);
+  // S4: hackathon tabs follow the plan too — shown while the module is on or read-only.
+  const hackathon = hackathonOn && hackathonLevel !== "none";
 
   const eventsListHref =
     current?.role === "department_admin"

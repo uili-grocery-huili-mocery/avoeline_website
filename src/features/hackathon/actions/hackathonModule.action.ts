@@ -7,6 +7,8 @@ import { assertOwnedEvent } from "@/src/features/events/ownership";
 import { setEventModule } from "@/src/features/modules/eventModules.service";
 import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
+import { staffCanAct } from "@/src/features/hackathon/staffEventAccess";
+import { EventService } from "@/src/services/event.service";
 
 /**
  * P11 · Switch the Hackathon module on or off for one event. Turning it off only hides
@@ -16,8 +18,18 @@ import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 export const setEventHackathonAction = safeAction({
   input: z.object({ eventId: z.string().uuid(), enabled: z.boolean() }),
   run: async (input) => {
-    const event = await assertOwnedEvent(input.eventId);
-    if (!event) return safeFail("FORBIDDEN", "Only the event owner can change this.");
+    // S4: the owner, or staff allowed to manage hackathon settings for this event.
+    const event =
+      (await assertOwnedEvent(input.eventId)) ||
+      ((await staffCanAct(input.eventId, "settings"))
+        ? await EventService.getEventByID(input.eventId)
+        : null);
+    if (!event) {
+      return safeFail(
+        "FORBIDDEN",
+        "Only the event owner or staff who manage hackathon settings can change this.",
+      );
+    }
     if (input.enabled && !(await hasModuleAccess(event.organizerId, "hackathon_ops"))) {
       return safeFail(
         "MODULE",

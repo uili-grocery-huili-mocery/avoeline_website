@@ -6,6 +6,7 @@ import { TABLES } from "@/data/collections";
 import { CERTIFICATES_BUCKET, supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
 import { assertParticipant } from "@/src/features/events/ownership";
+import { HACKATHON_READ_ONLY_MESSAGE, hackathonWritable } from "../hackathonWritable";
 import { uploadMedia } from "@/src/features/media/uploadMedia.action";
 import {
   getTrack,
@@ -90,6 +91,7 @@ export async function createTeam(
   try {
     const who = await assertParticipant(eventId, registrationId);
     if (!who) return fail("That registration is not valid for this event.");
+    if (!(await hackathonWritable(eventId))) return fail(HACKATHON_READ_ONLY_MESSAGE);
 
     const trackId = String(formData.get("trackId") ?? "").trim();
     const track = trackId ? await getTrack(trackId) : null;
@@ -163,6 +165,7 @@ export async function joinTeam(
   try {
     const who = await assertParticipant(eventId, registrationId);
     if (!who) return fail("That registration is not valid for this event.");
+    if (!(await hackathonWritable(eventId))) return fail(HACKATHON_READ_ONLY_MESSAGE);
 
     const code = normalizeJoinCode(formData.get("joinCode"));
     if (!code) return fail("Enter the join code your team shared with you.");
@@ -263,6 +266,7 @@ export async function leaveTeam(
   try {
     const who = await assertParticipant(eventId, registrationId);
     if (!who) return fail("That registration is not valid for this event.");
+    if (!(await hackathonWritable(eventId))) return fail(HACKATHON_READ_ONLY_MESSAGE);
 
     const teamId = String(formData.get("teamId") ?? "").trim();
     const now = new Date();
@@ -321,6 +325,7 @@ export async function updateTeamPrefs(
   try {
     const who = await assertParticipant(eventId, registrationId);
     if (!who) return fail("That registration is not valid for this event.");
+    if (!(await hackathonWritable(eventId))) return fail(HACKATHON_READ_ONLY_MESSAGE);
 
     const teamId = String(formData.get("teamId") ?? "").trim();
     const { data: teamRow, error } = await supabaseAdmin
@@ -368,6 +373,7 @@ export async function submitProject(
   try {
     const who = await assertParticipant(eventId, registrationId);
     if (!who) return fail("That registration is not valid for this event.");
+    if (!(await hackathonWritable(eventId))) return fail(HACKATHON_READ_ONLY_MESSAGE);
 
     const teamId = String(formData.get("teamId") ?? "").trim();
     const { data: teamRow, error } = await supabaseAdmin

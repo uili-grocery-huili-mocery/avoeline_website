@@ -10,7 +10,7 @@ import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";
 import { buttonClass, tableCell, tableHead, tableRow } from "@/src/lib/ui";
 import { formatDate } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventViewer } from "@/src/features/events/ownership";
 import { getEventOrganizations } from "@/src/features/organizations/organizations.service";
 import {
   getHackathonSettings,
@@ -64,7 +64,7 @@ export default async function HackathonWorkspace({
   const { edit, e, ok, track: scoreTrack, task: deepTask } = await searchParams;
 
   const tab = view === "tasks" ? "tasks" : view;
-  const event = await assertEventActor(eventId, tab);
+  const event = await assertEventViewer(eventId, tab);
   if (!event) notFound();
   // grant is request-cached after layout / assertEventActor staff path
   if (!(await staffMayOpenTab(eventId, tab))) notFound();

@@ -66,11 +66,13 @@ function InstallForm({
   billing,
   returnTo,
   renew,
+  tenantScope,
 }: {
   card: ModuleCard;
   billing: PlatformBillingSettings;
   returnTo: string;
   renew?: boolean;
+  tenantScope: string;
 }) {
   const free = !card.price;
   const id = `install-${card.module.key}`;
@@ -84,6 +86,7 @@ function InstallForm({
       <form action={installModuleAction} className="mt-3 space-y-3" encType="multipart/form-data">
         <input type="hidden" name="moduleKey" value={card.module.key} />
         <input type="hidden" name="period" value={card.period} />
+        <input type="hidden" name="tenant" value={tenantScope} />
         <input type="hidden" name="returnTo" value={returnTo} />
         {free ? null : (
           <>
@@ -120,14 +123,17 @@ function RemoveForm({
   card,
   returnTo,
   label,
+  tenantScope,
 }: {
   card: ModuleCard;
   returnTo: string;
   label: string;
+  tenantScope: string;
 }) {
   return (
     <form action={removeModuleAction}>
       <input type="hidden" name="moduleKey" value={card.module.key} />
+      <input type="hidden" name="tenant" value={tenantScope} />
       <input type="hidden" name="returnTo" value={returnTo} />
       <SubmitButton className={buttonClass("ghost", "sm")}>{label}</SubmitButton>
     </form>
@@ -138,10 +144,13 @@ export function ModulesBoard({
   data,
   billing,
   basePath,
+  tenantScope = "user",
 }: {
   data: ModulesPageData;
   billing: PlatformBillingSettings;
   basePath: string;
+  /** "user" or "org:<id>" (S4 club/department installs). */
+  tenantScope?: string;
 }) {
   const names = new Map(data.cards.map((c) => [c.module.key, c.module.name]));
   const returnTo = `${basePath}?period=${data.period}`;
@@ -212,25 +221,47 @@ export function ModulesBoard({
 
                 <div className="flex flex-wrap items-start gap-2">
                   {card.status === "available" ? (
-                    <InstallForm card={card} billing={billing} returnTo={returnTo} />
+                    <InstallForm
+                      tenantScope={tenantScope}
+                      card={card}
+                      billing={billing}
+                      returnTo={returnTo}
+                    />
                   ) : null}
                   {card.status === "active" ? (
                     <>
                       {card.price ? (
-                        <InstallForm card={card} billing={billing} returnTo={returnTo} renew />
+                        <InstallForm
+                          tenantScope={tenantScope}
+                          card={card}
+                          billing={billing}
+                          returnTo={returnTo}
+                          renew
+                        />
                       ) : null}
-                      <RemoveForm card={card} returnTo={returnTo} label="Remove" />
+                      <RemoveForm
+                        tenantScope={tenantScope}
+                        card={card}
+                        returnTo={returnTo}
+                        label="Remove"
+                      />
                     </>
                   ) : null}
                   {card.status === "grace" ? (
                     <InstallForm
+                      tenantScope={tenantScope}
                       card={{ ...card, price: 0 }}
                       billing={billing}
                       returnTo={returnTo}
                     />
                   ) : null}
                   {card.status === "pending" ? (
-                    <RemoveForm card={card} returnTo={returnTo} label="Cancel request" />
+                    <RemoveForm
+                      tenantScope={tenantScope}
+                      card={card}
+                      returnTo={returnTo}
+                      label="Cancel request"
+                    />
                   ) : null}
                 </div>
               </CardBody>

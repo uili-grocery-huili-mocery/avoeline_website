@@ -18,23 +18,43 @@ export function isClubPresident(
   return user.presidentOfOrgIds?.includes(club.id) || club.ownerUid === user.userId;
 }
 
-export function clubNavItems(clubId: string, modules: readonly ModuleKey[], organizerId: string): NavItem[] {
+export function clubNavItems(
+  clubId: string,
+  modules: readonly ModuleKey[],
+  organizerId: string,
+): NavItem[] {
   const has = (key: ModuleKey) => modules.includes(key);
   const base = `/clubs/${clubId}`;
   const orgEvents = `/organizer/${organizerId}/events`;
   return [
     { label: "Dashboard", href: base, icon: "dashboard" },
     ...(has("events_dashboard")
-      ? [{ label: "Events", href: `${base}/events`, icon: "events" as const, activePrefix: orgEvents }]
+      ? [
+          {
+            label: "Events",
+            href: `${base}/events`,
+            icon: "events" as const,
+            activePrefix: orgEvents,
+          },
+        ]
       : []),
-    ...(has("analytics_basic") ? [{ label: "Analytics", href: `${base}/analytics`, icon: "analytics" as const }] : []),
-    ...(has("vendor_store") ? [{ label: "Marketplace", href: `${base}/marketplace`, icon: "vendors" as const }] : []),
-    ...(has("ai_designer") ? [{ label: "Designer", href: `${base}/designer`, icon: "analytics" as const }] : []),
-    ...(has("ushers_ops") ? [{ label: "Ushers", href: `${base}/ushers`, icon: "bookings" as const }] : []),
+    ...(has("analytics_basic")
+      ? [{ label: "Analytics", href: `${base}/analytics`, icon: "analytics" as const }]
+      : []),
+    ...(has("vendor_store")
+      ? [{ label: "Marketplace", href: `${base}/marketplace`, icon: "vendors" as const }]
+      : []),
+    ...(has("ai_designer")
+      ? [{ label: "Designer", href: `${base}/designer`, icon: "analytics" as const }]
+      : []),
+    ...(has("ushers_ops")
+      ? [{ label: "Ushers", href: `${base}/ushers`, icon: "bookings" as const }]
+      : []),
     ...(has("teams_basic") || has("teams_advanced_roles")
       ? [{ label: "Teams", href: `${base}/teams`, icon: "teams" as const }]
       : []),
     { label: "Requests", href: `${base}/requests`, icon: "requests" },
+    { label: "Modules", href: `${base}/modules`, icon: "services" },
   ];
 }
 
@@ -46,7 +66,8 @@ export function clubRedirectFromOrganizer(
 ): string | null {
   const base = `/organizer/${organizerId}`;
   const club = `/clubs/${clubId}`;
-  if (!pathname || pathname === base || pathname === `${base}/` || pathname === `${base}/dashboard`) return club;
+  if (!pathname || pathname === base || pathname === `${base}/` || pathname === `${base}/dashboard`)
+    return club;
   if (pathname === `${base}/events`) return `${club}/events`;
   if (pathname === `${base}/hackathon` || pathname === `${base}/hackathon/create`) {
     if (!modules.includes("hackathon_ops")) return club;
@@ -54,8 +75,12 @@ export function clubRedirectFromOrganizer(
       ? `/organizer/${organizerId}/events/create?hackathon=1`
       : `${club}/events?kind=hackathon`;
   }
-  if (pathname === `${base}/analytics` || pathname.startsWith(`${base}/analytics/`)) return `${club}/analytics`;
-  if (pathname === `${base}/vendor-marketplace` || pathname.startsWith(`${base}/vendor-marketplace/`)) {
+  if (pathname === `${base}/analytics` || pathname.startsWith(`${base}/analytics/`))
+    return `${club}/analytics`;
+  if (
+    pathname === `${base}/vendor-marketplace` ||
+    pathname.startsWith(`${base}/vendor-marketplace/`)
+  ) {
     return modules.includes("vendor_store") ? `${club}/marketplace` : club;
   }
   if (pathname.startsWith(`${base}/designer`)) {
@@ -68,7 +93,10 @@ export function clubRedirectFromOrganizer(
 }
 
 /** Keep the organizer profile pointed at the club after a personal organizer is made president. */
-export async function syncPresidentOrganizerProfile(userId: string, club: Pick<OrgDoc, "id" | "name">) {
+export async function syncPresidentOrganizerProfile(
+  userId: string,
+  club: Pick<OrgDoc, "id" | "name">,
+) {
   if (!userId || !club.id) return;
   const { data } = await supabaseAdmin
     .from(TABLES.ORGANIZER_PROFILES)
@@ -97,7 +125,10 @@ export async function syncPresidentOrganizerProfile(userId: string, club: Pick<O
 }
 
 export async function clubChrome(clubId: string, organizerId: string) {
-  const [modules, club] = await Promise.all([listClubModules(clubId), TeamEngineService.getOrg(clubId)]);
+  const [modules, club] = await Promise.all([
+    listClubModules(clubId),
+    TeamEngineService.getOrg(clubId),
+  ]);
   if (organizerId && club) {
     try {
       await syncPresidentOrganizerProfile(organizerId, club);
@@ -181,7 +212,10 @@ function mapPerson(row: Record<string, unknown>): ClubRosterPerson {
 }
 
 export async function listClubTeams(clubId: string): Promise<ClubTeamCard[]> {
-  const teams = await TeamEngineService.getTeamsByContext({ contextType: "club_committee", orgId: clubId });
+  const teams = await TeamEngineService.getTeamsByContext({
+    contextType: "club_committee",
+    orgId: clubId,
+  });
   if (!teams.length) return [];
   const ids = teams.map((t) => t.id);
   const { data } = await supabaseAdmin.from(TABLES.CLUB_ROSTER).select("*").in("team_id", ids);

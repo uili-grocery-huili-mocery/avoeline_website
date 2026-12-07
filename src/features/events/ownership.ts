@@ -114,37 +114,66 @@ const HACKATHON_MODULE_TABS = new Set([
   "settings",
 ]);
 
-async function eventPassesModuleGate(event: EventModel, tab?: string): Promise<boolean> {
-  if (!tab) return true;
-  const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
-  if (HACKATHON_MODULE_TABS.has(tab)) {
-    return hasModuleAccess(event.organizerId, "hackathon_ops");
-  }
-  if (tab === "vendors") {
-    return hasModuleAccess(event.organizerId, "vendor_store");
-  }
-  if (tab === "certificates") {
-    return hasModuleAccess(event.organizerId, "certificates");
-  }
-  return true;
+function moduleForTab(tab: string): "hackathon_ops" | "vendor_store" | "certificates" | null {
+  if (HACKATHON_MODULE_TABS.has(tab)) return "hackathon_ops";
+  if (tab === "vendors") return "vendor_store";
+  if (tab === "certificates") return "certificates";
+  return null;
 }
 
-export async function assertEventActor(
-  eventId: string,
+/**
+ * write: the module must be fully on. read (S4): a module that lapsed within the
+ * read-only window still opens, so organizers can see their data.
+ */
+async function eventPassesModuleGate(
+  event: EventModel,
   tab?: string,
-  trackId?: string | null,
+  mode: "write" | "read" = "write",
+): Promise<boolean> {
+  if (!tab) return true;
+  const key = moduleForTab(tab);
+  if (!key) return true;
+  const { hasModuleAccess, getModuleAccessLevel } =
+    await import("@/src/features/permissions/permissions.service");
+  if (mode === "read") return (await getModuleAccessLevel(event.organizerId, key)) !== "none";
+  return hasModuleAccess(event.organizerId, key);
+}
+
+async function eventActor(
+  eventId: string,
+  tab: string | undefined,
+  trackId: string | null | undefined,
+  mode: "write" | "read",
 ): Promise<EventModel | null> {
   const owned = await assertOwnedEvent(eventId);
   if (owned) {
-    if (!(await eventPassesModuleGate(owned, tab))) return null;
+    if (!(await eventPassesModuleGate(owned, tab, mode))) return null;
     return owned;
   }
   if (!tab || !eventId) return null;
   if (!(await staffCanAct(eventId, tab, trackId))) return null;
   const event = await EventService.getEventByID(eventId);
   if (!event) return null;
-  if (!(await eventPassesModuleGate(event, tab))) return null;
+  if (!(await eventPassesModuleGate(event, tab, mode))) return null;
   return event;
+}
+
+/** For mutations: the module behind `tab` must be fully on. */
+export async function assertEventActor(
+  eventId: string,
+  tab?: string,
+  trackId?: string | null,
+): Promise<EventModel | null> {
+  return eventActor(eventId, tab, trackId, "write");
+}
+
+/** For pages that only read: also allowed while the module is read-only (S4). */
+export async function assertEventViewer(
+  eventId: string,
+  tab?: string,
+  trackId?: string | null,
+): Promise<EventModel | null> {
+  return eventActor(eventId, tab, trackId, "read");
 }
 
 /**

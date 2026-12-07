@@ -44,6 +44,7 @@ import { ImageLightbox } from "@/src/shared_components/ui/ImageLightbox";
 import { RichDescription } from "@/src/shared_components/ui/RichDescription";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { HackathonModuleCard } from "@/src/features/hackathon/components/HackathonModuleCard";
+import { staffCanAct } from "@/src/features/hackathon/staffEventAccess";
 import { assertOwnedEvent } from "@/src/features/events/ownership";
 import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
 import { isGoogleEmbedUrl, openInMapsHref } from "@/src/lib/mapsUrl";
@@ -160,8 +161,9 @@ export default async function EventDetailsPage({
     eventIsHackathon(event),
     listTracks(eventId).catch(() => []),
     TicketingService.listTiers(eventId).catch(() => []),
+    // S4: owner, or staff allowed on the hackathon Settings tab, may switch it.
     assertOwnedEvent(eventId)
-      .then(Boolean)
+      .then((owned) => (owned ? true : staffCanAct(eventId, "settings")))
       .catch(() => false),
     hasModuleAccess(event.organizerId, "hackathon_ops").catch(() => false),
   ]);

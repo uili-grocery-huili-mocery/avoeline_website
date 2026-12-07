@@ -41,6 +41,8 @@ import {
 import { LiveRefresh } from "@/src/features/hackathon/components/LiveRefresh";
 import { TaskWorkSubmit } from "@/src/features/hackathon/components/TaskWorkSubmit";
 import { EventService } from "@/src/services/event.service";
+import { getModuleAccessLevel } from "@/src/features/permissions/permissions.service";
+import { HACKATHON_READ_ONLY_MESSAGE } from "@/src/features/hackathon/hackathonWritable";
 import { HACKATHON_CONFIG_KEYS } from "@/src/features/hackathon/configKeys";
 
 export const metadata = { title: "Compete — Avoeline" };
@@ -61,6 +63,10 @@ export default async function CompeteDashboardPage({
     requireCompeteRegistration(eventId),
   ]);
   if (!event || !(await eventIsHackathon(event))) notFound();
+  // S4: the portal follows the organizer's Hackathon module — gone when it is off,
+  // read-only (visible, nothing saves) while it has lapsed.
+  const hackathonLevel = await getModuleAccessLevel(event.organizerId, "hackathon_ops");
+  if (hackathonLevel === "none") notFound();
   if (!session) redirect(`/events/${eventId}/enter`);
 
   const access = await getParticipantAccess({
@@ -175,6 +181,14 @@ export default async function CompeteDashboardPage({
           {myPoints}
         </p>
         {cutoff ? <HackathonCountdown endsAt={cutoff} label="Event timer" /> : null}
+        {hackathonLevel === "read" ? (
+          <p
+            role="status"
+            className="rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning"
+          >
+            {HACKATHON_READ_ONLY_MESSAGE}
+          </p>
+        ) : null}
         <CompeteMonitoring
           eventId={eventId}
           activityOn={cfg.on("team_attendance") || cfg.on("activity_check_interval")}

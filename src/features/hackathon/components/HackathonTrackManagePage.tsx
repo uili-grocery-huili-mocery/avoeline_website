@@ -13,7 +13,7 @@ import { buttonClass, fieldClass, labelClass, tableCell, tableHead, tableRow } f
 import { formatDate, formatDateMedium } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
 import { CERTIFICATES_BUCKET, getSignedUrl } from "@/data/supabase";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventViewer } from "@/src/features/events/ownership";
 import { getEventOrganizations } from "@/src/features/organizations/organizations.service";
 import {
   getHackathonSettings,
@@ -72,7 +72,7 @@ export default async function TrackDetailPage({
   const { organizer_id, eventId, trackId } = await params;
   const { e } = await searchParams;
 
-  const event = await assertEventActor(eventId, "competitions", trackId);
+  const event = await assertEventViewer(eventId, "competitions", trackId);
   if (!event) notFound();
 
   const track = await getTrack(trackId);
