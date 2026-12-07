@@ -70,8 +70,8 @@ export default async function VendorProfilePage({
   const completedEventIds: string[] = [
     ...new Set<string>(
       vendorBookings
-        .filter((b: any) => b?.status === "completed" && b?.eventId)
-        .map((b: any) => String(b.eventId)),
+        .filter((b) => b?.status === "completed" && b?.eventId)
+        .map((b) => String(b.eventId)),
     ),
   ];
   const titleRows = await EventService.getEventTitlesByIds(completedEventIds);
@@ -282,7 +282,7 @@ export default async function VendorProfilePage({
           <div className="space-y-10">
             {portfolioImages.length > 0 ? (
               <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {portfolioImages.map((img: any, i: number) => (
+                {portfolioImages.map((img, i: number) => (
                   <li key={i} className="overflow-hidden rounded-2xl border border-line bg-paper">
                     <div className="relative h-56 bg-muted">
                       {img?.url ? (
@@ -431,7 +431,7 @@ export default async function VendorProfilePage({
                   Vendor-submitted testimonials
                 </h3>
                 <ul className="space-y-4">
-                  {testimonials.map((t: any, i: number) => (
+                  {testimonials.map((t, i: number) => (
                     <li key={i} className="rounded-2xl border border-line bg-paper p-5">
                       <div className="mb-3 flex items-center gap-2">
                         <StarRating rating={t?.rating || 5} size="sm" />

@@ -34,8 +34,11 @@ export const CategoryRequestsView: React.FC<CategoryRequestsViewProps> = ({ requ
       } else {
         setError(res.error || "Failed to approve request.");
       }
-    } catch (err: any) {
-      setError(err?.message || "An unexpected error occurred.");
+    } catch (err) {
+      setError(
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+          "An unexpected error occurred.",
+      );
     } finally {
       setActionLoading(null);
     }
@@ -59,8 +62,11 @@ export const CategoryRequestsView: React.FC<CategoryRequestsViewProps> = ({ requ
       } else {
         setError(res.error || "Failed to reject request.");
       }
-    } catch (err: any) {
-      setError(err?.message || "An unexpected error occurred.");
+    } catch (err) {
+      setError(
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+          "An unexpected error occurred.",
+      );
     } finally {
       setActionLoading(null);
     }

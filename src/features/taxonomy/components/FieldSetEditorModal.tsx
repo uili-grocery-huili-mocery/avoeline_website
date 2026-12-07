@@ -73,8 +73,11 @@ export const FieldSetEditorModal: React.FC<FieldSetEditorModalProps> = ({
       } else {
         setError(res.error || "Failed to save category fields.");
       }
-    } catch (err: any) {
-      setError(err?.message || "An unexpected error occurred.");
+    } catch (err) {
+      setError(
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+          "An unexpected error occurred.",
+      );
     } finally {
       setSaving(false);
     }

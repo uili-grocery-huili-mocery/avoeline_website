@@ -1,3 +1,4 @@
+import type { DbRow, DbValue } from "@/src/lib/dbRow";
 import { cache } from "react";
 import { randomUUID } from "crypto";
 import { EventFormData, EventModel } from "./models/event.model";
@@ -7,7 +8,12 @@ import { supabaseAdmin } from "@/data/supabase";
 import { formatDate, formatTime, toIsoDate } from "@/src/lib/datetime";
 import { CertificateTemplateService } from "./certificate.template.services";
 import { listTaxonomy } from "@/src/features/taxonomy/taxonomy.service";
-import { missingRequired, resolveChecklist, selectable } from "@/src/features/taxonomy/types";
+import {
+  missingRequired,
+  resolveChecklist,
+  selectable,
+  type TaxonomyEntry,
+} from "@/src/features/taxonomy/types";
 import { CategoryEngineService } from "@/src/features/taxonomy/categoryEngine.service";
 import { seedEventTasksFromTemplate } from "@/src/features/taxonomy/actions/categoryEngine.action";
 import { parseHackathonKind } from "@/src/features/hackathon/kinds";
@@ -536,15 +542,17 @@ export const EventService = {
       throw new Error("Choose a category and an event format before publishing.");
     }
 
-    if ("fields" in superCategory && Array.isArray((superCategory as any).fields)) {
+    if ("fields" in superCategory && Array.isArray((superCategory as DbRow).fields)) {
       const missing = missingRequired(
-        (superCategory as any).fields,
+        (superCategory as DbRow).fields,
         event_to_be_added.categoryFields,
       );
       if (missing.length) {
         throw new Error(`Please fill in: ${missing.join(", ")}.`);
       }
-      const allowed = new Set((superCategory as any).fields.map((f: any) => f.fieldId || f.key));
+      const allowed = new Set(
+        (superCategory as DbRow).fields.map((f: DbValue) => f.fieldId || f.key),
+      );
       event_to_be_added.categoryFields = Object.fromEntries(
         Object.entries(event_to_be_added.categoryFields).filter(([k]) => allowed.has(k)),
       );
@@ -560,12 +568,13 @@ export const EventService = {
       formdata.customFieldValues || formdata.categoryFields || {};
 
     if ("checklist" in superCategory || "checklist" in eventFormat) {
-      event_to_be_added.checklist = resolveChecklist(superCategory as any, eventFormat as any).map(
-        (label) => ({
-          label,
-          done: false,
-        }),
-      );
+      event_to_be_added.checklist = resolveChecklist(
+        superCategory as TaxonomyEntry,
+        eventFormat as TaxonomyEntry,
+      ).map((label) => ({
+        label,
+        done: false,
+      }));
     }
 
     if (formdata.isDraft) {

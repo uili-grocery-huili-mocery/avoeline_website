@@ -60,7 +60,7 @@ Avoeline is Pakistan's all-in-one event management platform. Key capabilities in
     };
 
     // string[] - accumulated AI text responses from all candidates
-    let ai_response: string[] = [];
+    const ai_response: string[] = [];
 
     if (res.candidates) {
       res.candidates.forEach((x) => {

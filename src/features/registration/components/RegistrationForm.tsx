@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import type { PublicPricingTier } from "@/src/features/events/types";
 import { newClientRequestId } from "@/src/lib/clientRequestId";
 import { registerAttendeeAction } from "../actions/registerAttendee.action";
@@ -169,9 +170,8 @@ export function RegistrationForm({
 
   const promoTierId = competitions.length ? null : promoTicketTierId;
 
-  useEffect(() => {
-    setPromoPreview(null);
-  }, [promoTierId, trackId]);
+  const promoScopeChanged = useKeyChange([promoTierId, trackId]);
+  if (promoScopeChanged) setPromoPreview(null);
 
   return (
     <form

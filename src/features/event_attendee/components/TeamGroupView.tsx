@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import { useRouter } from "next/navigation";
 import { formatCurrency } from "@/src/lib/money";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
@@ -62,10 +63,14 @@ export function TeamGroupView({
     (ActionResult & { joinCode?: string | null }) | null,
     FormData
   >(rotateTeamJoinCode, null);
-  useEffect(() => {
-    if (!joinState?.success) return;
+  // New action result → update the shown code during render; toast/refresh are effects.
+  const joinResultChanged = useKeyChange(joinState);
+  if (joinResultChanged && joinState?.success) {
     setJoinRevoked(joinState.joinCode == null);
     setJoinCode(joinState.joinCode ?? null);
+  }
+  useEffect(() => {
+    if (!joinState?.success) return;
     toast.success(joinState.joinCode == null ? "Join code revoked." : "Join code regenerated.");
     router.refresh();
   }, [joinState, router, toast]);

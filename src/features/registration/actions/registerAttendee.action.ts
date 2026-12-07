@@ -296,7 +296,7 @@ async function registerAttendeeActionImpl(
     }
 
     // Prefer payment_screenshot field path; legacy paymentProof no longer used.
-    let finalProof = proofPath;
+    const finalProof = proofPath;
     if (finalProof && !(await registrationUploadExists(finalProof))) {
       return fail("Payment screenshot could not be verified. Please upload again.");
     }

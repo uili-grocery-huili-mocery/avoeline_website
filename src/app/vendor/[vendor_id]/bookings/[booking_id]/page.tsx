@@ -140,7 +140,7 @@ export default async function VendorBookingDetailPage({
               <CardBody>
                 {raw_booking?.statusHistory?.length ? (
                   <ol className="relative space-y-6 border-l border-line pl-6">
-                    {raw_booking.statusHistory.map((s: any, index: number) => (
+                    {raw_booking.statusHistory.map((s, index: number) => (
                       <li key={index} className="relative">
                         <span
                           className="absolute -left-[31px] flex h-4 w-4 items-center justify-center rounded-full bg-ink text-ink-invert"
@@ -261,7 +261,7 @@ export default async function VendorBookingDetailPage({
 
                 {schedule.length > 0 ? (
                   <ul className="mt-5 divide-y divide-line border-t border-line">
-                    {schedule.map((installment: any, i: number) => (
+                    {schedule.map((installment, i: number) => (
                       <li key={i} className="flex items-center justify-between gap-2 py-3">
                         <span className="text-sm text-ink">
                           {installment?.installment || "Installment"}

@@ -1,3 +1,4 @@
+import type { DbRow } from "@/src/lib/dbRow";
 import { cache } from "react";
 import crypto from "crypto";
 import { TABLES } from "@/data/collections";
@@ -595,7 +596,7 @@ export const listAttendanceCheckIns = cache(
       .from(TABLES.HACKATHON_ATTENDANCE)
       .select(ATTENDANCE_COLS)
       .eq("event_id", eventId);
-    if (trackId) q = (q as any).eq("track_id", trackId);
+    if (trackId) q = (q as DbRow).eq("track_id", trackId);
     const { data, error } = await q;
     if (error) throw error;
     return (data ?? [])

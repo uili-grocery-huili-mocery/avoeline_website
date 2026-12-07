@@ -125,7 +125,7 @@ function JoinTeamContent() {
                   className="mt-2 w-full rounded-xl border border-line bg-canvas px-4 py-3 text-center font-mono text-xl font-bold tracking-widest text-ink placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-faint focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
                 <p className="mt-2 text-center text-2xs text-ink-faint">
-                  Ask your team lead or organizer for the team's join code.
+                  Ask your team lead or organizer for the team&apos;s join code.
                 </p>
               </div>
 

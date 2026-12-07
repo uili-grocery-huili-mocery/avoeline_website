@@ -23,12 +23,11 @@ export default async function SpeakerPage({
   if (!(await assertEventActor(eventId, "speakers"))) notFound();
 
   const allSpeakers = await SpeakerService.getAllSpeakers(eventId);
-  let allSpeaker;
 
   const needle = String(resolvedParams.input_val || "")
     .trim()
     .toLowerCase();
-  allSpeaker = needle
+  const allSpeaker = needle
     ? allSpeakers.filter((s) => s.name.toLowerCase().includes(needle))
     : allSpeakers;
 

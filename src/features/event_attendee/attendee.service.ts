@@ -1,3 +1,4 @@
+import type { DbRow, DbValue } from "@/src/lib/dbRow";
 import { Attendee } from "./type";
 import { User } from "@/src/services/models/user.type";
 import { TABLES } from "@/data/collections";
@@ -8,10 +9,10 @@ import { toIsoString } from "@/src/lib/datetime";
 const ATTENDEE_PROFILE_COLS =
   "user_id, university, department, student_id, graduation_year, is_student_verified, verification_method, interests, skills, social_links, events_registered, events_attended, attendance_rate, total_certificates_earned, total_hours_spent, networking_connections, total_reviews_written, average_rating_given, updated_at, extra";
 
-function hydrateAttendeeRow(row: Record<string, any>): Record<string, any> {
+function hydrateAttendeeRow(row: DbRow): DbRow {
   const extra = (row.extra && typeof row.extra === "object" ? row.extra : {}) as Record<
     string,
-    any
+    DbValue
   >;
   const social =
     (row.social_links && typeof row.social_links === "object"
@@ -55,7 +56,7 @@ function hydrateAttendeeRow(row: Record<string, any>): Record<string, any> {
   };
 }
 
-export function mapToAttendee(raw: any): Attendee {
+export function mapToAttendee(raw: DbValue): Attendee {
   return {
     attendeeId: raw.attendeeId || "",
     userId: raw.userId || "",
@@ -75,7 +76,7 @@ export function mapToAttendee(raw: any): Attendee {
     interests: Array.isArray(raw.interests) ? raw.interests : [],
 
     skills: Array.isArray(raw.skills)
-      ? raw.skills.map((skill: any) => ({
+      ? raw.skills.map((skill: DbValue) => ({
           name: skill.name || "",
           level: skill.level || "beginner", // fallback to beginner
           endorsements: skill.endorsements || 0,
@@ -102,7 +103,7 @@ export function mapToAttendee(raw: any): Attendee {
     },
 
     certificates: Array.isArray(raw.certificates)
-      ? raw.certificates.map((cert: any) => ({
+      ? raw.certificates.map((cert: DbValue) => ({
           certificateId: cert.certificateId || "",
           eventId: cert.eventId || "",
           issuedAt: toIsoString(cert.issuedAt) || "",
@@ -112,7 +113,7 @@ export function mapToAttendee(raw: any): Attendee {
       : [],
 
     connections: Array.isArray(raw.connections)
-      ? raw.connections.map((conn: any) => ({
+      ? raw.connections.map((conn: DbValue) => ({
           connectionId: conn.connectionId || "",
           connectedUserId: conn.connectedUserId || "",
           connectedAt: toIsoString(conn.connectedAt) || "",
@@ -127,7 +128,7 @@ export function mapToAttendee(raw: any): Attendee {
 }
 
 export const AttendeeService = {
-  async getAttendeeOfEvent(event_id: String) {
+  async getAttendeeOfEvent(event_id: string) {
     const { data: regs, error } = await supabaseAdmin
       .from(TABLES.REGISTRATIONS)
       .select("user_id")
@@ -160,7 +161,7 @@ export const AttendeeService = {
     const attendees: Attendee[] = [];
     snapshots.forEach((rows) => {
       rows.forEach((row) => {
-        attendees.push(mapToAttendee(hydrateAttendeeRow(row as Record<string, any>)));
+        attendees.push(mapToAttendee(hydrateAttendeeRow(row as DbRow)));
       });
     });
 
@@ -175,7 +176,7 @@ export const AttendeeService = {
       .maybeSingle();
     if (error) throw error;
     if (!data) return mapToAttendee({ userId: user_id, attendeeId: user_id });
-    return mapToAttendee(hydrateAttendeeRow(data as Record<string, any>));
+    return mapToAttendee(hydrateAttendeeRow(data as DbRow));
   },
   // Fetch attendee PROFILES for a set of user ids, returned as a Map keyed by
   // userId. Unlike getAttendeeOfEvent, this lets callers drive a list off the
@@ -205,7 +206,7 @@ export const AttendeeService = {
 
     snapshots.forEach((rows) => {
       rows.forEach((row) => {
-        const attendee = mapToAttendee(hydrateAttendeeRow(row as Record<string, any>));
+        const attendee = mapToAttendee(hydrateAttendeeRow(row as DbRow));
         if (attendee.userId) map.set(attendee.userId, attendee);
       });
     });

@@ -96,19 +96,17 @@ export default async function QuoteManagementPage({
   ];
   const pastStatuses = ["completed", "cancelled"];
 
-  const activeQuotes = raw_bookings.filter((b: any) =>
+  const activeQuotes = raw_bookings.filter((b) =>
     activeStatuses.includes(b?.status?.toLowerCase()),
   );
 
-  const pastQuotes = raw_bookings.filter((b: any) =>
-    pastStatuses.includes(b?.status?.toLowerCase()),
-  );
+  const pastQuotes = raw_bookings.filter((b) => pastStatuses.includes(b?.status?.toLowerCase()));
 
   const displayQuotes = activeTab === "active" ? activeQuotes : pastQuotes;
 
   // Get selected quote ID from URL
   const selectedQuoteId = awaitedSearchParams?.quote as string;
-  const selectedQuote = displayQuotes.find((b: any) => b?.bookingId === selectedQuoteId) || null;
+  const selectedQuote = displayQuotes.find((b) => b?.bookingId === selectedQuoteId) || null;
 
   // Fetch vendor data for selected quote
   let selectedVendor: VendorData | null = null;
@@ -122,7 +120,7 @@ export default async function QuoteManagementPage({
 
   // Everything in the list except the one on screen, so the picker still works
   // on the Past tab and when nothing is selected yet.
-  const otherQuotes = displayQuotes.filter((b: any) => b?.bookingId !== selectedQuote?.bookingId);
+  const otherQuotes = displayQuotes.filter((b) => b?.bookingId !== selectedQuote?.bookingId);
 
   const quotesBase = `/organizer/${organizer_id}/quotes`;
   const marketplaceHref = `/organizer/${organizer_id}/vendor-marketplace`;
@@ -195,7 +193,7 @@ export default async function QuoteManagementPage({
               />
             ) : (
               <div className="space-y-1">
-                {breakdown.map((item: any, i: number) => (
+                {breakdown.map((item, i: number) => (
                   <div key={i} className="flex items-center justify-between py-2">
                     <span className="text-sm text-ink-soft">{item?.item || "Item"}</span>
                     <span className="text-sm font-medium text-ink tabular-nums">
@@ -227,7 +225,7 @@ export default async function QuoteManagementPage({
               />
             ) : (
               <ul className="space-y-5">
-                {negotiations.map((n: any, i: number) => {
+                {negotiations.map((n, i: number) => {
                   const isOrganizer = n?.from === "organizer";
                   return (
                     <li key={i} className="flex gap-3">
@@ -335,8 +333,8 @@ export default async function QuoteManagementPage({
                 <h2 className="border-b border-line pb-2 text-2xs font-medium uppercase text-ink-soft">
                   {selectedQuote ? "Other Quotes" : "Quotes"}
                 </h2>
-                {otherQuotes.map((booking: any, i: number) => {
-                  const bq = booking?.quote?.vendorQuote || {};
+                {otherQuotes.map((booking, i: number) => {
+                  const bq = booking?.quote?.vendorQuote;
                   return (
                     <Link
                       key={booking?.bookingId || i}

@@ -2,6 +2,7 @@
 import { Attendee } from "../type";
 import { User } from "@/src/services/models/user.type";
 import { useState, useCallback, useMemo, useEffect } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import { AttendeeListItem } from "./AttendeeListItem";
 import { SingleAttendeeView } from "./SingleAttendeeView";
 import { AttendeeInput } from "./AttendeeInput";
@@ -142,14 +143,14 @@ export function AttendeeClientSide({
   const toast = useToast();
   const canImport = importAttendeesAllowed(isFree);
 
-  useEffect(() => {
-    const team = searchParams.get("team");
-    if (team) {
-      setExpandedTeamId(team);
-      setOpenTeamId(team);
-      set_open_registration_id(null);
-    }
-  }, [searchParams]);
+  // ?team=… deep link opens that team (adjusted during render when the URL changes).
+  const teamParam = searchParams.get("team");
+  const teamParamChanged = useKeyChange(teamParam, { onMount: true });
+  if (teamParamChanged && teamParam) {
+    setExpandedTeamId(teamParam);
+    setOpenTeamId(teamParam);
+    set_open_registration_id(null);
+  }
 
   const handleOnClick = useCallback((registration_id: string) => {
     setOpenTeamId(null);

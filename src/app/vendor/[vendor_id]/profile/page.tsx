@@ -1,3 +1,4 @@
+import type { DbRow } from "@/src/lib/dbRow";
 // app/vendor/[vendor_id]/profile/page.tsx
 // Fully Server Component
 
@@ -102,7 +103,7 @@ export default async function VendorProfilePage({
   const bookings = (await BookingServices.getAllBookingsOfVendor(vendor_id)) ?? [];
   const totalBookings = bookings.length;
   const bookingsByOrganizer: Record<string, number> = {};
-  bookings.forEach((b: any) => {
+  bookings.forEach((b) => {
     const orgId = b?.organizerId;
     if (orgId) bookingsByOrganizer[orgId] = (bookingsByOrganizer[orgId] ?? 0) + 1;
   });
@@ -110,7 +111,7 @@ export default async function VendorProfilePage({
     .filter((c) => c > 1)
     .reduce((s, c) => s + c, 0);
   const repeatPct = totalBookings > 0 ? Math.round((repeatBookings / totalBookings) * 100) : 0;
-  const avgResponseTime = (stats as any)?.avgResponseTime || "—";
+  const avgResponseTime = (stats as DbRow)?.avgResponseTime || "—";
 
   // Portfolio sections (normalized by mapToPortfolio, so always arrays).
   const portfolioVideos: string[] = v?.portfolio?.videos || [];
@@ -118,9 +119,7 @@ export default async function VendorProfilePage({
 
   // Resolve the vendor's booked events (id → title) so past events read as
   // titles rather than raw IDs.
-  const bookedEventIds = [
-    ...new Set(bookings.map((b: any) => b?.eventId).filter(Boolean)),
-  ] as string[];
+  const bookedEventIds = [...new Set(bookings.map((b) => b?.eventId).filter(Boolean))] as string[];
   const titles = await EventService.getEventTitlesByIds(bookedEventIds);
   const eventTitleById = new Map(
     bookedEventIds.map((id) => [id, titles.get(id)?.title || id] as const),
@@ -132,8 +131,8 @@ export default async function VendorProfilePage({
   const completedEvents = [
     ...new Map(
       bookings
-        .filter((b: any) => b?.status === "completed" && b?.eventId)
-        .map((b: any) => [
+        .filter((b) => b?.status === "completed" && b?.eventId)
+        .map((b) => [
           b.eventId,
           { id: b.eventId, title: eventTitleById.get(b.eventId) || b.eventId },
         ]),
@@ -276,7 +275,7 @@ export default async function VendorProfilePage({
             label="Bookings"
             value={String(totalBookings)}
             icon={<CalendarCheck size={14} />}
-            sublabel={`${bookings.filter((b: any) => b?.status?.toLowerCase() === "completed").length} completed`}
+            sublabel={`${bookings.filter((b) => b?.status?.toLowerCase() === "completed").length} completed`}
           />
           <MetricTile
             label="Years active"
@@ -288,7 +287,7 @@ export default async function VendorProfilePage({
             label="Avg response"
             value={String(avgResponseTime)}
             icon={<MessageSquare size={14} />}
-            sublabel={`${totalBookings ? Math.round((bookings.filter((b: any) => b?.status?.toLowerCase() === "cancelled").length / totalBookings) * 100) : 0}% cancellation rate`}
+            sublabel={`${totalBookings ? Math.round((bookings.filter((b) => b?.status?.toLowerCase() === "cancelled").length / totalBookings) * 100) : 0}% cancellation rate`}
           />
           <MetricTile
             label="Repeat clients"
@@ -429,7 +428,7 @@ export default async function VendorProfilePage({
               <div className="space-y-8">
                 {portfolioImages.length > 0 ? (
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {portfolioImages.map((img: any, i: number) => (
+                    {portfolioImages.map((img, i: number) => (
                       <div key={i} className="aspect-square overflow-hidden rounded-xl bg-muted">
                         {img?.url ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -516,7 +515,7 @@ export default async function VendorProfilePage({
                 <div>
                   <p className={labelClass}>Your older testimonials</p>
                   <ul className="mt-2 divide-y divide-line">
-                    {clientTestimonials.map((t: any, i: number) => (
+                    {clientTestimonials.map((t, i: number) => (
                       <li key={i} className="py-4">
                         <StarRating rating={t?.rating || 5} />
                         <p className="mt-2 text-sm italic text-ink-soft">

@@ -44,7 +44,9 @@ export function LiveScoreboardTable({
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [nowMs, setNowMs] = useState<number | null>(null);
   useEffect(() => {
-    setNowMs(Date.now());
+    // Relative times use the client clock after hydration (avoids a server/client mismatch).
+    const t = setTimeout(() => setNowMs(Date.now()), 0);
+    return () => clearTimeout(t);
   }, []);
   if (!rows.length) {
     return (

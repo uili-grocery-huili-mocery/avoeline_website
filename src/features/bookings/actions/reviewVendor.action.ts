@@ -156,8 +156,13 @@ export async function submitVendorReview(input: SubmitVendorReviewInput): Promis
     revalidatePath(`/vendor/${vendorId}/dashboard`);
 
     return { success: true };
-  } catch (err: any) {
+  } catch (err) {
     console.error("[reviewVendor]", err);
-    return { success: false, error: err?.message ?? "Failed to submit the review." };
+    return {
+      success: false,
+      error:
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : undefined) ??
+        "Failed to submit the review.",
+    };
   }
 }

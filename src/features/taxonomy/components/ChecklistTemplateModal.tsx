@@ -96,8 +96,11 @@ export const ChecklistTemplateModal: React.FC<ChecklistTemplateModalProps> = ({
       } else {
         setError(res.error || "Failed to save checklist template.");
       }
-    } catch (err: any) {
-      setError(err?.message || "An unexpected error occurred.");
+    } catch (err) {
+      setError(
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+          "An unexpected error occurred.",
+      );
     } finally {
       setSaving(false);
     }

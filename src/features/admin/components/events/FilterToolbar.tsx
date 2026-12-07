@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import { Search, X } from "lucide-react";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { adminEventsHref } from "@/src/features/admin/eventModeration.filters";
@@ -56,7 +57,8 @@ export function FilterToolbar({
   const moreRef = useRef<HTMLDivElement>(null);
   const searchId = useId();
 
-  useEffect(() => setQ(filters.q), [filters.q]);
+  const qChanged = useKeyChange(filters.q);
+  if (qChanged) setQ(filters.q);
 
   useEffect(() => {
     if (!moreOpen) return;

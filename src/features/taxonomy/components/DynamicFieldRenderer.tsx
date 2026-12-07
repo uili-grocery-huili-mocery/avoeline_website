@@ -1,5 +1,7 @@
 "use client";
 
+import type { DbRow, DbValue } from "@/src/lib/dbRow";
+
 import React from "react";
 import type { CategoryFieldDefinition } from "../categoryEngine.types";
 import { fieldClass, labelClass } from "@/src/lib/ui";
@@ -7,8 +9,8 @@ import { HelpCircle, CheckSquare, List, Hash, AlignLeft } from "lucide-react";
 
 interface DynamicFieldRendererProps {
   fields: CategoryFieldDefinition[];
-  values: Record<string, any>;
-  onChange: (key: string, value: any) => void;
+  values: DbRow;
+  onChange: (key: string, value: DbValue) => void;
   disabled?: boolean;
   className?: string;
 }

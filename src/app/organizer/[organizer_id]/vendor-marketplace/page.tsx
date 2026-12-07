@@ -64,7 +64,7 @@ export default async function Vendor_Marketplace({
 
   // Category and search compose: a term narrows within the chosen category
   // rather than replacing it.
-  const filteredVendors = (vendors ?? []).filter((v: any) => {
+  const filteredVendors = (vendors ?? []).filter((v) => {
     const inCategory =
       !category ||
       category === "all" ||
@@ -78,7 +78,7 @@ export default async function Vendor_Marketplace({
         v?.serviceCategories,
         v?.contact?.address?.city,
         v?.contact?.address?.country,
-        v?.services?.map((s: any) => s?.name),
+        v?.services?.map((s) => s?.name),
       ])
     );
   });
@@ -162,7 +162,7 @@ export default async function Vendor_Marketplace({
           />
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredVendors.map((vendor: any, index: number) => {
+            {filteredVendors.map((vendor, index: number) => {
               const primaryCategory = vendor?.serviceCategories?.[0] || "service";
               const secondaryCategory = vendor?.serviceCategories?.[1] || "";
               // Deliberate cover first, then any portfolio image.

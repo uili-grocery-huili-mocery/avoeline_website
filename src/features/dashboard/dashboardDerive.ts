@@ -1,3 +1,4 @@
+import type { DbRow } from "@/src/lib/dbRow";
 import type { Registration } from "@/src/services/models/reg.type";
 import { occupyingRegsForOrganizer } from "@/src/features/registration/occupancy";
 import type {
@@ -178,7 +179,7 @@ export function deriveDashboardStat(
   const now = new Date();
   let activeEvents = 0;
   for (const ev of eventDocs) {
-    if (isActiveLifecycle(eventLifecycle(ev.status, ev.schedule as any, now))) {
+    if (isActiveLifecycle(eventLifecycle(ev.status, ev.schedule as DbRow, now))) {
       activeEvents++;
     }
   }

@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import {
   CERT_TOKENS,
   CURATED_FONTS,
@@ -127,22 +128,26 @@ export default function CertificateEditor({
   const nodeRefs = useRef<Map<string, any>>(new Map());
 
   // Re-hydrate when async initial.layout arrives (avoids blank Konva after load).
-  useEffect(() => {
-    const next = hydrateLayout(initial.layout);
-    setLayout(next);
-    setAssets(initial.assets || {});
-    setName(initial.name);
-    setEmailAttachPdf(initial.emailAttachPdf);
-    history.current = [cloneLayout(next)];
-    future.current = [];
-  }, [
+  // State is adjusted during render; the undo history (refs) is reset in an effect.
+  const initialKey = [
     initial.id,
     initial.updatedAt,
     initial.layout,
     initial.assets,
     initial.name,
     initial.emailAttachPdf,
-  ]);
+  ];
+  const initialChanged = useKeyChange(initialKey);
+  if (initialChanged) {
+    setLayout(hydrateLayout(initial.layout));
+    setAssets(initial.assets || {});
+    setName(initial.name);
+    setEmailAttachPdf(initial.emailAttachPdf);
+  }
+  useEffect(() => {
+    history.current = [cloneLayout(hydrateLayout(initial.layout))];
+    future.current = [];
+  }, [initial.id, initial.updatedAt, initial.layout]);
 
   useEffect(() => {
     const tr = trRef.current;

@@ -1,6 +1,7 @@
 // app/vendor/[vendor_id]/quotes/prep-quote/[prep_quote_id]/page.tsx
 // Server Component - handles data fetching
 
+import type { DbRow } from "@/src/lib/dbRow";
 import { BookingServices } from "@/src/features/bookings/bookings.service";
 import { EventService } from "@/src/services/event.service";
 import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
@@ -144,7 +145,7 @@ export default async function PrepareQuotePage({ params }: { params: Promise<Pag
 
   // Extract vendor services
   const vendorServices: SerializedVendorService[] =
-    vendor?.services?.map((service: any) => ({
+    vendor?.services?.map((service: DbRow) => ({
       id: String(service?.id || service?._id || ""),
       name: String(service?.name || "Unnamed Service"),
       description: String(service?.description || ""),
@@ -253,17 +254,17 @@ export default async function PrepareQuotePage({ params }: { params: Promise<Pag
   async function handling_prep_quote(payload: PrepQuotePayload): Promise<void> {
     "use server";
 
-    let {
+    const {
       bookingId,
       items,
       discountAmount,
-      terms,
       validityDate,
       totalAmount,
       taxRate,
       templateId,
       currency: payloadCurrency,
     } = payload;
+    let { terms } = payload;
 
     // Fetch the booking fresh — don't rely on outer closure scope
     const freshBooking: BookingData | null = await BookingServices.getBookingById(bookingId);

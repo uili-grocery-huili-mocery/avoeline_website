@@ -76,7 +76,7 @@ export function JoinTeamModal({ open, onClose, onJoined }: JoinTeamModalProps) {
             <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary-soft0/10 text-primary dark:text-primary">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <h3 className="mt-4 font-display text-xl font-bold text-ink">You're in!</h3>
+            <h3 className="mt-4 font-display text-xl font-bold text-ink">You&apos;re in!</h3>
             <p className="mt-1 text-sm text-ink-soft">
               You have successfully joined{" "}
               <span className="font-semibold text-ink">{joinedTeam.teamName}</span> as a member.
@@ -99,7 +99,7 @@ export function JoinTeamModal({ open, onClose, onJoined }: JoinTeamModalProps) {
               </div>
               <div>
                 <h3 className="font-display text-lg font-bold text-ink">Join a Team</h3>
-                <p className="text-xs text-ink-soft">Enter the team's 6-character join code</p>
+                <p className="text-xs text-ink-soft">Enter the team&apos;s 6-character join code</p>
               </div>
             </div>
 

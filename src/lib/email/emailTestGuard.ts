@@ -56,7 +56,7 @@ export function decideEmailRoute(input: {
 
   return {
     route: "sink",
-    sink: useMailpit() ? "mailpit" : "log",
+    sink: mailpitEnabled() ? "mailpit" : "log",
     recipients,
     subject: prefixTest(subject),
   };
@@ -141,7 +141,7 @@ function prefixTest(subject: string): string {
   return subject.startsWith("[TEST]") ? subject : `[TEST] ${subject}`;
 }
 
-function useMailpit(): boolean {
+function mailpitEnabled(): boolean {
   if (process.env.MAILPIT_SMTP_URL?.trim()) return true;
   if ((process.env.EMAIL_TRANSPORT || "").trim().toLowerCase() === "mailpit") return true;
   return (process.env.APP_ENV || "").trim().toLowerCase() === "local";

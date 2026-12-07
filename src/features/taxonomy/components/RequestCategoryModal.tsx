@@ -35,9 +35,7 @@ export const RequestCategoryModal: React.FC<RequestCategoryModalProps> = ({
     try {
       const res = await requestCategoryAction(name.trim(), type);
       if (res.success) {
-        toast.success(
-          `Request for "${name.trim()}" submitted! Admins will review it shortly.`
-        );
+        toast.success(`Request for "${name.trim()}" submitted! Admins will review it shortly.`);
         setName("");
         setType("superCategory");
         setIsOpen(false);
@@ -46,9 +44,15 @@ export const RequestCategoryModal: React.FC<RequestCategoryModalProps> = ({
         setError(res.error || "Failed to submit request.");
         toast.error(res.error || "Failed to submit category request.");
       }
-    } catch (err: any) {
-      setError(err?.message || "An unexpected error occurred.");
-      toast.error(err?.message || "An error occurred.");
+    } catch (err) {
+      setError(
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+          "An unexpected error occurred.",
+      );
+      toast.error(
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+          "An error occurred.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -75,9 +79,7 @@ export const RequestCategoryModal: React.FC<RequestCategoryModalProps> = ({
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-ink">
-                      Request New Category
-                    </h3>
+                    <h3 className="text-base font-semibold text-ink">Request New Category</h3>
                     <p className="text-xs text-ink-soft">
                       Can&apos;t find your category? Submit it for admin approval.
                     </p>

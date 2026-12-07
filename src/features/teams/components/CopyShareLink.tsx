@@ -8,10 +8,7 @@ export function CopyShareLink({ url, showQr = true }: { url: string; showQr?: bo
   const [qr, setQr] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!showQr || !url) {
-      setQr(null);
-      return;
-    }
+    if (!showQr || !url) return;
     let cancelled = false;
     void import("qrcode")
       .then((QRCode) => QRCode.toDataURL(url, { width: 128, margin: 1 }))
@@ -67,7 +64,7 @@ export function CopyShareLink({ url, showQr = true }: { url: string; showQr?: bo
           </>
         )}
       </button>
-      {qr ? (
+      {showQr && url && qr ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={qr}

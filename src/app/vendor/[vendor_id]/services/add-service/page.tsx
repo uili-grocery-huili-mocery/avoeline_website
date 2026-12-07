@@ -1,3 +1,4 @@
+import type { DbValue } from "@/src/lib/dbRow";
 // app/vendor/[vendor_id]/services/add-service/page.tsx
 // Fully Server Component - Add New Service
 
@@ -288,7 +289,7 @@ async function createServiceAction(formData: FormData) {
     // galleries still show everything. NOTE: per-service cards read the
     // service's own images/videos (above) — the portfolio array is only an
     // aggregate view, never used for per-service association.
-    const portfolio: any = vendor.portfolio || {};
+    const portfolio: DbValue = vendor.portfolio || {};
     if (serviceMedia.length) {
       portfolio.images = Array.isArray(portfolio.images) ? portfolio.images : [];
       portfolio.videos = Array.isArray(portfolio.videos) ? portfolio.videos : [];

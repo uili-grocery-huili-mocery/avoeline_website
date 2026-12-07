@@ -1,3 +1,4 @@
+import type { DbValue } from "@/src/lib/dbRow";
 import { AcceptQuoteButton } from "@/src/features/bookings/components/AcceptQuoteButton";
 import { ok, fail, type ActionResult } from "@/src/lib/action";
 import { revalidatePath } from "next/cache";
@@ -87,23 +88,21 @@ export default async function VendorQuoteManagementPage({
   ];
   const pastStatuses = ["completed", "cancelled"];
 
-  const activeQuotes = raw_bookings.filter((b: any) =>
+  const activeQuotes = raw_bookings.filter((b) =>
     activeStatuses.includes(b?.status?.toLowerCase()),
   );
 
-  const pastQuotes = raw_bookings.filter((b: any) =>
-    pastStatuses.includes(b?.status?.toLowerCase()),
-  );
+  const pastQuotes = raw_bookings.filter((b) => pastStatuses.includes(b?.status?.toLowerCase()));
 
   const displayQuotes = activeTab === "active" ? activeQuotes : pastQuotes;
 
   // Get selected quote ID from URL
   const selectedQuoteId = awaitedSearchParams?.quote as string;
   const selectedQuote =
-    displayQuotes.find((b: any) => b?.bookingId === selectedQuoteId) || displayQuotes[0];
+    displayQuotes.find((b) => b?.bookingId === selectedQuoteId) || displayQuotes[0];
 
   // Fetch event data for the selected quote (the vendor's counterpart is the event/organizer, not another vendor)
-  let selectedEvent: any = null;
+  let selectedEvent: DbValue = null;
   if (selectedQuote?.eventId) {
     try {
       selectedEvent = await EventService.getEventByID(selectedQuote.eventId);
@@ -210,7 +209,7 @@ export default async function VendorQuoteManagementPage({
                   </h3>
                   {breakdown.length > 0 ? (
                     <ul className="divide-y divide-line">
-                      {breakdown.map((item: any, i: number) => (
+                      {breakdown.map((item, i: number) => (
                         <li key={i} className="flex items-center justify-between gap-3 py-3">
                           <span className="text-sm text-ink-soft">{item?.item || "Item"}</span>
                           <span className="text-sm font-medium text-ink tabular-nums">
@@ -242,7 +241,7 @@ export default async function VendorQuoteManagementPage({
                   </h3>
                   {negotiations.length > 0 ? (
                     <ul className="space-y-5">
-                      {negotiations.map((n: any, i: number) => {
+                      {negotiations.map((n, i: number) => {
                         const isOrganizer = n?.from === "organizer";
                         return (
                           <li key={i} className="flex gap-3">
@@ -327,9 +326,9 @@ export default async function VendorQuoteManagementPage({
                 </h2>
                 <ul className="divide-y divide-line">
                   {displayQuotes
-                    .filter((b: any) => b?.bookingId !== selectedQuote?.bookingId)
-                    .map((booking: any, i: number) => {
-                      const bq = booking?.quote?.vendorQuote || {};
+                    .filter((b) => b?.bookingId !== selectedQuote?.bookingId)
+                    .map((booking, i: number) => {
+                      const bq = booking?.quote?.vendorQuote;
                       return (
                         <li key={booking?.bookingId || i}>
                           <Link

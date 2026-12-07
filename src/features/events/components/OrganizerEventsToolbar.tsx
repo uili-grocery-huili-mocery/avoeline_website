@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import { LayoutGrid, List, Search, X } from "lucide-react";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
@@ -51,7 +52,8 @@ export function OrganizerEventsToolbar({
   const statusId = useId();
   const sortId = useId();
 
-  useEffect(() => setQ(filters.q), [filters.q]);
+  const qChanged = useKeyChange(filters.q);
+  if (qChanged) setQ(filters.q);
 
   const push = (next: Partial<OrganizerEventFilters>) => {
     startTransition(() => {

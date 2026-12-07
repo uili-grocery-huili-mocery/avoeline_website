@@ -1,3 +1,4 @@
+import type { DbValue } from "@/src/lib/dbRow";
 import { Registration } from "./models/reg.type";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
@@ -107,7 +108,7 @@ export function hydrateRegistrationRow(row: RegRow): Record<string, unknown> {
   };
 }
 
-export function mapToRegistration(raw: any, fallbackId?: string): Registration {
+export function mapToRegistration(raw: DbValue, fallbackId?: string): Registration {
   if (!raw) {
     throw new Error("Cannot map an empty or undefined raw object to Registration");
   }
@@ -158,7 +159,7 @@ export function mapToRegistration(raw: any, fallbackId?: string): Registration {
     groupRole: raw.groupRole === "lead" || raw.groupRole === "member" ? raw.groupRole : null,
 
     statusHistory: Array.isArray(raw.statusHistory)
-      ? raw.statusHistory.map((h: any) => ({
+      ? raw.statusHistory.map((h: DbValue) => ({
           status: h.status || "pending",
           timestamp: toIsoString(h.timestamp) || new Date().toISOString(),
         }))
@@ -215,7 +216,7 @@ export function mapToRegistration(raw: any, fallbackId?: string): Registration {
     },
 
     communications: Array.isArray(raw.communications)
-      ? raw.communications.map((c: any) => ({
+      ? raw.communications.map((c: DbValue) => ({
           type: String(c.type || "registration_confirmation"),
           sentAt: String(c.sentAt || new Date().toISOString()),
           channel: c.channel || "email",

@@ -91,8 +91,11 @@ export const CategoryManagementView: React.FC<CategoryManagementViewProps> = ({
       } else {
         setAddError(res.error || "Failed to add category.");
       }
-    } catch (err: any) {
-      setAddError(err?.message || "An unexpected error occurred.");
+    } catch (err) {
+      setAddError(
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+          "An unexpected error occurred.",
+      );
     } finally {
       setAddLoading(false);
     }
@@ -117,8 +120,11 @@ export const CategoryManagementView: React.FC<CategoryManagementViewProps> = ({
       } else {
         setRenameError(res.error || "Failed to rename.");
       }
-    } catch (err: any) {
-      setRenameError(err?.message || "An unexpected error occurred.");
+    } catch (err) {
+      setRenameError(
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+          "An unexpected error occurred.",
+      );
     } finally {
       setRenameLoading(false);
     }

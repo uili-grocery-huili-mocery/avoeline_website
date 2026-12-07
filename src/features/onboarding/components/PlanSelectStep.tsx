@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import type { PlanRow } from "@/src/features/saas/saas.service";
 import type { PlatformBillingSettings } from "@/src/features/billing/billing.service";
 import { planIsFree } from "@/src/features/onboarding/planHelpers";
@@ -37,13 +38,12 @@ export function PlanSelectStep({
   const paidPlan = plans.find((p) => p.key === paidKey) || null;
   const period: PlanBillingPeriod = billingPeriod === "year" ? "year" : "month";
 
-  useEffect(() => {
-    if (!initialPlanKey) return;
+  // A paid plan from the signup link opens its payment step.
+  const linkChanged = useKeyChange([initialPlanKey, plans], { onMount: true });
+  if (linkChanged && initialPlanKey) {
     const match = plans.find((p) => p.key === initialPlanKey);
-    if (!match) return;
-    if (planIsFree(match)) return;
-    setPaidKey(initialPlanKey);
-  }, [initialPlanKey, plans]);
+    if (match && !planIsFree(match)) setPaidKey(initialPlanKey);
+  }
 
   return (
     <div className="mkt-card w-full max-w-2xl space-y-6 rounded-2xl p-6 sm:p-8">

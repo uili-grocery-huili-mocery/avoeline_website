@@ -134,7 +134,7 @@ export const UserService = {
     }
   }),
 
-  getUserById: cache(async (user_id: String) => {
+  getUserById: cache(async (user_id: string) => {
     const row = await pgGet<UserRow>(TABLES.USERS, String(user_id));
     return withOrgStanding(mapToUser(row ?? { id: String(user_id) }));
   }),

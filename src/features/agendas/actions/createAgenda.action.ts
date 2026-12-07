@@ -63,8 +63,13 @@ export async function createAgendaAction(
     revalidatePath(`/organizer/${organizerId}/events/${eventId}/agenda`);
     revalidatePath(`/organizer/${organizerId}/events/${eventId}/speakers`);
     return { success: true, itemId: itemId || undefined };
-  } catch (err: any) {
+  } catch (err) {
     console.error("[createAgendaAction]", err);
-    return { success: false, error: err?.message ?? "Something went wrong." };
+    return {
+      success: false,
+      error:
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : undefined) ??
+        "Something went wrong.",
+    };
   }
 }

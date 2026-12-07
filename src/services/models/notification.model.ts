@@ -21,7 +21,7 @@ export interface NotificationDataPayload {
   registrationId?: string;
   deepLink?: string;
   action?: string;
-  [key: string]: any; // Allows flexibility for dynamic payloads
+  [key: string]: unknown; // Allows flexibility for dynamic payloads
 }
 
 export interface PushChannel {

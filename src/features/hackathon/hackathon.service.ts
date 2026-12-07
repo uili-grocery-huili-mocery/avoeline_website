@@ -1,3 +1,4 @@
+import type { DbRow } from "@/src/lib/dbRow";
 import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
@@ -36,13 +37,13 @@ const HACKATHON_SETTINGS_COLS = "event_id, extra, max_attachment_mb, updated_at"
 
 const FEE_STATUSES: FeeStatus[] = ["not_required", "fee_pending", "fee_paid"];
 
-function mapFeeStatus(raw: any): FeeStatus {
+function mapFeeStatus(raw: DbRow | null | undefined): FeeStatus {
   // Prefer app-facing value in extra (not_required | fee_pending | fee_paid).
   // Postgres column only allows unpaid | fee_paid — map unpaid → fee_pending so
   // UI never shows "No fee" next to a real track/registration amount.
   const fromExtra =
     raw?.feeStatus ??
-    (typeof raw?.extra === "object" && raw?.extra ? (raw.extra as any).feeStatus : undefined);
+    (typeof raw?.extra === "object" && raw?.extra ? (raw.extra as DbRow).feeStatus : undefined);
   if (FEE_STATUSES.includes(fromExtra)) return fromExtra as FeeStatus;
   const col = raw?.fee_status ?? raw?.feeStatus;
   if (col === "fee_paid") return "fee_paid";
@@ -51,7 +52,7 @@ function mapFeeStatus(raw: any): FeeStatus {
   return "not_required";
 }
 
-export function mapToTrack(raw: any, fallbackId?: string): HackathonTrack {
+export function mapToTrack(raw: DbRow, fallbackId?: string): HackathonTrack {
   const h = hydrateDoc(raw as Record<string, unknown>);
   return {
     id: String(h?.id || fallbackId || ""),
@@ -111,11 +112,11 @@ export function mapToTrack(raw: any, fallbackId?: string): HackathonTrack {
   };
 }
 
-function mapToMembers(raw: any): HackathonTeamMember[] {
+function mapToMembers(raw: DbRow): HackathonTeamMember[] {
   if (!Array.isArray(raw)) return [];
   return raw
-    .filter((m: any) => m && (m.registrationId || m.registration_id))
-    .map((m: any) => ({
+    .filter((m: DbRow) => m && (m.registrationId || m.registration_id))
+    .map((m: DbRow) => ({
       registrationId: String(m.registrationId || m.registration_id),
       name: String(m.name || ""),
       email: String(m.email || ""),
@@ -125,7 +126,7 @@ function mapToMembers(raw: any): HackathonTeamMember[] {
     }));
 }
 
-function mapToSubmission(raw: any): TeamSubmission {
+function mapToSubmission(raw: DbRow | null | undefined): TeamSubmission {
   return {
     repoUrl: String(raw?.repoUrl || raw?.repo_url || ""),
     demoVideoUrl: String(raw?.demoVideoUrl || raw?.demo_video_url || ""),
@@ -136,13 +137,13 @@ function mapToSubmission(raw: any): TeamSubmission {
   };
 }
 
-function mapToScores(raw: any): TeamScores {
+function mapToScores(raw: DbRow | null | undefined): TeamScores {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const out: TeamScores = {};
   for (const [judgeId, byRound] of Object.entries(raw)) {
     if (!byRound || typeof byRound !== "object") continue;
     const rounds: Record<string, JudgeScore> = {};
-    for (const [round, card] of Object.entries(byRound as Record<string, any>)) {
+    for (const [round, card] of Object.entries(byRound as Record<string, DbRow>)) {
       if (!card || typeof card !== "object") continue;
       rounds[round] = {
         byCategory:
@@ -161,9 +162,9 @@ function mapToScores(raw: any): TeamScores {
   return out;
 }
 
-export function mapToTeam(raw: any, fallbackId?: string): HackathonTeam {
+export function mapToTeam(raw: DbRow, fallbackId?: string): HackathonTeam {
   const h = hydrateDoc(raw as Record<string, unknown>);
-  let members = mapToMembers(h?.members);
+  let members = mapToMembers(h?.members as DbRow);
   const memberIds = Array.isArray(h?.memberRegistrationIds)
     ? h.memberRegistrationIds.map(String)
     : Array.isArray(h?.member_registration_ids)
@@ -195,7 +196,7 @@ export function mapToTeam(raw: any, fallbackId?: string): HackathonTeam {
     maxTeamSize: Number(h?.maxTeamSize ?? h?.max_team_size ?? 4) || 4,
     lookingForMembers: !!(h?.lookingForMembers ?? h?.looking_for_members),
     unlockedByOrganizer: !!(h?.unlockedByOrganizer ?? h?.unlocked_by_organizer),
-    submission: mapToSubmission(h?.submission),
+    submission: mapToSubmission(h?.submission as DbRow | undefined),
     feeStatus: mapFeeStatus(h),
     feeProofPath: String(h?.feeProofPath || h?.fee_proof_path || ""),
     round: Number(h?.round ?? 1) || 1,
@@ -206,7 +207,7 @@ export function mapToTeam(raw: any, fallbackId?: string): HackathonTeam {
       h?.eliminated_at_round === undefined
         ? null
         : Number(h.eliminatedAtRound ?? h.eliminated_at_round) || null,
-    scores: mapToScores(h?.scores),
+    scores: mapToScores(h?.scores as DbRow | undefined),
     rulesAcknowledgedAt: toIsoString(h?.rulesAcknowledgedAt || h?.rules_acknowledged_at) || "",
     createdAt: toIsoString(h?.createdAt || h?.created_at) || "",
     updatedAt: toIsoString(h?.updatedAt || h?.updated_at) || "",
@@ -303,7 +304,7 @@ export const listTeams = cache(async (trackId: string): Promise<HackathonTeam[]>
 export const teamsForRegistration = cache(
   async (registrationId: string): Promise<HackathonTeam[]> => {
     if (!registrationId) return [];
-    const { data, error } = await (supabaseAdmin.from(TABLES.HACKATHON_TEAMS) as any)
+    const { data, error } = await (supabaseAdmin.from(TABLES.HACKATHON_TEAMS) as unknown as DbRow)
       .select(HACKATHON_TEAM_COLS)
       .contains("member_registration_ids", [registrationId]);
     if (error) throw error;
@@ -416,7 +417,7 @@ function mapJudgeInviteStatus(raw: unknown): JudgeInviteStatus {
   return normalizeJudgeInviteStatus(raw);
 }
 
-export function mapToJudge(raw: any, fallbackId?: string): HackathonJudge {
+export function mapToJudge(raw: DbRow, fallbackId?: string): HackathonJudge {
   const h = hydrateDoc(raw as Record<string, unknown>);
   const ex = pickExtra(raw as Record<string, unknown> | null);
   const inviteStatus = mapJudgeInviteStatus(h?.inviteStatus ?? h?.invite_status ?? ex.inviteStatus);
@@ -495,7 +496,7 @@ export const getHackathonSettings = cache(async (eventId: string): Promise<Hacka
       eventId,
       maxAttachmentMb: Math.min(
         50,
-        Math.max(1, Number((raw as any)?.max_attachment_mb ?? extra.maxAttachmentMb ?? 10) || 10),
+        Math.max(1, Number((raw as DbRow)?.max_attachment_mb ?? extra.maxAttachmentMb ?? 10) || 10),
       ),
       judgingWindowStart: String(extra.judgingWindowStart || ""),
       judgingWindowEnd: String(extra.judgingWindowEnd || ""),

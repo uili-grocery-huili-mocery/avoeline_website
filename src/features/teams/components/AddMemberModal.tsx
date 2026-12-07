@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import { Modal } from "@/src/components/ui/Modal";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { useToast } from "@/src/shared_components/ui/Toast";
@@ -44,8 +45,8 @@ export function AddMemberModal({
   const selectedTeam = useMemo(() => teams.find((t) => t.id === teamId), [teams, teamId]);
   const positions = positionsByTeam?.get(teamId) ?? [];
 
-  useEffect(() => {
-    if (!open) return;
+  const formChanged = useKeyChange([open, preselectTeamId, teams], { onMount: true });
+  if (formChanged && open) {
     setStep(1);
     setError(null);
     setTeamId(preselectTeamId || teams[0]?.id || "");
@@ -55,7 +56,7 @@ export function AddMemberModal({
     setDesignation("");
     setRole("member");
     setPositionId("");
-  }, [open, preselectTeamId, teams]);
+  }
 
   function close() {
     onClose();

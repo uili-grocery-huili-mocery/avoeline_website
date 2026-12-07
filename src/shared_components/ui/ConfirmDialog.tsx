@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import { TriangleAlert, HelpCircle } from "lucide-react";
 
 export type ConfirmTone = "danger" | "default";
@@ -77,9 +78,8 @@ export function ConfirmDialog({
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  useEffect(() => {
-    if (open) setTyped("");
-  }, [open]);
+  const openChanged = useKeyChange(open);
+  if (openChanged && open) setTyped("");
 
   const styles = TONE[tone];
   const phraseOk = !confirmPhrase || typed.trim() === confirmPhrase.trim();

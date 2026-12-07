@@ -5,9 +5,14 @@ import { useEffect, useState } from "react";
 export function HackathonCountdown({ endsAt, label }: { endsAt: string; label?: string }) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
+    // Client clock only (server render shows the placeholder): first tick right away.
+    const tick = () => setNow(Date.now());
+    const first = setTimeout(tick, 0);
+    const id = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, []);
   const end = Date.parse(endsAt);
   if (!Number.isFinite(end)) return null;

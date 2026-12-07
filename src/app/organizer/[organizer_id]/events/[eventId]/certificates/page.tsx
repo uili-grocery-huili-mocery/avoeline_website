@@ -29,7 +29,7 @@ export default async function CertificateIssuancePage({
 
   const regs = await RegService.getRegsOfEvent(eventId);
 
-  let rankByReg = new Map<string, { teamName: string; competitionName?: string; rank: number }>();
+  const rankByReg = new Map<string, { teamName: string; competitionName?: string; rank: number }>();
   try {
     const { listTeamsOfEvent } = await import("@/src/features/hackathon/hackathon.service");
     const teams = await listTeamsOfEvent(eventId);

@@ -1,3 +1,4 @@
+import type { DbRow } from "@/src/lib/dbRow";
 export interface EventFeedback {
   id?: string; // Postgres row id
   feedbackId?: string;
@@ -36,8 +37,8 @@ export interface EventFeedback {
   helpfulUserIds: string[];
 
   // Metadata / Timestamps (stored as ISO strings or legacy serialized {seconds} shapes)
-  createdAt: string | Date | any;
-  updatedAt: string | Date | any;
+  createdAt: string | Date | DbRow;
+  updatedAt: string | Date | DbRow;
 }
 
 export interface AnalyticsMetric {

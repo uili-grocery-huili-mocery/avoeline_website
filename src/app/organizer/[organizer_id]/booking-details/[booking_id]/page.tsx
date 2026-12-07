@@ -109,7 +109,7 @@ export default async function BookingDetailsPage({
             <CardBody>
               {raw_booking?.statusHistory?.length ? (
                 <ol className="mb-6 space-y-6 border-l border-line pl-6">
-                  {raw_booking.statusHistory.map((s: any, index: number) => (
+                  {raw_booking.statusHistory.map((s, index: number) => (
                     <li key={index} className="relative">
                       {/* Every entry in the history has already happened, so every
                                             dot is filled. The old code computed `isCompleted = true`
@@ -260,7 +260,7 @@ export default async function BookingDetailsPage({
                             tells an organizer nothing about what is owed or when. */}
               <ul className="space-y-3">
                 {raw_booking?.payment?.paymentSchedule?.length ? (
-                  raw_booking.payment.paymentSchedule.map((installment: any, i: number) => (
+                  raw_booking.payment.paymentSchedule.map((installment, i: number) => (
                     <li
                       key={i}
                       className="flex items-start justify-between gap-3 border-b border-line pb-3 last:border-b-0 last:pb-0"

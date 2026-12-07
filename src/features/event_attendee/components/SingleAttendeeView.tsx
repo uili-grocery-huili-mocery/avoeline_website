@@ -1,4 +1,6 @@
 "use client";
+
+import type { DbRow } from "@/src/lib/dbRow";
 import { Registration } from "@/src/services/models/reg.type";
 
 import {
@@ -109,9 +111,9 @@ export function SingleAttendeeView({
   teamCodes = null,
 }: SingleAttendeeViewProps) {
   // 1. Safely extract core data
-  const a = combined_data?.a || ({} as any);
-  const u = combined_data?.user || ({} as any);
-  const r = combined_data?.register || ({} as any);
+  const a = combined_data?.a || ({} as DbRow);
+  const u = combined_data?.user || ({} as DbRow);
+  const r = combined_data?.register || ({} as DbRow);
   const proofDriveUrl = combined_data?.proofDriveUrl ?? null;
   const proofUrl =
     paymentProofPlatformUrl(r?.payment?.proofPath) || combined_data?.proofUrl || null;
