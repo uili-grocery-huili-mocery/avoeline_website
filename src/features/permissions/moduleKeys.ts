@@ -97,3 +97,29 @@ export function isFreeModule(key: string): key is FreeModuleKey {
 export function isModuleKey(key: string): key is ModuleKey {
   return (ALL_MODULE_KEYS as readonly string[]).includes(key);
 }
+
+/**
+ * Phase E: modules that are sold on paper but not built yet. They show as
+ * "Coming soon" everywhere (Modules page, pricing table, plan editor, sidebars,
+ * recommendations) and cannot be bought. Remove a key here when it ships —
+ * CLAUDE.md rule 11: marketing claims must match what is shipped.
+ */
+export const COMING_SOON_MODULE_KEYS: readonly ModuleKey[] = [
+  "ushers_ops",
+  "ai_designer",
+  "sponsors_invoicing_templates",
+  "website_builder",
+  "api_access",
+  "vendor_event_marketing",
+  "vendor_analytics",
+];
+
+export function isComingSoonModule(key: string): boolean {
+  return (COMING_SOON_MODULE_KEYS as readonly string[]).includes(key);
+}
+
+/** Label for lists of modules (plans, profile): "Ushers / on-ground ops (coming soon)". */
+export function moduleDisplayLabel(key: string): string {
+  const label = isModuleKey(key) ? MODULE_LABELS[key] : key;
+  return isComingSoonModule(key) ? `${label} (coming soon)` : label;
+}

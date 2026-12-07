@@ -36,7 +36,7 @@ const catalog = [
   mod("hackathon_ops", { depends_on: ["registrations", "teams_basic"], sort_order: 3 }),
   mod("certificates", { price_monthly_pkr: null, sort_order: 4 }),
   mod("ai_designer", { coming_soon: true, sort_order: 5 }),
-  mod("api_access", { price_monthly_pkr: 0, sort_order: 6 }),
+  mod("analytics_basic", { price_monthly_pkr: 0, sort_order: 6 }),
   mod("vendor_portfolio", { audience: "vendor" }),
   mod("website_builder", { is_active: false }),
 ];
@@ -82,7 +82,7 @@ describe("buildModuleCards", () => {
       "hackathon_ops",
       "certificates",
       "ai_designer",
-      "api_access",
+      "analytics_basic",
     ]);
   });
 
@@ -93,7 +93,24 @@ describe("buildModuleCards", () => {
     assert.equal(status(list, "hackathon_ops"), "needs_dependency");
     assert.equal(status(list, "certificates"), "unpriced");
     assert.equal(status(list, "ai_designer"), "coming_soon");
-    assert.equal(status(list, "api_access"), "available");
+    assert.equal(status(list, "analytics_basic"), "available");
+  });
+
+  it("unbuilt modules are coming soon even when included or not flagged (Phase E)", () => {
+    const list = buildModuleCards({
+      catalog: [mod("ushers_ops"), mod("api_access", { sort_order: 2 })],
+      audience: "organizer",
+      includedKeys: new Set(["ushers_ops"]),
+      installs: [],
+      currency: "PKR",
+      period: "month",
+      nowIso: NOW,
+    });
+    assert.deepEqual(
+      list.map((c) => c.status),
+      ["coming_soon", "coming_soon"],
+    );
+    assert.equal(canRequestInstall(list[1]).ok, false);
   });
 
   it("an active install satisfies dependencies; pending does not", () => {

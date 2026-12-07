@@ -7,6 +7,7 @@ import "server-only";
 
 export { isShortCodeUniqueViolation } from "./allocateShortCode";
 export { RecentRegistrationsCard } from "./components/RecentRegistrationsCard";
+export { RegistrationQuestionsCard } from "./forms/components/RegistrationQuestionsCard";
 export {
   listActiveFields,
   seedDefaultsForEvent,
@@ -23,3 +24,4 @@ export {
   getPublicEvent,
   getEventForVisitor,
 } from "./registration.service";
+export { sendAccessCodeEmail } from "./registrationEmail";

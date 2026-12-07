@@ -6,7 +6,6 @@
 export { ConsentCheckboxes, defaultConsentState } from "./components/ConsentCheckboxes";
 export { ConsentFlushClient } from "./components/ConsentFlushClient";
 export { ContactForm } from "./components/ContactForm";
-export { LegalSuitePage } from "./components/LegalSuitePage";
 export { OrganizerPartnerOptIn } from "./components/OrganizerPartnerOptIn";
 export { PartnerApplicationForm } from "./components/PartnerApplicationForm";
 export { PlansPageContent } from "./components/PlansComparison";

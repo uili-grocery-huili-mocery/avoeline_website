@@ -23,12 +23,34 @@ describe("module gate source regressions (T9)", () => {
     assert.match(src, /MODULE:\s*Vendor Store/);
   });
 
-  it("assertEventActor gates hackathon + vendors + certificates tabs", () => {
+  it("assertEventActor gates hackathon, vendors, certificates, access and sponsors tabs", async () => {
     const src = readFileSync(join(process.cwd(), "src/features/events/ownership.ts"), "utf8");
-    assert.match(src, /hackathon_ops/);
-    assert.match(src, /vendor_store/);
-    assert.match(src, /certificates/);
+    assert.match(src, /EVENT_TAB_GATES\[tab\]/);
     assert.match(src, /eventPassesModuleGate/);
+    // Phase E: the tab → module map is generated from module manifests.
+    const { EVENT_TAB_GATES } = await import("@/src/lib/eventTabGates.generated");
+    for (const tab of ["competitions", "tasks", "submissions", "scoreboard", "settings"])
+      assert.deepEqual(EVENT_TAB_GATES[tab], ["hackathon_ops"], tab);
+    assert.deepEqual(EVENT_TAB_GATES.vendors, ["vendor_store"]);
+    assert.deepEqual(EVENT_TAB_GATES.certificates, ["certificates"]);
+    assert.deepEqual(EVENT_TAB_GATES.access, ["access_control"]);
+    assert.deepEqual(EVENT_TAB_GATES.sponsors, ["sponsors_basic"]);
+  });
+
+  it("sponsors actions, invite links and the AI Planner check their plan module (Phase E)", () => {
+    const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
+    const orgs = read("src/features/organizations/actions/organizations.action.ts");
+    assert.equal(orgs.match(/await ownedSponsorsEvent\(eventId\)/g)?.length, 4);
+    assert.match(orgs, /eventPassesModuleGate\(event, "sponsors"\)/);
+    assert.match(
+      read("src/features/access/actions/inviteLinks.action.ts"),
+      /eventPassesModuleGate\(event, "access"\)/,
+    );
+    const planner = read("src/features/ai_planner/actions/askPlanner.action.ts");
+    assert.match(planner, /getCurrentUser\(\)/);
+    assert.match(planner, /hasModuleAccess\(user\.userId, "ai_planner"\)/);
+    assert.match(planner, /rateLimit\(/);
+    assert.doesNotMatch(read("src/app/organizer/[organizer_id]/chatbot/page.tsx"), /"use server"/);
   });
 
   it("vendor booking detail enforces owner match", () => {

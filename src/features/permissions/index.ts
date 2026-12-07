@@ -4,7 +4,6 @@
  * Other modules and app/ pages import permissions only through index.ts / server.ts / ui.ts.
  */
 export type { ModuleKey } from "./moduleKeys";
-export { can } from "./can";
 export {
   MODULE_LABELS,
   ALL_MODULE_KEYS,
@@ -15,3 +14,6 @@ export {
   ORGANIZER_MODULE_KEYS,
   VENDOR_MODULE_KEYS,
 } from "./moduleKeys";
+
+// ── curated (kept by the generator) ──
+export { COMING_SOON_MODULE_KEYS, isComingSoonModule, moduleDisplayLabel } from "./moduleKeys";

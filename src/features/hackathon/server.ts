@@ -12,7 +12,9 @@ export { revealHint, startTask, submitTaskFlag, submitTaskWork } from "./actions
 export { leaveTeam, submitProject, updateTeamPrefs, uploadFeeProof } from "./actions/teams.action";
 export { requireCompeteRegistration, readCompeteCookie } from "./competeSession";
 export { HackathonOverviewCard } from "./components/HackathonOverviewCard";
+export { HackathonTabGate } from "./components/HackathonTabGate";
 export { default as HackathonTrackManagePage } from "./components/HackathonTrackManagePage";
+export { default as HackathonWorkspace } from "./components/HackathonWorkspace";
 export {
   listPublicChallenges,
   listPhases,

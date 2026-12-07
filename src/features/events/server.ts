@@ -12,6 +12,7 @@ export { getOrganizerEventOccupancyTallies } from "./organizerEvents.stats";
 export {
   assertEventActor,
   assertOwnedEvent,
+  eventPassesModuleGate,
   assertParticipant,
   assertEventViewer,
 } from "./ownership";

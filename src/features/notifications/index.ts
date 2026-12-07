@@ -4,4 +4,3 @@
  * Other modules and app/ pages import notifications only through index.ts / server.ts / ui.ts.
  */
 export { NotificationsView } from "./NotificationsView";
-export { resolveNotificationRecipient } from "./recipient";

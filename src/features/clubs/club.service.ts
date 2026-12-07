@@ -44,12 +44,7 @@ export function clubNavItems(
     ...(has("vendor_store")
       ? [{ label: "Marketplace", href: `${base}/marketplace`, icon: "vendors" as const }]
       : []),
-    ...(has("ai_designer")
-      ? [{ label: "Designer", href: `${base}/designer`, icon: "analytics" as const }]
-      : []),
-    ...(has("ushers_ops")
-      ? [{ label: "Ushers", href: `${base}/ushers`, icon: "bookings" as const }]
-      : []),
+    // Designer and Ushers: not built yet (Phase E, COMING_SOON_MODULE_KEYS) — no item.
     ...(has("teams_basic") || has("teams_advanced_roles")
       ? [{ label: "Teams", href: `${base}/teams`, icon: "teams" as const }]
       : []),

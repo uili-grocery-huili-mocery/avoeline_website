@@ -4,4 +4,3 @@
  * Other modules and app/ pages import ticketing only through index.ts / server.ts / ui.ts.
  */
 export { TiersAndPromosEditor } from "./components/TiersAndPromosEditor";
-export { TiersPromosOnAccess } from "./components/TiersPromosOnAccess";

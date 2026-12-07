@@ -7,4 +7,3 @@ export { RegistrationForm } from "./components/RegistrationForm";
 export { CopyShortCode } from "./components/ticket/CopyShortCode";
 export { TicketCalendarMenu } from "./components/ticket/TicketCalendarMenu";
 export { EventFormFieldsEditor } from "./forms/components/EventFormFieldsEditor";
-export { RegistrationQuestionsCard } from "./forms/components/RegistrationQuestionsCard";

@@ -9,6 +9,7 @@ import { getRegistrationById } from "@/src/features/registration/registration.se
 import type { Registration } from "@/src/services/models/reg.type";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+import { EVENT_TAB_GATES } from "@/src/lib/eventTabGates.generated";
 import { canManageOrg } from "@/src/features/department/orgScope";
 import {
   isServerActionRequest,
@@ -106,37 +107,29 @@ export async function assertOwnedEvent(eventId: string): Promise<EventModel | nu
  * Pass a tab for staff-capable mutations (e.g. "attendees", "competitions").
  * Omit `tab` only when the call should stay owner-only (same as assertOwnedEvent).
  */
-const HACKATHON_MODULE_TABS = new Set([
-  "competitions",
-  "tasks",
-  "submissions",
-  "scoreboard",
-  "settings",
-]);
-
-function moduleForTab(tab: string): "hackathon_ops" | "vendor_store" | "certificates" | null {
-  if (HACKATHON_MODULE_TABS.has(tab)) return "hackathon_ops";
-  if (tab === "vendors") return "vendor_store";
-  if (tab === "certificates") return "certificates";
-  return null;
-}
-
 /**
+ * Plan gate behind an event tab (Phase E): which tabs need which plan module comes
+ * from the module manifests (`eventTabs[].gated`), generated into EVENT_TAB_GATES.
+ *
  * write: the module must be fully on. read (S4): a module that lapsed within the
  * read-only window still opens, so organizers can see their data.
  */
-async function eventPassesModuleGate(
-  event: EventModel,
+export async function eventPassesModuleGate(
+  event: Pick<EventModel, "organizerId">,
   tab?: string,
   mode: "write" | "read" = "write",
 ): Promise<boolean> {
   if (!tab) return true;
-  const key = moduleForTab(tab);
-  if (!key) return true;
+  const keys = EVENT_TAB_GATES[tab];
+  if (!keys?.length) return true;
   const { hasModuleAccess, getModuleAccessLevel } =
     await import("@/src/features/permissions/permissions.service");
-  if (mode === "read") return (await getModuleAccessLevel(event.organizerId, key)) !== "none";
-  return hasModuleAccess(event.organizerId, key);
+  for (const key of keys) {
+    if (mode === "read") {
+      if ((await getModuleAccessLevel(event.organizerId, key)) !== "none") return true;
+    } else if (await hasModuleAccess(event.organizerId, key)) return true;
+  }
+  return false;
 }
 
 async function eventActor(

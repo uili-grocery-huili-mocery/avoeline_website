@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "crypto";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
+import { assertOwnedEvent, eventPassesModuleGate } from "@/src/features/events/ownership";
 import { AuthService } from "@/src/features/auth/authService";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 import { absoluteUrl } from "@/src/lib/appUrl";
@@ -16,6 +16,12 @@ import {
   parseBenefitLines,
   type OrganizationType,
 } from "../types";
+
+/** Owner-only, and the Sponsors module must be fully on (Phase E plan gate). */
+async function ownedSponsorsEvent(eventId: string) {
+  const event = await assertOwnedEvent(eventId);
+  return event && (await eventPassesModuleGate(event, "sponsors")) ? event : null;
+}
 
 /** Unguessable, like the event invite tokens: this is the accept link's credential. */
 function inviteToken(): string {
@@ -47,7 +53,7 @@ export async function saveOrganization(
 ): Promise<ActionResult> {
   try {
     const eventId = String(formData.get("eventId") ?? "").trim();
-    const event = await assertOwnedEvent(eventId);
+    const event = await ownedSponsorsEvent(eventId);
     if (!event) return fail("You cannot change organizations for that event.");
 
     const rawType = String(formData.get("type") ?? "")
@@ -193,7 +199,7 @@ export async function removeOrganization(formData: FormData): Promise<void> {
     const id = String(formData.get("id") ?? "").trim();
     if (!id) return;
 
-    const event = await assertOwnedEvent(eventId);
+    const event = await ownedSponsorsEvent(eventId);
     if (!event) return;
 
     // Re-read and check it belongs to this event, so a record id from
@@ -232,7 +238,7 @@ export async function toggleBenefit(formData: FormData): Promise<void> {
     const index = Number(formData.get("index"));
     if (!id || !Number.isInteger(index) || index < 0) return;
 
-    const event = await assertOwnedEvent(eventId);
+    const event = await ownedSponsorsEvent(eventId);
     if (!event) return;
 
     const { data: row, error } = await supabaseAdmin
@@ -294,7 +300,7 @@ export async function inviteCollaborator(
     const email = normalizeEmail(formData.get("email"));
     if (!looksLikeEmail(email)) return fail("Enter a valid email address.");
 
-    const event = await assertOwnedEvent(eventId);
+    const event = await ownedSponsorsEvent(eventId);
     if (!event) return fail("You cannot invite collaborators to that event.");
 
     const all = await getEventOrganizations(eventId);

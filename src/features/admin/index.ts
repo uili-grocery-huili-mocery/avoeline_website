@@ -5,7 +5,6 @@
  */
 export type { AdminArea, AdminIdentity } from "./types";
 export { parseAdminEventFilters } from "./eventModeration.filters";
-export { requireWebsiteCap, requireAdminArea } from "./guard";
 export {
   ADMIN_AREAS,
   accountIsLive,

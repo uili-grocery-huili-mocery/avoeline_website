@@ -18,7 +18,6 @@ export {
   registrationCountsTowardCapacity,
 } from "./occupancy";
 export { generateAndHostQr, generateQrPng } from "./qr";
-export { sendAccessCodeEmail } from "./registrationEmail";
 export { mapProofUploadClientError, UPLOAD_FILE_HELP } from "./registrationErrors";
 export {
   generateShortCode,

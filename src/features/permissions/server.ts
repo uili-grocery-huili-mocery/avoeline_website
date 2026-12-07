@@ -5,6 +5,7 @@
  */
 import "server-only";
 
+export { can } from "./can";
 export { createAccessGrant, revokeAccessGrant, updateAccessGrant } from "./grants.service";
 export {
   hasModuleAccess,

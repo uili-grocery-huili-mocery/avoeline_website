@@ -10,21 +10,32 @@ import {
   type AccessLevel,
 } from "../moduleShell";
 import { TAB_PERMISSION } from "../permissions";
+import { EVENT_TAB_GATES } from "../eventTabGates.generated";
 
-/** The tab list the event layout hard-coded before Phase B — the manifests must reproduce it. */
+/**
+ * The tab list the event layout hard-coded before Phase B — the manifests must reproduce
+ * it. Phase E added plan gates to Access and Sponsors.
+ */
 function legacyTabs(
   ev: string,
-  o: { regs: boolean; vendors: boolean; hack: boolean; certs: boolean },
+  o: {
+    regs: boolean;
+    vendors: boolean;
+    hack: boolean;
+    certs: boolean;
+    access: boolean;
+    sponsors: boolean;
+  },
 ) {
   return [
     { label: "Overview", value: "overview", href: ev },
     ...(o.regs ? [{ label: "Attendees", value: "attendees", href: `${ev}/attendees` }] : []),
     { label: "Team", value: "staff", href: `${ev}/staff` },
-    { label: "Access", value: "access", href: `${ev}/access` },
+    ...(o.access ? [{ label: "Access", value: "access", href: `${ev}/access` }] : []),
     { label: "Agenda", value: "agenda", href: `${ev}/agenda` },
     { label: "Speakers", value: "speakers", href: `${ev}/speakers` },
     ...(o.vendors ? [{ label: "Vendors", value: "vendors", href: `${ev}/vendors` }] : []),
-    { label: "Sponsors", value: "sponsors", href: `${ev}/sponsors` },
+    ...(o.sponsors ? [{ label: "Sponsors", value: "sponsors", href: `${ev}/sponsors` }] : []),
     { label: "Expenses", value: "expenses", href: `${ev}/expenses` },
     ...(o.hack
       ? [
@@ -53,32 +64,55 @@ describe("module shell — event tabs from manifests", () => {
       for (const hackOn of [true, false])
         for (const hl of LEVELS)
           for (const cl of LEVELS)
-            for (const vl of LEVELS) {
-              const tabs = buildEventTabs(
-                MODULE_MANIFESTS,
-                {
-                  takesRegistrations: regs,
-                  isHackathon: hackOn,
-                  levels: { hackathon_ops: hl, certificates: cl, vendor_store: vl },
-                },
-                ev,
-              );
-              const want = legacyTabs(ev, {
-                regs,
-                vendors: vl !== "none",
-                hack: hackOn && hl !== "none",
-                certs: cl !== "none",
-              });
-              assert.deepEqual(tabs, want, JSON.stringify({ regs, hackOn, hl, cl, vl }));
-            }
+            for (const vl of LEVELS)
+              for (const al of LEVELS)
+                for (const sl of LEVELS) {
+                  const tabs = buildEventTabs(
+                    MODULE_MANIFESTS,
+                    {
+                      takesRegistrations: regs,
+                      isHackathon: hackOn,
+                      levels: {
+                        hackathon_ops: hl,
+                        certificates: cl,
+                        vendor_store: vl,
+                        access_control: al,
+                        sponsors_basic: sl,
+                      },
+                    },
+                    ev,
+                  );
+                  const want = legacyTabs(ev, {
+                    regs,
+                    vendors: vl !== "none",
+                    hack: hackOn && hl !== "none",
+                    certs: cl !== "none",
+                    access: al !== "none",
+                    sponsors: sl !== "none",
+                  });
+                  assert.deepEqual(
+                    tabs,
+                    want,
+                    JSON.stringify({ regs, hackOn, hl, cl, vl, al, sl }),
+                  );
+                }
   });
 
   it("only asks for the gate levels it needs", () => {
     assert.deepEqual(eventShellGateKeys(MODULE_MANIFESTS), [
+      "access_control",
       "certificates",
       "hackathon_ops",
+      "sponsors_basic",
       "vendor_store",
     ]);
+  });
+
+  it("the server-side tab gates (events/ownership) match the gated tabs in the manifests", () => {
+    const want: Record<string, readonly string[]> = {};
+    for (const m of MODULE_MANIFESTS)
+      for (const t of m.eventTabs ?? []) if (t.gated) want[t.value] = m.gates;
+    assert.deepEqual({ ...EVENT_TAB_GATES }, want);
   });
 
   it("every tab has a staff permission and a unique id", () => {

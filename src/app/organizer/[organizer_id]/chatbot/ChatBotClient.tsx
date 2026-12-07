@@ -1,6 +1,6 @@
 "use client";
 
-import type { DbValue } from "@/src/lib/dbRow";
+import type { AskPlannerResult } from "@/src/features/ai_planner";
 
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -27,7 +27,11 @@ const SUGGESTIONS = [
 const MARKDOWN =
   "text-sm leading-relaxed text-ink [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_li]:my-0.5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-3 [&_strong]:font-semibold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5";
 
-export default function OrganizerChatBotClient({ handleSubmitServer }: DbValue) {
+export default function OrganizerChatBotClient({
+  ask,
+}: {
+  ask: (prompt: string) => Promise<AskPlannerResult>;
+}) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, SetInput] = useState("");
   const [loading, SetLoading] = useState(false);
@@ -42,9 +46,13 @@ export default function OrganizerChatBotClient({ handleSubmitServer }: DbValue) 
     setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "user", content: text }]);
     SetInput("");
 
-    const ai_response = await handleSubmitServer(text);
-
-    setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "ai", content: ai_response }]);
+    // Errors (plan, rate limit, upstream) come back as a message, never a stuck spinner.
+    const res = await ask(text).catch((): AskPlannerResult => ({
+      ok: false,
+      error: "Something went wrong. Try again.",
+    }));
+    const content = res.ok ? res.text : res.error;
+    setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "ai", content }]);
     SetLoading(false);
   };
 

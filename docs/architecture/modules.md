@@ -80,8 +80,23 @@ All three builders are pure functions in `src/lib/moduleShell.ts`.
   generator exports it through the module's `server.ts`), and map the key in
   `src/app/_shell/overviewCards.tsx` — typecheck fails until it is mapped.
 - Shared look: `DetailCard` / `InfoRow` in `src/shared_components/ui/DetailCard.tsx`.
-- Designer and Ushers sidebar items are still added by the organizer layout (no module folder
-  yet — Phase E).
+- **Plan gates on the server (Phase E):** a tab marked `gated` is also enforced server-side —
+  the generator writes `src/lib/eventTabGates.generated.ts`, which `assertEventActor` /
+  `assertEventViewer` (events/ownership.ts) read for every page and action that passes the tab.
+  Owner-only code without a tab calls `eventPassesModuleGate(event, tab)` itself.
+- **Public API files** keep a hand-written tail after `// ── curated` on every regeneration,
+  for exports nothing imports through a deep path yet.
+
+## 4b. Coming-soon modules (Phase E ✅)
+
+`COMING_SOON_MODULE_KEYS` in `src/features/permissions/moduleKeys.ts` lists modules that are
+sold on paper but not built: Ushers, AI Designer, Sponsor Invoicing, Website Builder, API
+Access, vendor Event Marketing, vendor Analytics. Wherever modules are offered they read this
+list: the Modules page (status "Coming soon", cannot be bought, even if a plan includes it),
+the public plans comparison ("Coming soon" badge, "Soon" instead of a tick, left out of plan
+cards), plan lists in the admin plan editor / profile / department screens ("(coming soon)"),
+event-type recommendations (never recommended) and sidebars (no item). Their old pages show
+`ComingSoonModulePanel`. Remove a key when the module ships.
 
 ## 5. Known exceptions being removed
 
@@ -100,5 +115,5 @@ All three builders are pure functions in `src/lib/moduleShell.ts`.
 | B ✅ | Manifest-driven event tabs, Overview module cards, organizer sidebar |
 | C | Burn the baseline down module by module (UI cross-imports first, then two-way dependencies, then legacy services); then `--strict` |
 | D | Link tables for every cross-module relation (§5), backfill, read only the table; drop old JSON/arrays later |
-| E | Unbuilt modules marked "Coming soon"; missing plan gates (Invites & Access, Sponsors, AI Planner) |
+| E ✅ | Unbuilt modules marked "Coming soon" (§4b); plan gates for Invites & Access, Sponsors, AI Planner |
 | U ✅ | One UI kit + one theme source — `docs/architecture/theme.md` |

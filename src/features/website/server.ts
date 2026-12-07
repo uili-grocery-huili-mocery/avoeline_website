@@ -6,6 +6,7 @@
 import "server-only";
 
 export { recordConsentsAfterAuth } from "./actions/consent.action";
+export { LegalSuitePage } from "./components/LegalSuitePage";
 export { MarketingPageBlocks, loadLiveMarketingData } from "./components/MarketingPageBlocks";
 export {
   getAppOrigin,

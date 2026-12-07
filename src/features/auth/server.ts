@@ -16,7 +16,9 @@ export { completePasswordResetAction } from "./actions/resetPassword.action";
 export { signOutAction } from "./actions/signOut.action";
 export { AuthService } from "./authService";
 export { runAsBearer, verifyBearer, currentBearerUser } from "./bearerActor";
+export { RequireRole } from "./components/RequireRole";
 export { resolvePostAuthDestination } from "./postAuthDestination";
+export { getAuthenticatedUser } from "./rbac.service";
 export {
   readSignupIntent,
   planAmountForBilling,

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
-import { MODULE_LABELS, type ModuleKey } from "@/src/features/permissions/moduleKeys";
+import { type ModuleKey, moduleDisplayLabel } from "@/src/features/permissions/moduleKeys";
 import { createClubAccount } from "@/src/features/teams/actions/department.action";
 import { setClubModuleAccess } from "@/src/features/department/actions/departmentOrg.action";
 import { startTenure } from "@/src/features/department/actions/tenure.action";
@@ -236,7 +236,7 @@ export function ClubsWorkspace({
             <p>
               Features:{" "}
               {createModules.length
-                ? createModules.map((k) => MODULE_LABELS[k as ModuleKey] ?? k).join(", ")
+                ? createModules.map((k) => moduleDisplayLabel(k)).join(", ")
                 : "none"}
             </p>
             <p className="text-ink-soft">An invite link will be emailed. No password is sent.</p>
@@ -297,7 +297,7 @@ export function ClubsWorkspace({
               <p className="text-xs text-ink-soft">
                 Current:{" "}
                 {selectedClub.modules.length
-                  ? selectedClub.modules.map((k) => MODULE_LABELS[k]).join(", ")
+                  ? selectedClub.modules.map((k) => moduleDisplayLabel(k)).join(", ")
                   : "none"}
               </p>
             ) : null}
@@ -323,7 +323,7 @@ export function ClubsWorkspace({
             <p>
               Granted modules:{" "}
               {accessModules.length
-                ? accessModules.map((k) => MODULE_LABELS[k as ModuleKey] ?? k).join(", ")
+                ? accessModules.map((k) => moduleDisplayLabel(k)).join(", ")
                 : "none (full revoke)"}
             </p>
           </>

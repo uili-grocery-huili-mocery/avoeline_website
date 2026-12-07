@@ -20,6 +20,7 @@ import {
   gettingStartedSteps,
 } from "@/src/features/dashboard/gettingStarted.logic";
 import { hasActiveOrganizerEmailConnection } from "@/src/features/email/organizerEmailConnection.service";
+import { hasModuleAccess } from "@/src/features/permissions/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 
@@ -45,6 +46,8 @@ export default async function Dashboard({ params }: { params: Promise<{ organize
   }
 
   const displayName = u.name?.trim() || u.email?.split("@")[0]?.trim() || "";
+  // Phase E: the AI Planner follows the plan like every other module.
+  const plannerOn = await hasModuleAccess(organizer_id, "ai_planner").catch(() => false);
 
   return (
     <div className="px-4 py-8 font-sans text-ink sm:px-6 lg:px-8">
@@ -55,13 +58,15 @@ export default async function Dashboard({ params }: { params: Promise<{ organize
           description="Manage your events, registrations, and analytics."
           actions={
             <>
-              <Link
-                href={`/organizer/${organizer_id}/chatbot`}
-                className={buttonClass("secondary", "md")}
-              >
-                <Bot size={16} aria-hidden="true" />
-                Chat with AI
-              </Link>
+              {plannerOn ? (
+                <Link
+                  href={`/organizer/${organizer_id}/chatbot`}
+                  className={buttonClass("secondary", "md")}
+                >
+                  <Bot size={16} aria-hidden="true" />
+                  Chat with AI
+                </Link>
+              ) : null}
               <Link
                 href={`/organizer/${organizer_id}/events/create`}
                 className={buttonClass("primary", "md")}

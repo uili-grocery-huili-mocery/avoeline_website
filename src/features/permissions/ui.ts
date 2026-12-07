@@ -5,3 +5,6 @@
  */
 export { LockedModulePanel } from "./components/LockedModulePanel";
 export { ReadOnlyModuleBanner } from "./components/ReadOnlyModuleBanner";
+
+// ── curated (kept by the generator) ──
+export { ComingSoonModulePanel } from "./components/ComingSoonModulePanel";

@@ -4,6 +4,7 @@ import type { ModuleManifest } from "@/src/lib/moduleManifest";
 import { manifest as accessManifest } from "@/src/features/access/module";
 import { manifest as adminManifest } from "@/src/features/admin/module";
 import { manifest as agendasManifest } from "@/src/features/agendas/module";
+import { manifest as ai_plannerManifest } from "@/src/features/ai_planner/module";
 import { manifest as analyticsManifest } from "@/src/features/analytics/module";
 import { manifest as authManifest } from "@/src/features/auth/module";
 import { manifest as billingManifest } from "@/src/features/billing/module";
@@ -48,6 +49,7 @@ export const MODULE_MANIFESTS: readonly ModuleManifest[] = [
   accessManifest,
   adminManifest,
   agendasManifest,
+  ai_plannerManifest,
   analyticsManifest,
   authManifest,
   billingManifest,

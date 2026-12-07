@@ -3,6 +3,4 @@
  * Tenant files — components other modules may render.
  * Other modules and app/ pages import files only through index.ts / server.ts / ui.ts.
  */
-export { DriveBackupPanel } from "./components/DriveBackupPanel";
 export { EventDriveFoldersPanel } from "./components/EventDriveFoldersPanel";
-export { StorageUsageBanner } from "./components/StorageUsageBanner";

@@ -16,6 +16,7 @@ export const manifest: ModuleManifest = {
       label: "Access",
       path: "/access",
       order: 30,
+      gated: true,
     },
   ],
 };

@@ -8,7 +8,6 @@ export { CalendarSyncControls } from "./components/CalendarSyncControls";
 export { CapacityDialog } from "./components/CapacityDialog";
 export { CapacityStrip } from "./components/CapacityStrip";
 export { ConnectionsPage } from "./components/ConnectionsPage";
-export { DelayedConfirmationsBanner } from "./components/DelayedConfirmationsBanner";
 export { EntityFilesPanel } from "./components/EntityFilesPanel";
 export { GoogleSheetsExportPanel } from "./components/GoogleSheetsExportPanel";
 export { ScrollToConnectionSection } from "./components/ScrollToConnectionSection";

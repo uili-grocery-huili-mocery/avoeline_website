@@ -3,6 +3,7 @@
  * plans/2026-12-06-modular-multi-tenant-platform.md §11
  */
 
+import { isComingSoonModule } from "@/src/features/permissions";
 import {
   activeInstalledKeys,
   missingDependencies,
@@ -116,6 +117,9 @@ export function buildModuleCards(input: {
       const missing = missingDependencies(m.depends_on, available);
       const base = { module: m, price, currency, period, missing, install };
 
+      // Phase E: unbuilt modules are "coming soon" whatever the plan or the DB flag says,
+      // so nobody pays for (or is shown as having) something that does not exist yet.
+      if (isComingSoonModule(m.key)) return { ...base, status: "coming_soon" };
       if (live.has(m.key)) {
         return { ...base, status: install?.status === "grace" ? "grace" : "active" } as ModuleCard;
       }

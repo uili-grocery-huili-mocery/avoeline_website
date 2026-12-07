@@ -135,32 +135,12 @@ export default async function OrganizerLayout({ children }: { children: React.Re
 
   const { hasModuleAccessMany } = await import("@/src/features/permissions/permissions.service");
   // Phase B: sidebar items come from module manifests (organizerNav). Designer and
-  // Ushers have no module folder yet (Phase E decides), so they are added here by order.
-  const moduleAccess = await hasModuleAccessMany(viewedId, [
-    ...organizerNavGateKeys(MODULE_MANIFESTS),
-    "ai_designer",
-    "ushers_ops",
-  ]);
+  // Ushers are not built yet (Phase E, COMING_SOON_MODULE_KEYS), so they have no item.
+  const moduleAccess = await hasModuleAccessMany(viewedId, organizerNavGateKeys(MODULE_MANIFESTS));
   const navItems = buildOrganizerNav(MODULE_MANIFESTS, {
     basePath,
     access: moduleAccess,
     previewing,
-    extra: [
-      {
-        label: "Designer",
-        path: "/designer",
-        icon: "analytics",
-        order: 50,
-        show: Boolean(moduleAccess.ai_designer),
-      },
-      {
-        label: "Ushers",
-        path: "/ushers",
-        icon: "bookings",
-        order: 60,
-        show: Boolean(moduleAccess.ushers_ops),
-      },
-    ],
   });
 
   return (

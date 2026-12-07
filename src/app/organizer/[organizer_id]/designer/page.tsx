@@ -1,37 +1,24 @@
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
-import { LockedModulePanel } from "@/src/features/permissions/components/LockedModulePanel";
-import PageHeader from "@/src/shared_components/ui/PageHeader";
-import { Card, CardBody } from "@/src/shared_components/ui/Card";
+import { ComingSoonModulePanel } from "@/src/features/permissions/ui";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Designer" };
 
+/**
+ * Phase E: this module is not built yet (COMING_SOON_MODULE_KEYS). The page stays so old
+ * links land somewhere honest, whatever the plan includes — no placeholder screen.
+ */
 export default async function AiDesignerPage({
   params,
 }: {
   params: Promise<{ organizer_id: string }>;
 }) {
   const { organizer_id } = await params;
-  if (!(await hasModuleAccess(organizer_id, "ai_designer"))) {
-    return (
-      <div className="px-4 py-8">
-        <LockedModulePanel moduleKey="ai_designer" />
-      </div>
-    );
-  }
   return (
-    <div className="px-4 py-8">
-      <PageHeader
-        title="AI Designer"
-        description="Generate banners, certificate layouts, and social posts. Image generation wiring comes next."
+    <PageShell>
+      <ComingSoonModulePanel
+        moduleKey="ai_designer"
+        backHref={`/organizer/${organizer_id}/dashboard`}
       />
-      <Card>
-        <CardBody>
-          <p className="text-sm text-ink-soft">
-            This paid module is unlocked for your account. Upload and generation endpoints will
-            attach here without changing this layout.
-          </p>
-        </CardBody>
-      </Card>
-    </div>
+    </PageShell>
   );
 }

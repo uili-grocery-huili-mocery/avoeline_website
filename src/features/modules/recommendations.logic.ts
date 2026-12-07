@@ -9,7 +9,12 @@ export type EventTypeOption = {
   recommended: string[];
 };
 
-/** Union of recommended modules for the chosen event types, in first-seen order. */
+import { isComingSoonModule } from "@/src/features/permissions";
+
+/**
+ * Union of recommended modules for the chosen event types, in first-seen order.
+ * Unbuilt (coming-soon) modules are never recommended (Phase E).
+ */
 export function recommendedFor(
   typeIds: readonly string[],
   types: readonly EventTypeOption[],
@@ -18,7 +23,7 @@ export function recommendedFor(
   const out: string[] = [];
   for (const id of typeIds) {
     for (const key of byId.get(id)?.recommended ?? []) {
-      if (!out.includes(key)) out.push(key);
+      if (!out.includes(key) && !isComingSoonModule(key)) out.push(key);
     }
   }
   return out;

@@ -1,5 +1,5 @@
 {
-  "total": 1487,
+  "total": 1483,
   "pairs": {
     "access -> auth": 2,
     "access -> connections": 6,
@@ -213,7 +213,7 @@
     "src/app -> notifications": 4,
     "src/app -> onboarding": 10,
     "src/app -> organizations": 7,
-    "src/app -> permissions": 39,
+    "src/app -> permissions": 35,
     "src/app -> plans": 1,
     "src/app -> registration": 16,
     "src/app -> registration_groups": 2,

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { DepartmentPlan } from "../department.service";
-import { MODULE_LABELS } from "@/src/features/permissions/moduleKeys";
+import { moduleDisplayLabel } from "@/src/features/permissions/moduleKeys";
 
 export function PlanStatusBanner({
   plan,
@@ -19,7 +19,7 @@ export function PlanStatusBanner({
         </p>
         <p className="mt-1 text-xs text-ink-soft">
           {plan.modules.length
-            ? plan.modules.map((k) => MODULE_LABELS[k]).join(" · ")
+            ? plan.modules.map((k) => moduleDisplayLabel(k)).join(" · ")
             : "No features on this plan yet."}
         </p>
       </div>
@@ -28,7 +28,10 @@ export function PlanStatusBanner({
         {audience === "department" ? (
           <span>Ask the platform owner to change this department&apos;s plan.</span>
         ) : audience === "club" ? (
-          <span>These features are what your department granted this club — not your personal organizer plan.</span>
+          <span>
+            These features are what your department granted this club — not your personal organizer
+            plan.
+          </span>
         ) : (
           <Link href="/support" className="font-medium text-ink hover:underline">
             Contact support

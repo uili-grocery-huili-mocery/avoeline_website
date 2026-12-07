@@ -37,7 +37,7 @@ import {
   getOrganizerPlanBlock,
 } from "@/src/features/department/department.service";
 import { PlanStatusBanner } from "@/src/features/department/components/PlanStatusBanner";
-import { MODULE_LABELS } from "@/src/features/permissions/moduleKeys";
+import { MODULE_LABELS, moduleDisplayLabel } from "@/src/features/permissions/moduleKeys";
 import { getOrganizerEmailConnection } from "@/src/features/email/organizerEmailConnection.service";
 import Link from "next/link";
 
@@ -354,7 +354,9 @@ export default async function OrganizerProfile({
                     </div>
                     <p className="text-xs text-ink-soft">
                       {organizerPlanBlock.plan.modules.length
-                        ? organizerPlanBlock.plan.modules.map((k) => MODULE_LABELS[k]).join(" · ")
+                        ? organizerPlanBlock.plan.modules
+                            .map((k) => moduleDisplayLabel(k))
+                            .join(" · ")
                         : "No features on this plan yet."}
                     </p>
                     {organizerPlanBlock.expiresAt || organizer.plan.expiresAt ? (

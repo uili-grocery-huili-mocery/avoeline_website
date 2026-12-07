@@ -9,6 +9,7 @@ export {
   saveEventTypeRecommendationsAction,
   saveModuleCatalogAction,
 } from "./actions/adminModules.action";
+export { ModulesPage } from "./components/ModulesPage";
 export { copyEventModules, setEventModule, getEventModuleRows } from "./eventModules.service";
 export { runModuleRenewalReminders } from "./moduleRenewals.service";
 export {

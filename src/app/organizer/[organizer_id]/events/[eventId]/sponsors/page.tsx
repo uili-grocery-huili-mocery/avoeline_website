@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
+import { assertOwnedEvent, eventPassesModuleGate } from "@/src/features/events/ownership";
+import { LockedModulePanel } from "@/src/features/permissions/ui";
 import { eventIsHackathon, listTracks } from "@/src/features/hackathon/hackathon.service";
 import {
   getEventOrganizations,
@@ -19,6 +20,9 @@ export default async function EventSponsorsPage({
   const { organizer_id, eventId } = await params;
   const event = await assertOwnedEvent(eventId);
   if (!event) notFound();
+  // Phase E: Sponsors follows the plan (read-only while a lapsed module is in its window).
+  if (!(await eventPassesModuleGate(event, "sponsors", "read")))
+    return <LockedModulePanel moduleKey="sponsors_basic" />;
 
   const isHackathon = await eventIsHackathon(event);
   const tracks = isHackathon ? await listTracks(eventId) : [];

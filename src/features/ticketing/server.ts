@@ -5,4 +5,5 @@
  */
 import "server-only";
 
+export { TiersPromosOnAccess } from "./components/TiersPromosOnAccess";
 export { TicketingService } from "./ticketing.service";

@@ -110,7 +110,7 @@ export const MODULES = {
     kind: "product",
     gates: ["access_control"],
     owns: ["event_invites"],
-    eventTabs: [{ value: "access", label: "Access", path: "/access", order: 30 }],
+    eventTabs: [{ value: "access", label: "Access", path: "/access", order: 30, gated: true }],
   },
   teams: {
     label: "Teams",
@@ -242,7 +242,9 @@ export const MODULES = {
     kind: "product",
     gates: ["sponsors_basic"],
     owns: ["event_sponsors_partners", "partner_types"],
-    eventTabs: [{ value: "sponsors", label: "Sponsors", path: "/sponsors", order: 70 }],
+    eventTabs: [
+      { value: "sponsors", label: "Sponsors", path: "/sponsors", order: 70, gated: true },
+    ],
   },
   event_vendors: {
     label: "Vendor marketplace",
@@ -291,6 +293,13 @@ export const MODULES = {
     organizerNav: [
       { label: "Analytics", path: "/analytics", icon: "analytics", order: 30, gated: true },
     ],
+  },
+  ai_planner: {
+    label: "AI Planner",
+    kind: "product",
+    gates: ["ai_planner"],
+    owns: [],
+    note: "Chat assistant (Gemini). Signed-in organizers with the module only; rate-limited.",
   },
   networking: {
     label: "Networking",

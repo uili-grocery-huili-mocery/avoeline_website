@@ -10,3 +10,4 @@ export {
   markMyNotificationReadAction,
   markAllMyNotificationsReadAction,
 } from "./actions/notification.actions";
+export { resolveNotificationRecipient } from "./recipient";

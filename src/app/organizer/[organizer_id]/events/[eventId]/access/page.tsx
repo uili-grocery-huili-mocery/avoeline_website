@@ -8,7 +8,8 @@ import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";
 import { buttonClass } from "@/src/lib/ui";
 import { formatDate } from "@/src/lib/datetime";
 import { absoluteUrl } from "@/src/lib/appUrl";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventViewer, assertOwnedEvent } from "@/src/features/events/ownership";
+import { LockedModulePanel } from "@/src/features/permissions/ui";
 import { getEventGuestList, accessTypeOf } from "@/src/features/access/access.service";
 import { AccessSettingsForm } from "@/src/features/access/components/AccessSettingsForm";
 import { GuestListPanel } from "@/src/features/access/components/GuestListPanel";
@@ -58,8 +59,13 @@ export default async function EventAccessPage({
   const { eventId, organizer_id } = await params;
   const sp = searchParams ? await searchParams : {};
 
-  const event = await assertEventActor(eventId, "access");
-  if (!event) notFound();
+  // Phase E: Invites & Access follows the plan. Read-only during a lapse window (writes
+  // re-check in the actions); the owner sees the locked panel once it is off.
+  const event = await assertEventViewer(eventId, "access");
+  if (!event) {
+    if (await assertOwnedEvent(eventId)) return <LockedModulePanel moduleKey="access_control" />;
+    notFound();
+  }
 
   const guests = await getEventGuestList(eventId);
   const origin = await absoluteUrl(`/events/${eventId}`);

@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { Building2, Check, ChevronDown, Receipt, ShieldCheck } from "lucide-react";
+import { Badge } from "@/src/shared_components/ui/Badge";
 import type { ModuleComparison, MarketingFaq, PublicPlan } from "../marketingData.service";
 import { shouldHideEmptySection } from "../marketingData.logic";
 import { PlansPricingCards, type PlansCardPlan } from "./PlansPricingCards";
@@ -20,7 +21,7 @@ function featureListForPlan(plan: PublicPlan, comparison: ModuleComparison): str
   const highlights = (plan.highlight_features ?? []).map((f) => f.trim()).filter(Boolean);
   if (highlights.length > 0) return highlights;
   return comparison.modules
-    .filter((m) => m.includedByPlanKey[plan.key])
+    .filter((m) => m.includedByPlanKey[plan.key] && !m.comingSoon)
     .slice(0, 7)
     .map((m) => m.label);
 }
@@ -122,7 +123,14 @@ export function PlansPageContent({
                           }`}
                         >
                           <td className="px-4 py-3 align-top">
-                            <p className="font-medium text-[var(--mkt-ink)]">{mod.label}</p>
+                            <p className="font-medium text-[var(--mkt-ink)]">
+                              {mod.label}
+                              {mod.comingSoon ? (
+                                <Badge variant="outline" size="sm" className="ml-2 align-middle">
+                                  Coming soon
+                                </Badge>
+                              ) : null}
+                            </p>
                             {mod.description ? (
                               <p className="mt-0.5 text-xs text-[var(--mkt-muted)]">
                                 {mod.description}
@@ -131,7 +139,14 @@ export function PlansPageContent({
                           </td>
                           {comparison.plans.map((p) => (
                             <td key={p.key} className="px-4 py-3 text-center">
-                              {mod.includedByPlanKey[p.key] ? (
+                              {mod.comingSoon ? (
+                                <span
+                                  className="text-xs text-[var(--mkt-muted)]"
+                                  aria-label="Coming soon"
+                                >
+                                  Soon
+                                </span>
+                              ) : mod.includedByPlanKey[p.key] ? (
                                 <Check
                                   className="mx-auto h-4 w-4 text-[var(--mkt-accent)]"
                                   aria-label="Included"

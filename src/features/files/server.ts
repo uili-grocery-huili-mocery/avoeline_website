@@ -7,6 +7,8 @@ import "server-only";
 
 export { driveVerifyUploadedFile, createResumableSession } from "./DriveStore";
 export { authorizeStoredFileAccess, contentDisposition, shouldInline } from "./authorizeFileAccess";
+export { DriveBackupPanel } from "./components/DriveBackupPanel";
+export { StorageUsageBanner } from "./components/StorageUsageBanner";
 export { processDriveBackups } from "./driveBackup.service";
 export { fileStore, recordDriveComplete } from "./fileStore";
 export { promoteFallbackFiles } from "./promote";

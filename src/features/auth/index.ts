@@ -11,4 +11,3 @@ export { signInSchema } from "./auth.schema";
 export { authEmailText, buildAuthEmails, verifyHookSignature } from "./authEmailHook.logic";
 export { mapSignInAuthError } from "./authErrors";
 export { oauthRoleUpgrade } from "./oauthRoleUpgrade.logic";
-export { getAuthenticatedUser } from "./rbac.service";

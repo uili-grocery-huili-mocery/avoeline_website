@@ -16,6 +16,7 @@ export const manifest: ModuleManifest = {
       label: "Sponsors",
       path: "/sponsors",
       order: 70,
+      gated: true,
     },
   ],
 };

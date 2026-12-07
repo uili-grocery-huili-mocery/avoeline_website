@@ -17,6 +17,7 @@ export {
   testConnectionAction,
 } from "./actions/connections.action";
 export { listMyDriveConnectionsAction } from "./actions/drive.action";
+export { DelayedConfirmationsBanner } from "./components/DelayedConfirmationsBanner";
 export { assertMayUseConnection, canManageConnections } from "./server/assertConnectionsAccess";
 export {
   assertOrganizerGmail,

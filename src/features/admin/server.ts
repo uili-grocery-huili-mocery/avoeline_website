@@ -34,6 +34,7 @@ export {
   ticketsForUser,
 } from "./admin.service";
 export { getAdminEventsBundle } from "./eventModeration.service";
+export { requireWebsiteCap, requireAdminArea } from "./guard";
 export {
   getAdminOrg,
   getClubTenureBundle,

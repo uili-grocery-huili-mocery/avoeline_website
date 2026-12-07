@@ -13,9 +13,9 @@ import {
   isFreeModule,
   isOrganizerModule,
   isVendorModule,
-  MODULE_LABELS,
   ORGANIZER_MODULE_KEYS,
   VENDOR_MODULE_KEYS,
+  moduleDisplayLabel,
 } from "@/src/features/permissions/moduleKeys";
 import { deletePlan, savePlan, togglePlanActive } from "@/src/features/saas/actions/plans.action";
 import type { PlanRow } from "@/src/features/saas/saas.service";
@@ -241,7 +241,7 @@ function PlanForm({
                       (isVendorModule(k) && !k.includes("analytics") && !k.includes("portfolio"))
                 }
               />
-              {MODULE_LABELS[k]}
+              {moduleDisplayLabel(k)}
               {isOrganizerModule(k) && audience === "both" ? (
                 <span className="text-2xs text-ink-soft">org</span>
               ) : null}
@@ -329,7 +329,7 @@ export function PlansBoard({
                   ) : (
                     included.map((k) => (
                       <Badge key={k} size="sm" variant="success">
-                        {MODULE_LABELS[k as keyof typeof MODULE_LABELS] ?? k}
+                        {moduleDisplayLabel(k)}
                       </Badge>
                     ))
                   )}

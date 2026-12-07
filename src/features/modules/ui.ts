@@ -3,5 +3,4 @@
  * Module registry — components other modules may render.
  * Other modules and app/ pages import modules only through index.ts / server.ts / ui.ts.
  */
-export { ModulesPage } from "./components/ModulesPage";
 export { RecommendedModulesHint } from "./components/RecommendedModulesHint";
