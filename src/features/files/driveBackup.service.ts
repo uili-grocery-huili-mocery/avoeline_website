@@ -9,6 +9,7 @@ import { supabaseDownload } from "./SupabaseStore";
 import { folderKindForCategory } from "./promote";
 import { mapStoredFileRow, updateStoredFile } from "./storedFiles.repo";
 import type { StoredFileRow } from "./types";
+import { collectImageRefs, mediaBackupState, type PublicImageRef } from "./publicImageRefs.logic";
 
 /**
  * P6 "Back up to my Drive": copies an event's tenant-storage files into the
@@ -64,7 +65,7 @@ async function pendingFiles(eventId: string, jobId: string | null, limit: number
   return (data ?? []).map((r) => mapStoredFileRow(r as Parameters<typeof mapStoredFileRow>[0]));
 }
 
-async function countPending(eventId: string): Promise<number> {
+async function countPendingFiles(eventId: string): Promise<number> {
   const { count } = await supabaseAdmin
     .from(TABLES.STORED_FILES)
     .select("id", { count: "exact", head: true })
@@ -72,6 +73,87 @@ async function countPending(eventId: string): Promise<number> {
     .eq("provider", "supabase")
     .is("extra->driveBackup", null);
   return count ?? 0;
+}
+
+async function countPending(eventId: string): Promise<number> {
+  const [files, media] = await Promise.all([
+    countPendingFiles(eventId),
+    pendingMedia(eventId, null)
+      .then((m) => m.length)
+      .catch(() => 0),
+  ]);
+  return files + media;
+}
+
+// ---------------------------------------------------------------------------
+// S9 · public images the event uses (media / sponsor-logos buckets)
+// ---------------------------------------------------------------------------
+
+async function eventImageRefs(eventId: string): Promise<PublicImageRef[]> {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const [{ data: ev }, { data: speakers }, { data: orgs }, { data: tracks }] = await Promise.all([
+    supabaseAdmin
+      .from(TABLES.EVENTS)
+      .select("banner_image, gallery_images")
+      .eq("id", eventId)
+      .maybeSingle(),
+    supabaseAdmin.from(TABLES.EVENT_SPEAKERS).select("profile_image").eq("event_id", eventId),
+    supabaseAdmin.from(TABLES.EVENT_ORGANIZATIONS).select("logo_url").eq("event_id", eventId),
+    supabaseAdmin.from(TABLES.HACKATHON_TRACKS).select("image_url").eq("event_id", eventId),
+  ]);
+  const urls: Array<string | null | undefined> = [
+    ev?.banner_image as string | null,
+    ...(((ev?.gallery_images as string[] | null) ?? []) as string[]),
+    ...(speakers ?? []).map((r) => r.profile_image as string | null),
+    ...(orgs ?? []).map((r) => r.logo_url as string | null),
+    ...(tracks ?? []).map((r) => r.image_url as string | null),
+  ];
+  return collectImageRefs(urls, base);
+}
+
+/** media_paths of this event's jobs; null when the column is missing (migration not applied). */
+async function mediaJobs(eventId: string) {
+  const { data, error } = await supabaseAdmin
+    .from(TABLES.DRIVE_BACKUPS)
+    .select("id, media_paths")
+    .eq("event_id", eventId);
+  if (error) return null;
+  return (data ?? []) as Array<{ id: string; media_paths: string[] | null }>;
+}
+
+async function pendingMedia(eventId: string, jobId: string | null): Promise<PublicImageRef[]> {
+  const jobs = await mediaJobs(eventId);
+  if (!jobs) return [];
+  const { done, failedThisJob } = mediaBackupState(jobs, jobId);
+  const refs = await eventImageRefs(eventId);
+  return refs.filter((r) => !done.has(r.key) && !failedThisJob.has(r.key));
+}
+
+async function appendMediaPaths(jobId: string, add: string[]): Promise<void> {
+  if (!add.length) return;
+  const { data } = await supabaseAdmin
+    .from(TABLES.DRIVE_BACKUPS)
+    .select("media_paths")
+    .eq("id", jobId)
+    .maybeSingle();
+  await supabaseAdmin
+    .from(TABLES.DRIVE_BACKUPS)
+    .update({ media_paths: [...((data?.media_paths as string[] | null) ?? []), ...add] })
+    .eq("id", jobId);
+}
+
+function imageMime(name: string): string {
+  const ext = name.split(".").pop()?.toLowerCase() || "";
+  return (
+    {
+      webp: "image/webp",
+      png: "image/png",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      svg: "image/svg+xml",
+      gif: "image/gif",
+    }[ext] || "application/octet-stream"
+  );
 }
 
 export async function getLatestDriveBackup(eventId: string): Promise<DriveBackupJob | null> {
@@ -194,8 +276,46 @@ async function runDriveBackupJob(
     }
   }
 
+  // S9: then the event's public images, with whatever is left of this batch.
+  let mediaLeft = 0;
+  if (rows.length < batch) {
+    const media = await pendingMedia(job.event_id, job.id).catch(() => [] as PublicImageRef[]);
+    const slice = media.slice(0, batch - rows.length);
+    const recorded: string[] = [];
+    for (const ref of slice) {
+      try {
+        const { data: blob, error } = await supabaseAdmin.storage
+          .from(ref.bucket)
+          .download(ref.path);
+        if (error || !blob) throw new Error(error?.message || "download failed");
+        await drivePut({
+          connectionId,
+          organizerId: job.organizer_id,
+          eventId: job.event_id,
+          folderKind: "media",
+          name: ref.name,
+          mime: blob.type || imageMime(ref.name),
+          bytes: Buffer.from(await blob.arrayBuffer()),
+          actorId: job.organizer_id,
+          linkLibrary: false,
+        });
+        recorded.push(ref.key);
+        done += 1;
+      } catch (err) {
+        failed += 1;
+        lastError = err instanceof Error ? err.message : "image copy failed";
+        recorded.push(`!${job.id}:${ref.key}`);
+        logger.warn("[driveBackup] image failed", { key: ref.key, err: lastError });
+      }
+    }
+    await appendMediaPaths(job.id, recorded).catch(() => undefined);
+    mediaLeft = media.length - slice.length;
+  } else {
+    mediaLeft = 1; // files still pending; images come after
+  }
+
   const remaining = await pendingFiles(job.event_id, job.id, 1).catch(() => []);
-  const finished = remaining.length === 0;
+  const finished = remaining.length === 0 && mediaLeft === 0;
   const status: DriveBackupJob["status"] = finished
     ? done === 0 && failed > 0
       ? "failed"

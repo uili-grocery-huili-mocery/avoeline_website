@@ -14,6 +14,7 @@ import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { DataTable, CellStack, type Column } from "@/src/shared_components/ui/DataTable";
 import { MiniBars } from "@/src/shared_components/ui/charts/MiniBars";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
+import { StorageUsageBanner } from "@/src/features/files/components/StorageUsageBanner";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { buttonClass } from "@/src/lib/ui";
 import {
@@ -243,6 +244,7 @@ export default async function VendorDashboardPage({
             </>
           }
         />
+        <StorageUsageBanner organizerId={vendor_id} audience="vendor" />
 
         <div className="space-y-10">
           {/* Same shape as the organizer dashboard: one figure carries the

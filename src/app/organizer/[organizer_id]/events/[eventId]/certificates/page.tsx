@@ -7,7 +7,8 @@ import { RegService } from "@/src/services/registeration.service";
 import { UserService } from "@/src/services/user.service";
 import CertificateIssuanceClient, { type AttendeeCertProp } from "./certificateClient";
 import { StorageUsageBanner } from "@/src/features/files/components/StorageUsageBanner";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventViewer } from "@/src/features/events/ownership";
+import { ReadOnlyModuleBanner } from "@/src/features/permissions/components/ReadOnlyModuleBanner";
 import { notFound } from "next/navigation";
 
 export default async function CertificateIssuancePage({
@@ -17,11 +18,13 @@ export default async function CertificateIssuancePage({
 }) {
   const { organizer_id, eventId } = await params;
 
-  const owned = await assertEventActor(eventId, "certificates");
+  // S9: a lapsed module stays readable (read-only window); actions still need full access.
+  const owned = await assertEventViewer(eventId, "certificates");
   if (!owned) notFound();
 
-  const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
-  if (!(await hasModuleAccess(organizer_id, "certificates"))) {
+  const { getModuleAccessLevel } = await import("@/src/features/permissions/permissions.service");
+  const certLevel = await getModuleAccessLevel(organizer_id, "certificates");
+  if (certLevel === "none") {
     const { LockedModulePanel } =
       await import("@/src/features/permissions/components/LockedModulePanel");
     return <LockedModulePanel moduleKey="certificates" />;
@@ -175,6 +178,13 @@ export default async function CertificateIssuancePage({
         </p>
       </div>
       <StorageUsageBanner organizerId={organizer_id} />
+      {certLevel === "read" ? (
+        <ReadOnlyModuleBanner
+          moduleName="Certificates"
+          modulesHref={`/organizer/${organizer_id}/modules`}
+          what="issued certificates, verification and downloads"
+        />
+      ) : null}
       <CertificateIssuanceClient
         attendees={attendeesWithData}
         eventId={eventId}

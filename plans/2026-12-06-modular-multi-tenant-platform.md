@@ -256,6 +256,21 @@ Stabilize first → mobile API + Flutter app (separate private repo) → deploy 
 | S7 ✅ | Done 2026-12-07 (no migration): ESLint errors 270 → 0 in 81 files; CI lint step is now blocking. Raw DB/JSON rows typed with the one sanctioned loose type `src/lib/dbRow.ts` (`DbRow`/`DbValue`), callbacks left to inference so pages pick up `BookingData` etc.; `catch (err)` + `instanceof Error`. setState-in-effect → `src/lib/useKeyChange.ts` (adjust state during render) or derived values; one documented exception (hackathon task search → scroll). Also fixed on the way: vendor counter-offer action now re-reads the booking and checks the caller is its vendor. 162 warnings remain (unused vars, `<img>`), not blocking | `npm run lint` |
 | S8 (pass 1 ✅) | Flow polish, pass 1 done 2026-12-07 (code walk, no migration): dashboard "Getting started" checklist from real data (Gmail → first event → publish → first sign-up → check-in → certificates; replaces the connections card that called shipped Drive/Calendar "soon"); drafts can finally be published from the event page (Publish button + same legal acceptance as the wizard — before, a draft could never go live); publish page says "Draft saved" for drafts, "Unlimited" capacity, no share link for drafts, Gmail warning that says when sign-ups are refused (paid / uploads / teams) vs just not emailed, access check added; Overview shows one next step (publish / share / check in / certificates). Pass 2 after S2 findings: registration → email → check-in on a real staging run | owner |
 
+### 12.1b Website gaps (decided 2026-12-07: website first, then Flutter, then AWS)
+
+| # | Item | Status |
+| --- | --- | --- |
+| S9 | Leftover "not yet" items: certificate **Revoke** button (also flips the sealed /verify record); vendor storage bar (Services always, dashboard ≥90%); **Staff seats** tile on Teams; read-only after a lapse for **Certificates** and **Vendor Store** (shared `ReadOnlyModuleBanner`, pages via `assertEventViewer`, tabs stay, writes refused); read-only banner on the ticket-page task view; Drive backup also copies the event's public images (banner, gallery, speakers, sponsor/partner logos, competition images) — migration `20261207140000_drive_backup_media.sql` | ✅ coded 2026-12-07, migration awaiting owner apply |
+| S10 | Next: UI/UX pass on the main organizer screens + lint warnings (`<img>` → next/image, unused code) | next |
+
+### 12.2 Mobile API (after stabilization)
+
+| # | Item | Status |
+| --- | --- | --- |
+| M1 | `/api/v1` foundation + scanner and ticket endpoints (`docs/mobile-api-v1.md`): Supabase access token as Bearer (`bearerActor.ts`, request-scoped, so every existing owner/staff check applies unchanged); `/version`, `/me`, `/me/tickets` (signed QR token, rendered by the app), `/events`, `/events/{id}` (+counts), `/events/{id}/attendees`, `POST /events/{id}/checkins` (shared `lookupAndCheckIn` with the web lookup bar — atomic, double-scan safe) | ✅ 2026-12-07, no migration |
+| M2 | Align with the Flutter app (separate private repo — needs access): field names, sign-in flow, ticket screen; organizer scanner screens | waiting on repo access |
+| M3 | Offline scanner batch + Realtime counters (with P9) | planned |
+
 ## 13. Owner decisions
 
 Decided 2026-12-06:

@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { formatCurrency } from "@/src/lib/money";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
+import { StorageUsageBanner } from "@/src/features/files/components/StorageUsageBanner";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { FilterTabs } from "@/src/shared_components/ui/FilterTabs";
@@ -106,6 +107,8 @@ export default async function VendorServicesPage({
             </Link>
           }
         />
+        {/* S9: logo, cover, portfolio and service photos count against the vendor plan. */}
+        <StorageUsageBanner organizerId={vendor_id} audience="vendor" full />
 
         {/* The whole vendor document is already in hand on this page and only
                     `services` was read off it. A catalogue screen with no sense of how

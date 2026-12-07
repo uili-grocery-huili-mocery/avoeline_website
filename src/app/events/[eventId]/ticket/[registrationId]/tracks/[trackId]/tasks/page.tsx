@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getModuleAccessLevel } from "@/src/features/permissions/permissions.service";
+import { HACKATHON_READ_ONLY_MESSAGE } from "@/src/features/hackathon/hackathonWritable";
 import { notFound } from "next/navigation";
 import { ChevronLeft, Clock, Flag, Lightbulb, Trophy } from "lucide-react";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
@@ -55,6 +57,9 @@ export default async function ParticipantTasksPage({
 
   const who = await assertParticipant(eventId, registrationId);
   if (!who || !(await eventIsHackathon(who.event))) notFound();
+  // S9: same as the compete portal — gone without the module, read-only while lapsed.
+  const hackathonLevel = await getModuleAccessLevel(who.event.organizerId, "hackathon_ops");
+  if (hackathonLevel === "none") notFound();
   const track = await getTrack(trackId);
   if (!track || track.eventId !== who.event.id) notFound();
 
@@ -122,6 +127,14 @@ export default async function ParticipantTasksPage({
         </p>
       </div>
 
+      {hackathonLevel === "read" ? (
+        <p
+          role="status"
+          className="rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning"
+        >
+          {HACKATHON_READ_ONLY_MESSAGE}
+        </p>
+      ) : null}
       {e ? <FormFeedback error={e} /> : null}
       {ok ? <FormFeedback success={ok} /> : null}
 

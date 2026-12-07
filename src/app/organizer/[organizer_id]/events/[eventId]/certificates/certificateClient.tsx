@@ -14,6 +14,7 @@ import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { ConfirmButton } from "@/src/shared_components/ui/ConfirmDialog";
 import { DownloadCertificate } from "@/src/features/certificates/components/DownloadCertificate";
+import { RevokeCertificateButton } from "@/src/features/certificates/components/RevokeCertificateButton";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { CapacityStrip } from "@/src/features/connections/components/CapacityStrip";
@@ -553,6 +554,11 @@ export default function CertificateIssuanceClient({
                           <DownloadCertificate
                             verificationCode={cert.verificationCode}
                             label="PDF"
+                          />
+                          <RevokeCertificateButton
+                            eventId={eventId}
+                            certificateId={cert.id}
+                            name={a.name}
                           />
                         </div>
                       </td>

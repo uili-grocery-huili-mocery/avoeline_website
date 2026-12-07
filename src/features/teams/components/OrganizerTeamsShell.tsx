@@ -161,7 +161,21 @@ export function OrganizerTeamsShell({
           }
         />
 
-        <div className="overflow-hidden rounded-xl border border-line bg-paper sm:grid sm:grid-cols-3 lg:grid-cols-7">
+        <div className="overflow-hidden rounded-xl border border-line bg-paper sm:grid sm:grid-cols-4 lg:grid-cols-8">
+          {stats.staffSeats ? (
+            <MetricTile
+              label="Staff seats"
+              value={
+                stats.staffSeats.limit == null
+                  ? String(stats.staffSeats.used)
+                  : `${stats.staffSeats.used} / ${stats.staffSeats.limit}`
+              }
+              sublabel={
+                stats.staffSeats.limit == null ? "Unlimited on your plan" : "People on staff teams"
+              }
+              size="md"
+            />
+          ) : null}
           <MetricTile
             label="Teams"
             value={statDisplay(advanced, false, stats.teamsCount)}

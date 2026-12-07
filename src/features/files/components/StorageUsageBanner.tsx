@@ -10,9 +10,12 @@ import { formatBytes, usagePercent } from "../storageQuota.logic";
 export async function StorageUsageBanner({
   organizerId,
   full = false,
+  audience = "organizer",
 }: {
+  /** The tenant: an organizer id, or a vendor id with audience="vendor" (S9). */
   organizerId: string;
   full?: boolean;
+  audience?: "organizer" | "vendor";
 }) {
   const usage = await getStorageUsage(organizerId).catch(() => null);
   if (!usage) return null;
@@ -39,7 +42,10 @@ export async function StorageUsageBanner({
           Storage: <span className="font-medium text-ink">{label}</span>
         </span>
         {nearlyFull ? (
-          <Link href={`/organizer/${organizerId}/modules`} className="underline underline-offset-2">
+          <Link
+            href={`/${audience}/${organizerId}/modules`}
+            className="underline underline-offset-2"
+          >
             Upgrade storage
           </Link>
         ) : null}

@@ -73,6 +73,22 @@ export default async function OrganizerTeamsPage({
   ]);
 
   const teamsTyped: TeamWithMembers[] = teams;
+
+  // S9: staff seats used (same counting as enforcement) against the plan limit.
+  const [{ seatDelta }, { getOrganizerPlanLimits }] = await Promise.all([
+    import("@/src/features/teams/staffSeats.logic"),
+    import("@/src/features/plans/planLimits.service"),
+  ]);
+  const seatLimits = await getOrganizerPlanLimits(organizer_id);
+  const seatsUsed = seatDelta(
+    teamsTyped.filter((t) => t.contextType === "event_staff").flatMap((t) => t.members),
+    [],
+    { userId: organizer_id, email: current.userId === organizer_id ? current.email : null },
+  ).current;
+  const statsWithSeats = {
+    ...stats,
+    staffSeats: { used: seatsUsed, limit: seatLimits.staff_seats ?? null },
+  };
   const advancedDetails = advanced
     ? teamsTyped.map((team) => ({
         team,
@@ -98,7 +114,7 @@ export default async function OrganizerTeamsPage({
       currentUserEmail={current.email || ""}
       advanced={advanced}
       filters={filters}
-      stats={stats}
+      stats={statsWithSeats}
       teams={teamsTyped}
       assignmentCounts={assignmentCounts}
       grants={grants}

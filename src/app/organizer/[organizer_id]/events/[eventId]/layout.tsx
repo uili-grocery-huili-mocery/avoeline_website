@@ -53,8 +53,13 @@ export default async function EventLayout({
     eventIsHackathon(event),
     getModuleAccessLevel(organizer_id, "hackathon_ops"),
   ]);
-  const certsOk = Boolean(moduleAccess.certificates);
-  const vendorsOk = Boolean(moduleAccess.vendor_store);
+  // S9: tabs stay while a module is read-only after a lapse.
+  const [certLevel, vendorLevel] = await Promise.all([
+    moduleAccess.certificates ? "full" : getModuleAccessLevel(organizer_id, "certificates"),
+    moduleAccess.vendor_store ? "full" : getModuleAccessLevel(organizer_id, "vendor_store"),
+  ]);
+  const certsOk = certLevel !== "none";
+  const vendorsOk = vendorLevel !== "none";
   // S4: hackathon tabs follow the plan too — shown while the module is on or read-only.
   const hackathon = hackathonOn && hackathonLevel !== "none";
 

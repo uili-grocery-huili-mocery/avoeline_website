@@ -139,6 +139,8 @@ export type OrganizerTeamsStats = {
   newApplicants7d: number;
   inInterview: number;
   pendingInvites: number;
+  /** S9 · Distinct people on event-staff teams vs plan_limits.staff_seats (null = unlimited). */
+  staffSeats?: { used: number; limit: number | null };
 };
 
 export type OrganizerAccessGrantSummary = {
