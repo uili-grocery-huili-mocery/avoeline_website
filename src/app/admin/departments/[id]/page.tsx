@@ -22,6 +22,7 @@ import { getOrganizerRow, moderationFor } from "@/src/features/admin/admin.servi
 import { listPlans } from "@/src/features/saas/saas.service";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { DepartmentAccountForm } from "@/src/features/admin/components/DepartmentAccountForm";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Department — Admin — Avoeline" };
 
@@ -78,7 +79,9 @@ export default async function AdminDepartmentDetailPage({
             )}
           </div>
           <div>
-            <h1 className="font-display text-2xl text-ink">{org.name}</h1>
+            <Heading level={1} size="2xl">
+              {org.name}
+            </Heading>
             <p className="mt-1 text-sm text-ink-soft">
               Department · name and plan only from the platform
             </p>

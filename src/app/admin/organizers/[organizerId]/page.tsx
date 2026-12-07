@@ -30,6 +30,7 @@ import {
 } from "@/src/features/admin/actions/tenancy.action";
 import { AdminConnectionStatus } from "@/src/features/connections/components/AdminConnectionStatus";
 import { listConnections } from "@/src/features/connections/server/connections.service";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Organizer — Admin — Avoeline" };
 
@@ -108,7 +109,9 @@ export default async function AdminOrganizerDetailPage({
 
       <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl text-ink">{row.name}</h1>
+          <Heading level={1} size="2xl">
+            {row.name}
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">
             {row.email || "no email on file"}
             {row.signedUpAt ? ` · joined ${formatDateMedium(row.signedUpAt)}` : ""}

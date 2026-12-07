@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Plus, Eye } from "lucide-react";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { buttonClass } from "@/src/lib/ui";
 import { formatCurrency } from "@/src/lib/money";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";

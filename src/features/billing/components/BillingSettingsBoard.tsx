@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { Landmark, Smartphone, Wallet } from "lucide-react";
-import { Modal } from "@/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import type { PlatformBillingSettings } from "@/src/features/billing/billing.service";
 import { saveBillingSettingsAction } from "@/src/features/billing/actions/billing.action";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   if (!value) return null;
@@ -103,7 +104,9 @@ export function BillingSettingsBoard({ settings }: { settings: PlatformBillingSe
       <section className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg text-ink">Bank account</h2>
+            <Heading level={2} size="lg">
+              Bank account
+            </Heading>
             <p className="text-sm text-ink-soft">Shown on paid-plan checkout for bank transfer.</p>
           </div>
           <button
@@ -149,7 +152,9 @@ export function BillingSettingsBoard({ settings }: { settings: PlatformBillingSe
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Smartphone className="h-4 w-4 text-ink-soft" aria-hidden="true" />
-                <h2 className="font-display text-base text-ink">JazzCash</h2>
+                <Heading level={2} size="base">
+                  JazzCash
+                </Heading>
               </div>
               <button
                 type="button"
@@ -172,7 +177,9 @@ export function BillingSettingsBoard({ settings }: { settings: PlatformBillingSe
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Wallet className="h-4 w-4 text-ink-soft" aria-hidden="true" />
-                <h2 className="font-display text-base text-ink">EasyPaisa</h2>
+                <Heading level={2} size="base">
+                  EasyPaisa
+                </Heading>
               </div>
               <button
                 type="button"

@@ -17,6 +17,7 @@ import { isVideoUrl } from "@/src/features/media/media.utils";
 import AddCategoryButton from "./AddCategorybutton";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Add service" };
 
@@ -73,7 +74,7 @@ export default async function AddNewServicePage({
   const addCategory = resolvedSearchParams?.addCategory === "true" || categoryOptions.length === 0;
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-2xl">
         <PageHeader
           title="Add service"
@@ -222,7 +223,7 @@ export default async function AddNewServicePage({
           </div>
         </form>
       </div>
-    </div>
+    </PageShell>
   );
 }
 

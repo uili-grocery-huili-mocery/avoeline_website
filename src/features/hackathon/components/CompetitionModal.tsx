@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Plus } from "lucide-react";
-import { Modal } from "@/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { buttonClass } from "@/src/lib/ui";
 import { TrackForm, type SponsorOption } from "./TrackForm";
 import type { ActionResult } from "@/src/lib/action";

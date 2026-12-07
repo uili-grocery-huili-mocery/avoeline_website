@@ -24,6 +24,7 @@ import {
   grossValue,
 } from "@/src/features/bookings/bookingValue";
 import { CalendarDays, FileText, Inbox, MapPin, Star, Users } from "lucide-react";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Dashboard" };
 
@@ -370,9 +371,9 @@ export default async function VendorDashboardPage({
               </Card>
 
               <section>
-                <h2 className="mb-4 border-b border-line pb-3 font-display text-xl text-ink">
+                <Heading level={2} size="xl" className="mb-4 border-b border-line pb-3">
                   Upcoming bookings
-                </h2>
+                </Heading>
 
                 {upcomingBookings.length > 0 ? (
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -7,6 +7,7 @@ import {
   listEventExpenses,
   listEventLedgerLines,
 } from "@/src/features/event_expenses/expenses.service";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Expenses" };
 
@@ -35,7 +36,9 @@ export default async function EventExpensesPage({
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Expenses
         </p>
-        <h2 className="font-display text-xl text-ink">Expenses</h2>
+        <Heading level={2} size="xl">
+          Expenses
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Event ledger — income, spend, budget, and manual entries for this event.
         </p>

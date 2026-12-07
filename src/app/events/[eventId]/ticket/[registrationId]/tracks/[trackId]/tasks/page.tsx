@@ -7,8 +7,8 @@ import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
-import { Badge } from "@/components/ui/Badge";
-import { Input } from "@/components/ui/Input";
+import { Badge } from "@/src/shared_components/ui/Badge";
+import { Input } from "@/src/shared_components/ui/Input";
 import { buttonClass } from "@/src/lib/ui";
 import { formatDateMedium } from "@/src/lib/datetime";
 import { assertParticipant } from "@/src/features/events/ownership";
@@ -32,6 +32,7 @@ import {
   submitTaskFlag,
 } from "@/src/features/hackathon/actions/tasks.action";
 import { LiveRefresh } from "@/src/features/hackathon/components/LiveRefresh";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Track tasks — Avoeline" };
 
@@ -120,7 +121,9 @@ export default async function ParticipantTasksPage({
       </Link>
 
       <div>
-        <h1 className="font-display text-2xl text-ink">{track.name} · tasks</h1>
+        <Heading level={1} size="2xl">
+          {track.name} · tasks
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           {team.name} · {myPoints} point{myPoints === 1 ? "" : "s"}
           {cutoff ? ` · ${ended ? "ended" : "ends"} ${formatDateMedium(cutoff)}` : ""}

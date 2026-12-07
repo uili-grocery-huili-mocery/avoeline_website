@@ -9,7 +9,7 @@ import {
 } from "@/src/shared_components/auth/authMarketingDefaults";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { PasswordField } from "@/src/shared_components/ui/PasswordField";
-import { Button } from "@/components/ui";
+import { Button } from "@/src/shared_components/ui/Button";
 import { completePasswordResetAction } from "@/src/features/auth/actions/resetPassword.action";
 
 export function ResetPasswordClient({ hasSession }: { hasSession: boolean }) {

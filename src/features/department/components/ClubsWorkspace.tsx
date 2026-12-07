@@ -10,6 +10,7 @@ import { setClubModuleAccess } from "@/src/features/department/actions/departmen
 import { startTenure } from "@/src/features/department/actions/tenure.action";
 import { TwoStepModal } from "./TwoStepModal";
 import type { ClubOverview } from "@/src/features/department/department.service";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 type ModuleOption = { value: ModuleKey; label: string };
 
@@ -107,7 +108,9 @@ export function ClubsWorkspace({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-display text-base text-ink">{club.name}</h3>
+                  <Heading level={3} size="base">
+                    {club.name}
+                  </Heading>
                   <StatusBadge status={club.status} size="sm" />
                 </div>
                 <p className="mt-1 text-sm text-ink-soft">

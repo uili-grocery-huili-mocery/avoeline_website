@@ -12,6 +12,7 @@ import {
   updateDirectMemberAction,
 } from "../actions/teamEngine.action";
 import type { TeamMemberDoc, TeamWithMembers, TeamMemberRole } from "../teamEngine.types";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 interface TeamRosterViewProps {
   team: TeamWithMembers;
@@ -125,7 +126,9 @@ export function TeamRosterView({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="font-display text-base font-bold text-ink">{team.name}</h4>
+              <Heading level={4} size="base" className="font-bold">
+                {team.name}
+              </Heading>
               <span className="rounded-md bg-muted px-2 py-0.5 text-2xs font-semibold capitalize text-ink-soft">
                 {team.contextType.replace("_", " ")}
               </span>

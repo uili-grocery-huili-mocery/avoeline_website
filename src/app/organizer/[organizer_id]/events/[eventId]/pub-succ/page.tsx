@@ -14,6 +14,7 @@ import { isPaidEvent } from "@/src/features/registration/registration.service";
 import { assertEventActor } from "@/src/features/events/ownership";
 import { hasActiveOrganizerEmailConnection } from "@/src/features/email/organizerEmailConnection.service";
 import { hasLimitedCapacity } from "@/src/features/events/overviewFacts";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Saved" };
 
@@ -77,9 +78,9 @@ export default async function PublishSuccessPage({
         <Check className="h-8 w-8" strokeWidth={3} />
       </span>
 
-      <h2 className="font-display text-2xl text-ink">
+      <Heading level={2} size="2xl">
         {isDraft ? "Draft saved" : isLive ? "Event published" : "Event saved"}
-      </h2>
+      </Heading>
       <p className="mt-2 text-sm text-ink-soft">
         {event.title} {message}
       </p>

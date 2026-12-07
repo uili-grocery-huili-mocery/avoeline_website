@@ -10,6 +10,7 @@ import {
 } from "../actions/sheets.action";
 import { NeedsConnection } from "./NeedsConnection";
 import { buttonClass, fieldClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export function GoogleSheetsExportPanel({
   eventId,
@@ -62,7 +63,9 @@ export function GoogleSheetsExportPanel({
   return (
     <section className="space-y-4 rounded-xl border border-line bg-paper p-5">
       <div>
-        <h2 className="font-display text-lg text-ink">Google Sheets</h2>
+        <Heading level={2} size="lg">
+          Google Sheets
+        </Heading>
         <p className="text-sm text-ink-soft">
           One-off export or keep a sheet in sync (one-way). Cells are sanitized against formula
           injection. Only sheets this app creates are updated.

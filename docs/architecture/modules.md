@@ -34,7 +34,7 @@ src/features/<module>/
 1. Outside `src/features/<m>/`, import `<m>` only through `@/src/features/<m>/index|server|ui|module`.
 2. Never import another module's `components/`, `*.service`, `actions/` or logic files directly.
 3. Shared building blocks live outside modules: `src/lib` (helpers, `safeAction`, logger…),
-   `src/shared_components` (UI kit, chrome), `src/styles/theme.css` (all colours).
+   `src/shared_components` (UI kit, chrome), `src/styles/theme.tokens.json` (all colours, generates `theme.css`).
 4. `app/` pages are composition roots: they may import several modules' public APIs and place
    them side by side; a module's component never imports another module's component.
 
@@ -91,7 +91,6 @@ All three builders are pure functions in `src/lib/moduleShell.ts`.
 | Staff assignment members | `event_staff_assignments.member_ids` (uuid[]) | `event_staff_assignment_members` link table — Phase D |
 | Registration groups | `registrations.extra.groupRole` + group member ids | `registration_group_members` — Phase D |
 | Legacy services | `src/services/{event,registeration,user,certificate*,notification*}.service.ts` | move into their modules' `server/` — Phase C |
-| Two UI kits | `src/components/ui` and `src/shared_components/ui` (both have Card) | one kit in `src/shared_components/ui` — Phase U |
 
 ## 6. Phases
 
@@ -102,4 +101,4 @@ All three builders are pure functions in `src/lib/moduleShell.ts`.
 | C | Burn the baseline down module by module (UI cross-imports first, then two-way dependencies, then legacy services); then `--strict` |
 | D | Link tables for every cross-module relation (§5), backfill, read only the table; drop old JSON/arrays later |
 | E | Unbuilt modules marked "Coming soon"; missing plan gates (Invites & Access, Sponsors, AI Planner) |
-| U | One UI kit + one theme source (see `docs/architecture/theme.md` when it lands) |
+| U ✅ | One UI kit + one theme source — `docs/architecture/theme.md` |

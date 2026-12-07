@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { ConfirmDialog } from "@/src/shared_components/ui/ConfirmDialog";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import {
   deleteFaqAction,

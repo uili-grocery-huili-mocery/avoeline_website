@@ -2,6 +2,7 @@
 
 import React from "react";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 interface ProfileLoadingStateProps {
   title?: string;
@@ -39,7 +40,9 @@ export default function ProfileLoadingState({
       </div>
 
       <div>
-        <h2 className="font-display text-xl text-ink">{title}</h2>
+        <Heading level={2} size="xl">
+          {title}
+        </Heading>
         <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-ink-soft">{subtitle}</p>
       </div>
 

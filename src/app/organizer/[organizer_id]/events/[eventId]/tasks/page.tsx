@@ -1,5 +1,6 @@
 import HackathonWorkspace from "@/src/features/hackathon/components/HackathonWorkspace";
 import { HackathonTabGate } from "@/src/features/hackathon/components/HackathonTabGate";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Phases & tasks" };
 
@@ -21,7 +22,9 @@ export default async function EventTasksPage(props: {
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Phases & Tasks
         </p>
-        <h2 className="font-display text-xl text-ink">Phases & Tasks</h2>
+        <Heading level={2} size="xl">
+          Phases & Tasks
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Structure competitions into phases and assign tasks for teams to complete.
         </p>

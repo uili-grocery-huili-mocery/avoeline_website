@@ -18,6 +18,7 @@ import { listMyDriveConnectionsAction } from "@/src/features/connections/actions
 import { formatPickerUserError } from "@/src/features/connections/lib/pickerErrors";
 import { buttonClass, fieldClass } from "@/src/lib/ui";
 import { PAID_IMPORT_TOOLTIP } from "@/src/features/event_attendee/importGate";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 type Preview =
   | {
@@ -399,7 +400,9 @@ export function AttendeeImportPanel({ eventId }: { eventId: string }) {
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           {stepLabel}
         </p>
-        <h3 className="font-display text-base text-ink">Import attendees</h3>
+        <Heading level={3} size="base">
+          Import attendees
+        </Heading>
         <p className="text-sm text-ink-soft">
           Upload Excel/CSV or pick a Google Sheet. Everyone gets their own QR ticket. Add a Unique
           ID column to update people on re-import instead of adding them twice. Hackathons can

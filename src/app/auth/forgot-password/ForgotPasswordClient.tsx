@@ -9,7 +9,8 @@ import {
 } from "@/src/shared_components/auth/authMarketingDefaults";
 import { AuthModeToggle } from "@/src/shared_components/auth/AuthModeToggle";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { Input, Button } from "@/components/ui";
+import { Input } from "@/src/shared_components/ui/Input";
+import { Button } from "@/src/shared_components/ui/Button";
 import { requestPasswordResetAction } from "@/src/features/auth/actions/forgotPassword.action";
 
 export function ForgotPasswordClient() {

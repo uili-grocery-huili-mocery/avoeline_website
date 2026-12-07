@@ -19,6 +19,7 @@ import { MediaUploadField } from "@/src/features/media/MediaUploadField";
 import { isVideoUrl } from "@/src/features/media/media.utils";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Edit service" };
 
@@ -68,7 +69,7 @@ export default async function EditServicePage({
   const inclusions = service.inclusions || [];
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-2xl">
         <PageHeader
           title="Edit service"
@@ -213,7 +214,7 @@ export default async function EditServicePage({
           </div>
         </form>
       </div>
-    </div>
+    </PageShell>
   );
 }
 

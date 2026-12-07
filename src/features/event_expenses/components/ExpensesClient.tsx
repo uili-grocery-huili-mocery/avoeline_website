@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import { ExternalLink, Wallet } from "lucide-react";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";

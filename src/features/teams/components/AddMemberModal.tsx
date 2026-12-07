@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useKeyChange } from "@/src/lib/useKeyChange";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { useToast } from "@/src/shared_components/ui/Toast";
 import { addDirectMemberAction } from "../actions/teamEngine.action";

@@ -11,6 +11,7 @@ import { saveEventStaffAssignmentsAction } from "@/src/features/teams/actions/te
 import { TeamsManager } from "@/src/features/teams/components/TeamsManager";
 import { can } from "@/src/features/permissions/can";
 import { memberInSubset } from "@/src/features/teams/teamMemberDedupe.logic";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Team" };
 
@@ -76,7 +77,9 @@ export default async function EventStaffPage({
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Team assignment
         </p>
-        <h2 className="font-display text-xl text-ink">Event team</h2>
+        <Heading level={2} size="xl">
+          Event team
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Assign library teams and members for this event. Recruitment, grants, and roster edits
           live on Manage in Teams.

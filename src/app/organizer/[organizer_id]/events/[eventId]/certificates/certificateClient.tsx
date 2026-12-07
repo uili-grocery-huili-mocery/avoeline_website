@@ -21,7 +21,8 @@ import { CapacityStrip } from "@/src/features/connections/components/CapacityStr
 import { SenderPicker } from "@/src/features/connections/components/SenderPicker";
 import { buttonClass, fieldClass, tableCell, tableHead, tableRow } from "@/src/lib/ui";
 import { Award, ChevronLeft, ChevronRight, Users } from "lucide-react";
-import { Button, Input } from "@/components/ui";
+import { Button } from "@/src/shared_components/ui/Button";
+import { Input } from "@/src/shared_components/ui/Input";
 
 export interface AttendeeCertProp {
   registrationId: string;

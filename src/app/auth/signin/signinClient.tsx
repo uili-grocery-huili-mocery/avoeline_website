@@ -10,7 +10,8 @@ import {
 import { AuthModeToggle } from "@/src/shared_components/auth/AuthModeToggle";
 import { AuthEmailDivider } from "@/src/shared_components/auth/AuthEmailDivider";
 import { PasswordField } from "@/src/shared_components/ui/PasswordField";
-import { Button, Input } from "@/components/ui";
+import { Button } from "@/src/shared_components/ui/Button";
+import { Input } from "@/src/shared_components/ui/Input";
 import { GoogleAuthButton } from "@/src/features/auth/components/GoogleAuthButton";
 
 interface LoginResult {

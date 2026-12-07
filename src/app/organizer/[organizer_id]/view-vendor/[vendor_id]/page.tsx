@@ -21,6 +21,8 @@ import {
   Phone,
   Star,
 } from "lucide-react";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Vendor" };
 
@@ -100,7 +102,7 @@ export default async function VendorProfilePage({
   ].filter(Boolean) as { label: string; value: string }[];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell width="7xl">
       <PageHeader
         title={businessName}
         description={[city, country].filter(Boolean).join(", ")}
@@ -322,9 +324,9 @@ export default async function VendorProfilePage({
 
             {portfolioVideos.length > 0 && (
               <section>
-                <h3 className="mb-4 border-b border-line pb-2 font-display text-lg text-ink">
+                <Heading level={3} size="lg" className="mb-4 border-b border-line pb-2">
                   Videos
-                </h3>
+                </Heading>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {portfolioVideos.map((video: string, i: number) => (
                     <video
@@ -340,9 +342,9 @@ export default async function VendorProfilePage({
 
             {pastEvents.length > 0 && (
               <section>
-                <h3 className="mb-4 border-b border-line pb-2 font-display text-lg text-ink">
+                <Heading level={3} size="lg" className="mb-4 border-b border-line pb-2">
                   Past events
-                </h3>
+                </Heading>
                 <ul className="flex flex-wrap gap-2">
                   {pastEvents.map((evt) => (
                     <li
@@ -473,7 +475,9 @@ export default async function VendorProfilePage({
       </div>
 
       <section className="border-t border-line pt-8">
-        <h3 className="mb-4 font-display text-lg text-ink">Contact</h3>
+        <Heading level={3} size="lg" className="mb-4">
+          Contact
+        </Heading>
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {primaryPhone && (
             <li className="flex items-center gap-3 text-sm text-ink tabular-nums">
@@ -513,6 +517,6 @@ export default async function VendorProfilePage({
           )}
         </ul>
       </section>
-    </div>
+    </PageShell>
   );
 }

@@ -1,7 +1,7 @@
 import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
 import { LockedModulePanel } from "@/src/features/permissions/components/LockedModulePanel";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
-import { Card, CardBody } from "@/components/ui/Card";
+import { Card, CardBody } from "@/src/shared_components/ui/Card";
 
 export const metadata = { title: "Designer" };
 

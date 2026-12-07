@@ -3,7 +3,7 @@ import { CalendarDays, Inbox, Users } from "lucide-react";
 import { AuthService } from "@/src/features/auth/authService";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { Card, CardBody } from "@/components/ui/Card";
+import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";

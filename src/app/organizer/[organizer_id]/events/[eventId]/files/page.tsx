@@ -7,6 +7,7 @@ import { DriveBackupPanel } from "@/src/features/files/components/DriveBackupPan
 import { EventDriveFoldersPanel } from "@/src/features/files/components/EventDriveFoldersPanel";
 import { staffMayOpenTab } from "@/src/features/hackathon/staffEventAccess";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Files" };
 
@@ -35,7 +36,9 @@ export default async function EventFilesPage({
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Files
         </p>
-        <h2 className="font-display text-xl text-ink">Files & Drive</h2>
+        <Heading level={2} size="xl">
+          Files & Drive
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Payment proofs, submissions, certificates and exports are stored in your Avoeline storage.
           Back them up to Google Drive whenever you like, and link Docs, Sheets and Slides from

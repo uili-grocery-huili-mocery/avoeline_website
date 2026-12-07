@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LayoutGrid, List, Plus } from "lucide-react";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { ConfirmDialog } from "@/src/shared_components/ui/ConfirmDialog";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
@@ -35,6 +35,7 @@ import {
   setOrganizerRecruitmentFormOpenAction,
 } from "../actions/organizerRecruitment.action";
 import { CalendarSyncControls } from "@/src/features/connections/components/CalendarSyncControls";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 function applicantName(a: StaffApplicant): string {
   return String(a.responses.name || a.email || "Applicant");
@@ -138,7 +139,9 @@ export function OrganizerRecruitmentTab({
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg text-ink">Recruitment</h2>
+          <Heading level={2} size="lg">
+            Recruitment
+          </Heading>
           <p className="text-sm text-ink-soft">
             Apply → Shortlist → Interview → Onboard (or Reject). Forms target a library team; you
             can clone questions from{" "}
@@ -756,7 +759,9 @@ function ApplicantDrawer({
       <aside className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-paper p-6 shadow-xl">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-xl text-ink">{applicantName(applicant)}</h2>
+            <Heading level={2} size="xl">
+              {applicantName(applicant)}
+            </Heading>
             <p className="mt-1 text-sm text-ink-soft">
               {applicant.email}
               {teamLabel ? ` · ${teamLabel}` : ""}

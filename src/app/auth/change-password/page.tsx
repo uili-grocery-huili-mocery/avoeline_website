@@ -1,7 +1,7 @@
 import { AuthService } from "@/src/features/auth/authService";
 import { UserService } from "@/src/services/user.service";
 import { redirect } from "next/navigation";
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/src/shared_components/ui/Input";
 import {
   completeForcedPasswordChange,
   completeOptionalPasswordChange,

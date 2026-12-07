@@ -8,6 +8,7 @@ import {
 } from "../actions/listEventDriveFolders.action";
 import type { SafeActionResult } from "@/src/lib/safeAction";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 type FolderRow = {
   kind: string;
@@ -54,7 +55,9 @@ export function EventDriveFoldersPanel({
     <section className="space-y-3 rounded-xl border border-line bg-paper p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="font-display text-lg text-ink">Event folders</h2>
+          <Heading level={2} size="lg">
+            Event folders
+          </Heading>
           <p className="text-sm text-ink-soft">
             Standard Drive layout for proofs, certificates, media, exports, and submissions.
           </p>

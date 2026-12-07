@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { submitTicketFeedbackAction } from "@/src/features/analytics/actions/submitTicketFeedback.action";
 import { buttonClass } from "@/src/lib/ui";
+import { Eyebrow, Heading } from "@/src/shared_components/ui/Text";
 
 const TAG_OPTIONS = [
   { id: "venue", label: "Venue" },
@@ -34,7 +35,9 @@ export default function TicketFeedbackForm({
   if (done) {
     return (
       <section className="mt-8 rounded-2xl border border-line bg-paper p-6 text-center">
-        <h2 className="font-display text-base text-ink">Thanks for your feedback</h2>
+        <Heading level={2} size="base">
+          Thanks for your feedback
+        </Heading>
         <p className="mt-2 text-sm text-ink-soft">
           Your rating helps the organiser improve the next event.
         </p>
@@ -48,7 +51,9 @@ export default function TicketFeedbackForm({
 
   return (
     <section className="mt-8 rounded-2xl border border-line bg-paper p-6">
-      <h2 className="font-display text-base text-ink">How was the event?</h2>
+      <Heading level={2} size="base">
+        How was the event?
+      </Heading>
       <p className="mt-1 text-sm text-ink-soft">Rate 1–5 and leave an optional comment.</p>
 
       <div className="mt-4 flex justify-center gap-2" role="group" aria-label="Rating">
@@ -82,9 +87,7 @@ export default function TicketFeedbackForm({
       </label>
 
       <div className="mt-3">
-        <p className="text-2xs font-medium uppercase tracking-wide text-ink-soft">
-          Tags (optional)
-        </p>
+        <Eyebrow>Tags (optional)</Eyebrow>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {TAG_OPTIONS.map((t) => (
             <button

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { ConfirmDialog } from "@/src/shared_components/ui/ConfirmDialog";
 import { EventThumb } from "@/src/shared_components/ui/EventThumb";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";

@@ -10,6 +10,7 @@ import { Speaker } from "@/src/services/models/event.model";
 import { DateField } from "@/src/shared_components/DateField";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 interface CreateAgendaFormProps {
   eventId: string;
@@ -61,7 +62,9 @@ export default function CreateAgendaForm({
       (start ? new Date(start.getTime() + 60 * 60 * 1000) : null);
     return (
       <div className="w-full max-w-4xl space-y-4 rounded-2xl border border-line bg-paper px-8 py-6">
-        <h2 className="font-display text-xl text-ink">Session saved</h2>
+        <Heading level={2} size="xl">
+          Session saved
+        </Heading>
         <p className="text-sm text-ink-soft">
           Sync it to Google Calendar now, or skip and open the agenda.
         </p>
@@ -92,7 +95,9 @@ export default function CreateAgendaForm({
   return (
     <div className="w-full max-w-4xl rounded-2xl border border-line bg-paper">
       <div className="flex items-center justify-between border-b border-line px-8 py-6">
-        <h2 className="font-display text-xl text-ink">Add New Session</h2>
+        <Heading level={2} size="xl">
+          Add New Session
+        </Heading>
         <button
           type="button"
           onClick={() => router.back()}

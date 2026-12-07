@@ -44,6 +44,7 @@ import { EventService } from "@/src/services/event.service";
 import { getModuleAccessLevel } from "@/src/features/permissions/permissions.service";
 import { HACKATHON_READ_ONLY_MESSAGE } from "@/src/features/hackathon/hackathonWritable";
 import { HACKATHON_CONFIG_KEYS } from "@/src/features/hackathon/configKeys";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Compete — Avoeline" };
 
@@ -77,7 +78,9 @@ export default async function CompeteDashboardPage({
   if (!access.allowed) {
     return (
       <main className="mx-auto w-full max-w-lg space-y-4 px-4 py-10 sm:px-6">
-        <h1 className="font-display text-2xl text-ink">{access.title}</h1>
+        <Heading level={1} size="2xl">
+          {access.title}
+        </Heading>
         <p className="text-sm text-ink-soft">{access.message}</p>
         <p className="text-sm font-medium text-ink">{access.nextAction}</p>
         {access.reasonCode === "competition_not_open" && access.opensAt ? (
@@ -174,7 +177,9 @@ export default async function CompeteDashboardPage({
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6">
       <header className="space-y-2">
-        <h1 className="font-display text-2xl text-ink">{event.title}</h1>
+        <Heading level={1} size="2xl">
+          {event.title}
+        </Heading>
         <p className="text-sm text-ink-soft">
           {team.name} · {track.name} ·{" "}
           {Math.max(team.members.length, team.memberRegistrationIds.length)} members · your points{" "}

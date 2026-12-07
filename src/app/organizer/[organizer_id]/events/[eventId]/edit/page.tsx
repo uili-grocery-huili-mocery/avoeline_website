@@ -5,6 +5,7 @@ import { assertOwnedEvent } from "@/src/features/events/ownership";
 import { EditBasicsForm } from "@/src/features/events/components/EditBasicsForm";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Edit" };
 
@@ -35,7 +36,9 @@ export default async function EditEventPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-xl text-ink">Edit event</h2>
+          <Heading level={2} size="xl">
+            Edit event
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">
             Update title, schedule, media, capacity, and ticket basics.
           </p>

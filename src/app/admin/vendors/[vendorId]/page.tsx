@@ -20,6 +20,7 @@ import {
   deleteVendorAccount,
   updateVendorAccount,
 } from "@/src/features/admin/actions/tenancy.action";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Vendor — Admin — Avoeline" };
 
@@ -57,7 +58,9 @@ export default async function AdminVendorDetailPage({
 
       <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl text-ink">{vendor.businessName}</h1>
+          <Heading level={1} size="2xl">
+            {vendor.businessName}
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">
             {vendor.email || "no email on file"}
             {vendor.phone ? ` · ${vendor.phone}` : ""}

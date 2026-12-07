@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
-import { Modal } from "@/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import type { PendingApprovalTile } from "@/src/features/saas/tenantBoard.types";
 import { decideTenantApprovalAction } from "@/src/features/saas/actions/tenants.action";
 

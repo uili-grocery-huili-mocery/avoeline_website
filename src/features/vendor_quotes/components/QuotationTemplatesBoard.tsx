@@ -11,6 +11,8 @@ import {
   setDefaultQuotationTemplateAction,
 } from "../actions/quotationTemplates.action";
 import { QUOTATION_TEMPLATE_PLACEHOLDERS, type QuotationTemplate } from "../types";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 type Props = {
   vendorId: string;
@@ -107,7 +109,7 @@ export function QuotationTemplatesBoard({ vendorId, initialTemplates }: Props) {
   const formOpen = name !== "" || bodyHtml !== "" || editingId != null;
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-3xl">
         <PageHeader
           title="Quote templates"
@@ -130,9 +132,9 @@ export function QuotationTemplatesBoard({ vendorId, initialTemplates }: Props) {
 
         {formOpen && (
           <section className="mb-10 space-y-4 border-b border-line pb-10">
-            <h2 className="font-display text-xl text-ink">
+            <Heading level={2} size="xl">
               {editingId ? "Edit template" : "New template"}
-            </h2>
+            </Heading>
             <div>
               <label htmlFor="tpl-name" className={labelClass}>
                 Name
@@ -254,6 +256,6 @@ export function QuotationTemplatesBoard({ vendorId, initialTemplates }: Props) {
           </ul>
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }

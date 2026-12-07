@@ -24,6 +24,7 @@ import { getRegistrationState } from "@/src/lib/registrationState";
 import { PublicShareMenu } from "@/src/features/events/components/public/PublicShareMenu";
 import { RegistrationReminderButton } from "@/src/features/events/components/public/RegistrationReminderButton";
 import { RichDescription } from "@/src/shared_components/ui/RichDescription";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Competition — Avoeline" };
 
@@ -73,7 +74,9 @@ export default async function PublicTrackDetailPage({
                 <Lock className="h-5 w-5" />
               </span>
               <div>
-                <h1 className="font-display text-lg text-ink">This event is private</h1>
+                <Heading level={1} size="lg">
+                  This event is private
+                </Heading>
                 <p className="mt-1 text-sm text-ink-soft">
                   Open the event page and enter the access code to see this competition.
                 </p>
@@ -166,7 +169,9 @@ export default async function PublicTrackDetailPage({
         </div>
 
         <div className="min-w-0">
-          <h1 className="font-display text-2xl text-ink sm:text-3xl">{track.name}</h1>
+          <Heading level={1} size="2xl" className="sm:text-3xl">
+            {track.name}
+          </Heading>
           {track.description ? (
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">{track.description}</p>
           ) : null}
@@ -225,7 +230,9 @@ export default async function PublicTrackDetailPage({
 
       {prizes.length ? (
         <section className="mt-10 border-t border-line pt-8">
-          <h2 className="font-display text-lg text-ink">Prizes</h2>
+          <Heading level={2} size="lg">
+            Prizes
+          </Heading>
           <ul className="mt-3 space-y-1 text-sm text-ink">
             {prizes.map((p) => (
               <li key={p.id}>
@@ -241,7 +248,9 @@ export default async function PublicTrackDetailPage({
 
       {track.rulesText ? (
         <section className="mt-10 border-t border-line pt-8">
-          <h2 className="font-display text-lg text-ink">Rules</h2>
+          <Heading level={2} size="lg">
+            Rules
+          </Heading>
           {/<[a-z][\s\S]*>/i.test(track.rulesText) ? (
             <RichDescription html={track.rulesText} className="mt-3" />
           ) : (
@@ -254,7 +263,9 @@ export default async function PublicTrackDetailPage({
 
       {track.instructions ? (
         <section className="mt-10 border-t border-line pt-8">
-          <h2 className="font-display text-lg text-ink">Instructions</h2>
+          <Heading level={2} size="lg">
+            Instructions
+          </Heading>
           {/<[a-z][\s\S]*>/i.test(track.instructions) ? (
             <RichDescription html={track.instructions} className="mt-3" />
           ) : (

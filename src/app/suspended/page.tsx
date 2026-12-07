@@ -3,6 +3,7 @@ import { Ban } from "lucide-react";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Account suspended — Avoeline" };
 
@@ -37,7 +38,9 @@ export default function SuspendedPage() {
               <Ban className="h-5 w-5" />
             </span>
             <div>
-              <h1 className="font-display text-lg text-ink">This account is suspended</h1>
+              <Heading level={1} size="lg">
+                This account is suspended
+              </Heading>
               <p className="mt-1 text-sm text-ink-soft">
                 An administrator has suspended it, so your dashboard and your public events are
                 hidden while that stands. Your data has not been deleted.

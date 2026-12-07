@@ -15,6 +15,8 @@ import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { buttonClass } from "@/src/lib/ui";
 import { ChevronRight, Eye, FileText, PenLine, Repeat } from "lucide-react";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Quotes" };
 
@@ -137,7 +139,7 @@ export default async function VendorQuoteManagementPage({
   ];
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-5xl">
         <PageHeader
           title="Quotes"
@@ -182,7 +184,9 @@ export default async function VendorQuoteManagementPage({
                     <FileText size={18} />
                   </span>
                   <div>
-                    <h2 className="font-display text-xl text-ink">{eventName}</h2>
+                    <Heading level={2} size="xl">
+                      {eventName}
+                    </Heading>
                     <p className="mt-1 text-sm text-ink-soft">
                       {organizerName} • Submitted {timeAgo(submittedAt)} • Proposal {proposalNumber}
                     </p>
@@ -323,9 +327,9 @@ export default async function VendorQuoteManagementPage({
             {/* Other Quotes */}
             {displayQuotes.length > 1 && (
               <section className="mt-12">
-                <h2 className="mb-4 border-b border-line pb-3 font-display text-xl text-ink">
+                <Heading level={2} size="xl" className="mb-4 border-b border-line pb-3">
                   Other requests
-                </h2>
+                </Heading>
                 <ul className="divide-y divide-line">
                   {displayQuotes
                     .filter((b) => b?.bookingId !== selectedQuote?.bookingId)
@@ -393,6 +397,6 @@ export default async function VendorQuoteManagementPage({
           />
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }

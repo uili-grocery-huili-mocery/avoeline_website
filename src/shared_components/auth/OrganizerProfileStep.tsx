@@ -8,6 +8,7 @@ import { uploadMedia } from "@/src/features/media/uploadMedia.action";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import type { OrganizerSetupProfileData } from "@/src/features/auth/authService";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 type ActionResult = { success: boolean; error?: string };
 
@@ -120,9 +121,9 @@ export default function OrganizerProfileStep({
         />
       )}
 
-      <h1 className="mb-4 text-center font-display text-2xl text-ink">
+      <Heading level={1} size="2xl" className="mb-4 text-center">
         Set up your organizer profile
-      </h1>
+      </Heading>
 
       <div className="w-full max-w-3xl rounded-2xl border border-line bg-paper p-8 md:max-w-4xl md:p-12">
         <form onSubmit={handleSubmit} className="flex w-full flex-col items-center">

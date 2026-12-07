@@ -9,7 +9,9 @@ import {
 import { AuthModeToggle } from "@/src/shared_components/auth/AuthModeToggle";
 import { AuthEmailDivider } from "@/src/shared_components/auth/AuthEmailDivider";
 import { PasswordField } from "@/src/shared_components/ui/PasswordField";
-import { Button, Input, Select } from "@/components/ui";
+import { Button } from "@/src/shared_components/ui/Button";
+import { Input } from "@/src/shared_components/ui/Input";
+import { Select } from "@/src/shared_components/ui/Select";
 import { GoogleAuthButton } from "@/src/features/auth/components/GoogleAuthButton";
 import {
   ConsentCheckboxes,

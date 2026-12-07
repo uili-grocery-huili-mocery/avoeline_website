@@ -6,6 +6,7 @@ import { assignLeftoverToTeam } from "../actions/assignLeftover.action";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import type { AttendeeClientSideProp } from "@/src/features/event_attendee/components/AttendeeClientSide";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export function AssignLeftoverTeams({
   eventId,
@@ -31,7 +32,9 @@ export function AssignLeftoverTeams({
     >
       <input type="hidden" name="eventId" value={eventId} />
       <input type="hidden" name="returnTo" value={returnTo} />
-      <h3 className="font-display text-base text-ink">People with no team</h3>
+      <Heading level={3} size="base">
+        People with no team
+      </Heading>
       <p className="text-xs text-ink-soft">
         Assign leftover registrations to an existing team or create one.
       </p>

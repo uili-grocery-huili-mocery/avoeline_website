@@ -6,6 +6,7 @@ import {
   createReconnectLinkAction,
   setTenantKillSwitchAction,
 } from "../actions/connections.action";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export function AdminConnectionStatus({
   organizerId,
@@ -26,7 +27,9 @@ export function AdminConnectionStatus({
 
   return (
     <section className="space-y-3 rounded-2xl border border-line bg-paper p-5">
-      <h2 className="font-display text-lg text-ink">Connections</h2>
+      <Heading level={2} size="lg">
+        Connections
+      </Heading>
       <p className="text-sm text-ink-soft">Read-only status for support. Tokens are never shown.</p>
       {connections.length ? (
         <ul className="space-y-2">

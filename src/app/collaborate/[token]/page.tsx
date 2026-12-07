@@ -7,6 +7,7 @@ import { AuthService } from "@/src/features/auth/authService";
 import { EventService } from "@/src/services/event.service";
 import { findCollaboratorByToken } from "@/src/features/organizations/organizations.service";
 import { AcceptCollaboration } from "@/src/features/organizations/components/AcceptCollaboration";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Collaboration invitation — Avoeline" };
 
@@ -49,7 +50,9 @@ export default async function CollaboratePage({ params }: { params: Promise<{ to
         <CardBody>
           <div className="mb-4 flex items-center gap-2">
             <Handshake size={18} className="text-ink-faint" aria-hidden="true" />
-            <h1 className="font-display text-lg text-ink">Collaboration invitation</h1>
+            <Heading level={1} size="lg">
+              Collaboration invitation
+            </Heading>
           </div>
 
           {!invite || !event ? (

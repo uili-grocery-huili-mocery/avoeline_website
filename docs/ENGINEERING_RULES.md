@@ -56,7 +56,7 @@ Read this before changing anything. Every prompt in the update batch says "follo
 
 ## 4. Code standards
 
-- **C1 Structure.** `src/features/<domain>/{components,actions,*.service.ts,*.schema.ts,*.types.ts}`. Shared UI in `src/components/ui`, utilities in `src/lib`. Route files are thin and only compose feature components.
+- **C1 Structure.** `src/features/<domain>/{components,actions,*.service.ts,*.schema.ts,*.types.ts}`. Shared UI in `src/shared_components/ui`, utilities in `src/lib`. Route files are thin and only compose feature components.
 - **C2 One action pattern.** `safeAction({ input: zodSchema, auth, run })` returning `ActionResult<T>` (`{ ok: true, data } | { ok: false, error: { code, message } }`). The UI consumes results, not thrown strings.
 - **C3 One of each shared thing.** Date/time util (store UTC, display in event timezone), money util (Intl, currency per event/plan), `FileUploadField`, `Modal`, `ConfirmDialog`, `StatusBadge`, `EmptyState`, `DataTable`, `CompetitionFilter`, `EventThumb`/`EventCard`. Search for an existing one before writing a new one.
 - **C4 TypeScript.** Strict mode, no `any`, no `as unknown as`. Types from `database.types.ts` and zod inference.

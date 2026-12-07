@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/src/shared_components/ui/ConfirmDialog";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { ClientDataTable } from "@/src/shared_components/ui/ClientDataTable";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { PERMISSION_GROUPS } from "@/src/lib/permissions";
 import {
@@ -21,6 +21,7 @@ import {
   revokeGrantAction,
   updateGrantAction,
 } from "../actions/grants.action";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 const GRANT_STATUS_LABEL = {
   invited: "Invited",
@@ -73,7 +74,9 @@ export function OrganizerAccessTab({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg text-ink">Access</h2>
+          <Heading level={2} size="lg">
+            Access
+          </Heading>
           <p className="text-sm text-ink-soft">
             Invite people to the dashboard with scoped permissions. Passwords are never emailed.
           </p>

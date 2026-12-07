@@ -24,6 +24,7 @@ import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
 import { TiersPromosOnAccess } from "@/src/features/ticketing/components/TiersPromosOnAccess";
 import { requireConnectedSender } from "@/src/features/email/organizerTransport.service";
 import Link from "next/link";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Access" };
 
@@ -209,7 +210,9 @@ export default async function EventAccessPage({
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Access & ticketing
         </p>
-        <h2 className="font-display text-xl text-ink">Access</h2>
+        <Heading level={2} size="xl">
+          Access
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Who can register, guest lists, and ticket SKUs for this event.
         </p>

@@ -16,6 +16,7 @@ import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { FilterTabs } from "@/src/shared_components/ui/FilterTabs";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Quotes" };
 
@@ -164,7 +165,9 @@ export default async function QuoteManagementPage({
               <Store size={20} className="text-ink-soft" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="font-display text-xl text-ink">{businessName}</h2>
+              <Heading level={2} size="xl">
+                {businessName}
+              </Heading>
               <p className="mt-0.5 text-sm text-ink-soft">
                 Submitted {timeAgo(submittedAt)} • Proposal #{booking.bookingId}
               </p>

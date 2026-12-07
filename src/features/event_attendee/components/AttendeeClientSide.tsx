@@ -43,6 +43,7 @@ import {
 } from "@/src/features/event_attendee/importGate";
 import { useToast } from "@/src/shared_components/ui/Toast";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export interface AttendeeTeamGroup {
   id: string;
@@ -376,9 +377,9 @@ export function AttendeeClientSide({
             <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
               Roster · Check-in
             </p>
-            <h2 className="font-display text-xl text-ink">
+            <Heading level={2} size="xl">
               {(teams?.length || groups?.length) && view === "grouped" ? "Groups" : "Attendees"}
-            </h2>
+            </Heading>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {teams?.length || groups?.length || defaultGrouped ? (

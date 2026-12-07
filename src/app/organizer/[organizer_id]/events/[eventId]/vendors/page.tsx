@@ -22,6 +22,7 @@ import { getModuleAccessLevel } from "@/src/features/permissions/permissions.ser
 import { assertEventViewer } from "@/src/features/events/ownership";
 import { ReadOnlyModuleBanner } from "@/src/features/permissions/components/ReadOnlyModuleBanner";
 import { notFound } from "next/navigation";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Vendors" };
 
@@ -83,10 +84,10 @@ export default async function Vendors({
           <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
             Event · Vendors
           </p>
-          <h2 className="font-display text-xl text-ink">
+          <Heading level={2} size="xl">
             Vendors
             <span className="ml-2 text-sm font-normal text-ink-soft tabular-nums">{total}</span>
-          </h2>
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">
             Marketplace bookings and your own vendors for this event.
           </p>

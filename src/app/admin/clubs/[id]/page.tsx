@@ -13,6 +13,7 @@ import {
   getClubTenureBundle,
   listEventsForOrg,
 } from "@/src/features/admin/orgDetail.service";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Club — Admin — Avoeline" };
 
@@ -56,7 +57,9 @@ export default async function AdminClubDetailPage({ params }: { params: Promise<
           )}
         </div>
         <div className="min-w-0">
-          <h1 className="font-display text-2xl text-ink">{org.name}</h1>
+          <Heading level={1} size="2xl">
+            {org.name}
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">Club · read-only for platform staff</p>
           {parent ? (
             <Link

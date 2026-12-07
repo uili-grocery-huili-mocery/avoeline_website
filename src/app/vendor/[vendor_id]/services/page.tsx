@@ -18,6 +18,8 @@ import { buttonClass } from "@/src/lib/ui";
 import { SearchField } from "@/src/shared_components/ui/SearchField";
 import { matchesQuery, normalizeQuery } from "@/src/lib/search";
 import { ImageOff, Package, Pencil, Plus, Trash2 } from "lucide-react";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Services" };
 
@@ -89,7 +91,7 @@ export default async function VendorServicesPage({
   );
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-6xl">
         <PageHeader
           title="Services"
@@ -239,7 +241,9 @@ export default async function VendorServicesPage({
                       {getCategoryLabel(service.category || "general")}
                     </p>
 
-                    <h2 className="mt-2 font-display text-lg text-ink">{service.name}</h2>
+                    <Heading level={2} size="lg" className="mt-2">
+                      {service.name}
+                    </Heading>
 
                     <p className="mt-2 line-clamp-2 text-sm text-ink-soft">
                       {service.description || "No description yet."}
@@ -314,7 +318,7 @@ export default async function VendorServicesPage({
           />
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }
 

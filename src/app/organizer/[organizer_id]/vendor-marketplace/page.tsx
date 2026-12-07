@@ -20,6 +20,7 @@ import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { buttonClass } from "@/src/lib/ui";
 import { SearchField } from "@/src/shared_components/ui/SearchField";
 import { matchesQuery, normalizeQuery } from "@/src/lib/search";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Marketplace" };
 
@@ -50,9 +51,9 @@ export default async function Vendor_Marketplace({
     const { LockedModulePanel } =
       await import("@/src/features/permissions/components/LockedModulePanel");
     return (
-      <div className="px-4 py-8 sm:px-6 lg:px-8">
+      <PageShell>
         <LockedModulePanel moduleKey="vendor_store" />
-      </div>
+      </PageShell>
     );
   }
   const awaited_search_params = await searchParams;

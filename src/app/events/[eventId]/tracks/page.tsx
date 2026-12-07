@@ -9,6 +9,7 @@ import { PublicCompetitions } from "@/src/features/events/components/public/Publ
 import { PublicShareMenu } from "@/src/features/events/components/public/PublicShareMenu";
 import { getPublicEventView } from "@/src/features/events/publicEvent.service";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Competitions — Avoeline" };
 
@@ -84,7 +85,9 @@ export default async function PublicTracksPage({
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-2xs font-medium uppercase text-ink-soft">Competitions</p>
-          <h1 className="font-display text-2xl text-ink">{dto.title}</h1>
+          <Heading level={1} size="2xl">
+            {dto.title}
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">
             {dto.competitions.length} competition
             {dto.competitions.length === 1 ? "" : "s"} on this hackathon.

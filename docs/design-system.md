@@ -2,7 +2,7 @@
 
 **Purpose:** Contract for organizer/dashboard UI built on Stage 1 tokens. Pair with [`design-parity.md`](design-parity.md) for screen inventory and WCAG. Living gallery: [`/dev/design-system`](../src/app/dev/design-system/page.tsx) (non-production + platform admin only).
 
-**Tokens:** [`src/styles/theme.css`](../src/styles/theme.css) (imported from [`src/app/globals.css`](../src/app/globals.css)). Marketing shells keep scoped `--mkt-*` — do not mix into product primitives.
+**Tokens:** source [`src/styles/theme.tokens.json`](../src/styles/theme.tokens.json) → generated [`src/styles/theme.css`](../src/styles/theme.css) (imported from [`src/app/globals.css`](../src/app/globals.css)). Marketing shells keep scoped `--mkt-*` (same token file) — do not mix into product primitives. How to change the theme: [`docs/architecture/theme.md`](architecture/theme.md).
 
 ---
 
@@ -37,7 +37,7 @@ Prefer these strings on `<button>`, `<Link>`, `<SubmitButton>`, raw inputs:
 
 Primary is **filled brand emerald**. Destructive is **outlined** — ConfirmDialog is the safety layer. Never use `brightness()` for hover (breaks dark mode).
 
-Component wrapper: [`Button`](../src/components/ui/Button.tsx) mirrors the same variants (`danger` → outlined destructive).
+Component wrapper: [`Button`](../src/shared_components/ui/Button.tsx) mirrors the same variants (`danger` → outlined destructive).
 
 ---
 
@@ -56,14 +56,11 @@ Component wrapper: [`Button`](../src/components/ui/Button.tsx) mirrors the same 
 | `ConfirmDialog` | Native `<dialog>` confirms |
 | `FilterTabs` / `SearchField` / `PageHeader` / `ThemeToggle` | List chrome; `PageHeader` accepts optional `eyebrow` |
 
-### Form kit `src/components/ui/` (until consolidated)
+| `Button`, `Input`, `Select`, `Badge`, `Modal` | Form controls (merged from the former `src/components/ui` kit, Phase U) |
+| `CardHeader` / `CardTitle` / `CardContent` / `CardFooter` | Extra Card pieces, same file as `Card` |
+| `DetailCard` / `InfoRow` | Icon-titled detail card + label/value row (Overview cards) |
 
-| Component | Notes |
-| --- | --- |
-| `Button`, `Input`, `Select`, `Badge`, `Modal` | Auth/forms + locked-module panels |
-| `Card` | Re-exports shared tones; keeps `CardHeader` / `CardContent` helpers |
-
-New product UI should import from `shared_components/ui` first.
+There is one kit: `src/shared_components/ui`.
 
 ---
 

@@ -1,10 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { Calendar, Users } from "lucide-react";
 import { AuthService } from "@/src/features/auth/authService";
-import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
-import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
+import { Button } from "@/src/shared_components/ui/Button";
+import { Badge } from "@/src/shared_components/ui/Badge";
+import { Input } from "@/src/shared_components/ui/Input";
+import { Select } from "@/src/shared_components/ui/Select";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";

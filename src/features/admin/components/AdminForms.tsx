@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { ShieldCheck, UserPlus } from "lucide-react";
-import { Modal } from "@/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";

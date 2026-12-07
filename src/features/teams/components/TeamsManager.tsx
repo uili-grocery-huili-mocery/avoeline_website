@@ -19,6 +19,7 @@ import { GrantInviteModal } from "./GrantInviteModal";
 import { removeEventStaffAssignmentAction } from "../actions/teamEngine.action";
 import { buttonClass } from "@/src/lib/ui";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export type TeamsScope =
   | { kind: "organizer"; organizerId: string }
@@ -358,7 +359,9 @@ export function TeamsManager({
             onClick={() => setDrawer(null)}
           />
           <aside className="h-full w-full max-w-md overflow-y-auto bg-paper p-6 shadow-xl">
-            <h2 className="font-display text-2xl text-ink">{memberLabel(drawer.member)}</h2>
+            <Heading level={2} size="2xl">
+              {memberLabel(drawer.member)}
+            </Heading>
             <dl className="mt-4 space-y-3 text-sm">
               <div>
                 <dt className="text-ink-soft">Team</dt>

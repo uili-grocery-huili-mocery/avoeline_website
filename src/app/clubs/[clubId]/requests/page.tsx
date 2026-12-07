@@ -1,6 +1,6 @@
-import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
-import { Badge } from "@/components/ui/Badge";
+import { Input } from "@/src/shared_components/ui/Input";
+import { Select } from "@/src/shared_components/ui/Select";
+import { Badge } from "@/src/shared_components/ui/Badge";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";

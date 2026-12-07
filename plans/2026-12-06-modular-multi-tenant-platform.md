@@ -275,7 +275,8 @@ Standard: `docs/architecture/modules.md`. Keep `src/features/<module>` paths; mo
 | C | Burn the boundary baseline to zero (UI cross-imports → two-way deps → legacy src/services), then strict | planned |
 | D | Link tables: hackathon_team_members (exists), staff assignment members, registration group members; backfill; old JSON/arrays dropped later (separate approval) | planned (migrations) |
 | E | Unbuilt modules → Coming soon; plan gates for Invites & Access, Sponsors, AI Planner | planned |
-| U | One UI kit (merge `src/components/ui` into `src/shared_components/ui`), shared shell/layout/card/text components everywhere, one theme source: product + marketing tokens from a single `design/theme` file with light/dark/primary, applied by a script from a DESIGN.md / token file | planned |
+| U | One theme source `src/styles/theme.tokens.json` (palettes + product + marketing, light/dark, contrast rules) → generated `theme.css`; `npm run theme:apply -- DESIGN.md \| #hex` re-hues the brand and checks contrast; `theme:check` in CI (fixed: dark marketing buttons were 3.77:1). One UI kit: `src/components/ui` merged into `src/shared_components/ui` (52 files); new `Heading`/`Eyebrow`/`Muted`/`PageShell`; 149 headings, 8 labels, 18 page wrappers converted; `check:ui-kit` baseline (462 hand-written copies) in CI. Guide `docs/architecture/theme.md` | ✅ 2026-12-08 |
+| U2 | Burn the UI-kit baseline down (240 card boxes, 138 label variants, 78 headings, 6 wrappers) — after the Docker visual review so each batch is looked at | planned |
 
 ### 12.2 Mobile API (after stabilization)
 

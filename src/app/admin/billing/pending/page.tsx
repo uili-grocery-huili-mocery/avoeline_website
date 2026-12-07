@@ -6,6 +6,7 @@ import { TABLES } from "@/data/collections";
 import { getSignedUrlsByPath, PAYMENT_SCREENSHOTS_BUCKET, supabaseAdmin } from "@/data/supabase";
 import { PendingPaymentsClient } from "./PendingPaymentsClient";
 import { moduleNamesByInstallId } from "@/src/features/modules/tenantModules.service";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Pending payments — Admin — Avoeline" };
 
@@ -66,9 +67,9 @@ export default async function AdminPendingBillingPage() {
       <Link href="/admin/tenants" className="text-xs text-ink-soft hover:text-ink">
         ← Tenants
       </Link>
-      <h1 className="mt-2 font-display text-2xl text-ink">
+      <Heading level={1} size="2xl" className="mt-2">
         Pending subscription & module payments
-      </h1>
+      </Heading>
       <p className="mt-1 text-sm text-ink-soft">
         Approve to activate the plan or module and email the tenant. Reject to ask them to
         re-upload.

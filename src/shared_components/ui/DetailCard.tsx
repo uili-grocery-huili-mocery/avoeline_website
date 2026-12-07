@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
+import { Eyebrow } from "@/src/shared_components/ui/Text";
 
 /**
  * A titled card with a small leading icon — the card every Overview section uses.
@@ -45,7 +46,7 @@ export function InfoRow({
 }) {
   return (
     <div>
-      <p className="text-2xs font-medium uppercase tracking-wide text-ink-soft">{label}</p>
+      <Eyebrow>{label}</Eyebrow>
       <p className="mt-0.5 break-words text-sm text-ink tabular-nums">{value ?? "N/A"}</p>
     </div>
   );

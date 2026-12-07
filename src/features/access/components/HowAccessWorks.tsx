@@ -1,3 +1,4 @@
+import { Heading } from "@/src/shared_components/ui/Text";
 /**
  * docs/22 A2 — how each access type works.
  */
@@ -48,7 +49,9 @@ const ROWS: Array<{
 export function HowAccessWorks() {
   return (
     <section className="rounded-xl border border-line bg-paper p-5 shadow-sm">
-      <h2 className="font-display text-lg text-ink">How this works</h2>
+      <Heading level={2} size="lg">
+        How this works
+      </Heading>
       <p className="mt-1 text-sm text-ink-soft">
         Whitelist = permission to register. Invite link = a personal trackable key.
       </p>

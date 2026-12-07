@@ -9,6 +9,7 @@ import { AuthService } from "@/src/features/auth/authService";
 import { ticketsForUser } from "@/src/features/admin/admin.service";
 import { NewTicketForm } from "@/src/features/admin/components/SupportForms";
 import { submitTicket } from "@/src/features/admin/actions/support.action";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Support — Avoeline" };
 
@@ -43,10 +44,10 @@ export default async function SupportPage() {
         </span>
       </Link>
 
-      <h1 className="flex items-center gap-2 font-display text-2xl text-ink">
+      <Heading level={1} size="2xl" className="flex items-center gap-2">
         <LifeBuoy className="h-5 w-5" aria-hidden="true" />
         Support
-      </h1>
+      </Heading>
       <p className="mt-1 text-sm text-ink-soft">
         Tell us what is wrong and it goes to the Avoeline team. You can follow it here.
       </p>

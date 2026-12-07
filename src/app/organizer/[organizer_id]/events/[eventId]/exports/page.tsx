@@ -11,6 +11,7 @@ import { isSheetKind, type SheetKind } from "@/src/features/exports/eventSheets"
 import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
 import { GoogleSheetsExportPanel } from "@/src/features/connections/components/GoogleSheetsExportPanel";
 import { AttendeeImportPanel } from "@/src/features/event_attendee/import/AttendeeImportPanel";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Exports" };
 
@@ -53,7 +54,9 @@ export default async function EventExportsPage({
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Exports
         </p>
-        <h2 className="font-display text-xl text-ink">Exports & Sheets sync</h2>
+        <Heading level={2} size="xl">
+          Exports & Sheets sync
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Download workbooks, sync to Google Sheets, and import free-event attendees (import UX:
           Stage 8).

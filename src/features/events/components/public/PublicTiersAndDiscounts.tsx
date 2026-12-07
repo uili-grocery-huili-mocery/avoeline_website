@@ -1,6 +1,7 @@
 import { formatCurrency } from "@/src/lib/money";
 import { formatDateMedium } from "@/src/lib/datetime";
 import type { PublicEventDto } from "@/src/features/events/types";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 /** Public pricing tiers + automatic student/group discounts (no promo material). */
 export function PublicTiersAndDiscounts({ dto }: { dto: PublicEventDto }) {
@@ -26,7 +27,9 @@ export function PublicTiersAndDiscounts({ dto }: { dto: PublicEventDto }) {
 
   return (
     <section className="space-y-4">
-      <h2 className="font-display text-lg text-ink">{sectionTitle}</h2>
+      <Heading level={2} size="lg">
+        {sectionTitle}
+      </Heading>
 
       {multiTiers ? (
         <p className="text-sm text-ink-soft">

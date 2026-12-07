@@ -19,6 +19,7 @@ import type { AgendaSessionType } from "@/src/features/agendas/agendaTypes";
 import { formatTime } from "@/src/lib/datetime";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 const TYPE_ICON: Record<AgendaSessionType, LucideIcon> = {
   Opening: DoorOpen,
@@ -161,7 +162,9 @@ function SessionCard({
               <Badge type={session.type} />
               <span className="text-2xs tabular-nums text-ink-soft">{timeLabel}</span>
             </div>
-            <h3 className="mt-2 font-display text-lg text-ink">{session.title}</h3>
+            <Heading level={3} size="lg" className="mt-2">
+              {session.title}
+            </Heading>
           </div>
           {(onEdit || onDelete) && (
             <div className="flex gap-2">

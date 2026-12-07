@@ -13,6 +13,7 @@ import { formatCurrency } from "@/src/lib/money";
 import { buttonClass } from "@/src/lib/ui";
 import { SearchField } from "@/src/shared_components/ui/SearchField";
 import { matchesQuery, normalizeQuery } from "@/src/lib/search";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "All vendors" };
 
@@ -164,7 +165,7 @@ export default async function Active_Vendors({
   ];
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-7xl">
         <Breadcrumbs
           items={[
@@ -228,6 +229,6 @@ export default async function Active_Vendors({
           />
         </Card>
       </div>
-    </div>
+    </PageShell>
   );
 }

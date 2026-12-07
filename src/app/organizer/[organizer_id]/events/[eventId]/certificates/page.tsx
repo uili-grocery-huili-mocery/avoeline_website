@@ -10,6 +10,7 @@ import { StorageUsageBanner } from "@/src/features/files/components/StorageUsage
 import { assertEventViewer } from "@/src/features/events/ownership";
 import { ReadOnlyModuleBanner } from "@/src/features/permissions/components/ReadOnlyModuleBanner";
 import { notFound } from "next/navigation";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Certificates" };
 
@@ -174,7 +175,9 @@ export default async function CertificateIssuancePage({
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Certificates
         </p>
-        <h2 className="font-display text-xl text-ink">Certificates</h2>
+        <Heading level={2} size="xl">
+          Certificates
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Issue and email credentials for registrants of this event.
         </p>

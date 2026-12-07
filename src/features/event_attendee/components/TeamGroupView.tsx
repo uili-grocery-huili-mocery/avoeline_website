@@ -20,6 +20,7 @@ import type { ActionResult } from "@/src/lib/action";
 import { rotateTeamJoinCode } from "../actions/joinCode.action";
 import { hackathonTeamCodesVisible } from "../roster";
 import { registrantIdentity } from "@/src/features/event_attendee/registrantIdentity";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 const PAYMENT_STATUS_OPTIONS: Registration["payment"]["paymentStatus"][] = [
   "pending",
@@ -140,7 +141,9 @@ export function TeamGroupView({
         <X size={18} />
       </button>
       <header className="pr-8">
-        <h3 className="font-display text-2xl text-ink">{team.name}</h3>
+        <Heading level={3} size="2xl">
+          {team.name}
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">{team.trackName}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {paymentStatus ? <StatusBadge status={paymentStatus} size="sm" marker="dot" /> : null}

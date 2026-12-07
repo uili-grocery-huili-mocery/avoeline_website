@@ -30,6 +30,7 @@ import {
 } from "@/src/features/registration/ticketPage.logic";
 import { RegService } from "@/src/services/registeration.service";
 import { EventService } from "@/src/services/event.service";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = {
   title: "Your ticket — Avoeline",
@@ -121,7 +122,9 @@ export default async function TicketPage({
           <HeroIcon className="h-7 w-7" strokeWidth={hero === "confirmed" ? 3 : 2} />
         </span>
 
-        <h1 className="font-display text-2xl text-ink">{copy.title}</h1>
+        <Heading level={1} size="2xl">
+          {copy.title}
+        </Heading>
         <p className="mt-2 max-w-md text-sm text-ink-soft">{copy.note}</p>
         <div className="mt-5">
           <TicketCalendarMenu
@@ -151,7 +154,9 @@ export default async function TicketPage({
       </div>
 
       <section className="mt-8 rounded-2xl border border-line bg-paper p-6">
-        <h2 className="font-display text-base text-ink">Details</h2>
+        <Heading level={2} size="base">
+          Details
+        </Heading>
         <dl className="mt-4 space-y-3 text-sm">
           <Detail label="Event" value={event.title} />
           <Detail
@@ -192,13 +197,17 @@ export default async function TicketPage({
       </section>
 
       <section className="mt-6 rounded-2xl border border-line bg-paper p-6">
-        <h2 className="font-display text-base text-ink">What happens next</h2>
+        <Heading level={2} size="base">
+          What happens next
+        </Heading>
         <p className="mt-2 text-sm text-ink-soft">{nextLine}</p>
       </section>
 
       {showQr && qrImageSrc ? (
         <section className="mt-6 rounded-2xl border border-line bg-paper p-6">
-          <h2 className="font-display text-base text-ink">Your QR</h2>
+          <Heading level={2} size="base">
+            Your QR
+          </Heading>
           <div className="mt-4 flex flex-col items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -221,7 +230,9 @@ export default async function TicketPage({
 
       {team && (team.name || preferredTrack) ? (
         <section className="mt-6 rounded-2xl border border-line bg-paper p-6">
-          <h2 className="font-display text-base text-ink">Team</h2>
+          <Heading level={2} size="base">
+            Team
+          </Heading>
           <dl className="mt-3 space-y-2 text-sm">
             {team.name ? <Detail label="Team" value={team.name} /> : null}
             {preferredTrack ? <Detail label="Competition" value={preferredTrack.name} /> : null}
@@ -265,14 +276,14 @@ export default async function TicketPage({
 
       {sessions.length ? (
         <section className="mt-8 rounded-2xl border border-line bg-paper p-6">
-          <h2 className="font-display text-base text-ink">
+          <Heading level={2} size="base">
             Your schedule
             {registration.tier ? (
               <span className="ml-2 text-2xs font-medium uppercase text-ink-soft">
                 {registration.tier}
               </span>
             ) : null}
-          </h2>
+          </Heading>
           <ul className="mt-4 space-y-3">
             {sessions.map((session) => (
               <li
@@ -310,10 +321,10 @@ export default async function TicketPage({
 
       {hackathon && tracks.length ? (
         <section className="mt-8 rounded-2xl border border-line bg-paper p-6">
-          <h2 className="flex items-center gap-2 font-display text-base text-ink">
+          <Heading level={2} size="base" className="flex items-center gap-2">
             <Flag className="h-4 w-4" aria-hidden="true" />
             Hackathon dashboard
-          </h2>
+          </Heading>
           {hero === "confirmed" && teamAccessCode ? (
             <p className="mt-2 text-sm text-ink-soft">
               Your team access code is ready. Anyone on the team can use it at the enter page.

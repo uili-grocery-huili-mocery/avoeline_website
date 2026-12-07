@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { compareAgendaDayKeys, comparePublicAgendaItems } from "@/src/features/agendas/agendaSort";
 import { formatDateMedium, formatTime } from "@/src/lib/datetime";
 import type { PublicAgendaItem } from "@/src/features/events/types";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 function Avatar({ name, url }: { name: string; url?: string }) {
   const initials = name
@@ -60,7 +61,9 @@ export function PublicAgenda({ items }: { items: PublicAgendaItem[] }) {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 className="font-display text-lg text-ink">Agenda</h2>
+        <Heading level={2} size="lg">
+          Agenda
+        </Heading>
         <div className="flex gap-1 text-2xs">
           <button
             type="button"

@@ -24,6 +24,7 @@ import {
 import { looksLikeShortCode } from "@/src/features/certificates/verification.logic";
 import type { SignatureCheck } from "@/src/features/certificates/verification.logic";
 import { rateLimit } from "@/src/lib/rateLimit";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = {
   title: "Verify a certificate — Avoeline",
@@ -132,7 +133,7 @@ export default async function VerifyCertificatePage({
               {genuine ? <BadgeCheck className="h-5 w-5" /> : <ShieldX className="h-5 w-5" />}
             </span>
             <div className="min-w-0">
-              <h1 className="font-display text-lg text-ink">
+              <Heading level={1} size="lg">
                 {genuine
                   ? "This certificate is genuine"
                   : tampered
@@ -140,7 +141,7 @@ export default async function VerifyCertificatePage({
                     : revoked
                       ? "This certificate was revoked"
                       : "No such certificate"}
-              </h1>
+              </Heading>
               <p className="mt-1 text-sm text-ink-soft">
                 {genuine
                   ? archived

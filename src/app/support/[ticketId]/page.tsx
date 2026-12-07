@@ -7,6 +7,7 @@ import { AuthService } from "@/src/features/auth/authService";
 import { getSupportTicketById } from "@/src/features/admin/admin.service";
 import { listTicketMessages } from "@/src/features/admin/supportThread.service";
 import { TicketThread } from "@/src/features/admin/components/SupportThread";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Support ticket — Avoeline" };
 
@@ -37,7 +38,9 @@ export default async function SupportTicketPage({
       </Link>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-display text-2xl text-ink">{ticket.subject}</h1>
+        <Heading level={1} size="2xl">
+          {ticket.subject}
+        </Heading>
         <StatusBadge status={ticket.status} size="sm" />
       </div>
 

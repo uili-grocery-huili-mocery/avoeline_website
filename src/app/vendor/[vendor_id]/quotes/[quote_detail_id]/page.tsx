@@ -18,6 +18,7 @@ import { buttonClass } from "@/src/lib/ui";
 import { Clock, FileText, PenLine, SearchX } from "lucide-react";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Quote" };
 
@@ -48,7 +49,7 @@ export default async function QuoteDetailPage({
 
   if (!booking) {
     return (
-      <div className="px-4 py-8 sm:px-6 lg:px-8">
+      <PageShell>
         <div className="mx-auto max-w-4xl">
           <EmptyState
             icon={<SearchX size={26} />}
@@ -61,7 +62,7 @@ export default async function QuoteDetailPage({
             }
           />
         </div>
-      </div>
+      </PageShell>
     );
   }
 
@@ -119,7 +120,7 @@ export default async function QuoteDetailPage({
   ].filter((d) => Boolean(d.url));
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-4xl">
         <Breadcrumbs
           items={[
@@ -462,6 +463,6 @@ export default async function QuoteDetailPage({
           </div>
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }

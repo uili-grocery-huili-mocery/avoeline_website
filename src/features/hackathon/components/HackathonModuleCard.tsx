@@ -7,6 +7,7 @@ import { Trophy } from "lucide-react";
 import { setEventHackathonAction } from "@/src/features/hackathon/actions/hackathonModule.action";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 /**
  * P11 · Overview card: turn the Hackathon module on/off for this event. Existing
@@ -61,7 +62,9 @@ export function HackathonModuleCard({
             <Trophy className="h-4 w-4" />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="font-display text-base text-ink">Hackathon</h3>
+            <Heading level={3} size="base">
+              Hackathon
+            </Heading>
             <p className="mt-1 text-sm text-ink-soft">
               {enabled
                 ? `On: competitions, teams, submissions and scoreboard. ${competitions} competition${competitions === 1 ? "" : "s"}.`

@@ -24,13 +24,14 @@ import {
   saveDraftAction,
   setEmailAttachPdfAction,
 } from "@/src/features/certificates/actions/template.action";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { DesignImportPanel } from "@/src/features/certificates/components/DesignImportPanel";
 import {
   applyImportedDesign,
   detectionsToElements,
 } from "@/src/features/certificates/designImport.logic";
 import { buttonClass, fieldClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 const Stage = dynamic(() => import("react-konva").then((m) => m.Stage), { ssr: false });
 const Layer = dynamic(() => import("react-konva").then((m) => m.Layer), { ssr: false });
@@ -342,7 +343,9 @@ export default function CertificateEditor({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-xl text-ink">Certificate editor</h1>
+          <Heading level={1} size="xl">
+            Certificate editor
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">
             Draft autosaves. Publish to bump the template version for new issues.
             {statusMsg ? ` · ${statusMsg}` : ""}

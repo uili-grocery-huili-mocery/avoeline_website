@@ -49,7 +49,7 @@ import {
 } from "@/src/features/hackathon/actions/tasks.action";
 import { CtfAttachmentFields } from "@/src/features/hackathon/components/CtfAttachmentFields";
 import { TeamCreator } from "@/src/features/teams/components/TeamCreator";
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/src/shared_components/ui/Input";
 import {
   HACKATHON_KIND_LABELS,
   hackathonDashPath,
@@ -58,6 +58,7 @@ import {
 import { judgeLink } from "@/src/features/hackathon/actions/judging.action";
 import { HackathonJudgeInvitePanel } from "@/src/features/hackathon/components/HackathonJudgeInvitePanel";
 import { requireConnectedSender } from "@/src/features/email/organizerTransport.service";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 /**
  * One track: its teams, their rosters, and submissions.
@@ -144,12 +145,12 @@ export default async function TrackDetailPage({
         <p className="mb-1 mt-3 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Competition track
         </p>
-        <h2 className="font-display text-xl text-ink">
+        <Heading level={2} size="xl">
           {track.name}{" "}
           <span className="text-base font-normal text-ink-soft">
             {HACKATHON_KIND_LABELS[track.kind]}
           </span>
-        </h2>
+        </Heading>
         {track.description ? (
           <p className="mt-1 max-w-3xl text-sm text-ink-soft">{track.description}</p>
         ) : null}

@@ -7,6 +7,7 @@ import {
 } from "@/src/features/organizations/organizations.service";
 import { publicOrder } from "@/src/features/organizations/types";
 import { SponsorsBoard } from "@/src/features/organizations/components/SponsorsBoard";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Sponsors" };
 
@@ -34,7 +35,9 @@ export default async function EventSponsorsPage({
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Sponsors
         </p>
-        <h2 className="font-display text-xl text-ink">Sponsors & partners</h2>
+        <Heading level={2} size="xl">
+          Sponsors & partners
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Organizations supporting this event — tiers, benefits, and public visibility.
         </p>

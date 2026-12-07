@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { buttonClass, fieldClass, labelClass, tableCell, tableHead, tableRow } from "@/src/lib/ui";
 import { formatExactSecond } from "@/src/lib/datetime";
-import { Modal } from "@/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import {

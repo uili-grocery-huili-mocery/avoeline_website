@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { DailyRegistrationTrend } from "@/src/features/dashboard/types";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 // recharts pulls in the d3 scale/shape chain (~300-400 KB). Loading it via
 // next/dynamic with ssr:false keeps it out of the dashboard's initial bundle;
@@ -12,10 +13,13 @@ const RegistrationTrendChart = dynamic(() => import("./RegistrationTrendChart"),
   // resolves into a different shape reads as a bug on every navigation.
   loading: () => (
     <section className="font-sans">
-      <h2 className="mb-5 border-b border-line pb-3 font-display text-xl text-ink">
+      <Heading level={2} size="xl" className="mb-5 border-b border-line pb-3">
         Registration trend
-      </h2>
-      <div className="h-[400px] w-full animate-pulse rounded-lg bg-muted" aria-label="Loading chart" />
+      </Heading>
+      <div
+        className="h-[400px] w-full animate-pulse rounded-lg bg-muted"
+        aria-label="Loading chart"
+      />
     </section>
   ),
 });

@@ -8,6 +8,7 @@ import { FilePickerButton } from "./FilePickerButton";
 import { LibraryList } from "./LibraryList";
 import { NeedsConnection } from "./NeedsConnection";
 import { fieldClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export function EntityFilesPanel({
   ownerType,
@@ -61,7 +62,9 @@ export function EntityFilesPanel({
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg text-ink">Files</h2>
+          <Heading level={2} size="lg">
+            Files
+          </Heading>
           <p className="text-sm text-ink-soft">
             Link Docs, Sheets and Slides from Google Drive. We never read file contents.
           </p>

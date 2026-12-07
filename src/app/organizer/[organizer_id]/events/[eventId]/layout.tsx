@@ -22,6 +22,8 @@ import {
   tabAllowedByGrant,
 } from "@/src/features/hackathon/staffEventAccess";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const dynamic = "force-dynamic";
 
@@ -105,7 +107,7 @@ export default async function EventLayout({
   // grey second surface is gone: every other screen in the product sits directly
   // on the canvas, so the event sections looked like a different app.
   return (
-    <div className="px-4 py-8 text-ink sm:px-6 lg:px-8">
+    <PageShell className="text-ink">
       <header className="mb-8 border-b border-line pb-0">
         <Breadcrumbs
           items={[{ label: "Events", href: eventsListHref }, { label: event?.title ?? "Event" }]}
@@ -125,9 +127,9 @@ export default async function EventLayout({
               />
             </div>
           ) : null}
-          <h1 className="font-display text-3xl tracking-tight break-words text-ink sm:text-4xl">
+          <Heading level={1} size="3xl" className="tracking-tight break-words sm:text-4xl">
             {event?.title ?? "Event"}
-          </h1>
+          </Heading>
           {/* Derived, not stored. event.status is written once at creation and
                         never updated, so a finished event would sit here reading
                         "Published" indefinitely. */}
@@ -176,6 +178,6 @@ export default async function EventLayout({
       </header>
 
       <div className="min-w-0">{children}</div>
-    </div>
+    </PageShell>
   );
 }

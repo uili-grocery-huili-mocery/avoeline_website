@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Badge, type BadgeVariant } from "@/components/ui/Badge";
-import { Card, CardBody } from "@/components/ui/Card";
+import { Badge, type BadgeVariant } from "@/src/shared_components/ui/Badge";
+import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { formatCurrency } from "@/src/lib/money";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";

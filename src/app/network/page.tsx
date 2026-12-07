@@ -1,11 +1,11 @@
 import { AuthService } from "@/src/features/auth/authService";
 import { redirect } from "next/navigation";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
-import { Select } from "@/components/ui/Select";
+import { Select } from "@/src/shared_components/ui/Select";
 import { ProfileCard } from "@/src/features/networking/components/ProfileCard";
 import { listDirectory, listMeetups } from "@/src/features/networking/badges.service";
-import { Button } from "@/components/ui/Button";
-import { Card, CardBody } from "@/components/ui/Card";
+import { Button } from "@/src/shared_components/ui/Button";
+import { Card, CardBody } from "@/src/shared_components/ui/Card";
 
 export default async function NetworkPage({
   searchParams,
@@ -19,7 +19,10 @@ export default async function NetworkPage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-10">
-      <PageHeader title="Networking" description="Find attendees, organizers, and vendors by what they do." />
+      <PageHeader
+        title="Networking"
+        description="Find attendees, organizers, and vendors by what they do."
+      />
       <form className="flex max-w-sm flex-col gap-3">
         <Select
           name="role"
@@ -43,7 +46,9 @@ export default async function NetworkPage({
       </div>
       <section className="space-y-3">
         <h2 className="font-display text-xl">Badge meetups</h2>
-        {meetups.length === 0 ? <p className="text-sm text-ink-soft">No scheduled meetups yet.</p> : null}
+        {meetups.length === 0 ? (
+          <p className="text-sm text-ink-soft">No scheduled meetups yet.</p>
+        ) : null}
         {meetups.map((m) => (
           <Card key={m.id}>
             <CardBody>

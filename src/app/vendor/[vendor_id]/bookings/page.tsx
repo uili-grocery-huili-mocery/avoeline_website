@@ -34,6 +34,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Bookings" };
 
@@ -307,7 +308,7 @@ export default async function VendorBookingsPage({
   ];
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-6xl">
         <PageHeader
           title="Bookings"
@@ -380,6 +381,6 @@ export default async function VendorBookingsPage({
           />
         </Card>
       </div>
-    </div>
+    </PageShell>
   );
 }

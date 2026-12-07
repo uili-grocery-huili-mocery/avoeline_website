@@ -7,6 +7,7 @@ import { getParticipantAccess } from "@/src/features/hackathon/participantAccess
 import { HackathonCountdown } from "@/src/features/hackathon/components/HackathonCountdown";
 import Link from "next/link";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Enter code — Avoeline" };
 
@@ -34,7 +35,9 @@ export default async function EnterCompetePage({
   return (
     <main className="mx-auto w-full max-w-md space-y-6 px-4 py-16 sm:px-6">
       <div>
-        <h1 className="font-display text-2xl text-ink">{access.title}</h1>
+        <Heading level={1} size="2xl">
+          {access.title}
+        </Heading>
         <p className="mt-2 text-sm text-ink-soft">{access.message}</p>
         <p className="mt-2 text-sm font-medium text-ink">{access.nextAction}</p>
       </div>

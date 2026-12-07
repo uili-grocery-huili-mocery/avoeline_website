@@ -4,6 +4,7 @@ import { buttonClass } from "@/src/lib/ui";
 import { signOutAction } from "@/src/features/auth/actions/signOut.action";
 import { AuthService } from "@/src/features/auth/authService";
 import { resolvePostAuthDestination } from "@/src/features/auth/postAuthDestination";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = {
   title: "Access Denied — Avoeline",
@@ -35,7 +36,9 @@ export default async function AccessDeniedPage({
           <ShieldAlert className="h-8 w-8" />
         </div>
 
-        <h1 className="mt-5 font-display text-2xl font-semibold text-ink">Access Denied</h1>
+        <Heading level={1} size="2xl" className="mt-5 font-semibold">
+          Access Denied
+        </Heading>
 
         <p className="mt-2 text-sm text-ink-soft">
           You do not have the required permissions to view or perform actions on this page.

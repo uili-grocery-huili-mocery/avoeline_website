@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* Raw product tokens (light + dark) live in theme.css — design-parity Stage 1.
-   @theme below only *names* them for the utility engine. Marketing --mkt-* stay
-   scoped on .marketing-shell / .public-shell further down. */
+   @theme below only *names* them for the utility engine. Marketing --mkt-* values are
+   generated into theme.css too (scoped on .marketing-shell / .public-shell). */
 @import "../styles/theme.css";
 
 /* OS preference is resolved in JS (layout.tsx no-flash script stamps data-theme).
@@ -241,43 +241,6 @@
   --font-weight-bold: 600;
   --font-weight-extrabold: 600;
   --font-weight-black: 800;
-}
-
-/* ── Light-only subtree ──
-   The marketing site (app/page.tsx, src/shared_components/home/*) is a deliberately
-   separate system: violet skin, inline styles, ~29 hardcoded hex values. It reads
-   --ink, --ink-soft, --surface and --border BY NAME, but its surfaces are literal
-   hex — so under a dark theme its body text would flip to near-white while the
-   panels behind it stayed hardcoded white, and the page would be unreadable.
-
-   Pinning the tokens back for that subtree is the smallest correct fix: better than
-   excluding the marketing routes from the toggle (the toggle does not appear there
-   anyway) and far better than converting 29 hex values that were never in scope. */
-.light-only {
-  --paper: #ffffff;
-  --canvas: oklch(0.985 0 0);
-  --line: oklch(0.922 0 0);
-  --line-loud: oklch(0.87 0 0);
-  --ink: oklch(0.205 0 0);
-  --ink-soft: oklch(0.545 0 0);
-  --ink-faint: oklch(0.52 0 0);
-  --ink-invert: #ffffff;
-  --muted: oklch(0.97 0 0);
-  --muted-strong: oklch(0.922 0 0);
-  --panel-bg: oklch(0.205 0 0);
-  --panel-fg: #ffffff;
-  --bg: var(--canvas);
-  --surface: var(--paper);
-  --border: var(--line);
-  --accent: #6c5ce7;
-  --accent-strong: #5646d4;
-  --accent-soft: #efecfd;
-  --accent-line: #ddd7fb;
-  --violet: var(--accent);
-  --violet-soft: var(--accent-soft);
-  color-scheme: light;
-  background-color: var(--bg);
-  color: var(--ink);
 }
 
 html {
@@ -564,29 +527,12 @@ body::after {
  * Dark: deep forest canvas, elevated panels, mint accents; buttons stay
  * deep emerald with light text so contrast never flips.
  * Alias `.public-shell` for /events + /auth. Dashboards keep product tokens.
+ * The --mkt-* colour values are generated into src/styles/theme.css from
+ * src/styles/theme.tokens.json (Phase U) — only fonts and surfaces live here.
  */
 .marketing-shell,
 .public-shell {
   --font-heading: var(--font-mkt-heading), var(--font-body), system-ui, sans-serif;
-  --mkt-ink: #064e3b;
-  --mkt-ink-deep: #022c22;
-  --mkt-accent: #059669;
-  --mkt-accent-deep: #064e3b;
-  --mkt-accent-soft: #6ee7b7;
-  --mkt-accent-tint: #ecfdf5;
-  --mkt-secondary: #047857;
-  --mkt-text: #064e3b;
-  --mkt-muted: #4d7c6f;
-  --mkt-line: #d1e7df;
-  --mkt-canvas: #ffffff;
-  --mkt-surface: #e6fffa;
-  --mkt-surface-low: #f0fdfa;
-  --mkt-panel: #ffffff;
-  --mkt-btn: #064e3b;
-  --mkt-btn-fg: #ffffff;
-  --mkt-btn-hover: #047857;
-  --mkt-card-shadow: 0 12px 40px -24px rgba(6, 78, 59, 0.28);
-  --mkt-max: 80rem; /* 1280px */
   background-color: var(--mkt-canvas);
   color: var(--mkt-text);
 }
@@ -616,24 +562,6 @@ body::after {
 
 :root[data-theme="dark"] .marketing-shell,
 :root[data-theme="dark"] .public-shell {
-  --mkt-ink: #ecfdf8;
-  --mkt-ink-deep: #a7f3d0;
-  --mkt-accent: #34d399;
-  --mkt-accent-deep: #064e3b;
-  --mkt-accent-soft: #6ee7b7;
-  --mkt-accent-tint: #134e4a;
-  --mkt-secondary: #6ee7b7;
-  --mkt-text: #ecfdf8;
-  --mkt-muted: #8fb5ab;
-  --mkt-line: #2a4a42;
-  --mkt-canvas: #071412;
-  --mkt-surface: #0f221e;
-  --mkt-surface-low: #132a25;
-  --mkt-panel: #17332d;
-  --mkt-btn: #059669;
-  --mkt-btn-fg: #ffffff;
-  --mkt-btn-hover: #047857;
-  --mkt-card-shadow: 0 16px 48px -28px rgba(0, 0, 0, 0.55);
   background-color: var(--mkt-canvas);
   color: var(--mkt-text);
 }

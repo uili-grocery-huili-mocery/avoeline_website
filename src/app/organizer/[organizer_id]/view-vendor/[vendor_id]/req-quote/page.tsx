@@ -12,6 +12,7 @@ import Link from "next/link";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { redirect } from "next/navigation";
 import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Request a quote" };
 
@@ -58,7 +59,7 @@ export default async function ReqQuotePage({
   );
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell width="2xl">
       {/* Was titled "Quote Management" -- the exact title of the quotes list page,
                 on a form that asks one vendor for one quote. */}
       <PageHeader
@@ -179,6 +180,6 @@ export default async function ReqQuotePage({
           </SubmitButton>
         </form>
       )}
-    </div>
+    </PageShell>
   );
 }

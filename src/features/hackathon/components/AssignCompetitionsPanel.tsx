@@ -5,6 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { assignToCompetitionsAction } from "../actions/assignCompetitions.action";
 import { distinctAnswers, type AssignCandidate } from "../assignCompetitions.logic";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export type AssignPerson = {
   registrationId: string;
@@ -100,7 +101,9 @@ export function AssignCompetitionsPanel({
       className="mb-8 space-y-4 rounded-2xl border border-line bg-paper p-4"
     >
       <div>
-        <h3 className="font-display text-base text-ink">Assign to competitions</h3>
+        <Heading level={3} size="base">
+          Assign to competitions
+        </Heading>
         <p className="text-xs text-ink-soft">
           For people who registered before competitions existed, or never picked one. Their
           registration, ticket and QR stay the same; only the competition is set.

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { StatusHistoryEntry } from "@/src/features/bookings/types";
 import OrganizerCounterOfferForm from "./ClientCounterOffer";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Counter offer" };
 
@@ -77,7 +78,7 @@ export default async function CounterOfferFormOrganizer({
   // The form was rendered bare into the layout's <main>, so it sat flush against
   // the top of the viewport with no breathing room on any side.
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <Breadcrumbs
         items={[
           { label: "Vendor bookings", href: `/organizer/${organizer_id}/all-vendors` },
@@ -86,6 +87,6 @@ export default async function CounterOfferFormOrganizer({
         ]}
       />
       <OrganizerCounterOfferForm bookingData={booking} onSubmitCounter={onSubmitCounter} />
-    </div>
+    </PageShell>
   );
 }

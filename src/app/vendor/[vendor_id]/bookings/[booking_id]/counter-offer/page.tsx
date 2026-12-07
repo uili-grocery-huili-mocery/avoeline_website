@@ -9,6 +9,7 @@ import Link from "next/link";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { buttonClass } from "@/src/lib/ui";
 import { AuthService } from "@/src/features/auth/authService";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Counter offer" };
 
@@ -71,7 +72,7 @@ export default async function CounterOfferFormOrganizer({
   }
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-2xl">
         <PageHeader
           title="Counter offer"
@@ -87,6 +88,6 @@ export default async function CounterOfferFormOrganizer({
         />
         <VendorCounterOfferForm bookingData={booking} onSubmitCounter={onSubmitCounter} />
       </div>
-    </div>
+    </PageShell>
   );
 }

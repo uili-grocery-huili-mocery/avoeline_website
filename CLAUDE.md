@@ -11,7 +11,7 @@ SaaS owner → departments → clubs; organizers and vendors. Access via `can()`
 ## How to work
 - Read the relevant spec in `docs/` first; `docs/ENGINEERING_RULES.md` and its Definition of Done apply to every change.
 - Small, reviewable changes. Run typecheck, lint and tests before saying done.
-- Use shared components and theme tokens only. All colors/fonts live in `src/styles/theme.css`; no hardcoded colors.
+- Use shared components and theme tokens only. All colors come from `src/styles/theme.tokens.json` (generates `src/styles/theme.css`; change the theme with `npm run theme:apply -- DESIGN.md`), shared UI from `src/shared_components/ui` — see `docs/architecture/theme.md`; no hardcoded colors.
 - Never ask for, print or commit secrets. Never put secrets in prompts.
 - Ask before destructive DB or migration changes. Migrations are additive and reviewed.
 

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { assertOwnedEvent } from "@/src/features/events/ownership";
 import { ensureTemplateForEvent } from "@/src/features/certificates/certificates.service";
 import { CertificateEditorLazy } from "@/src/features/certificates/components/CertificateEditorLazy";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Certificate template" };
 
@@ -46,7 +47,9 @@ export default async function MakingTemplate({
         <p className="mb-1 mt-3 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Certificate template
         </p>
-        <h2 className="font-display text-xl text-ink">Template editor</h2>
+        <Heading level={2} size="xl">
+          Template editor
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Layout and fields for issued certificates. No dedicated design PNG — shell only.
         </p>

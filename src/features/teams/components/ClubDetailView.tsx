@@ -3,6 +3,7 @@ import { Building2, GraduationCap, Users, ArrowLeft } from "lucide-react";
 import { TeamCreator } from "./TeamCreator";
 import { TeamRosterView } from "./TeamRosterView";
 import type { OrgDoc, TeamWithMembers } from "../teamEngine.types";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 interface ClubDetailViewProps {
   club: OrgDoc;
@@ -42,7 +43,9 @@ export function ClubDetailView({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-display text-2xl font-bold text-ink">{club.name}</h1>
+                <Heading level={1} size="2xl" className="font-bold">
+                  {club.name}
+                </Heading>
                 <span className="rounded-md bg-primary-soft0/10 px-2 py-0.5 text-2xs font-semibold text-primary dark:text-primary">
                   Student Club
                 </span>
@@ -71,9 +74,9 @@ export function ClubDetailView({
       <div className="space-y-6">
         <div className="flex items-center gap-2">
           <Users className="h-5 w-5 text-primary" />
-          <h3 className="font-display text-lg font-semibold text-ink">
+          <Heading level={3} size="lg" className="font-semibold">
             Club Committees ({committees.length})
-          </h3>
+          </Heading>
         </div>
 
         {committees.length === 0 ? (

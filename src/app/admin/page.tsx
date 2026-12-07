@@ -23,6 +23,7 @@ import { holdsArea, queueSummary } from "@/src/features/admin/types";
 import { listSupportTickets } from "@/src/features/admin/admin.service";
 import { listOpenPlatformAlerts } from "@/src/features/admin/platformAlerts.service";
 import EventsPerWeekChart from "@/src/features/admin/components/EventsPerWeekChart.lazy";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Overview — Admin — Avoeline" };
 
@@ -66,10 +67,10 @@ export default async function AdminDashboardPage({
           <CardBody>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="max-w-xl">
-                <h2 className="flex items-center gap-2 font-display text-base text-ink">
+                <Heading level={2} size="base" className="flex items-center gap-2">
                   <ShieldCheck size={16} aria-hidden="true" />
                   You are here on the bootstrap allowlist
-                </h2>
+                </Heading>
                 <p className="mt-1 text-sm text-ink-soft">
                   This account is <strong>{viewer?.userType || "not an admin"}</strong>; access is
                   coming from

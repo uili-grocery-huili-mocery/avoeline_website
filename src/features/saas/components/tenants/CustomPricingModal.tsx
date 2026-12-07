@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Modal } from "@/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import type { TenantBoardCard } from "@/src/features/saas/tenantBoard.types";
 import { saveCustomPricingAction } from "@/src/features/saas/actions/subscriptions.action";

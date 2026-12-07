@@ -4,6 +4,7 @@ import { useState } from "react";
 import { LogIn, CheckCircle2, AlertCircle, X, Users } from "lucide-react";
 import { useToast } from "@/src/shared_components/ui/Toast";
 import { joinTeamByCodeAction } from "../actions/teamEngine.action";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 interface JoinTeamModalProps {
   open: boolean;
@@ -76,7 +77,9 @@ export function JoinTeamModal({ open, onClose, onJoined }: JoinTeamModalProps) {
             <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary-soft0/10 text-primary dark:text-primary">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <h3 className="mt-4 font-display text-xl font-bold text-ink">You&apos;re in!</h3>
+            <Heading level={3} size="xl" className="mt-4 font-bold">
+              You&apos;re in!
+            </Heading>
             <p className="mt-1 text-sm text-ink-soft">
               You have successfully joined{" "}
               <span className="font-semibold text-ink">{joinedTeam.teamName}</span> as a member.
@@ -98,7 +101,9 @@ export function JoinTeamModal({ open, onClose, onJoined }: JoinTeamModalProps) {
                 <Users className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-display text-lg font-bold text-ink">Join a Team</h3>
+                <Heading level={3} size="lg" className="font-bold">
+                  Join a Team
+                </Heading>
                 <p className="text-xs text-ink-soft">Enter the team&apos;s 6-character join code</p>
               </div>
             </div>

@@ -10,6 +10,7 @@ import {
   renderCertSvg,
 } from "@/src/features/certificates/certificates.service";
 import { rateLimit } from "@/src/lib/rateLimit";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = {
   title: "Certificate — Avoeline",
@@ -65,13 +66,13 @@ export default async function CertificateViewerPage({
       <Card tone="raised">
         <CardBody className="space-y-4">
           <div>
-            <h1 className="font-display text-lg text-ink">
+            <Heading level={1} size="lg">
               {ok
                 ? "Your certificate"
                 : revoked
                   ? "This certificate was revoked"
                   : "Certificate not found"}
-            </h1>
+            </Heading>
             <p className="mt-1 text-sm text-ink-soft">
               {ok
                 ? "Rendered on demand from the organizer’s template. Download the PDF anytime — no Drive required."

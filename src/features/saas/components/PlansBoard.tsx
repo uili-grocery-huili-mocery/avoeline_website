@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Badge } from "@/components/ui/Badge";
-import { Card, CardBody } from "@/components/ui/Card";
-import { Input } from "@/components/ui/Input";
-import { Modal } from "@/components/ui/Modal";
+import { Badge } from "@/src/shared_components/ui/Badge";
+import { Card, CardBody } from "@/src/shared_components/ui/Card";
+import { Input } from "@/src/shared_components/ui/Input";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { formatCurrency } from "@/src/lib/money";
@@ -19,6 +19,7 @@ import {
 } from "@/src/features/permissions/moduleKeys";
 import { deletePlan, savePlan, togglePlanActive } from "@/src/features/saas/actions/plans.action";
 import type { PlanRow } from "@/src/features/saas/saas.service";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 const PLAN_CURRENCIES = ["PKR", "USD", "EUR", "GBP", "AED", "SAR"] as const;
 
@@ -298,7 +299,9 @@ export function PlansBoard({
               <CardBody className="space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h2 className="font-display text-lg text-ink">{plan.name}</h2>
+                    <Heading level={2} size="lg">
+                      {plan.name}
+                    </Heading>
                     <p className="mt-1 text-xs text-ink-soft">
                       {plan.description || "No description."}
                     </p>

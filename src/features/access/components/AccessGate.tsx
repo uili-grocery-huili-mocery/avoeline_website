@@ -3,6 +3,7 @@ import { ShieldAlert, KeyRound, ArrowLeft } from "lucide-react";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { unlockAccessAction } from "../actions/unlockAccess.action";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export interface AccessGateProps {
   eventId: string;
@@ -37,7 +38,9 @@ export function AccessGate({
   if (rateLimited || reason === "rate_limited") {
     return (
       <div className="rounded-2xl border border-line bg-paper p-8 text-center shadow-sm">
-        <h1 className="mb-2 font-display text-xl font-bold text-ink">Too many attempts</h1>
+        <Heading level={1} size="xl" className="mb-2 font-bold">
+          Too many attempts
+        </Heading>
         <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-ink-soft">
           Wait a minute, then try the access code again.
         </p>
@@ -48,7 +51,9 @@ export function AccessGate({
   if (reason === "closed") {
     return (
       <div className="rounded-2xl border border-line bg-paper p-8 text-center shadow-sm">
-        <h1 className="mb-2 font-display text-xl font-bold text-ink">Registration is closed</h1>
+        <Heading level={1} size="xl" className="mb-2 font-bold">
+          Registration is closed
+        </Heading>
         <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-ink-soft">
           {organizerName
             ? `${organizerName} is not taking new registrations.`
@@ -89,7 +94,9 @@ export function AccessGate({
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-danger-soft text-danger">
           <ShieldAlert className="h-6 w-6" />
         </div>
-        <h1 className="mb-2 font-display text-xl font-bold text-ink">{title}</h1>
+        <Heading level={1} size="xl" className="mb-2 font-bold">
+          {title}
+        </Heading>
         <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-ink-soft">{desc}</p>
 
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -112,7 +119,9 @@ export function AccessGate({
           <KeyRound className="h-5 w-5" />
         </div>
         <div>
-          <h1 className="font-display text-base font-bold text-ink">This event is private</h1>
+          <Heading level={1} size="base" className="font-bold">
+            This event is private
+          </Heading>
           <p className="text-xs text-ink-soft">
             Enter the access code provided by the organizer to continue.
           </p>

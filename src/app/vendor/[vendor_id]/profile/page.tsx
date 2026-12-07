@@ -34,6 +34,8 @@ import {
   Package,
   Repeat,
 } from "lucide-react";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Profile" };
 
@@ -150,7 +152,7 @@ export default async function VendorProfilePage({
   const activeTab = (awaitedSearchParams?.tab as string) || "services";
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-6xl">
         <PageHeader
           title="Profile"
@@ -219,7 +221,9 @@ export default async function VendorProfilePage({
               )}
 
               <div>
-                <h2 className="font-display text-2xl text-ink">{businessName}</h2>
+                <Heading level={2} size="2xl">
+                  {businessName}
+                </Heading>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   {/* No stars until someone has actually rated: averageRating is
                                         seeded at 5.0 and only reviewVendor recomputes it. */}
@@ -305,9 +309,9 @@ export default async function VendorProfilePage({
 
         {!isPreview && (
           <section className="mt-10">
-            <h2 className="mb-4 border-b border-line pb-3 font-display text-xl text-ink">
+            <Heading level={2} size="xl" className="mb-4 border-b border-line pb-3">
               Branding
-            </h2>
+            </Heading>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div>
                 <p className={labelClass}>Business logo</p>
@@ -550,9 +554,9 @@ export default async function VendorProfilePage({
                     named fields, and a write that lands. */}
         {!isPreview && (
           <form action={saveProfileAction} className="mt-12">
-            <h2 className="mb-4 border-b border-line pb-3 font-display text-xl text-ink">
+            <Heading level={2} size="xl" className="mb-4 border-b border-line pb-3">
               Account details
-            </h2>
+            </Heading>
             <input type="hidden" name="vendorId" value={vendor_id} />
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -621,7 +625,7 @@ export default async function VendorProfilePage({
           </form>
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }
 

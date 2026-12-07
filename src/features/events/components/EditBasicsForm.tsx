@@ -10,6 +10,7 @@ import { updateEventBasics } from "@/src/features/events/actions/updateEventBasi
 import { CalendarSyncControls } from "@/src/features/connections/components/CalendarSyncControls";
 import { parseScheduleDateTime } from "@/src/lib/datetime";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export type EditBasicsInitial = {
   eventId: string;
@@ -92,7 +93,9 @@ export function EditBasicsForm({ initial }: { initial: EditBasicsInitial }) {
       ) : null}
 
       <section className="space-y-4">
-        <h2 className="font-display text-lg text-ink">Basics</h2>
+        <Heading level={2} size="lg">
+          Basics
+        </Heading>
         <label className="block">
           <span className={labelClass}>Title</span>
           <input
@@ -125,7 +128,9 @@ export function EditBasicsForm({ initial }: { initial: EditBasicsInitial }) {
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-display text-lg text-ink">Schedule</h2>
+        <Heading level={2} size="lg">
+          Schedule
+        </Heading>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
             <span className={labelClass}>Start date</span>
@@ -186,7 +191,9 @@ export function EditBasicsForm({ initial }: { initial: EditBasicsInitial }) {
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-display text-lg text-ink">Media</h2>
+        <Heading level={2} size="lg">
+          Media
+        </Heading>
         <AssetSpecGuide />
         <MediaUpload
           kind="event_banner"
@@ -233,7 +240,9 @@ export function EditBasicsForm({ initial }: { initial: EditBasicsInitial }) {
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-display text-lg text-ink">Capacity & tickets</h2>
+        <Heading level={2} size="lg">
+          Capacity & tickets
+        </Heading>
         <label className="flex items-center gap-2 text-sm text-ink">
           <input
             type="checkbox"

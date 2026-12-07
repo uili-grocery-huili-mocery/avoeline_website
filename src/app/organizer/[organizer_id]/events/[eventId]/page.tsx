@@ -65,6 +65,7 @@ import {
 } from "@/src/features/events/overviewFacts";
 import { HackathonFeesHeroFact } from "@/src/features/events/components/HackathonFeesHeroFact";
 import { TicketingService } from "@/src/features/ticketing/ticketing.service";
+import { Eyebrow } from "@/src/shared_components/ui/Text";
 
 /**
  * One fact on the ink hero. Sits on --panel-bg, which stays dark in both themes,
@@ -590,9 +591,7 @@ export default async function EventDetailsPage({
                   {(event.pricing?.studentDiscount?.enabled ||
                     event.pricing?.groupDiscount?.enabled) && (
                     <div className="space-y-1 border-t border-line pt-4">
-                      <p className="text-2xs font-medium uppercase tracking-wide text-ink-soft">
-                        Available discounts
-                      </p>
+                      <Eyebrow>Available discounts</Eyebrow>
                       {event.pricing?.studentDiscount?.enabled && (
                         <p className="mt-0.5 text-sm text-ink tabular-nums">
                           Student: {event.pricing.studentDiscount.percentage}% off
@@ -609,16 +608,12 @@ export default async function EventDetailsPage({
                 </div>
 
                 <div>
-                  <p className="mb-3 text-2xs font-medium uppercase tracking-wide text-ink-soft">
-                    Ticket tiers
-                  </p>
+                  <Eyebrow className="mb-3">Ticket tiers</Eyebrow>
                   {event.pricing?.tiers?.length ? (
                     <ul className="space-y-3">
                       {event.pricing.tiers.map((tier, index) => (
                         <li key={index} className="rounded-xl border border-line bg-paper p-4">
-                          <p className="text-2xs font-medium uppercase tracking-wide text-ink-soft">
-                            {tier.name}
-                          </p>
+                          <Eyebrow>{tier.name}</Eyebrow>
                           <p className="mt-0.5 text-base font-medium text-ink tabular-nums">
                             {formatCurrency(tier.price, currency)}
                           </p>

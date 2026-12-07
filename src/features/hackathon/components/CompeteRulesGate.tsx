@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buttonClass } from "@/src/lib/ui";
 import { acknowledgeCompetitionRules } from "../actions/participantSignals.action";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export function CompeteRulesGate({ eventId, rules }: { eventId: string; rules: string[] }) {
   const router = useRouter();
@@ -11,7 +12,9 @@ export function CompeteRulesGate({ eventId, rules }: { eventId: string; rules: s
 
   return (
     <div className="mx-auto max-w-lg space-y-4 rounded-xl border border-line bg-paper p-6">
-      <h2 className="font-display text-xl text-ink">Active rules</h2>
+      <Heading level={2} size="xl">
+        Active rules
+      </Heading>
       <p className="text-sm text-ink-soft">
         Confirm you understand the rules enabled for this competition before continuing.
       </p>

@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { requireAdminArea } from "@/src/features/admin/guard";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { Card, CardBody } from "@/components/ui/Card";
-import { Input } from "@/components/ui/Input";
+import { Card, CardBody } from "@/src/shared_components/ui/Card";
+import { Input } from "@/src/shared_components/ui/Input";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { buttonClass } from "@/src/lib/ui";
 import { listModuleCatalog } from "@/src/features/modules/tenantModules.service";
@@ -12,6 +12,7 @@ import {
   saveModuleCatalogAction,
 } from "@/src/features/modules/actions/adminModules.action";
 import { listEventTypeOptions } from "@/src/features/modules/recommendations.service";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Modules — Admin — Avoeline" };
 
@@ -43,7 +44,9 @@ export default async function AdminModulesPage({
 
       <section className="space-y-3">
         <div>
-          <h2 className="font-display text-lg text-ink">Recommended modules per event type</h2>
+          <Heading level={2} size="lg">
+            Recommended modules per event type
+          </Heading>
           <p className="text-sm text-ink-soft">
             Shown in onboarding and the event wizard&apos;s Basic step. A recommendation only
             suggests a module; it never installs or grants it.
@@ -82,7 +85,9 @@ export default async function AdminModulesPage({
         ) : null}
       </section>
 
-      <h2 className="font-display text-lg text-ink">Catalog</h2>
+      <Heading level={2} size="lg">
+        Catalog
+      </Heading>
       <div className="space-y-4">
         {modules.map((m) => (
           <Card key={m.key}>
