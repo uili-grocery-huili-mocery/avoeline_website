@@ -10,6 +10,8 @@ import { buildBlockedByAdminNote } from "@/src/features/connections/lib/blockedB
 import { getGoogleOAuthConfig } from "@/src/env";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 
+export const metadata = { title: "Connections" };
+
 export default async function VendorConnectionsPage({
   params,
   searchParams,

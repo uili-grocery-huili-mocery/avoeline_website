@@ -18,6 +18,8 @@ import { setOrganizerReview } from "@/src/features/admin/actions/organizers.acti
 import { AdminDeleteForm } from "@/src/features/admin/components/AdminCrudForms";
 import { deleteOrganizerAccount } from "@/src/features/admin/actions/tenancy.action";
 
+export const metadata = { title: "Organizers — Admin — Avoeline" };
+
 /**
  * Spec 9.3: every organizer, with signup date, plan and account status.
  * Card grid primary layout; filters and search stay on the query string.

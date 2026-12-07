@@ -16,6 +16,8 @@ import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { buttonClass } from "@/src/lib/ui";
 import { ChevronRight, Eye, FileText, PenLine, Repeat } from "lucide-react";
 
+export const metadata = { title: "Quotes" };
+
 function sanitizeForClient<T>(obj: T): T {
   if (!obj) return obj;
   return JSON.parse(

@@ -9,6 +9,8 @@ import { AuthService } from "@/src/features/auth/authService";
 import { listModerationLog } from "@/src/features/admin/admin.service";
 import { canManageArea, holdsArea } from "@/src/features/admin/types";
 
+export const metadata = { title: "Audit log — Admin — Avoeline" };
+
 function detailHref(targetType: string, targetId: string): string | null {
   if (!targetId) return null;
   if (targetType === "event") return `/events/${targetId}`;

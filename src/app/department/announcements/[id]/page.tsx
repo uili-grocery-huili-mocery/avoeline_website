@@ -7,6 +7,8 @@ import { formatDateMedium } from "@/src/lib/datetime";
 import { resolveDepartment } from "@/src/features/department/department.service";
 import { getAnnouncementWithDeliveries } from "@/src/features/department/announcements.service";
 
+export const metadata = { title: "Announcement — Department — Avoeline" };
+
 export default async function AnnouncementDetailPage({
   params,
 }: {

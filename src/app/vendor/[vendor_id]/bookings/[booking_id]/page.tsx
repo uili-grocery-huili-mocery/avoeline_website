@@ -18,6 +18,8 @@ import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { EntityFilesPanel } from "@/src/features/connections/components/EntityFilesPanel";
 
+export const metadata = { title: "Booking" };
+
 export default async function VendorBookingDetailPage({
   params,
 }: {

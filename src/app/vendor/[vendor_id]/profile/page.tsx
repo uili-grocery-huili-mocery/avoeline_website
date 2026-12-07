@@ -35,6 +35,8 @@ import {
   Repeat,
 } from "lucide-react";
 
+export const metadata = { title: "Profile" };
+
 const getCategoryLabel = (category: string) => {
   const labels: Record<string, string> = {
     catering: "Catering",

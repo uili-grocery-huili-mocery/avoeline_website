@@ -13,6 +13,8 @@ import { listSupportTickets } from "@/src/features/admin/admin.service";
 import { queueOrder, queueSummary, TICKET_STATUSES } from "@/src/features/admin/types";
 import { TicketStatusHelp } from "@/src/features/admin/components/SupportThread";
 
+export const metadata = { title: "Support — Admin — Avoeline" };
+
 /**
  * Spec 9.7's support queue.
  *

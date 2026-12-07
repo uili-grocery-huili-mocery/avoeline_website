@@ -20,6 +20,8 @@ import { isVideoUrl } from "@/src/features/media/media.utils";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 
+export const metadata = { title: "Edit service" };
+
 const CATEGORY_LABELS: Record<string, string> = {
   catering: "Catering",
   event_management: "Event Management",

@@ -19,6 +19,8 @@ import {
 } from "@/src/features/clubs/club.service";
 import { EntityFilesPanel } from "@/src/features/connections/components/EntityFilesPanel";
 
+export const metadata = { title: "Club — Avoeline" };
+
 export default async function ClubHomePage({
   params,
   searchParams,

@@ -43,6 +43,8 @@ import {
   listMarketingConsents,
 } from "@/src/features/website/consent.service";
 
+export const metadata = { title: "Website — Admin — Avoeline" };
+
 export const dynamic = "force-dynamic";
 
 async function PagesTab({ pageId }: { pageId?: string }) {

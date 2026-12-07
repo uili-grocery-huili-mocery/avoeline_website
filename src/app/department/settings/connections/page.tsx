@@ -13,6 +13,8 @@ import { getGoogleOAuthConfig } from "@/src/env";
 import { resolveDepartment } from "@/src/features/department/department.service";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 
+export const metadata = { title: "Connections — Department — Avoeline" };
+
 export default async function DepartmentConnectionsPage({
   searchParams,
 }: {

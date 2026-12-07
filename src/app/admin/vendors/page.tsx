@@ -17,6 +17,8 @@ import { AdminDeleteForm } from "@/src/features/admin/components/AdminCrudForms"
 import { deleteVendorAccount } from "@/src/features/admin/actions/tenancy.action";
 import { buttonClass } from "@/src/lib/ui";
 
+export const metadata = { title: "Vendors — Admin — Avoeline" };
+
 export default async function AdminVendorsPage({
   searchParams,
 }: {

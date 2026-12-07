@@ -9,6 +9,8 @@ import {
   setAdminPermissions,
 } from "@/src/features/admin/actions/admins.action";
 
+export const metadata = { title: "Admins — Admin — Avoeline" };
+
 /**
  * Spec 9.1: who the admins are, and what each of them can reach.
  *

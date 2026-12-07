@@ -28,6 +28,8 @@ import {
 
 import { VendorData } from "@/src/services/models/vendor.model";
 
+export const metadata = { title: "Prepare quote" };
+
 // --- Types for Server Props ---
 interface PageParams {
   vendor_id: string;

@@ -7,6 +7,8 @@ import { getSignedUrlsByPath, PAYMENT_SCREENSHOTS_BUCKET, supabaseAdmin } from "
 import { PendingPaymentsClient } from "./PendingPaymentsClient";
 import { moduleNamesByInstallId } from "@/src/features/modules/tenantModules.service";
 
+export const metadata = { title: "Pending payments — Admin — Avoeline" };
+
 export default async function AdminPendingBillingPage() {
   const admin = await requireAdminArea("tenants");
   if (!admin) redirect("/admin/signin?next=/admin/billing/pending");

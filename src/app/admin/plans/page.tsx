@@ -5,6 +5,8 @@ import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { getPlanCounts, listPlans, withPlanLimits } from "@/src/features/saas/saas.service";
 import { PlansBoard } from "@/src/features/saas/components/PlansBoard";
 
+export const metadata = { title: "Plans — Admin — Avoeline" };
+
 export default async function AdminPlansPage({
   searchParams,
 }: {

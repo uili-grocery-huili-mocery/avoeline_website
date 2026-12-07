@@ -14,7 +14,10 @@ import {
 } from "@/src/features/admin/supportPreview";
 import { hasVendorModuleAccess } from "@/src/features/permissions/permissions.service";
 
-export const metadata = { robots: { index: false, follow: false } };
+export const metadata = {
+  robots: { index: false, follow: false },
+  title: { default: "Vendor · Avoeline", template: "%s · Avoeline" },
+};
 
 export default async function VendorLayout({ children }: { children: React.ReactNode }) {
   const u = await AuthService.getCurrentUser();

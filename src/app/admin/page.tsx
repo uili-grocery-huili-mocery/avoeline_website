@@ -24,6 +24,8 @@ import { listSupportTickets } from "@/src/features/admin/admin.service";
 import { listOpenPlatformAlerts } from "@/src/features/admin/platformAlerts.service";
 import EventsPerWeekChart from "@/src/features/admin/components/EventsPerWeekChart.lazy";
 
+export const metadata = { title: "Overview — Admin — Avoeline" };
+
 /**
  * The platform dashboard (spec 9.2).
  * Approvals and alerts — no Enter View / impersonation (S9).

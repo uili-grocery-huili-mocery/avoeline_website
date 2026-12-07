@@ -21,6 +21,8 @@ import {
   updateVendorAccount,
 } from "@/src/features/admin/actions/tenancy.action";
 
+export const metadata = { title: "Vendor — Admin — Avoeline" };
+
 export default async function AdminVendorDetailPage({
   params,
   searchParams,

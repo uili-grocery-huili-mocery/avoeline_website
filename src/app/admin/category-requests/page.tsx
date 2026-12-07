@@ -6,10 +6,13 @@ import { requireAdminArea } from "@/src/features/admin/guard";
 import { CategoryEngineService } from "@/src/features/taxonomy/categoryEngine.service";
 import { CategoryRequestsView } from "@/src/features/taxonomy/components/CategoryRequestsView";
 
+export const metadata = { title: "Category requests — Admin — Avoeline" };
+
 export const dynamic = "force-dynamic";
 
 export default async function AdminCategoryRequestsPage() {
-  if (!(await requireAdminArea("categories"))) redirect("/admin/signin?next=/admin/category-requests");
+  if (!(await requireAdminArea("categories")))
+    redirect("/admin/signin?next=/admin/category-requests");
 
   const requests = await CategoryEngineService.getCategoryRequests();
 

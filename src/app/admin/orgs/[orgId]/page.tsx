@@ -2,6 +2,8 @@ import { notFound, redirect } from "next/navigation";
 import { requireAdminArea } from "@/src/features/admin/guard";
 import { getAdminOrg } from "@/src/features/admin/orgDetail.service";
 
+export const metadata = { title: "Organization — Admin — Avoeline" };
+
 /**
  * Legacy `/admin/orgs/[orgId]` — redirect to department or club detail.
  * Club pages are read-only (no committee creator).

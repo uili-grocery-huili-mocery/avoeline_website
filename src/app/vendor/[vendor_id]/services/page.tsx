@@ -19,6 +19,8 @@ import { SearchField } from "@/src/shared_components/ui/SearchField";
 import { matchesQuery, normalizeQuery } from "@/src/lib/search";
 import { ImageOff, Package, Pencil, Plus, Trash2 } from "lucide-react";
 
+export const metadata = { title: "Services" };
+
 // --- Helper Functions ---
 const getCategoryLabel = (category: string) => {
   const labels: Record<string, string> = {

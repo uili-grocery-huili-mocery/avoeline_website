@@ -6,6 +6,8 @@ import { requireClubPresident } from "@/src/features/clubs/club.service";
 import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
 import { TeamsManager } from "@/src/features/teams/components/TeamsManager";
 
+export const metadata = { title: "Teams — Club — Avoeline" };
+
 export default async function ClubTeamsPage({
   params,
   searchParams,

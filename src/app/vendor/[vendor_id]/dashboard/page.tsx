@@ -25,6 +25,8 @@ import {
 } from "@/src/features/bookings/bookingValue";
 import { CalendarDays, FileText, Inbox, MapPin, Star, Users } from "lucide-react";
 
+export const metadata = { title: "Dashboard" };
+
 export default async function VendorDashboardPage({
   params,
 }: {

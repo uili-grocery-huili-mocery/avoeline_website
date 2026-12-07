@@ -10,6 +10,8 @@ import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { buttonClass } from "@/src/lib/ui";
 import { AuthService } from "@/src/features/auth/authService";
 
+export const metadata = { title: "Counter offer" };
+
 export default async function CounterOfferFormOrganizer({
   params,
 }: {

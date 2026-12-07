@@ -13,6 +13,8 @@ import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
 import { resolveDepartment } from "@/src/features/department/department.service";
 import { getClubDetailBundle, parseClubTab } from "@/src/features/department/clubDetail.service";
 
+export const metadata = { title: "Club — Department — Avoeline" };
+
 export default async function DepartmentClubInspectPage({
   params,
   searchParams,

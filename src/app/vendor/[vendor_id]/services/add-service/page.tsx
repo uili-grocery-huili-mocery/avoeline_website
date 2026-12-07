@@ -18,6 +18,8 @@ import AddCategoryButton from "./AddCategorybutton";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 
+export const metadata = { title: "Add service" };
+
 /** Free / non-portfolio plans are capped at this many services. */
 const FREE_VENDOR_SERVICE_CAP = 5;
 

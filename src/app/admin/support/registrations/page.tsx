@@ -3,6 +3,8 @@ import { requireAdminArea } from "@/src/features/admin/guard";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { RegistrationPiiViewer } from "@/src/features/admin/components/RegistrationPiiViewer";
 
+export const metadata = { title: "Registration support — Admin — Avoeline" };
+
 export const dynamic = "force-dynamic";
 
 export default async function AdminRegistrationPiiPage() {

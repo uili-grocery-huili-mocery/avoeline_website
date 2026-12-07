@@ -31,6 +31,8 @@ import {
 import { AdminConnectionStatus } from "@/src/features/connections/components/AdminConnectionStatus";
 import { listConnections } from "@/src/features/connections/server/connections.service";
 
+export const metadata = { title: "Organizer — Admin — Avoeline" };
+
 /**
  * Spec 9.3: organizer detail inside the admin shell (no Enter View).
  * Department tenants redirect to `/admin/departments/[orgId]`.

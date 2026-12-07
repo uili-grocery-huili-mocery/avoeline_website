@@ -19,6 +19,8 @@ import { Clock, FileText, PenLine, SearchX } from "lucide-react";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 
+export const metadata = { title: "Quote" };
+
 // --- Helper Functions ---
 const getDaysRemaining = (validityDate: string = "") => {
   if (!validityDate) return null;

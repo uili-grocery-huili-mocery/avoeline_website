@@ -4,6 +4,8 @@ import { QuotationTemplatesBoard } from "@/src/features/vendor_quotes/components
 import { listTemplates } from "@/src/features/vendor_quotes/quotationTemplates.service";
 import { buttonClass } from "@/src/lib/ui";
 
+export const metadata = { title: "Quote templates" };
+
 export default async function VendorQuoteTemplatesPage({
   params,
 }: {

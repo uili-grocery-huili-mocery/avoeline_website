@@ -12,6 +12,8 @@ import { buildBlockedByAdminNote } from "@/src/features/connections/lib/blockedB
 import { getGoogleOAuthConfig } from "@/src/env";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 
+export const metadata = { title: "Club connections — Department — Avoeline" };
+
 export default async function ClubConnectionsPage({
   params,
   searchParams,

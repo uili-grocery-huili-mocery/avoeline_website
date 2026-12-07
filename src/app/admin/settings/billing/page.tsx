@@ -7,6 +7,8 @@ import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { buttonClass } from "@/src/lib/ui";
 
+export const metadata = { title: "Billing settings — Admin — Avoeline" };
+
 export default async function AdminBillingSettingsPage({
   searchParams,
 }: {

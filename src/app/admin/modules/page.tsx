@@ -13,6 +13,8 @@ import {
 } from "@/src/features/modules/actions/adminModules.action";
 import { listEventTypeOptions } from "@/src/features/modules/recommendations.service";
 
+export const metadata = { title: "Modules — Admin — Avoeline" };
+
 function v(n: number | string | null | undefined): string {
   return n == null ? "" : String(n);
 }

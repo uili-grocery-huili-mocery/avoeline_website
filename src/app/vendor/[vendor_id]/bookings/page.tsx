@@ -35,6 +35,8 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+export const metadata = { title: "Bookings" };
+
 // --- Helper Functions ---
 // Lucide, not emoji: a black-and-white product can't carry meaning in a colour
 // glyph, and the fallback box renders differently on every platform.

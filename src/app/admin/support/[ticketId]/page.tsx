@@ -10,6 +10,8 @@ import { listTicketMessages } from "@/src/features/admin/supportThread.service";
 import { TicketThread } from "@/src/features/admin/components/SupportThread";
 import { canManageArea } from "@/src/features/admin/types";
 
+export const metadata = { title: "Support ticket — Admin — Avoeline" };
+
 export default async function AdminSupportTicketPage({
   params,
 }: {
