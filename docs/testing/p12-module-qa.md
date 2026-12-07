@@ -2,7 +2,7 @@
 
 Run on **local** (`npm run build && npm run start`) or staging, never production. Emails only to Mailpit or the allowed test inboxes (CLAUDE.md → Testing and safety). Google sign-in uses the manually created session for avoeline@gmail.com.
 
-Before you start: all migrations up to `20261206180000_hackathon_module_flag.sql` applied; `npm run test:unit` green; `/api/cron/email-outbox` triggered every minute (or call it by hand with `CRON_SECRET` during the run).
+Before you start: all migrations up to `20261207120000_vendor_storage.sql` applied; `npm run test:unit` green; `/api/cron/email-outbox` triggered every minute (or call it by hand with `CRON_SECRET` during the run).
 
 Mark each line ✅ / ❌ and note the event or account used.
 
@@ -33,10 +33,14 @@ Set `PLAN_LIMITS_MODE=enforce` locally, use a **free** organizer.
 - [ ] (S4) Hackathon install 9 days past term end → event tabs still show with a yellow read-only banner; creating a task / reviewing a submission is refused; participant portal shows the banner and submissions/team changes are refused. 40 days past → tabs and portal gone.
 - [ ] (S4) Staff member whose position has "Manage competitions… settings" sees the Hackathon card on Overview and can switch it.
 
+- [ ] (S5) Free plan (`staff_seats` 2), enforce mode: add two staff people across two teams → third person refused with "Your plan allows 2 staff seats"; the same person on a second team and the organizer themself are not counted.
+- [ ] (S5) Vendor on vendor_free (500 MB): upload a portfolio image → `vendor_profiles.storage_bytes_used` increases; with storage_mb lowered below usage, enforce mode refuses the next upload.
+
 ## 4. Onboarding (P5)
 
 - [ ] Organizer setup goes Email → Profile → Events → Plan; picking "Hackathon" highlights the plan covering its modules.
 - [ ] Event wizard Basic step shows "Recommended modules" for the chosen type, with "not installed" linking to Modules.
+- [ ] (S5) `/admin/modules` → change the recommendations for "Hackathon" → the wizard and onboarding show the new list.
 
 ## 5. Storage and Drive backup (P6)
 

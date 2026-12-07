@@ -58,3 +58,42 @@ async function saveImpl(formData: FormData): Promise<ActionResult> {
   revalidatePath("/admin/modules");
   return ok();
 }
+
+/** S5 · Admin: which modules the event wizard / onboarding recommend for one event type. */
+export async function saveEventTypeRecommendationsAction(formData: FormData): Promise<void> {
+  finishForm(
+    formData,
+    "/admin/modules",
+    await saveRecommendationsImpl(formData),
+    "Recommendations saved.",
+  );
+}
+
+async function saveRecommendationsImpl(formData: FormData): Promise<ActionResult> {
+  const admin = await AuthService.requireAdmin("plans");
+  if (!admin) return fail("Please sign in as an admin.");
+
+  const categoryId = String(formData.get("categoryId") ?? "").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(categoryId)) return fail("Unknown event type.");
+  const modules = [
+    ...new Set(
+      formData
+        .getAll("modules")
+        .map((v) => String(v).trim())
+        .filter(isModuleKey),
+    ),
+  ];
+
+  const { data, error } = await supabaseAdmin
+    .from(TABLES.EVENT_CATEGORIES)
+    .update({ recommended_modules: modules })
+    .eq("id", categoryId)
+    .eq("category_type", "event_format")
+    .select("id");
+  if (error || !data?.length) {
+    console.error("[saveEventTypeRecommendations]", error);
+    return fail("Could not save the recommendations.");
+  }
+  revalidatePath("/admin/modules");
+  return ok();
+}

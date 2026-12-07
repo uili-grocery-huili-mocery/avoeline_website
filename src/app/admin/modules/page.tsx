@@ -7,7 +7,11 @@ import { Input } from "@/components/ui/Input";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { buttonClass } from "@/src/lib/ui";
 import { listModuleCatalog } from "@/src/features/modules/tenantModules.service";
-import { saveModuleCatalogAction } from "@/src/features/modules/actions/adminModules.action";
+import {
+  saveEventTypeRecommendationsAction,
+  saveModuleCatalogAction,
+} from "@/src/features/modules/actions/adminModules.action";
+import { listEventTypeOptions } from "@/src/features/modules/recommendations.service";
 
 function v(n: number | string | null | undefined): string {
   return n == null ? "" : String(n);
@@ -20,10 +24,12 @@ export default async function AdminModulesPage({
 }) {
   const admin = await requireAdminArea("plans");
   if (!admin) redirect("/admin/signin?next=/admin/modules");
-  const [{ e, ok }, modules] = await Promise.all([
+  const [{ e, ok }, modules, eventTypes] = await Promise.all([
     searchParams,
     listModuleCatalog({ includeInactive: true }),
+    listEventTypeOptions(),
   ]);
+  const organizerModules = modules.filter((m) => m.audience !== "vendor");
 
   return (
     <div className="space-y-6">
@@ -32,6 +38,49 @@ export default async function AdminModulesPage({
         description="Catalog organizers and vendors can install. Leave a price empty to keep a module off sale; 0 makes it free to install. Plans still include modules for free via Plans."
       />
       <FormFeedback error={e} success={ok} />
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="font-display text-lg text-ink">Recommended modules per event type</h2>
+          <p className="text-sm text-ink-soft">
+            Shown in onboarding and the event wizard&apos;s Basic step. A recommendation only
+            suggests a module; it never installs or grants it.
+          </p>
+        </div>
+        {eventTypes.map((t) => (
+          <Card key={t.id}>
+            <CardBody>
+              <form action={saveEventTypeRecommendationsAction} className="space-y-3">
+                <input type="hidden" name="categoryId" value={t.id} />
+                <p className="font-medium text-ink">{t.name}</p>
+                <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-ink">
+                  {organizerModules.map((m) => (
+                    <label key={m.key} className="flex items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        name="modules"
+                        value={m.key}
+                        defaultChecked={t.recommended.includes(m.key)}
+                      />
+                      {m.name}
+                    </label>
+                  ))}
+                </div>
+                <SubmitButton className={buttonClass("secondary", "sm")}>
+                  Save recommendations
+                </SubmitButton>
+              </form>
+            </CardBody>
+          </Card>
+        ))}
+        {!eventTypes.length ? (
+          <p className="text-sm text-ink-soft">
+            No active event types. Add formats under Categories first.
+          </p>
+        ) : null}
+      </section>
+
+      <h2 className="font-display text-lg text-ink">Catalog</h2>
       <div className="space-y-4">
         {modules.map((m) => (
           <Card key={m.key}>

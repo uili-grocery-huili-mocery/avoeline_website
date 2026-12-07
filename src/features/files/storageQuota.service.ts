@@ -9,19 +9,39 @@ import { formatBytes, storageLimitBytes } from "./storageQuota.logic";
 
 export type StorageUsage = { usedBytes: number; limitBytes: number | null };
 
-/** Current usage (organizer_profiles.storage_bytes_used) and plan limit. */
-export async function getStorageUsage(organizerId: string): Promise<StorageUsage> {
-  const [limits, { data }] = await Promise.all([
-    getOrganizerPlanLimits(organizerId),
-    supabaseAdmin
-      .from(TABLES.ORGANIZER_PROFILES)
-      .select("storage_bytes_used")
-      .eq("user_id", organizerId)
-      .maybeSingle(),
-  ]);
+/**
+ * Current usage and plan limit for an organizer, or (S5) a vendor: vendors are
+ * metered on vendor_profiles.storage_bytes_used against their vendor plan's
+ * plan_limits.storage_mb (vendor_free / vendor_pro).
+ */
+export async function getStorageUsage(tenantId: string): Promise<StorageUsage> {
+  const { data: org } = await supabaseAdmin
+    .from(TABLES.ORGANIZER_PROFILES)
+    .select("storage_bytes_used")
+    .eq("user_id", tenantId)
+    .maybeSingle();
+  if (org) {
+    const limits = await getOrganizerPlanLimits(tenantId);
+    return {
+      usedBytes: Number(org.storage_bytes_used ?? 0) || 0,
+      limitBytes: storageLimitBytes(limits.storage_mb),
+    };
+  }
+
+  const { data: vendor } = await supabaseAdmin
+    .from(TABLES.VENDOR_PROFILES)
+    .select("plan_type, storage_bytes_used")
+    .eq("user_id", tenantId)
+    .maybeSingle();
+  if (!vendor) return { usedBytes: 0, limitBytes: null };
+  const { data: limits } = await supabaseAdmin
+    .from(TABLES.PLAN_LIMITS)
+    .select("storage_mb")
+    .eq("plan_key", String(vendor.plan_type || "vendor_free"))
+    .maybeSingle();
   return {
-    usedBytes: Number(data?.storage_bytes_used ?? 0) || 0,
-    limitBytes: storageLimitBytes(limits.storage_mb),
+    usedBytes: Number(vendor.storage_bytes_used ?? 0) || 0,
+    limitBytes: storageLimitBytes(limits?.storage_mb ?? null),
   };
 }
 

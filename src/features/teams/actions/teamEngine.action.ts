@@ -46,7 +46,7 @@ export async function createTeamAction(
     // Map parentRef to the respective field if not explicitly supplied
     let resolvedTrackId = trackId;
     let resolvedOrgId = orgId;
-    let resolvedEventId = eventId;
+    const resolvedEventId = eventId;
 
     if (contextType === "hackathon_track" && !resolvedTrackId) {
       resolvedTrackId = parentRef;
@@ -110,7 +110,7 @@ export async function createTeamAction(
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
-      if (msg.includes("lead")) return teamFail(msg);
+      if (msg.includes("lead") || msg.startsWith("Your plan allows")) return teamFail(msg);
       throw err;
     }
 
@@ -162,7 +162,8 @@ export async function createTeamAction(
         await TeamEngineService.addDirectMembers(team.id, extra);
       } catch (err) {
         const msg = err instanceof Error ? err.message : "";
-        if (msg.includes("already on this team")) return teamFail(msg);
+        if (msg.includes("already on this team") || msg.startsWith("Your plan allows"))
+          return teamFail(msg);
         throw err;
       }
     }
@@ -333,7 +334,8 @@ export async function addDirectMemberAction(formData: FormData): Promise<ActionR
       ]);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
-      if (msg.includes("already on this team")) return { success: false, error: msg };
+      if (msg.includes("already on this team") || msg.startsWith("Your plan allows"))
+        return { success: false, error: msg };
       throw err;
     }
     const ownerId = team?.organizerId || team?.createdBy || "";
@@ -448,7 +450,8 @@ export async function updateDirectMemberAction(formData: FormData): Promise<Acti
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
-      if (msg.includes("already on this team")) return { success: false, error: msg };
+      if (msg.includes("already on this team") || msg.startsWith("Your plan allows"))
+        return { success: false, error: msg };
       throw err;
     }
     if (ownerId) revalidatePath(`/organizer/${ownerId}/teams`);
