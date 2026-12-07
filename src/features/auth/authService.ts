@@ -102,6 +102,14 @@ const SELF_SIGNUP_ROLES = ["attendee", "organizer", "vendor"];
 export const AuthService = {
   getCurrentUser: cache(async () => {
     try {
+      // Mobile API (/api/v1): a verified bearer token stands in for the cookie session.
+      const { currentBearerUser } = await import("./bearerActor");
+      const bearer = currentBearerUser();
+      if (bearer) {
+        const profile = await UserService.getUserById(bearer.userId);
+        if (!accountIsLive(profile.accountStatus)) return null;
+        return await converting_to_current_user_data(profile);
+      }
       const supabase = await createSupabaseServer();
       const {
         data: { user },

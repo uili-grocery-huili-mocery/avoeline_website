@@ -1,0 +1,243 @@
+import "server-only";
+
+import { TABLES } from "@/data/collections";
+import { supabaseAdmin } from "@/data/supabase";
+import { regStatusFromDb } from "@/data/statusMaps";
+import { EventService } from "@/src/services/event.service";
+import { EventModel } from "@/src/services/models/event.model";
+import { eventLifecycle } from "@/src/lib/eventState";
+import { getStaffEventGrant, tabAllowedByGrant } from "@/src/features/hackathon/staffEventAccess";
+import { signCheckInToken } from "@/src/features/registration/checkInToken";
+import type { BearerUser } from "@/src/features/auth/bearerActor";
+
+/** Event as the app shows it in lists and headers. */
+export type MobileEvent = {
+  id: string;
+  title: string;
+  startDate: string;
+  endDate: string;
+  startTime: string;
+  endTime: string;
+  timezone: string;
+  venue: string;
+  city: string;
+  bannerImage: string | null;
+  lifecycle: string;
+};
+
+export function toMobileEvent(e: EventModel): MobileEvent {
+  return {
+    id: e.id,
+    title: e.title,
+    startDate: e.schedule?.startDate || "",
+    endDate: e.schedule?.endDate || "",
+    startTime: e.schedule?.startTime || "",
+    endTime: e.schedule?.endTime || "",
+    timezone: e.schedule?.timezone || "UTC",
+    venue: e.location?.venueName || "",
+    city: e.location?.city || "",
+    bannerImage: e.bannerImage || null,
+    lifecycle: eventLifecycle(e.status, e.schedule),
+  };
+}
+
+const HIDDEN = new Set(["draft", "cancelled", "archived"]);
+
+/** Event ids where this user is on an assigned event-staff team. */
+async function staffEventIds(userId: string): Promise<string[]> {
+  const { data: memberships } = await supabaseAdmin
+    .from(TABLES.TEAM_MEMBERS)
+    .select("id, team_id")
+    .eq("user_id", userId);
+  const teamIds = [...new Set((memberships ?? []).map((m) => String(m.team_id)))];
+  if (!teamIds.length) return [];
+  const memberIds = new Set((memberships ?? []).map((m) => String(m.id)));
+  const { data: assigned } = await supabaseAdmin
+    .from(TABLES.EVENT_STAFF_ASSIGNMENTS)
+    .select("event_id, member_ids")
+    .in("team_id", teamIds);
+  return [
+    ...new Set(
+      (assigned ?? [])
+        .filter((a) => {
+          const subset = Array.isArray(a.member_ids) ? a.member_ids.map(String) : [];
+          return !subset.length || subset.some((id) => memberIds.has(id));
+        })
+        .map((a) => String(a.event_id)),
+    ),
+  ];
+}
+
+/**
+ * Events this user can work at from the app: their own, plus events they staff.
+ * `canCheckIn` follows the same grant as the web Attendees tab.
+ */
+export async function listWorkEvents(
+  userId: string,
+): Promise<Array<MobileEvent & { role: "owner" | "staff"; canCheckIn: boolean }>> {
+  const [owned, staffIds] = await Promise.all([
+    EventService.getAllEventsByOrganizer(userId),
+    staffEventIds(userId),
+  ]);
+  const ownedIds = new Set(owned.map((e) => e.id));
+  const staffEvents = (
+    await Promise.all(
+      staffIds
+        .filter((id) => !ownedIds.has(id))
+        .slice(0, 50)
+        .map((id) => EventService.getEventCore(id).catch(() => null)),
+    )
+  ).filter((e): e is EventModel => !!e);
+
+  const out: Array<MobileEvent & { role: "owner" | "staff"; canCheckIn: boolean }> = [];
+  for (const e of owned) {
+    if (HIDDEN.has(String(e.status).toLowerCase())) continue;
+    out.push({ ...toMobileEvent(e), role: "owner", canCheckIn: true });
+  }
+  for (const e of staffEvents) {
+    if (HIDDEN.has(String(e.status).toLowerCase())) continue;
+    const grant = await getStaffEventGrant(e.id);
+    out.push({
+      ...toMobileEvent(e),
+      role: "staff",
+      canCheckIn: tabAllowedByGrant(grant, "attendees") && grant.isStaff,
+    });
+  }
+  // Soonest first; finished events last.
+  const rank = (l: string) => (l === "ongoing" ? 0 : l === "upcoming" || l === "published" ? 1 : 2);
+  return out.sort(
+    (a, b) => rank(a.lifecycle) - rank(b.lifecycle) || a.startDate.localeCompare(b.startDate),
+  );
+}
+
+/** Head counts for the scanner header. */
+export async function eventCounts(
+  eventId: string,
+): Promise<{ registered: number; checkedIn: number }> {
+  const head = { count: "exact" as const, head: true };
+  const [reg, inn] = await Promise.all([
+    supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .select("id", head)
+      .eq("event_id", eventId)
+      .not("status", "in", "(cancelled,rejected)"),
+    supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .select("id", head)
+      .eq("event_id", eventId)
+      .eq("checked_in", true),
+  ]);
+  return { registered: reg.count ?? 0, checkedIn: inn.count ?? 0 };
+}
+
+export type MobileAttendee = {
+  registrationId: string;
+  name: string;
+  email: string;
+  shortCode: string;
+  status: string;
+  tier: string;
+  checkedIn: boolean;
+  checkedInAt: string | null;
+};
+
+/** Manual search on the scanner (name, email or AVO- code), paged. */
+export async function searchAttendees(input: {
+  eventId: string;
+  q: string;
+  offset: number;
+  limit: number;
+}): Promise<{ items: MobileAttendee[]; nextOffset: number | null }> {
+  const limit = Math.min(100, Math.max(1, input.limit));
+  let query = supabaseAdmin
+    .from(TABLES.REGISTRATIONS)
+    .select(
+      "id, attendee_name, attendee_email, short_code, status, tier, checked_in, check_in_time",
+    )
+    .eq("event_id", input.eventId)
+    .not("status", "in", "(cancelled,rejected)")
+    .order("attendee_name", { ascending: true })
+    .range(input.offset, input.offset + limit);
+  const q = input.q.trim().slice(0, 80);
+  if (q) {
+    const safe = q.replace(/[%_,()\\]/g, " ").trim();
+    if (safe) {
+      query = query.or(
+        `attendee_name.ilike.%${safe}%,attendee_email.ilike.%${safe}%,short_code.ilike.%${safe}%`,
+      );
+    }
+  }
+  const { data, error } = await query;
+  if (error) throw error;
+  const rows = data ?? [];
+  const items = rows.slice(0, limit).map((r) => ({
+    registrationId: String(r.id),
+    name: String(r.attendee_name || ""),
+    email: String(r.attendee_email || ""),
+    shortCode: String(r.short_code || ""),
+    status: regStatusFromDb(r.status),
+    tier: String(r.tier || ""),
+    checkedIn: Boolean(r.checked_in),
+    checkedInAt: r.check_in_time ? String(r.check_in_time) : null,
+  }));
+  return { items, nextOffset: rows.length > limit ? input.offset + limit : null };
+}
+
+export type MobileTicket = {
+  registrationId: string;
+  shortCode: string;
+  status: string;
+  tier: string;
+  checkedIn: boolean;
+  /** Signed check-in token; the app renders it as a QR (never stored as an image). */
+  qrToken: string;
+  event: MobileEvent;
+};
+
+/**
+ * The signed-in attendee's tickets: registrations linked to their account, plus
+ * public registrations made with their (confirmed) email address.
+ */
+export async function myTickets(bearer: BearerUser): Promise<MobileTicket[]> {
+  const cols = "id, event_id, short_code, status, tier, checked_in, created_at";
+  const [byUser, byEmail] = await Promise.all([
+    supabaseAdmin.from(TABLES.REGISTRATIONS).select(cols).eq("user_id", bearer.userId).limit(200),
+    bearer.emailConfirmed && bearer.email
+      ? supabaseAdmin
+          .from(TABLES.REGISTRATIONS)
+          .select(cols)
+          .eq("attendee_email", bearer.email)
+          .limit(200)
+      : Promise.resolve({ data: [] as Array<Record<string, unknown>> }),
+  ]);
+  const seen = new Set<string>();
+  const rows = [...(byUser.data ?? []), ...(byEmail.data ?? [])].filter((r) => {
+    const id = String(r.id);
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+
+  const events = new Map<string, EventModel | null>();
+  await Promise.all(
+    [...new Set(rows.map((r) => String(r.event_id)))].map(async (id) => {
+      events.set(id, await EventService.getEventCore(id).catch(() => null));
+    }),
+  );
+
+  const out: MobileTicket[] = [];
+  for (const r of rows) {
+    const event = events.get(String(r.event_id));
+    if (!event) continue;
+    out.push({
+      registrationId: String(r.id),
+      shortCode: String(r.short_code || ""),
+      status: regStatusFromDb(r.status as string),
+      tier: String(r.tier || ""),
+      checkedIn: Boolean(r.checked_in),
+      qrToken: signCheckInToken({ registrationId: String(r.id), eventId: event.id }),
+      event: toMobileEvent(event),
+    });
+  }
+  return out.sort((a, b) => b.event.startDate.localeCompare(a.event.startDate));
+}
