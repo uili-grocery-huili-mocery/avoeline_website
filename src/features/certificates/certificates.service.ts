@@ -16,6 +16,7 @@ import {
 import type { CertificateRow, CertificateTemplateRow } from "./types";
 import { renderCertificatePdf, renderCertificateSvg } from "./renderCertificate";
 import { toPdfSafeAssets } from "./pdfAssets.server";
+import { rasterizeCertificateText } from "./textRaster.server";
 import {
   allocateShortCodes,
   ensureVerificationForCert,
@@ -392,7 +393,9 @@ export async function renderCertSvg(cert: CertificateRow) {
 
 export async function renderCertPdfBytes(cert: CertificateRow): Promise<Uint8Array> {
   const bundle = await loadRenderBundle(cert);
-  return renderCertificatePdf(bundle.layout, bundle.data, await toPdfSafeAssets(bundle.assets));
+  return renderCertificatePdf(bundle.layout, bundle.data, await toPdfSafeAssets(bundle.assets), {
+    rasterText: rasterizeCertificateText,
+  });
 }
 
 /**
@@ -411,7 +414,16 @@ export async function renderFromRecord(
   };
   if (format === "svg")
     return { svg: renderCertificateSvg(rec.renderPayload.layout, data, {}).svg };
-  return { pdf: await renderCertificatePdf(rec.renderPayload.layout, data, {}) };
+  return {
+    pdf: await renderCertificatePdf(
+      rec.renderPayload.layout,
+      data,
+      {},
+      {
+        rasterText: rasterizeCertificateText,
+      },
+    ),
+  };
 }
 
 export async function bumpDownloadCount(id: string): Promise<void> {

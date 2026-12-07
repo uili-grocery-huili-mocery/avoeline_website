@@ -247,9 +247,9 @@ Stabilize first → mobile API + Flutter app (separate private repo) → deploy 
 
 | # | Stabilization item | Source |
 | --- | --- | --- |
-| S1 | Re-verify the 7 known bugs in `docs/PROJECT_CONTEXT.md` §4 (attendee list shows organizer, "Closed" before open, public upload errors, Drive Picker key, live scoreboard, double title, capacity/staff duplicates) and fix any still present | PROJECT_CONTEXT §4 |
+| S1 ✅ | Re-verify the 7 known bugs in `docs/PROJECT_CONTEXT.md` §4 (attendee list shows organizer, "Closed" before open, public upload errors, Drive Picker key, live scoreboard, double title, capacity/staff duplicates) and fix any still present | PROJECT_CONTEXT §4 |
 | S2 | Owner runs `docs/testing/p12-module-qa.md`; fix every ❌ | P12 |
-| S3 | Non-Latin (Urdu) names in certificate PDFs — render complex-script text via sharp/Pango to an image inside the PDF | P10 gap |
+| S3 ✅ | Non-Latin (Urdu) names in certificate PDFs — done 2026-12-07: text the standard fonts cannot encode is shaped by sharp/Pango with bundled Noto Sans + Noto Naskh Arabic (`assets/fonts`, OFL) and embedded as a 288-dpi image; without the rasterizer it folds to safe characters instead of throwing | P10 gap |
 | S4 | Module follow-ups: renewal reminder emails, club/department installs, read-only during grace, hackathon tabs plan-gated, staff toggle | P4/P11 gaps |
 | S5 | Admin editor for recommended modules per event type; staff seat limits; vendor storage quota | P3/P5/P6 gaps |
 | S6 | Import undo removes created teams / reverts updates; >500-row batches | P7 gap |

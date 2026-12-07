@@ -21,6 +21,11 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Noto fonts for certificate text the PDF standard fonts cannot draw (Urdu etc.),
+  // read by path in textRaster.server.ts — not traced automatically.
+  outputFileTracingIncludes: {
+    "/**": ["./assets/fonts/**/*"],
+  },
   // Strip console.* from the production bundle (keep errors/warnings for observability).
   compiler: {
     removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error", "warn"] } : false,

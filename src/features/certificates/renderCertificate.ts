@@ -180,8 +180,48 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } {
 const PNG_URI = /^data:image\/png;base64,/i;
 const JPEG_URI = /^data:image\/jpe?g;base64,/i;
 
+/** Text the standard fonts cannot encode, drawn by the server instead (textRaster.server.ts). */
+export type RasterTextRequest = {
+  text: string;
+  /** Point size. */
+  fontSize: number;
+  bold: boolean;
+  color: string;
+  align: "left" | "center" | "right";
+  /** Set for wrapped text: the box width in points. */
+  wrapWidth?: number;
+};
+
+/** PNG plus its size in points. */
+export type RasterTextResult = { png: Uint8Array; width: number; height: number };
+
+export type RenderPdfOptions = {
+  rasterText?: (req: RasterTextRequest) => Promise<RasterTextResult | null>;
+};
+
+/** Whether a standard (WinAnsi) font can draw this text. */
+function canEncode(font: { encodeText: (t: string) => unknown }, text: string): boolean {
+  try {
+    font.encodeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Keep only what WinAnsi can draw, so a certificate never fails to render. */
+function winAnsiSafe(font: { encodeText: (t: string) => unknown }, text: string): string {
+  if (canEncode(font, text)) return text;
+  const folded = text.normalize("NFKD").replace(/[̀-ͯ]/g, "");
+  return Array.from(folded)
+    .map((ch) => (canEncode(font, ch) ? ch : "?"))
+    .join("");
+}
+
 /**
  * Server PDF — streamed, never stored. Uses pdf-lib standard fonts (embedded).
+ * Text they cannot encode (Urdu, Arabic, Ł…) goes through `opts.rasterText`
+ * when the server provides it; otherwise it is folded to safe characters.
  * Images must be PNG/JPEG data URIs (the server converts stored assets first);
  * anything else is skipped so a bad asset never breaks a certificate.
  */
@@ -189,6 +229,7 @@ export async function renderCertificatePdf(
   layout: CertificateLayout,
   data: CertificateData,
   assets: ResolvedAssets = {},
+  opts: RenderPdfOptions = {},
 ): Promise<Uint8Array> {
   const w = layout.page?.width || 842;
   const h = layout.page?.height || 595;
@@ -238,13 +279,40 @@ export async function renderCertificatePdf(
 
   for (const el of sortedElements(layout)) {
     if (el.type === "text") {
-      const raw = interpolateTokens(el.content || "", data);
+      const original = interpolateTokens(el.content || "", data);
       const base = el.style?.fontSize ?? 16;
       const fit = el.fit || "shrink";
-      const size = fit === "shrink" ? shrinkFontSize(raw, el.w, base) : base;
       const font = pickFont(el.style?.fontFamily, el.style?.fontWeight);
-      const color = hexToRgb(el.style?.color || "#111111");
       const align = el.style?.align || "left";
+
+      if (!canEncode(font, original) && opts.rasterText) {
+        const shot = await opts
+          .rasterText({
+            text: original,
+            fontSize: base,
+            bold: Number(el.style?.fontWeight) >= 600 || el.style?.fontWeight === "bold",
+            color: el.style?.color || "#111111",
+            align,
+            wrapWidth: fit === "wrap" ? el.w : undefined,
+          })
+          .catch(() => null);
+        const img = shot ? await doc.embedPng(shot.png).catch(() => null) : null;
+        if (shot && img) {
+          // Shrink to the box like the font path does; never enlarge.
+          const s = Math.min(1, el.w / shot.width, el.h > 0 ? el.h / shot.height : 1);
+          const iw = shot.width * s;
+          const ih = shot.height * s;
+          let ix = el.x;
+          if (align === "center") ix = el.x + (el.w - iw) / 2;
+          if (align === "right") ix = el.x + el.w - iw;
+          page.drawImage(img, { x: Math.max(0, ix), y: h - el.y - ih, width: iw, height: ih });
+          continue;
+        }
+      }
+
+      const raw = winAnsiSafe(font, original);
+      const size = fit === "shrink" ? shrinkFontSize(raw, el.w, base) : base;
+      const color = hexToRgb(el.style?.color || "#111111");
       // PDF y is bottom-up
       const textWidth = font.widthOfTextAtSize(raw, size);
       let x = el.x;

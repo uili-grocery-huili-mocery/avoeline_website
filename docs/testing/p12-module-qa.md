@@ -68,7 +68,7 @@ Set `CERTIFICATE_SIGNING_SECRET` locally.
 - [ ] `/verify/AVO-XXXXXX` and `/verify/{long code}` both say genuine, show issuer and "Signed by Avoeline and unchanged".
 - [ ] Delete the event → `/verify/…` still says genuine with "the event has since been removed"; Download gives a plain PDF (no images).
 - [ ] In SQL, change `recipient_name` on a verification row → refused by the trigger.
-- [ ] Known gap: a non-Latin name (Urdu) breaks the PDF download (standard fonts). Record whether it still fails.
+- [ ] A non-Latin name (Urdu, e.g. "محمد علی خان") and a Latin-extended one ("Łukasz Đorđe") download as PDFs with the letters joined and in the right order (S3).
 
 ## 9. Hackathon module (P11)
 
