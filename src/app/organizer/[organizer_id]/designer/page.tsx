@@ -3,6 +3,8 @@ import { LockedModulePanel } from "@/src/features/permissions/components/LockedM
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Card, CardBody } from "@/components/ui/Card";
 
+export const metadata = { title: "Designer" };
+
 export default async function AiDesignerPage({
   params,
 }: {
@@ -18,10 +20,16 @@ export default async function AiDesignerPage({
   }
   return (
     <div className="px-4 py-8">
-      <PageHeader title="AI Designer" description="Generate banners, certificate layouts, and social posts. Image generation wiring comes next." />
+      <PageHeader
+        title="AI Designer"
+        description="Generate banners, certificate layouts, and social posts. Image generation wiring comes next."
+      />
       <Card>
         <CardBody>
-          <p className="text-sm text-ink-soft">This paid module is unlocked for your account. Upload and generation endpoints will attach here without changing this layout.</p>
+          <p className="text-sm text-ink-soft">
+            This paid module is unlocked for your account. Upload and generation endpoints will
+            attach here without changing this layout.
+          </p>
         </CardBody>
       </Card>
     </div>

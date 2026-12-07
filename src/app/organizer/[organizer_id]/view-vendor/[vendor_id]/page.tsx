@@ -22,6 +22,8 @@ import {
   Star,
 } from "lucide-react";
 
+export const metadata = { title: "Vendor" };
+
 export default async function VendorProfilePage({
   params,
   searchParams,

@@ -23,6 +23,8 @@ import { assertEventViewer } from "@/src/features/events/ownership";
 import { ReadOnlyModuleBanner } from "@/src/features/permissions/components/ReadOnlyModuleBanner";
 import { notFound } from "next/navigation";
 
+export const metadata = { title: "Vendors" };
+
 export default async function Vendors({
   params,
 }: {

@@ -8,7 +8,7 @@
  *
  * Emails: see docs/TESTING.md § Demo seed.
  */
-import { createHash, randomBytes } from "crypto";
+import { createHash } from "crypto";
 import { config } from "dotenv";
 import { createClient } from "@supabase/supabase-js";
 import { assertSafeTestTargetOrExit } from "./lib/testSafety.mjs";

@@ -9,7 +9,7 @@ import type {
 import type { HackathonKind } from "@/src/features/hackathon/kinds";
 import type { EventLifecycle } from "@/src/lib/eventState";
 import type { RegistrationState } from "@/src/lib/registrationState";
-import type { EventFormat, EventStatus, EventVisibility } from "@/src/services/models/event.model";
+import type { EventStatus, EventVisibility } from "@/src/services/models/event.model";
 
 export type { RegistrationState };
 

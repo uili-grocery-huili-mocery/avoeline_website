@@ -9,6 +9,8 @@ import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { FilterTabs } from "@/src/shared_components/ui/FilterTabs";
 
+export const metadata = { title: "Form responses" };
+
 export default async function OrganizerFormResponsesPage({
   params,
 }: {

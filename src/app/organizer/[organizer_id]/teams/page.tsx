@@ -7,6 +7,8 @@ import { OrganizerTeamsShell } from "@/src/features/teams/components/OrganizerTe
 import { parseOrganizerTeamsFilters } from "@/src/features/teams/organizerTeams.filters";
 import type { TeamWithMembers } from "@/src/features/teams/teamEngine.types";
 
+export const metadata = { title: "Teams" };
+
 export default async function OrganizerTeamsPage({
   params,
   searchParams,

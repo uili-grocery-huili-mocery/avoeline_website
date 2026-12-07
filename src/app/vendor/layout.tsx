@@ -4,7 +4,6 @@ import { DashboardNav } from "@/src/shared_components/DashboardNav";
 import { SupportPreviewBanner } from "@/src/shared_components/SupportPreviewBanner";
 import { NotificationServices } from "@/src/services/notification.services";
 import { AppFooter } from "@/src/shared_components/chrome/AppFooter";
-import { UserService } from "@/src/services/user.service";
 import { accountIsLive } from "@/src/features/admin/types";
 import { signInPath } from "@/src/lib/appUrl";
 import { redirect } from "next/navigation";

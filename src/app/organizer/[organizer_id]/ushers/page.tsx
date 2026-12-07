@@ -3,6 +3,8 @@ import { LockedModulePanel } from "@/src/features/permissions/components/LockedM
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Card, CardBody } from "@/components/ui/Card";
 
+export const metadata = { title: "Ushers" };
+
 export default async function UshersPage({
   params,
 }: {

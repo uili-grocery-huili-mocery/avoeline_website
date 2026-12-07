@@ -5,6 +5,8 @@ import { assertOwnedEvent } from "@/src/features/events/ownership";
 import { SpeakerService } from "@/src/features/event_speakers/types/speakers.service";
 import { eventIsHackathon, listTracks } from "@/src/features/hackathon/hackathon.service";
 
+export const metadata = { title: "Agenda" };
+
 export default async function AgendaPage({
   params,
 }: {

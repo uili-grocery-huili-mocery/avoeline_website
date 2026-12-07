@@ -72,8 +72,9 @@ export function PendingPaymentsClient({ rows }: { rows: Row[] }) {
             </div>
           </div>
           {row.screenshotUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <a href={row.screenshotUrl} target="_blank" rel="noreferrer" className="mt-3 block">
+              {/* Short-lived signed URL: not cacheable by the image optimizer. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={row.screenshotUrl}
                 alt="Payment screenshot"

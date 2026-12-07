@@ -15,6 +15,8 @@ import { assertEventActor } from "@/src/features/events/ownership";
 import { hasActiveOrganizerEmailConnection } from "@/src/features/email/organizerEmailConnection.service";
 import { hasLimitedCapacity } from "@/src/features/events/overviewFacts";
 
+export const metadata = { title: "Saved" };
+
 export default async function PublishSuccessPage({
   params,
 }: {

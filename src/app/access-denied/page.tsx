@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldAlert, ArrowLeft, LogOut, Home } from "lucide-react";
+import { ShieldAlert, LogOut, Home } from "lucide-react";
 import { buttonClass } from "@/src/lib/ui";
 import { signOutAction } from "@/src/features/auth/actions/signOut.action";
 import { AuthService } from "@/src/features/auth/authService";

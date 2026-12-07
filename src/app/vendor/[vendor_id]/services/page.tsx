@@ -1,4 +1,3 @@
-import type { DbRow } from "@/src/lib/dbRow";
 import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";
 import {
   EventVendorService,
@@ -38,10 +37,6 @@ const getCategoryLabel = (category: string) => {
 
 const sameCategory = (a?: string, b?: string) =>
   (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
-
-const getCategoryCount = (services: DbRow[], category: string) => {
-  return services.filter((s) => sameCategory(s.category, category)).length;
-};
 
 export default async function VendorServicesPage({
   params,

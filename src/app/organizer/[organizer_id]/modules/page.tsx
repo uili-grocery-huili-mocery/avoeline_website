@@ -1,6 +1,6 @@
 import { ModulesPage } from "@/src/features/modules/components/ModulesPage";
 
-export const metadata = { title: "Modules — Avoeline" };
+export const metadata = { title: "Modules" };
 
 export default async function OrganizerModulesPage({
   params,

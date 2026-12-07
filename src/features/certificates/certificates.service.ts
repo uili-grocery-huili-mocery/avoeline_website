@@ -218,12 +218,6 @@ export async function publishTemplate(
   organizerId: string,
 ): Promise<CertificateTemplateRow> {
   const tpl = await ensureTemplateForEvent(eventId, organizerId);
-  const nextVersion = tpl.version + (tpl.status === "published" ? 1 : 0);
-  // First publish keeps version 1; subsequent publish bumps
-  const version =
-    tpl.status === "draft" && tpl.version === 1
-      ? 1
-      : Math.max(1, nextVersion === tpl.version ? tpl.version + 1 : nextVersion);
   const publishedVersion = tpl.status === "published" ? tpl.version + 1 : tpl.version;
   const now = new Date().toISOString();
   const { error } = await supabaseAdmin

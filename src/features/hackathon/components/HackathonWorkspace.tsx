@@ -316,7 +316,7 @@ export default async function HackathonWorkspace({
           organizerId={organizer_id}
           tracks={tracks}
           phases={taskPhases}
-          tasks={eventTasks.map(({ flag_hash, ...rest }) => rest)}
+          tasks={eventTasks.map(({ flag_hash: _flagHash, ...rest }) => rest)}
           maxAttachmentMb={settings.maxAttachmentMb}
           initialTrackFilter={requestedTrack || "all"}
           initialTaskId={deepTask || ""}

@@ -2,8 +2,8 @@
 
 import type { DbRow, DbValue } from "@/src/lib/dbRow";
 
-import React, { useState } from "react";
-import { Layers, Calendar, CheckSquare, Sparkles } from "lucide-react";
+import React from "react";
+import { Layers, Calendar } from "lucide-react";
 import type { EventFormData } from "@/src/services/models/event.model";
 import type {
   SuperCategoryDoc,

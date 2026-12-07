@@ -1,7 +1,7 @@
 "use client";
 import { Attendee } from "../type";
 import { User } from "@/src/services/models/user.type";
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useKeyChange } from "@/src/lib/useKeyChange";
 import { AttendeeListItem } from "./AttendeeListItem";
 import { SingleAttendeeView } from "./SingleAttendeeView";

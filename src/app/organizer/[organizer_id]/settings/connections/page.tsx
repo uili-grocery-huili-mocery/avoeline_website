@@ -16,6 +16,8 @@ import { diagnoseGoogleConnectionsEnv, getGoogleOAuthConfig } from "@/src/env";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 
+export const metadata = { title: "Connections" };
+
 const TAB_TO_SECTION: Record<string, string> = {
   library: "drive",
   email: "email",

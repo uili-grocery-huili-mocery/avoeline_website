@@ -17,7 +17,6 @@ import { vendorIsBookable } from "@/src/features/admin/types";
 import type { Database, Json } from "@/src/lib/database.types";
 
 type VendorRow = Database["public"]["Tables"]["vendor_profiles"]["Row"];
-type VendorUpdate = Database["public"]["Tables"]["vendor_profiles"]["Update"];
 
 function toDt(v: DbValue): Date {
   if (v && typeof v.toDate === "function") return v.toDate();

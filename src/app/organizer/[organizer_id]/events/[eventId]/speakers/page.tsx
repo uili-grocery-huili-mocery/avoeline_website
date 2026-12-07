@@ -10,6 +10,8 @@ import { sessionsBySpeakerIds } from "@/src/features/agendas/agendaSpeakers.serv
 import { assertEventActor } from "@/src/features/events/ownership";
 import { notFound } from "next/navigation";
 
+export const metadata = { title: "Speakers" };
+
 export default async function SpeakerPage({
   params,
   searchParams,

@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 
+export const metadata = { title: "Teams" };
+
 /**
  * Phase B: competitor occupancy moved to Attendees — this URL stays valid for bookmarks.
  */

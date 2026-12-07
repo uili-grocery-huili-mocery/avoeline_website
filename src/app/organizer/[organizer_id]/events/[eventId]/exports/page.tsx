@@ -12,6 +12,8 @@ import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
 import { GoogleSheetsExportPanel } from "@/src/features/connections/components/GoogleSheetsExportPanel";
 import { AttendeeImportPanel } from "@/src/features/event_attendee/import/AttendeeImportPanel";
 
+export const metadata = { title: "Exports" };
+
 /**
  * Spec 6.2 -- every export for one event, in one place.
  *

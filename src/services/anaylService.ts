@@ -10,12 +10,7 @@ import {
   RecentRegistration,
   DailyRegistrationTrend,
 } from "@/src/features/dashboard/types";
-import {
-  formatDate,
-  parseScheduleDateTime,
-  toDate as parseDate,
-  toIsoDate,
-} from "@/src/lib/datetime";
+import { formatDate, parseScheduleDateTime, toDate as parseDate } from "@/src/lib/datetime";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { formatCurrencyCompact } from "@/src/lib/money";

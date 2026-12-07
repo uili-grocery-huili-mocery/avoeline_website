@@ -6,7 +6,7 @@ import { Download, Lock } from "lucide-react";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
 import { buttonClass } from "@/src/lib/ui";
-import { formatDate, formatDateMedium } from "@/src/lib/datetime";
+import { formatDateMedium } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
 import { CERTIFICATES_BUCKET, getSignedUrl } from "@/data/supabase";
 import { absoluteUrl } from "@/src/lib/appUrl";

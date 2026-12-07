@@ -17,6 +17,8 @@ import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { FilterTabs } from "@/src/shared_components/ui/FilterTabs";
 import { buttonClass } from "@/src/lib/ui";
 
+export const metadata = { title: "Quotes" };
+
 function sanitizeForClient<T>(obj: T): T {
   if (!obj) return obj;
   return JSON.parse(

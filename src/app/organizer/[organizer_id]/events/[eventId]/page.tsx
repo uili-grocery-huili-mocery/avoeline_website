@@ -19,7 +19,6 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { assertEventActor } from "@/src/features/events/ownership";
-import { RecentRegistration } from "@/src/features/dashboard/types";
 import { isVideoUrl } from "@/src/features/media/media.utils";
 import { toggleChecklistItem } from "@/src/features/events/actions/toggleChecklistItem.action";
 import { RegService } from "@/src/services/registeration.service";

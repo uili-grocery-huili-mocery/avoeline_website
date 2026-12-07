@@ -8,6 +8,8 @@ import {
 import { publicOrder } from "@/src/features/organizations/types";
 import { SponsorsBoard } from "@/src/features/organizations/components/SponsorsBoard";
 
+export const metadata = { title: "Sponsors" };
+
 export default async function EventSponsorsPage({
   params,
 }: {

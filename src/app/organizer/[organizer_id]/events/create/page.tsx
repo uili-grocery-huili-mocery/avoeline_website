@@ -15,6 +15,8 @@ import { listEventTypeOptions, moduleNames } from "@/src/features/modules/recomm
 import { isModuleKey } from "@/src/features/permissions/moduleKeys";
 import type { ModuleGuide } from "@/src/features/modules/components/RecommendedModulesHint";
 
+export const metadata = { title: "Create event" };
+
 export const dynamic = "force-dynamic";
 
 export default async function EventWiz({
@@ -56,7 +58,6 @@ export default async function EventWiz({
     "use server";
     try {
       const new_id = await EventService.create_event(formData, organizer_id);
-      console.log("Event created successfully");
 
       // ONLY triggers if create_event succeeded
       redirect(`/organizer/${organizer_id}/events/${new_id}/pub-succ`);

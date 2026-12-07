@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -24,6 +25,18 @@ import {
 import { buttonClass } from "@/src/lib/ui";
 
 export const dynamic = "force-dynamic";
+
+/** S10: event pages read "Attendees · <event title>" in the browser tab. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}): Promise<Metadata> {
+  const { eventId } = await params;
+  const event = await EventService.getEventCore(eventId).catch(() => null);
+  const name = event?.title?.trim() || "Event";
+  return { title: { default: name, template: `%s · ${name}` } };
+}
 
 export default async function EventLayout({
   children,

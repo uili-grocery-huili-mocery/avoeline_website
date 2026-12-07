@@ -41,6 +41,8 @@ import { MODULE_LABELS } from "@/src/features/permissions/moduleKeys";
 import { getOrganizerEmailConnection } from "@/src/features/email/organizerEmailConnection.service";
 import Link from "next/link";
 
+export const metadata = { title: "Profile" };
+
 const PAST_STATUSES = new Set(["completed", "cancelled"]);
 
 /** Read-only, so a <p> and not a <label> -- there is no control to label. */

@@ -8,6 +8,8 @@ import { EventDriveFoldersPanel } from "@/src/features/files/components/EventDri
 import { staffMayOpenTab } from "@/src/features/hackathon/staffEventAccess";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 
+export const metadata = { title: "Files" };
+
 export default async function EventFilesPage({
   params,
   searchParams,

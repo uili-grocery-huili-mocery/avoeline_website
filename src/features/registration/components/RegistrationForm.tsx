@@ -179,7 +179,6 @@ export function RegistrationForm({
       onSubmit={previewOnly ? (e) => e.preventDefault() : undefined}
       className="flex flex-col gap-5"
       encType="multipart/form-data"
-      aria-disabled={previewOnly || undefined}
     >
       {inviteToken ? <input type="hidden" name="inviteToken" value={inviteToken} /> : null}
       {accessCode ? <input type="hidden" name="accessCode" value={accessCode} /> : null}

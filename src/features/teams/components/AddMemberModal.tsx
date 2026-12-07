@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useKeyChange } from "@/src/lib/useKeyChange";
 import { Modal } from "@/src/components/ui/Modal";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";

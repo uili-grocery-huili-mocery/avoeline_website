@@ -2,7 +2,7 @@
  * T7 orchestrator — runs available layers and writes reports/security/status.json.
  */
 import { spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { assertSecurityTarget } from "./guard.mjs";
 

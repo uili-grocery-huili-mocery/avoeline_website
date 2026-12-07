@@ -28,7 +28,7 @@ export function setup() {
   }
 }
 
-export default function () {
+export default function publicEventLoad() {
   const res = http.get(`${base}/events/${eventId}`, { tags: { name: "public-event" } });
   const cache = String(res.headers["X-Nextjs-Cache"] || res.headers["x-nextjs-cache"] || "");
   const cc = String(res.headers["Cache-Control"] || res.headers["cache-control"] || "");

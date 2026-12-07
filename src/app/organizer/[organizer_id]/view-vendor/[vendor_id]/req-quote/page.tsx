@@ -13,6 +13,8 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { redirect } from "next/navigation";
 import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
 
+export const metadata = { title: "Request a quote" };
+
 export default async function ReqQuotePage({
   params,
 }: {

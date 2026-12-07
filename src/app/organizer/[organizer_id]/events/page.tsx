@@ -36,6 +36,8 @@ import { OrganizerEventsToolbar } from "@/src/features/events/components/Organiz
 import { OrganizerEventRowMenu } from "@/src/features/events/components/OrganizerEventRowMenu";
 import type { EventOccupancyTally } from "@/src/features/events/organizerEvents.occupancy";
 
+export const metadata = { title: "My Events" };
+
 function RegOccupancy({
   occupied,
   capacity,

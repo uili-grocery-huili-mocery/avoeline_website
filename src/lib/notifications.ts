@@ -1,3 +1,4 @@
+import { logger } from "@/src/lib/logger";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { revalidatePath } from "next/cache";
@@ -176,7 +177,7 @@ export async function dispatchNotification(notificationId: string) {
       return { success: delivered, channel: "email" as NotificationChannel };
     }
 
-    console.log("[DISPATCH]", data.channel, data.user_id, data.title);
+    logger.info("[notifications] dispatched", { channel: data.channel, userId: data.user_id });
     await supabaseAdmin
       .from(TABLES.NOTIFICATIONS)
       .update({

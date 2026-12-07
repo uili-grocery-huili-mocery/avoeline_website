@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Globe, Lock, Mail, Crown, Layers, KeyRound, Plus, Trash2, HelpCircle } from "lucide-react";
+import { Globe, Lock, Mail, Crown, Layers, KeyRound, Plus, Trash2 } from "lucide-react";
 import type { AccessType } from "../accessEngine.types";
 import { CsvWhitelistUploader } from "./CsvWhitelistUploader";
 import { fieldClass, labelClass } from "@/src/lib/ui";

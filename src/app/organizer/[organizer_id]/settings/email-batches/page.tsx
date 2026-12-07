@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 
+export const metadata = { title: "Email batches" };
+
 /** Batches live under Connections hub → Sent email. */
 export default async function OrganizerEmailBatchesPage({
   params,

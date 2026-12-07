@@ -19,6 +19,8 @@ import { buttonClass } from "@/src/lib/ui";
 import { Check, CalendarDays, FileText, Files, Users, Wallet } from "lucide-react";
 import { EntityFilesPanel } from "@/src/features/connections/components/EntityFilesPanel";
 
+export const metadata = { title: "Booking" };
+
 export default async function BookingDetailsPage({
   params,
 }: {

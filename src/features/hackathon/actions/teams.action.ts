@@ -17,7 +17,7 @@ import {
 } from "../hackathon.service";
 import { trackConfig } from "../tasks.service";
 import { organizerHackathonCachePaths } from "../kinds";
-import { insertHackathonTeamRow, patchHackathonTeam, patchRegistration } from "../teamWrite";
+import { insertHackathonTeamRow, patchHackathonTeam } from "../teamWrite";
 import {
   canJoin,
   deadlinePassed,

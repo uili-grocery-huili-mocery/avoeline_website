@@ -8,6 +8,8 @@ import {
   listEventLedgerLines,
 } from "@/src/features/event_expenses/expenses.service";
 
+export const metadata = { title: "Expenses" };
+
 export default async function EventExpensesPage({
   params,
   searchParams,

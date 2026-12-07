@@ -3,6 +3,8 @@ import CreateSpeakerForm from "@/src/features/event_speakers/components/CreateSp
 import { listAgendaItemOptions } from "@/src/features/agendas/agendaSpeakers.service";
 import { redirect } from "next/navigation";
 
+export const metadata = { title: "Add speaker" };
+
 export default async function Create_speaker({
   params,
 }: {

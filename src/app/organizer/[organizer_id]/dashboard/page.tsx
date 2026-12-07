@@ -23,6 +23,8 @@ import { hasActiveOrganizerEmailConnection } from "@/src/features/email/organize
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 
+export const metadata = { title: "Dashboard" };
+
 export default async function Dashboard({ params }: { params: Promise<{ organizer_id: string }> }) {
   const { organizer_id } = await params;
 

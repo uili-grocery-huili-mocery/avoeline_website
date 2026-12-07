@@ -6,6 +6,8 @@ import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { headers } from "next/headers";
 
+export const metadata = { title: "Form" };
+
 export default async function OrganizerFormEditorPage({
   params,
 }: {

@@ -1,6 +1,8 @@
 import HackathonWorkspace from "@/src/features/hackathon/components/HackathonWorkspace";
 import { HackathonTabGate } from "@/src/features/hackathon/components/HackathonTabGate";
 
+export const metadata = { title: "Scoreboard" };
+
 export default async function EventScoreboardPage(props: {
   params: Promise<{ organizer_id: string; eventId: string }>;
   searchParams: Promise<{ edit?: string; e?: string; ok?: string; tab?: string; track?: string }>;

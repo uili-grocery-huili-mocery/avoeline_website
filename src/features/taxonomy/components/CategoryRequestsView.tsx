@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, X, Clock, MessageSquare, AlertCircle, Sparkles } from "lucide-react";
+import { Check, X, Clock, MessageSquare, AlertCircle } from "lucide-react";
 import type { CategoryRequestDoc } from "../categoryEngine.types";
 import { decideCategoryRequestAction } from "../actions/categoryEngine.action";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";

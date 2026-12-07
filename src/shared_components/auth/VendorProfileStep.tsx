@@ -153,6 +153,8 @@ export default function VendorProfileStep({
             >
               <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-line-loud bg-paper p-1">
                 {profileImage ? (
+                  // Local preview (blob/data URL) before upload — next/image cannot load it.
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={profileImage}
                     alt="Vendor logo preview"

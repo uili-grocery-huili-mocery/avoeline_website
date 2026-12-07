@@ -21,6 +21,8 @@ import { buttonClass } from "@/src/lib/ui";
 import { SearchField } from "@/src/shared_components/ui/SearchField";
 import { matchesQuery, normalizeQuery } from "@/src/lib/search";
 
+export const metadata = { title: "Marketplace" };
+
 // Icons are components, not emoji, and this module renders them itself -- nothing
 // crosses the RSC boundary. Decor was labelled with a microphone before.
 const CATEGORIES = [

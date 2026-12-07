@@ -56,6 +56,8 @@ import { getSheetSyncForEvent } from "@/src/features/connections/server/sheetSyn
 import { listPhasesForEvent } from "@/src/features/hackathon/tasks.service";
 import { joinCodeValidUntilIso } from "@/src/features/hackathon/joinCodeValidity";
 
+export const metadata = { title: "Attendees" };
+
 export default async function AttendeesPage({
   params,
 }: {

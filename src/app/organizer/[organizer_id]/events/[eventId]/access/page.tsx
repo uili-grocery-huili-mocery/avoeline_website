@@ -25,6 +25,8 @@ import { TiersPromosOnAccess } from "@/src/features/ticketing/components/TiersPr
 import { requireConnectedSender } from "@/src/features/email/organizerTransport.service";
 import Link from "next/link";
 
+export const metadata = { title: "Access" };
+
 function statusBadgeProps(status: InviteDisplayStatus): {
   status: "confirmed" | "in_progress" | "pending" | "cancelled" | "rejected";
   label: string;

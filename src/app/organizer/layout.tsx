@@ -6,7 +6,6 @@ import { AppFooter } from "@/src/shared_components/chrome/AppFooter";
 import { signInPath } from "@/src/lib/appUrl";
 import { NotificationServices } from "@/src/services/notification.services";
 import { redirect } from "next/navigation";
-import { UserService } from "@/src/services/user.service";
 import { accountIsLive } from "@/src/features/admin/types";
 import { RequireRole } from "@/src/features/auth/components/RequireRole";
 import {
@@ -20,7 +19,11 @@ import {
 } from "@/src/features/department/department.service";
 import { clubChrome, clubRedirectFromOrganizer } from "@/src/features/clubs/club.service";
 
-export const metadata = { robots: { index: false, follow: false } };
+export const metadata = {
+  robots: { index: false, follow: false },
+  // S10: every console page names itself in the browser tab ("Attendees · Tech Summit").
+  title: { default: "Console · Avoeline", template: "%s · Avoeline" },
+};
 
 export default async function OrganizerLayout({ children }: { children: React.ReactNode }) {
   const u = await AuthService.getCurrentUser();

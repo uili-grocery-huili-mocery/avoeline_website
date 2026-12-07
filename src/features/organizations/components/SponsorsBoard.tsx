@@ -40,7 +40,7 @@ function toPublicCredit(o: EventOrganization): PublicOrgCredit {
 
 export function SponsorsBoard({
   eventId,
-  organizerId,
+  organizerId: _organizerId,
   orgs,
   sponsorTiers,
   tracks,

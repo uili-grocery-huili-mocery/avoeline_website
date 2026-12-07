@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Lock, ShieldAlert, KeyRound, ArrowLeft } from "lucide-react";
+import { ShieldAlert, KeyRound, ArrowLeft } from "lucide-react";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { unlockAccessAction } from "../actions/unlockAccess.action";

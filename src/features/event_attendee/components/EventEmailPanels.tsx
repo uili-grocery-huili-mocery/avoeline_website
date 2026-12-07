@@ -708,7 +708,7 @@ export function MemberEmailForm({
   registrationId,
   organizerId,
   startOpen = false,
-  hidePayment,
+  hidePayment: _hidePayment,
 }: {
   eventId: string;
   registrationId: string;

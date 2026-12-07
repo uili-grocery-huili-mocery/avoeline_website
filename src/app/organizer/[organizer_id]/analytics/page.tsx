@@ -12,6 +12,8 @@ import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 
+export const metadata = { title: "Analytics" };
+
 function deltaLabel(deltaPct: number | null): string | undefined {
   if (deltaPct == null) return undefined;
   const sign = deltaPct > 0 ? "+" : "";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useKeyChange } from "@/src/lib/useKeyChange";
 import { LayoutGrid, List, Search, X } from "lucide-react";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";

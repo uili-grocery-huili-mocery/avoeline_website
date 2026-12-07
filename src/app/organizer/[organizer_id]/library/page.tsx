@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 
+export const metadata = { title: "Library" };
+
 /** Library lives under Connections hub → Library. */
 export default async function OrganizerLibraryPage({
   params,

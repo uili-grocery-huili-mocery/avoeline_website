@@ -17,23 +17,23 @@ export function EventHeaderMedia({
   if (!src) return null;
   const video = isVideoUrl(src);
   // Wide bar (≈16:9) so the layout header is the only banner — not a tiny square thumb.
-  const thumb =
+  const thumb = video ? (
+    <video
+      src={src}
+      muted
+      className="aspect-video h-14 w-auto max-w-[11rem] rounded-lg object-cover sm:h-16 sm:max-w-[14rem]"
+      suppressHydrationWarning
+    />
+  ) : (
+    // Organizer-supplied URL of any host; next/image would need every host allow-listed.
     // eslint-disable-next-line @next/next/no-img-element
-    video ? (
-      <video
-        src={src}
-        muted
-        className="aspect-video h-14 w-auto max-w-[11rem] rounded-lg object-cover sm:h-16 sm:max-w-[14rem]"
-        suppressHydrationWarning
-      />
-    ) : (
-      <img
-        src={src}
-        alt=""
-        className="aspect-video h-14 w-auto max-w-[11rem] rounded-lg object-cover sm:h-16 sm:max-w-[14rem]"
-        suppressHydrationWarning
-      />
-    );
+    <img
+      src={src}
+      alt=""
+      className="aspect-video h-14 w-auto max-w-[11rem] rounded-lg object-cover sm:h-16 sm:max-w-[14rem]"
+      suppressHydrationWarning
+    />
+  );
   if (video) {
     return (
       <VideoPreview src={src} title={title} className="shrink-0">

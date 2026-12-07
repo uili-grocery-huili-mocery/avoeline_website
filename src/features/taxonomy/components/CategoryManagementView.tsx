@@ -1,17 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  Plus,
-  Edit2,
-  Sliders,
-  CheckSquare,
-  Power,
-  Layers,
-  Calendar,
-  AlertCircle,
-  Sparkles,
-} from "lucide-react";
+import { Plus, Edit2, Sliders, CheckSquare, Power, Layers, Calendar, Sparkles } from "lucide-react";
 import type {
   CategoryFieldSetDoc,
   ChecklistTemplateDoc,

@@ -12,6 +12,8 @@ import { TeamsManager } from "@/src/features/teams/components/TeamsManager";
 import { can } from "@/src/features/permissions/can";
 import { memberInSubset } from "@/src/features/teams/teamMemberDedupe.logic";
 
+export const metadata = { title: "Team" };
+
 export default async function EventStaffPage({
   params,
   searchParams,

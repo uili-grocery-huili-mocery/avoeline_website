@@ -5,6 +5,8 @@ import { FormsListClient } from "@/src/features/custom_forms/components/FormsLis
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 
+export const metadata = { title: "Forms" };
+
 export default async function OrganizerFormsPage({
   params,
 }: {

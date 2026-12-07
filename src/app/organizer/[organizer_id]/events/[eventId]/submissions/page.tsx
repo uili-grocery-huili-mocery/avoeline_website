@@ -2,6 +2,8 @@ import HackathonWorkspace from "@/src/features/hackathon/components/HackathonWor
 import { HackathonTabGate } from "@/src/features/hackathon/components/HackathonTabGate";
 import { StorageUsageBanner } from "@/src/features/files/components/StorageUsageBanner";
 
+export const metadata = { title: "Submissions" };
+
 export default async function EventSubmissionsPage(props: {
   params: Promise<{ organizer_id: string; eventId: string }>;
   searchParams: Promise<{ edit?: string; e?: string; ok?: string; tab?: string; track?: string }>;

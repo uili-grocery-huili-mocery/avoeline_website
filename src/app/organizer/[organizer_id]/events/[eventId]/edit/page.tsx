@@ -6,6 +6,8 @@ import { EditBasicsForm } from "@/src/features/events/components/EditBasicsForm"
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { buttonClass } from "@/src/lib/ui";
 
+export const metadata = { title: "Edit" };
+
 export const dynamic = "force-dynamic";
 
 export default async function EditEventPage({

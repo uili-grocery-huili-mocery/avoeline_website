@@ -1,5 +1,7 @@
 import OrganizerChatBotClient from "./ChatBotClient";
 
+export const metadata = { title: "AI assistant" };
+
 export default function OrganizerChatBot() {
   const handleSubmitServer = async (user_prompt: string) => {
     "use server";

@@ -5,6 +5,8 @@ import { assertOwnedEvent } from "@/src/features/events/ownership";
 import { ensureTemplateForEvent } from "@/src/features/certificates/certificates.service";
 import { CertificateEditorLazy } from "@/src/features/certificates/components/CertificateEditorLazy";
 
+export const metadata = { title: "Certificate template" };
+
 export default async function MakingTemplate({
   params,
 }: {

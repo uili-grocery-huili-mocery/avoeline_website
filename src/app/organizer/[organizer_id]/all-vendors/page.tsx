@@ -14,15 +14,22 @@ import { buttonClass } from "@/src/lib/ui";
 import { SearchField } from "@/src/shared_components/ui/SearchField";
 import { matchesQuery, normalizeQuery } from "@/src/lib/search";
 
+export const metadata = { title: "All vendors" };
+
 // getBookingsOfOrganizer returns a narrow server-side projection rather than the
 // whole booking, so this row type is what actually arrives — not BookingData.
-type BookingRow = Awaited<ReturnType<typeof BookingServices.getBookingsOfOrganizer>> extends
-  | (infer R)[]
-  | null
-  ? R
-  : never;
+type BookingRow =
+  Awaited<ReturnType<typeof BookingServices.getBookingsOfOrganizer>> extends (infer R)[] | null
+    ? R
+    : never;
 
-export default async function Active_Vendors({ params, searchParams }: { params: Promise<{ organizer_id: string }>, searchParams: Promise<{ tab?: string; q?: string }> }) {
+export default async function Active_Vendors({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ organizer_id: string }>;
+  searchParams: Promise<{ tab?: string; q?: string }>;
+}) {
   const awaited_search_params = await searchParams;
   const resolvedParams = await params;
   const organizerId = resolvedParams.organizer_id;
@@ -61,7 +68,9 @@ export default async function Active_Vendors({ params, searchParams }: { params:
       label: "Active",
       value: "active",
       href: `${basePath}/all-vendors?tab=active${query ? `&q=${encodeURIComponent(query)}` : ""}`,
-      count: bookings.filter((b) => matches(b) && b.status !== "completed" && b.status !== "cancelled").length,
+      count: bookings.filter(
+        (b) => matches(b) && b.status !== "completed" && b.status !== "cancelled",
+      ).length,
     },
     {
       label: "Past",
@@ -88,7 +97,11 @@ export default async function Active_Vendors({ params, searchParams }: { params:
           className="group/row block rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <CellStack
-            primary={<span className="group-hover/row:underline">{b.vendor?.businessName || "Vendor"}</span>}
+            primary={
+              <span className="group-hover/row:underline">
+                {b.vendor?.businessName || "Vendor"}
+              </span>
+            }
             // The projection returns the whole category array and the card showed
             // only the first one.
             secondary={b.vendor?.serviceCategories?.join(" · ")}
@@ -129,16 +142,21 @@ export default async function Active_Vendors({ params, searchParams }: { params:
       header: "Amount",
       align: "right",
       cell: (b) =>
-        b.quote?.vendorQuote?.totalAmount
-          ? formatCurrency(b.quote.vendorQuote.totalAmount, "PKR")
-          : <span className="text-ink-faint">Not quoted</span>,
+        b.quote?.vendorQuote?.totalAmount ? (
+          formatCurrency(b.quote.vendorQuote.totalAmount, "PKR")
+        ) : (
+          <span className="text-ink-faint">Not quoted</span>
+        ),
     },
     {
       key: "actions",
       header: "",
       align: "right",
       cell: (b) => (
-        <Link href={`${basePath}/booking-details/${b.bookingId}`} className={buttonClass("ghost", "sm")}>
+        <Link
+          href={`${basePath}/booking-details/${b.bookingId}`}
+          className={buttonClass("ghost", "sm")}
+        >
           Details
         </Link>
       ),
@@ -148,7 +166,12 @@ export default async function Active_Vendors({ params, searchParams }: { params:
   return (
     <div className="px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <Breadcrumbs items={[{ label: "Dashboard", href: `${basePath}/dashboard` }, { label: "Vendor bookings" }]} />
+        <Breadcrumbs
+          items={[
+            { label: "Dashboard", href: `${basePath}/dashboard` },
+            { label: "Vendor bookings" },
+          ]}
+        />
 
         <PageHeader
           title="Vendor Bookings"
@@ -184,7 +207,9 @@ export default async function Active_Vendors({ params, searchParams }: { params:
               <div className="p-6">
                 <EmptyState
                   icon={<Store size={28} />}
-                  title={query ? `Nothing matches \u201c${query}\u201d` : `No ${activeTab} bookings`}
+                  title={
+                    query ? `Nothing matches \u201c${query}\u201d` : `No ${activeTab} bookings`
+                  }
                   description={
                     activeTab === "active"
                       ? "Book a provider from the marketplace and the engagement will be tracked here."

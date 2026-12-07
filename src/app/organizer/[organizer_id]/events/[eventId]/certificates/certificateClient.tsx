@@ -16,7 +16,7 @@ import { ConfirmButton } from "@/src/shared_components/ui/ConfirmDialog";
 import { DownloadCertificate } from "@/src/features/certificates/components/DownloadCertificate";
 import { RevokeCertificateButton } from "@/src/features/certificates/components/RevokeCertificateButton";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
-import { Card, CardBody } from "@/src/shared_components/ui/Card";
+import { Card } from "@/src/shared_components/ui/Card";
 import { CapacityStrip } from "@/src/features/connections/components/CapacityStrip";
 import { SenderPicker } from "@/src/features/connections/components/SenderPicker";
 import { buttonClass, fieldClass, tableCell, tableHead, tableRow } from "@/src/lib/ui";
