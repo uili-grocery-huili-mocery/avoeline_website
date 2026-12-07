@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { registrantIdentity } from "@/src/features/event_attendee/registrantIdentity";
 import {
   eventIsHackathon,
   listTeamsOfEvent,
@@ -304,8 +305,8 @@ export default async function AttendeesPage({
     .filter((row) => !["cancelled", "rejected"].includes(String(row.register.status)))
     .map((row) => ({
       registrationId: row.register.registrationId,
-      name: row.user?.profile?.fullName || row.register.attendee?.name || "Attendee",
-      email: row.register.attendee?.email || row.user?.email || "",
+      name: registrantIdentity(row.register, row.user).name,
+      email: registrantIdentity(row.register, row.user).email,
       status: String(row.register.status),
       trackId: row.register.hackathonTrackId || null,
       answers: (row.register.customResponses || {}) as Record<string, unknown>,

@@ -15,12 +15,13 @@ export function completionFromReview(input: {
   status: TaskSubmissionStatus;
   pointsAwarded: number | null | undefined;
   taskPoints: number | null | undefined;
+  /** Hint penalty when the team revealed this task's hint. Ignored when the reviewer sets points. */
+  hintPenalty?: number | null;
 }): CompletionSyncPayload {
   if (input.status === "accepted") {
-    const raw =
-      input.pointsAwarded != null && Number.isFinite(Number(input.pointsAwarded))
-        ? Number(input.pointsAwarded)
-        : Number(input.taskPoints ?? 0);
+    const override = input.pointsAwarded != null && Number.isFinite(Number(input.pointsAwarded));
+    const penalty = Math.max(0, Number(input.hintPenalty) || 0);
+    const raw = override ? Number(input.pointsAwarded) : Number(input.taskPoints ?? 0) - penalty;
     const points_awarded = Math.max(0, raw);
     return { is_correct: true, points_awarded };
   }

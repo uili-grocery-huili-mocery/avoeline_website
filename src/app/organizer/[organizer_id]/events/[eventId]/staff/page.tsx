@@ -10,6 +10,7 @@ import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { saveEventStaffAssignmentsAction } from "@/src/features/teams/actions/teamEngine.action";
 import { TeamsManager } from "@/src/features/teams/components/TeamsManager";
 import { can } from "@/src/features/permissions/can";
+import { memberInSubset } from "@/src/features/teams/teamMemberDedupe.logic";
 
 export default async function EventStaffPage({
   params,
@@ -62,7 +63,7 @@ export default async function EventStaffPage({
     .map((team) => {
       const subset = assigned.find((a) => a.teamId === team.id)?.memberIds ?? [];
       const members = subset.length
-        ? team.members.filter((m) => subset.includes(m.id))
+        ? team.members.filter((m) => memberInSubset(m, subset))
         : team.members;
       return { ...team, members };
     });

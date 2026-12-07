@@ -681,7 +681,10 @@ export async function revealHint(
       e: "No hint is available for that task.",
     });
   }
-  await patchTeamTaskState(ctx.team.id, { hintsRevealed: { [taskId]: true } });
+  await patchTeamTaskState(ctx.team.id, {
+    hintsRevealed: { [taskId]: true },
+    hintsRevealedAt: { [taskId]: { at: new Date().toISOString(), by: registrationId } },
+  });
   bounceParticipant(eventId, registrationId, ctx.track.id, formData);
 }
 

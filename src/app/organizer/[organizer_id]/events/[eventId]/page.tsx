@@ -28,11 +28,8 @@ import { formatCurrency } from "@/src/lib/money";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import ShareRow from "@/src/features/events/components/wizard/results/components/ShareRow";
 import { absoluteUrl, registrationPath } from "@/src/lib/appUrl";
-import {
-  getPublicEvent,
-  occupyingGroupRegs,
-  occupyingHackathonRegs,
-} from "@/src/features/registration/registration.service";
+import { getPublicEvent } from "@/src/features/registration/registration.service";
+import { eventAllowsGroups, occupancyCount } from "@/src/features/events/organizerEvents.occupancy";
 import {
   eventIsHackathon,
   listTeamsOfEvent,
@@ -157,7 +154,7 @@ export default async function EventDetailsPage({
   ] = await Promise.all([
     RegService.getRegsOfEvent(eventId),
     listTeamsOfEvent(eventId).catch(() => []),
-    event.registration?.groupRegistration ? listRegistrationGroups(eventId) : Promise.resolve([]),
+    eventAllowsGroups(event) ? listRegistrationGroups(eventId) : Promise.resolve([]),
     EventService.getRecentRegEvents(eventId, organizer_id),
     getPublicEvent(eventId),
     eventIsHackathon(event),
@@ -168,11 +165,14 @@ export default async function EventDetailsPage({
       .catch(() => false),
     hasModuleAccess(event.organizerId, "hackathon_ops").catch(() => false),
   ]);
-  const registrationsCount = teams.length
-    ? occupyingHackathonRegs(regs, teams).length
-    : groups.length
-      ? occupyingGroupRegs(regs, groups).length
-      : occupyingHackathonRegs(regs, teams).length;
+  // Same seat rule as My Events, the public page and registration enforcement.
+  const registrationsCount = occupancyCount({
+    regs,
+    isHackathon: hackathon,
+    allowGroupRegistration: eventAllowsGroups(event),
+    teams,
+    groups,
+  });
   const checkedIn = regs.filter((r) => r.status === "checked_in" || r.status === "attended").length;
   const revenue = regs.reduce((sum, r) => sum + (r.payment?.amountPaid ?? 0), 0);
 

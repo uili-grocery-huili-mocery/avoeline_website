@@ -34,14 +34,16 @@ Owner: Sheharyar Rana (UMT CS graduate, event organizer, CTO at Largify Solution
 - Certificates go to organizer Drive and email with Drive or website download link.
 - Files tab flow to be explained; fix "API developer key is invalid" on Drive connect (Picker needs a valid browser API key and app ID in the Google Cloud project).
 
-## 4. Known bugs (from screenshots)
-- Attendee list shows organizer account instead of registrant (e.g. "Hammad Ali").
-- "Closed" shown before registration opens.
-- "Event not found" / "Invalid input" on public uploads; "That upload folder is not allowed".
-- Drive Picker: "The API developer key is invalid".
-- Live scoreboard not working.
-- Double title in My Events.
-- Capacity numbers not reconciling; duplicate Staff rows; hint-usage tracking gap.
+## 4. Known bugs (from screenshots), re-checked in S1 (2026-12-07)
+- ✅ Attendee list shows organizer account instead of registrant: assign panel, leftover teams, certificate recipients and certificate emails now use the registration snapshot first (`registrantIdentity`).
+- ✅ "Closed" shown before registration opens: already fixed; every surface goes through `getRegistrationState`, which returns `not_open` before any closed check (covered in publicEvent.logic tests).
+- ✅ "Event not found" / "Invalid input" on public uploads; "That upload folder is not allowed": already fixed; `/api/uploads/proof` uses the shared registration gate (a non-existent `schedule` column select was the cause) and plain-language errors; the folder message no longer exists.
+- ⚙️ Drive Picker "The API developer key is invalid": configuration, not code. Set `GOOGLE_PICKER_API_KEY` / `GOOGLE_PICKER_APP_ID`, enable the Picker API and allow the site's referrers on the key (docs/connections-picker-setup.md).
+- ✅ Live scoreboard not working: the organizer scoreboard was hidden behind the participant "Live scoreboard" switch (off by default). Organizers now always see it; the switch only controls the participant tab.
+- ✅ Double title: the thumbnail also printed the title next to a separate title on the department events table, department club page, tenures and the moderation modal; the attendee header label no longer repeats "My events".
+- ✅ Capacity: Overview, public page and My Events now share one occupancy rule (`occupancyCount`, `eventAllowsGroups`).
+- ✅ Duplicate Staff rows: the same person as an account row and an email invite is shown once (`dedupeTeamMembers`); join-by-code claims the invite row; removal clears both; staff save de-duplicates team ids.
+- ✅ Hint usage: reveals are saved with a compare-and-set (no lost writes) and record when and by whom; accepted file/link submissions now take the hint penalty too (reviewer-set points still win).
 
 ## 5. Document index (in /docs or repo root as placed)
 - 00–08: index, SaaS owner, department, club president, organizer gating, networking/badges, hackathon participant/organizer config, build flow.

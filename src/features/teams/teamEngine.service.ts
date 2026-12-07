@@ -22,6 +22,7 @@ import type {
 } from "./teamEngine.types";
 import { findMemberWithEmail, normalizeTeamEmail } from "./organizerTeams.helpers";
 import { mapAssignmentFromRow } from "./eventStaffAssignment.logic";
+import { dedupeTeamMembers } from "./teamMemberDedupe.logic";
 
 const TEAM_COLS =
   "id, name, context_type, event_id, org_id, organizer_id, join_code, created_at, created_by, extra";
@@ -337,6 +338,8 @@ export const TeamEngineService = {
       list.push(enriched);
       out.set(m.teamId, list);
     }
+    // Same person as an account row and an email invite → one row (aliasIds keeps both ids).
+    for (const [teamId, list] of out) out.set(teamId, dedupeTeamMembers(list));
     return out;
   },
 
@@ -367,6 +370,37 @@ export const TeamEngineService = {
       .eq("user_id", userId)
       .maybeSingle();
     if (existing) return { success: false, error: "You are already a member of this team.", team };
+    // Invited by email earlier (no account linked yet) → claim that row, don't add a second one.
+    const { data: account } = await supabaseAdmin
+      .from(TABLES.USERS)
+      .select("email")
+      .eq("id", userId)
+      .maybeSingle();
+    const accountEmail = String(account?.email || "")
+      .trim()
+      .toLowerCase();
+    if (accountEmail) {
+      const { data: invite } = await supabaseAdmin
+        .from(TABLES.TEAM_MEMBERS)
+        .select("id")
+        .eq("team_id", team.id)
+        .is("user_id", null)
+        .ilike(
+          "email",
+          accountEmail.replace(/[\\%_]/g, (c) => `\\${c}`),
+        )
+        .maybeSingle();
+      if (invite) {
+        const { data: claimed, error: claimErr } = await supabaseAdmin
+          .from(TABLES.TEAM_MEMBERS)
+          .update({ user_id: userId })
+          .eq("id", invite.id)
+          .select(TEAM_MEMBER_COLS)
+          .single();
+        if (claimErr) return { success: false, error: claimErr.message };
+        return { success: true, team, member: mapMember(claimed) };
+      }
+    }
     const { data, error } = await supabaseAdmin
       .from(TABLES.TEAM_MEMBERS)
       .insert({
@@ -445,7 +479,17 @@ export const TeamEngineService = {
     if (!isSelf && !isLead && !isOwner) {
       return { success: false, error: "You don't have permission to remove this member." };
     }
-    await supabaseAdmin.from(TABLES.TEAM_MEMBERS).delete().eq("id", params.memberId);
+    // Also clear merged duplicates of the same person, or they reappear after removal.
+    const roster = await this.getTeamMembers(params.teamId);
+    const merged = roster.find(
+      (m) => m.id === params.memberId || (m.aliasIds ?? []).includes(params.memberId),
+    );
+    const ids = merged ? [merged.id, ...(merged.aliasIds ?? [])] : [params.memberId];
+    await supabaseAdmin
+      .from(TABLES.TEAM_MEMBERS)
+      .delete()
+      .eq("team_id", params.teamId)
+      .in("id", ids);
     return { success: true };
   },
 

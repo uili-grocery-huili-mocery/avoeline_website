@@ -93,6 +93,8 @@ export interface TeamMemberDoc {
     name: string;
     email: string;
   };
+  /** Ids of duplicate rows for the same person merged into this one (read-time). */
+  aliasIds?: string[];
 }
 
 export interface TeamWithMembers extends TeamDoc {

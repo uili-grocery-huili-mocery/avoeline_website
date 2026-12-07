@@ -156,7 +156,12 @@ export default async function DepartmentTenuresPage({
                   href={`/events/${ev.id}`}
                   className="flex gap-3 rounded-lg border border-line p-2 hover:bg-muted/40"
                 >
-                  <EventThumb title={ev.title || ""} src={ev.banner_image} size="sm" />
+                  <EventThumb
+                    title={ev.title || ""}
+                    src={ev.banner_image}
+                    size="sm"
+                    showTitle={false}
+                  />
                   <div>
                     <p className="text-sm font-medium text-ink">{ev.title}</p>
                     <StatusBadge

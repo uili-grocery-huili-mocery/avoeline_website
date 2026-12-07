@@ -1,5 +1,6 @@
 import { getCertsOfEventByRegistration } from "@/src/features/certificates/certificates.service";
 import { issueCertificatesAction } from "@/src/features/certificates/actions/issueCertificates.action";
+import { registrantIdentity } from "@/src/features/event_attendee/registrantIdentity";
 import { emailCertificatesLegacy } from "@/src/features/certificates/actions/emailCertificates.action";
 import { rankTeamMembersForCertificates } from "@/src/features/certificates/recipientPresets";
 import { RegService } from "@/src/services/registeration.service";
@@ -88,8 +89,9 @@ export default async function CertificateIssuancePage({
           !!r.checkIn?.checkedIn;
         return {
           registrationId: r.registrationId,
-          name: user?.profile?.fullName || r.attendee?.name || "Attendee",
-          email: user?.email || r.attendee?.email || "",
+          // Registration snapshot first: the linked account may be the organizer's own.
+          name: registrantIdentity(r, user).name,
+          email: registrantIdentity(r, user).email,
           checkedIn: !!r.checkIn?.checkedIn || r.status === "checked_in" || r.status === "attended",
           confirmed,
           certStatus: certByRegistration.get(r.registrationId) ?? null,

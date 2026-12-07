@@ -12,6 +12,7 @@ import { hydrateRegistrationRow, mapToRegistration } from "@/src/services/regist
 import type { EventModel } from "@/src/services/models/event.model";
 import type { Registration } from "@/src/services/models/reg.type";
 import {
+  eventAllowsGroups,
   tallyOccupancy,
   type EventOccupancyTally,
   type OccupancyGroup,
@@ -22,11 +23,7 @@ const TEAM_COLS =
   "id, event_id, track_id, name, member_registration_ids, extra, fee_status, join_code, created_at, updated_at";
 
 function allowGroup(event: EventModel): boolean {
-  return !!(
-    event.registration?.groupRegistrationEnabled ||
-    event.registration?.groupRegistration ||
-    (event as { allowGroupRegistration?: boolean }).allowGroupRegistration
-  );
+  return eventAllowsGroups(event);
 }
 
 async function loadRegsByOrganizer(organizerId: string): Promise<Registration[]> {

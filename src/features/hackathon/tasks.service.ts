@@ -312,6 +312,8 @@ export function taskHints(task: Pick<TaskRow, "hints">): string[] {
 /** Per-team task state kept in hackathon_teams.extra so no extra table is needed. */
 export type TeamTaskState = {
   hintsRevealed: Record<string, boolean>;
+  /** When each hint was first revealed and by which registration (organizer audit). */
+  hintsRevealedAt: Record<string, { at: string; by: string | null }>;
   taskStarts: Record<string, string>;
 };
 
@@ -327,32 +329,56 @@ export async function readTeamTaskState(teamId: string): Promise<TeamTaskState> 
   >;
   return {
     hintsRevealed: (extra.hintsRevealed as Record<string, boolean>) ?? {},
+    hintsRevealedAt:
+      (extra.hintsRevealedAt as Record<string, { at: string; by: string | null }>) ?? {},
     taskStarts: (extra.taskStarts as Record<string, string>) ?? {},
   };
 }
 
+/**
+ * Merge into hackathon_teams.extra with a compare-and-set on updated_at, so two
+ * teammates acting at once (start a task, reveal a hint) cannot drop each
+ * other's write. A lost hint reveal meant no penalty and no "hint" mark.
+ */
 export async function patchTeamTaskState(
   teamId: string,
   patch: Partial<TeamTaskState>,
 ): Promise<void> {
-  const { data } = await supabaseAdmin
-    .from(TABLES.HACKATHON_TEAMS)
-    .select("extra")
-    .eq("id", teamId)
-    .maybeSingle();
-  const extra = (data?.extra && typeof data.extra === "object" ? data.extra : {}) as Record<
-    string,
-    unknown
-  >;
-  const next = { ...extra };
-  if (patch.hintsRevealed)
-    next.hintsRevealed = { ...((extra.hintsRevealed as object) ?? {}), ...patch.hintsRevealed };
-  if (patch.taskStarts)
-    next.taskStarts = { ...((extra.taskStarts as object) ?? {}), ...patch.taskStarts };
-  await supabaseAdmin
-    .from(TABLES.HACKATHON_TEAMS)
-    .update({ extra: next, updated_at: new Date().toISOString() })
-    .eq("id", teamId);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { data } = await supabaseAdmin
+      .from(TABLES.HACKATHON_TEAMS)
+      .select("extra, updated_at")
+      .eq("id", teamId)
+      .maybeSingle();
+    if (!data) return;
+    const extra = (data.extra && typeof data.extra === "object" ? data.extra : {}) as Record<
+      string,
+      unknown
+    >;
+    const next = { ...extra };
+    if (patch.hintsRevealed)
+      next.hintsRevealed = { ...((extra.hintsRevealed as object) ?? {}), ...patch.hintsRevealed };
+    if (patch.hintsRevealedAt)
+      // First reveal wins: never overwrite an earlier timestamp.
+      next.hintsRevealedAt = {
+        ...patch.hintsRevealedAt,
+        ...((extra.hintsRevealedAt as object) ?? {}),
+      };
+    if (patch.taskStarts)
+      next.taskStarts = { ...((extra.taskStarts as object) ?? {}), ...patch.taskStarts };
+
+    let update = supabaseAdmin
+      .from(TABLES.HACKATHON_TEAMS)
+      .update({ extra: next, updated_at: new Date().toISOString() })
+      .eq("id", teamId);
+    update = data.updated_at
+      ? update.eq("updated_at", data.updated_at)
+      : update.is("updated_at", null);
+    const { data: written, error } = await update.select("id");
+    if (error) throw error;
+    if (written && written.length) return;
+  }
+  throw new Error("Could not save team progress. Please try again.");
 }
 
 /**

@@ -21,12 +21,8 @@ import {
   seedDefaultsForEvent,
 } from "@/src/features/registration/forms/formFields.service";
 import type { EventFormField } from "@/src/features/registration/forms/formFields.types";
-import {
-  isPaidEvent,
-  occupyingGroupRegs,
-  occupyingHackathonRegs,
-  ticketFor,
-} from "@/src/features/registration/registration.service";
+import { isPaidEvent, ticketFor } from "@/src/features/registration/registration.service";
+import { eventAllowsGroups, occupancyCount } from "@/src/features/events/organizerEvents.occupancy";
 import { listRegistrationGroups } from "@/src/features/registration_groups/groups.service";
 import {
   eventIsHackathon,
@@ -235,9 +231,7 @@ async function buildDto(
     getEventOrganizations(event.id),
     hackathon ? listTracks(event.id) : Promise.resolve([]),
     hackathon ? listTeamsOfEvent(event.id) : Promise.resolve([]),
-    !hackathon && event.registration?.groupRegistration
-      ? listRegistrationGroups(event.id)
-      : Promise.resolve([]),
+    !hackathon && eventAllowsGroups(event) ? listRegistrationGroups(event.id) : Promise.resolve([]),
     TicketingService.listTiers(event.id).catch(() => []),
     organizerChipFor(event),
     absoluteUrl(`/e/${event.id}`),
@@ -253,11 +247,14 @@ async function buildDto(
 
   const prizesByTrack = hackathon ? await listPrizesForTracks(tracks.map((t) => t.id)) : new Map();
 
-  const taken = hackathon
-    ? occupyingHackathonRegs(regs, teamsOnEvent).length
-    : event.registration?.groupRegistration
-      ? occupyingGroupRegs(regs, groupsOnEvent).length
-      : regs.filter((r) => r.status !== "cancelled" && r.status !== "rejected").length;
+  // Same seat rule as the Overview, My Events and registration enforcement.
+  const taken = occupancyCount({
+    regs,
+    isHackathon: hackathon,
+    allowGroupRegistration: eventAllowsGroups(event),
+    teams: teamsOnEvent,
+    groups: groupsOnEvent,
+  });
   const totalSeats = Number(event.capacity?.totalSeats) || 0;
   const seatsLeft = totalSeats > 0 ? Math.max(0, totalSeats - taken) : null;
 

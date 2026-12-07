@@ -124,7 +124,7 @@ export default async function DepartmentClubInspectPage({
                 href={`/events/${ev.id}`}
                 className="flex gap-3 rounded-xl border border-line bg-paper p-3 hover:border-ink/20"
               >
-                <EventThumb title={ev.title} src={ev.bannerUrl} size="md" />
+                <EventThumb title={ev.title} src={ev.bannerUrl} size="md" showTitle={false} />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-medium text-ink">{ev.title}</h3>

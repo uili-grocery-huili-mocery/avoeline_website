@@ -122,6 +122,7 @@ export function ModerateEventModal({
               src={row.bannerImage}
               size="wide"
               category={row.categoryLabel}
+              showTitle={false}
             />
             <div className="min-w-0">
               <p className="font-medium text-ink">{row.title}</p>

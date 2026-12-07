@@ -471,7 +471,8 @@ export async function saveEventStaffAssignmentsAction(formData: FormData): Promi
     finishForm(formData, fallback, fail("You cannot change staff for that event."));
     return;
   }
-  const teamIds = formData.getAll("teamIds").map(String).filter(Boolean);
+  // Unique: a repeated id would hit unique(event_id, team_id) after the delete-all.
+  const teamIds = [...new Set(formData.getAll("teamIds").map(String).filter(Boolean))];
   const library = await TeamEngineService.listOrganizerStaffTeams(event.organizerId);
   const allowed = new Set(library.map((t) => t.id));
   const rows = await Promise.all(

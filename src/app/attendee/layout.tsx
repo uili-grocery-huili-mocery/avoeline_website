@@ -45,7 +45,7 @@ export default async function AttendeeLayout({ children }: { children: React.Rea
           >
             <BrandMark className="h-7 w-auto" />
             <span className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-              My events
+              Attendee
             </span>
           </Link>
           {/* The shell had exactly one link, to the page you are already

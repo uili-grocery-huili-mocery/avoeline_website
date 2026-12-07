@@ -106,11 +106,11 @@ export default async function HackathonWorkspace({
   const scoreboardCfg = scoreTrackId
     ? trackConfigFromRows(configsByTrack.get(scoreTrackId) ?? [])
     : trackConfigFromRows([]);
+  // `live_scoreboard` decides whether *participants* see a scoreboard tab
+  // (configKeys.ts). Organizers always see their own scoreboard.
   const liveScoreboardOn = scoreboardCfg.on("live_scoreboard");
   const taskScoreboard =
-    view === "scoreboard" && scoreTrackId && liveScoreboardOn
-      ? await trackTaskScoreboardDetail(scoreTrackId)
-      : [];
+    view === "scoreboard" && scoreTrackId ? await trackTaskScoreboardDetail(scoreTrackId) : [];
 
   const sponsors = orgs
     .filter((o) => o.type === "sponsor")
@@ -269,7 +269,7 @@ export default async function HackathonWorkspace({
       ) : null}
 
       {view === "scoreboard" ? (
-        <Card title="Live scoreboard" action={liveScoreboardOn ? <LiveRefresh /> : undefined}>
+        <Card title="Live scoreboard" action={scoreTrackId ? <LiveRefresh /> : undefined}>
           <CardBody>
             {tracks.length > 1 ? (
               <div className="mb-4 flex flex-wrap gap-2">
@@ -284,13 +284,16 @@ export default async function HackathonWorkspace({
                 ))}
               </div>
             ) : null}
-            {!liveScoreboardOn ? (
-              <p className="text-sm text-ink-soft">
-                Live scoreboard is turned off for this competition. Enable it under Settings → Live
-                scoreboard.
-              </p>
+            {!scoreTrackId ? (
+              <p className="text-sm text-ink-soft">Add a competition to see its scoreboard.</p>
             ) : (
               <>
+                {!liveScoreboardOn ? (
+                  <p className="mb-3 rounded-lg border border-line bg-muted px-3 py-2 text-xs text-ink-soft">
+                    Only you and your staff can see this scoreboard. To show it to participants,
+                    turn on Settings → Live scoreboard for this competition.
+                  </p>
+                ) : null}
                 <p className="mb-3 text-xs text-ink-soft">
                   Task points from completions. ▲▼ shows rank change vs one hour ago. Updates every
                   15 seconds while this tab is open.
