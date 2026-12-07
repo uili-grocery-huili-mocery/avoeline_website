@@ -14,7 +14,11 @@ import RegistrationTrendChart from "@/src/features/dashboard/components/Registra
 import { CurrentUserData } from "@/src/services/models/user.type";
 import { redirect } from "next/navigation";
 import UpcomingEvents from "@/src/features/dashboard/components/UpcomingEvents";
-import { ConnectionsChecklistCard } from "@/src/features/connections/components/ConnectionsChecklistCard";
+import { GettingStartedCard } from "@/src/features/dashboard/components/GettingStartedCard";
+import {
+  gettingStartedComplete,
+  gettingStartedSteps,
+} from "@/src/features/dashboard/gettingStarted.logic";
 import { hasActiveOrganizerEmailConnection } from "@/src/features/email/organizerEmailConnection.service";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
@@ -227,12 +231,58 @@ function WidgetSkeleton({ height }: { height: string }) {
   );
 }
 
+/**
+ * S8 · Getting-started checklist (Gmail → first event → publish → first sign-up →
+ * check-in → certificates). Hidden once every step is done or the organizer hides it.
+ */
 async function DashboardConnectionsChecklist({ organizerId }: { organizerId: string }) {
-  const [{ data: user }, emailConnected] = await Promise.all([
-    supabaseAdmin.from(TABLES.USERS).select("extra").eq("id", organizerId).maybeSingle(),
-    hasActiveOrganizerEmailConnection(organizerId),
-  ]);
+  const { data: user } = await supabaseAdmin
+    .from(TABLES.USERS)
+    .select("extra")
+    .eq("id", organizerId)
+    .maybeSingle();
   const extra = (user?.extra || {}) as { connections_checklist_dismissed_at?: string };
   if (extra.connections_checklist_dismissed_at) return null;
-  return <ConnectionsChecklistCard organizerId={organizerId} emailConnected={emailConnected} />;
+
+  const head = { count: "exact" as const, head: true };
+  const [emailConnected, { data: events }, regs, checkedIn, certs] = await Promise.all([
+    hasActiveOrganizerEmailConnection(organizerId),
+    supabaseAdmin
+      .from(TABLES.EVENTS)
+      .select("id, title, status, created_at")
+      .eq("organizer_id", organizerId)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .select("id", head)
+      .eq("organizer_id", organizerId)
+      .limit(1),
+    supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .select("id", head)
+      .eq("organizer_id", organizerId)
+      .eq("checked_in", true)
+      .limit(1),
+    supabaseAdmin
+      .from(TABLES.CERTIFICATES)
+      .select("id", head)
+      .eq("organizer_id", organizerId)
+      .limit(1),
+  ]);
+
+  const steps = gettingStartedSteps(organizerId, {
+    gmailConnected: emailConnected,
+    events: (events ?? []).map((e) => ({
+      id: String(e.id),
+      title: String(e.title || ""),
+      status: String(e.status || ""),
+      createdAt: e.created_at ? String(e.created_at) : null,
+    })),
+    hasRegistration: (regs.count ?? 0) > 0,
+    hasCheckIn: (checkedIn.count ?? 0) > 0,
+    hasCertificate: (certs.count ?? 0) > 0,
+  });
+  if (gettingStartedComplete(steps)) return null;
+  return <GettingStartedCard organizerId={organizerId} steps={steps} />;
 }

@@ -7,14 +7,45 @@ import { buttonClass } from "@/src/lib/ui";
 import { absoluteUrl, registrationPath } from "@/src/lib/appUrl";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { AuthService } from "@/src/features/auth/authService";
+import { notFound } from "next/navigation";
+import { listActiveFields } from "@/src/features/registration/forms/formFields.service";
+import { listTracks } from "@/src/features/hackathon/hackathon.service";
+import { isPaidEvent } from "@/src/features/registration/registration.service";
+import { assertEventActor } from "@/src/features/events/ownership";
+import { hasActiveOrganizerEmailConnection } from "@/src/features/email/organizerEmailConnection.service";
+import { hasLimitedCapacity } from "@/src/features/events/overviewFacts";
 
-export default async function PublishSuccessPage({ params }: { params: Promise<{ eventId: string; organizer_id: string }> }) {
+export default async function PublishSuccessPage({
+  params,
+}: {
+  params: Promise<{ eventId: string; organizer_id: string }>;
+}) {
   const { organizer_id, eventId } = await params;
+  if (!(await assertEventActor(eventId, "overview"))) notFound();
   const event = await EventService.getEventByID(eventId);
 
   if (!event) {
     return <p className="text-sm text-ink-soft">Event not found.</p>;
   }
+  const isDraft = event.status === "draft";
+  const isLive = event.status === "published";
+  // Organizer mail (tickets, confirmations) goes only through their Gmail.
+  const gmailConnected = await hasActiveOrganizerEmailConnection(event.organizerId).catch(
+    () => true,
+  );
+  // Same rule as registerAttendee: paid events, hackathons and forms with uploads
+  // refuse registrations until Gmail is connected; others register without email.
+  const gmailBlocksSignups = gmailConnected
+    ? false
+    : await Promise.all([
+        listActiveFields(event.id).catch(() => []),
+        listTracks(event.id).catch(() => []),
+      ]).then(
+        ([fields, tracks]) =>
+          isPaidEvent(event) ||
+          tracks.length > 0 ||
+          fields.some((fl) => fl.type === "file" || fl.key === "payment_screenshot"),
+      );
 
   const message =
     event.status === "draft"
@@ -37,23 +68,52 @@ export default async function PublishSuccessPage({ params }: { params: Promise<{
     // layout, which already shows the event's name, status and tabs. The old
     // "Event Published Successfully!" <h1> was the second one on the screen.
     <div className="mx-auto flex max-w-lg flex-col items-center text-center">
-      <span className="mb-6 flex size-16 items-center justify-center rounded-full bg-ink text-ink-invert" aria-hidden="true">
+      <span
+        className="mb-6 flex size-16 items-center justify-center rounded-full bg-ink text-ink-invert"
+        aria-hidden="true"
+      >
         <Check className="h-8 w-8" strokeWidth={3} />
       </span>
 
-      <h2 className="font-display text-2xl text-ink">Event published</h2>
+      <h2 className="font-display text-2xl text-ink">
+        {isDraft ? "Draft saved" : isLive ? "Event published" : "Event saved"}
+      </h2>
       <p className="mt-2 text-sm text-ink-soft">
         {event.title} {message}
       </p>
 
       <section className="mt-8 grid w-full grid-cols-2 gap-y-8 border-y border-line py-8 text-left sm:divide-x sm:divide-line">
-        <MetricTile label="Capacity" value={`${event.capacity.totalSeats}`} />
+        <MetricTile
+          label="Capacity"
+          value={
+            hasLimitedCapacity(event.capacity.totalSeats)
+              ? String(event.capacity.totalSeats)
+              : "Unlimited"
+          }
+        />
         <MetricTile label="Date" value={formatDate(event.schedule.startDate)} />
       </section>
 
+      {!gmailConnected ? (
+        <p
+          role="status"
+          className="mt-6 w-full rounded-lg border border-warning-line bg-warning-soft px-4 py-3 text-left text-sm text-warning"
+        >
+          {gmailBlocksSignups
+            ? "Connect Gmail before sharing: this event takes payments, uploads or teams, so registrations are refused until attendees can be emailed."
+            : "Connect Gmail so attendees get their tickets and confirmations by email — until then registrations still work, but nothing is emailed."}{" "}
+          <Link
+            href={`/organizer/${organizer_id}/settings/connections`}
+            className="font-semibold underline"
+          >
+            Connect Gmail
+          </Link>
+        </p>
+      ) : null}
+
       <div className="mt-8 flex w-full flex-col gap-3">
         <Link href={base} className={buttonClass("primary", "lg", "w-full")}>
-          View event
+          {isDraft ? "Review and publish" : "View event"}
         </Link>
         <Link href={`${base}/attendees`} className={buttonClass("secondary", "lg", "w-full")}>
           Manage registrations
@@ -63,12 +123,17 @@ export default async function PublishSuccessPage({ params }: { params: Promise<{
         </Link>
       </div>
 
-      <div className="mt-8">
-        {/* Built from the incoming request rather than a constant. This used to be
+      {isLive ? (
+        <div className="mt-8">
+          {/* Built from the incoming request rather than a constant. This used to be
             hardcoded to avoeline.com, a host this app does not run on, so the link
             organizers were told to share resolved to nothing at all. */}
-        <ShareRow eventUrl={await absoluteUrl(registrationPath(event.id))} eventTitle={event.title} />
-      </div>
+          <ShareRow
+            eventUrl={await absoluteUrl(registrationPath(event.id))}
+            eventTitle={event.title}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

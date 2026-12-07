@@ -9,6 +9,7 @@ import { eventLifecycle } from "@/src/lib/eventState";
 import { AuthService } from "@/src/features/auth/authService";
 import { DeleteEventForm } from "@/src/features/events/components/DeleteEventForm";
 import { ArchiveEventForm } from "@/src/features/events/components/ArchiveEventForm";
+import { PublishEventForm } from "@/src/features/events/components/PublishEventForm";
 import { EventHeaderMedia } from "@/src/shared_components/organizer/EventHeaderMedia";
 import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
 import {
@@ -151,6 +152,13 @@ export default async function EventLayout({
           ) : null}
           {event && grant.isOwner ? (
             <div className="ml-auto flex flex-wrap items-center gap-2">
+              {String(event.status).toLowerCase() === "draft" ? (
+                <PublishEventForm
+                  eventId={eventId}
+                  organizerId={organizer_id}
+                  returnTo={`/organizer/${organizer_id}/events/${eventId}`}
+                />
+              ) : null}
               <Link
                 href={`/organizer/${organizer_id}/events/${eventId}/edit`}
                 className={buttonClass("secondary", "sm")}

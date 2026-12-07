@@ -47,6 +47,11 @@ import { HackathonModuleCard } from "@/src/features/hackathon/components/Hackath
 import { staffCanAct } from "@/src/features/hackathon/staffEventAccess";
 import { assertOwnedEvent } from "@/src/features/events/ownership";
 import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { eventNextStep } from "@/src/features/events/eventNextStep.logic";
+import { eventLifecycle } from "@/src/lib/eventState";
+import { buttonClass } from "@/src/lib/ui";
+import { supabaseAdmin } from "@/data/supabase";
+import { TABLES } from "@/data/collections";
 import { isGoogleEmbedUrl, openInMapsHref } from "@/src/lib/mapsUrl";
 import { accessTypeOf } from "@/src/features/access/access.service";
 import { ACCESS_TYPE_META } from "@/src/features/access/types";
@@ -176,6 +181,29 @@ export default async function EventDetailsPage({
     groups,
   });
   const checkedIn = regs.filter((r) => r.status === "checked_in" || r.status === "attended").length;
+
+  // S8: one contextual "what next" line (draft → publish, no sign-ups → share,
+  // today → check in, finished → certificates).
+  const [certsAvailable, certsIssued] = await Promise.all([
+    hasModuleAccess(event.organizerId, "certificates").catch(() => false),
+    supabaseAdmin
+      .from(TABLES.CERTIFICATES)
+      .select("id", { count: "exact", head: true })
+      .eq("event_id", eventId)
+      .then(
+        (r) => r.count ?? 0,
+        () => 0,
+      ),
+  ]);
+  const nextStep = eventNextStep({
+    base: `/organizer/${organizer_id}/events/${eventId}`,
+    lifecycle: eventLifecycle(event.status, event.schedule),
+    takesRegistrations: event.requiresRegistration !== false,
+    registrations: registrationsCount,
+    checkedIn,
+    certificatesIssued: certsIssued,
+    certificatesAvailable: certsAvailable,
+  });
   const revenue = regs.reduce((sum, r) => sum + (r.payment?.amountPaid ?? 0), 0);
 
   const capacityPercent = getPercent(registrationsCount, event.capacity.totalSeats);
@@ -235,6 +263,17 @@ export default async function EventDetailsPage({
     // No <main>, no page padding and no title here: the event layout renders all
     // of them, along with the breadcrumb, the status and the section tabs.
     <div className="mx-auto max-w-7xl space-y-4">
+      {nextStep ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-paper px-4 py-3"
+        >
+          <p className="text-sm text-ink">{nextStep.text}</p>
+          <Link href={nextStep.href} className={buttonClass("secondary", "sm")}>
+            {nextStep.cta}
+          </Link>
+        </div>
+      ) : null}
       {/* Banner lives once in the layout header (EventHeaderMedia). Overview
                 only shows orientation facts — no second hero image. */}
       {/* Card tone="panel" uses ink-panel / --panel-bg so the hero stays dark
@@ -337,6 +376,9 @@ export default async function EventDetailsPage({
       {/* The attendees tab tells organizers to "share the event's registration
                 link", and until now there was nowhere to get one: the publish success
                 screen showed it once, on publish day, and never again. */}
+      {registrationUrl && (
+        <span id="registration-link" className="block scroll-mt-24" aria-hidden="true" />
+      )}
       {registrationUrl && (
         <Card title="Registration link">
           <CardBody>
