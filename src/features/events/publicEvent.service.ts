@@ -48,6 +48,7 @@ import type {
 import { sortPublicAgendaItems } from "@/src/features/agendas";
 import { AgendaService } from "@/src/features/agendas/server";
 import { normalizeAgendaType } from "@/src/features/agendas";
+import { isUserStaffOnEvent } from "@/src/features/teams/server";
 
 export { dtoContainsForbiddenKey, filterPublicOrgCredits } from "./publicEvent.logic";
 
@@ -140,33 +141,9 @@ async function canPreviewUnpublished(
   const collaborating = await getCollaboratingEventIds(viewer.userId).catch(() => [] as string[]);
   if (collaborating.includes(event.id)) return true;
 
-  // Service-role has no auth.uid(); check staff membership by viewer id.
-  const { data: staffRows } = await supabaseAdmin
-    .from(TABLES.EVENT_STAFF_ASSIGNMENTS)
-    .select("id, team_id, member_ids")
-    .eq("event_id", event.id)
-    .limit(20);
-  if (staffRows?.length) {
-    const teamIds = [...new Set(staffRows.map((r) => String(r.team_id)).filter(Boolean))];
-    if (teamIds.length) {
-      const { data: members } = await supabaseAdmin
-        .from(TABLES.TEAM_MEMBERS)
-        .select("id, user_id, team_id")
-        .in("team_id", teamIds)
-        .eq("user_id", viewer.userId);
-      if (members?.length) {
-        const allowed = staffRows.some((row) => {
-          const ids = Array.isArray(row.member_ids) ? row.member_ids.map(String) : [];
-          const onTeam = members.filter((m) => String(m.team_id) === String(row.team_id));
-          if (!onTeam.length) return false;
-          // Empty member_ids = whole roster.
-          if (!ids.length) return true;
-          return onTeam.some((m) => ids.includes(String(m.id)));
-        });
-        if (allowed) return true;
-      }
-    }
-  }
+  // Staff on this event (Phase D: asked of the teams module, which owns the assignment
+  // link table; service-role has no auth.uid(), so it checks by viewer id).
+  if (await isUserStaffOnEvent(event.id, viewer.userId)) return true;
 
   const managed = viewer.managedOrgIds ?? [];
   const presidents = viewer.presidentOfOrgIds ?? [];

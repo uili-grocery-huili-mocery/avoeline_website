@@ -21,7 +21,7 @@ import type {
   OrganizerAccessGrantSummary,
 } from "./teamEngine.types";
 import { findMemberWithEmail, normalizeTeamEmail } from "./organizerTeams.helpers";
-import { mapAssignmentFromRow } from "./eventStaffAssignment.logic";
+import { loadStaffAssignments } from "./staffAssignments.service";
 import { dedupeTeamMembers } from "./teamMemberDedupe.logic";
 import { seatDelta } from "./staffSeats.logic";
 
@@ -833,11 +833,9 @@ export const TeamEngineService = {
   async listEventStaffAssignments(
     eventId: string,
   ): Promise<{ teamId: string; memberIds: string[]; leadMemberId: string | null }[]> {
-    const { data } = await supabaseAdmin
-      .from(TABLES.EVENT_STAFF_ASSIGNMENTS)
-      .select("team_id, member_ids, lead_member_id")
-      .eq("event_id", eventId);
-    return (data ?? []).map((r) => mapAssignmentFromRow(r));
+    // Phase D: members come from the event_staff_assignment_members link table.
+    const rows = await loadStaffAssignments({ eventId });
+    return rows.map(({ teamId, memberIds, leadMemberId }) => ({ teamId, memberIds, leadMemberId }));
   },
 
   async setEventStaffAssignments(

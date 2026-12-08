@@ -63,3 +63,8 @@ export {
   listPhasesForEvent,
 } from "./tasks.service";
 export { patchHackathonTeam, createHackathonTeamWithMembers, patchRegistration } from "./teamWrite";
+
+// ── curated (kept by the generator) ──
+export { teamRostersForEvent, type TeamRoster } from "./teamMembers.service";
+export { teamIdsForRegistration, type TeamMemberLink } from "./teamMemberLinks";
+export { listTeamsOfEvents } from "./hackathon.service";

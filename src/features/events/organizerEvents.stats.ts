@@ -6,8 +6,9 @@
 import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { mapToTeam } from "@/src/features/hackathon/server";
+import { listTeamsOfEvents } from "@/src/features/hackathon/server";
 import { isHackathon } from "@/src/features/hackathon/server";
+import { listRegistrationGroupsForEvents } from "@/src/features/registration_groups/server";
 import { hydrateRegistrationRow, mapToRegistration } from "@/src/services/registeration.service";
 import type { EventModel } from "@/src/services/models/event.model";
 import type { Registration } from "@/src/services/models/reg.type";
@@ -18,9 +19,6 @@ import {
   type OccupancyGroup,
   type OccupancyTeam,
 } from "./organizerEvents.occupancy";
-
-const TEAM_COLS =
-  "id, event_id, track_id, name, member_registration_ids, extra, fee_status, join_code, created_at, updated_at";
 
 function allowGroup(event: EventModel): boolean {
   return eventAllowsGroups(event);
@@ -41,14 +39,8 @@ async function loadTeamsByEventIds(eventIds: string[]): Promise<Map<string, Occu
   const out = new Map<string, OccupancyTeam[]>();
   if (!eventIds.length) return out;
 
-  const { data, error } = await supabaseAdmin
-    .from(TABLES.HACKATHON_TEAMS)
-    .select(TEAM_COLS)
-    .in("event_id", eventIds);
-  if (error) throw error;
-
-  for (const row of data ?? []) {
-    const team = mapToTeam(row, row.id);
+  // Through the hackathon module (it owns hackathon_teams).
+  for (const team of await listTeamsOfEvents(eventIds)) {
     const eid = team.eventId;
     const list = out.get(eid) ?? [];
     list.push({
@@ -63,35 +55,12 @@ async function loadGroupsByEventIds(eventIds: string[]): Promise<Map<string, Occ
   const out = new Map<string, OccupancyGroup[]>();
   if (!eventIds.length) return out;
 
-  const { data: groups, error } = await supabaseAdmin
-    .from(TABLES.REGISTRATION_GROUPS)
-    .select("id, event_id, lead_registration_id")
-    .in("event_id", eventIds);
-  if (error) throw error;
-  if (!groups?.length) return out;
-
-  const groupIds = groups.map((g) => String(g.id));
-  const { data: memberRows } = await supabaseAdmin
-    .from(TABLES.REGISTRATIONS)
-    .select("id, group_id")
-    .in("group_id", groupIds);
-
-  const membersByGroup = new Map<string, string[]>();
-  for (const r of memberRows ?? []) {
-    const gid = String(r.group_id || "");
-    if (!gid) continue;
-    const list = membersByGroup.get(gid) ?? [];
-    list.push(String(r.id));
-    membersByGroup.set(gid, list);
-  }
-
+  // Phase D: groups and their members from the registration_groups module (link table).
+  const groups = await listRegistrationGroupsForEvents(eventIds);
   for (const g of groups) {
-    const eid = String(g.event_id);
+    const eid = g.eventId;
     const list = out.get(eid) ?? [];
-    list.push({
-      leadRegistrationId: g.lead_registration_id ? String(g.lead_registration_id) : null,
-      memberIds: membersByGroup.get(String(g.id)) ?? [],
-    });
+    list.push({ leadRegistrationId: g.leadRegistrationId, memberIds: g.memberIds });
     out.set(eid, list);
   }
   return out;

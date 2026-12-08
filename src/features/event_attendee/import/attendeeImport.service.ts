@@ -39,7 +39,7 @@ import {
   type TeamAssignment,
   type TeamPlan,
 } from "./attendeeImport.logic";
-import { listTracks, joinCodeTaken } from "@/src/features/hackathon/server";
+import { listTracks, joinCodeTaken, teamRostersForEvent } from "@/src/features/hackathon/server";
 import { makeJoinCode } from "@/src/features/hackathon";
 import { createHackathonTeamWithMembers, patchRegistration } from "@/src/features/hackathon/server";
 import type { EmailIncludeBlock } from "@/src/features/event_attendee/emailTypes";
@@ -412,15 +412,13 @@ async function createImportedTeams(opts: {
   const teamIds: string[] = [];
   const skipped: Array<{ team: string; reason: string }> = [];
   if (!opts.teams.length) return { teamIds, skipped };
-  const { data: existingTeams } = await supabaseAdmin
-    .from(TABLES.HACKATHON_TEAMS)
-    .select("name, track_id, member_registration_ids")
-    .eq("event_id", opts.eventId);
+  // Phase D: rosters through the hackathon module (team ↔ registration link table).
+  const existingTeams = await teamRostersForEvent(opts.eventId);
   const onTeam = new Set<string>(
-    (existingTeams ?? []).flatMap((t) => (t.member_registration_ids as string[] | null) ?? []),
+    existingTeams.flatMap((t) => t.members.map((m) => m.registrationId)),
   );
   const nameTaken = new Set(
-    (existingTeams ?? []).map((t) => `${t.track_id}::${String(t.name).trim().toLowerCase()}`),
+    existingTeams.map((t) => `${t.trackId}::${String(t.name).trim().toLowerCase()}`),
   );
 
   for (const team of opts.teams) {
@@ -883,26 +881,19 @@ export async function sendImportTeamPacks(opts: {
   const event = await EventService.getEventByID(opts.eventId);
   if (!event) throw new Error("Event not found.");
   const teamIds = [...new Set(opts.teamIds)].slice(0, ATTENDEE_IMPORT_FILE_CAP);
-  const { data: teams } = teamIds.length
-    ? await supabaseAdmin
-        .from(TABLES.HACKATHON_TEAMS)
-        .select("id, member_registration_ids, extra")
-        .eq("event_id", opts.eventId)
-        .in("id", teamIds)
-    : {
-        data: [] as Array<{ id: string; member_registration_ids: string[] | null; extra: unknown }>,
-      };
+  const wanted = new Set(teamIds);
+  const teams = teamIds.length
+    ? (await teamRostersForEvent(opts.eventId)).filter((t) => wanted.has(t.teamId))
+    : [];
 
   const regs = await RegService.getRegsOfEvent(opts.eventId);
   const byId = new Map(regs.map((r) => [r.registrationId, r]));
   const covered = new Set<string>();
   const leads = [];
-  for (const t of teams ?? []) {
-    const memberIds = (t.member_registration_ids as string[] | null) ?? [];
-    memberIds.forEach((id) => covered.add(id));
-    const members = ((t.extra as { members?: Array<{ registrationId: string; isOwner?: boolean }> })
-      ?.members ?? []) as Array<{ registrationId: string; isOwner?: boolean }>;
-    const leadId = members.find((m) => m.isOwner)?.registrationId ?? memberIds[0];
+  for (const t of teams) {
+    t.members.forEach((m) => covered.add(m.registrationId));
+    const leadId =
+      t.members.find((m) => m.role === "team_lead")?.registrationId ?? t.members[0]?.registrationId;
     const lead = leadId ? byId.get(leadId) : undefined;
     if (lead) leads.push(lead);
   }

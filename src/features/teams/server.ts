@@ -6,3 +6,12 @@
 import "server-only";
 
 export { TeamEngineService } from "./teamEngine.service";
+
+// ── curated (kept by the generator) ──
+export {
+  loadStaffAssignments,
+  staffEventIdsForUser,
+  isUserStaffOnEvent,
+  assignmentCovers,
+  type StaffAssignment,
+} from "./staffAssignments.service";

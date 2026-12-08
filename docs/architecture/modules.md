@@ -122,9 +122,9 @@ event-type recommendations (never recommended) and sidebars (no item). Their old
 
 | Where | Today | Target |
 | --- | --- | --- |
-| Hackathon membership | `registrations.extra.hackathonTeamId/TrackId/Role` + `hackathon_teams.member_registration_ids` (array) | `hackathon_team_members` link table (exists, unused) — Phase D |
-| Staff assignment members | `event_staff_assignments.member_ids` (uuid[]) | `event_staff_assignment_members` link table — Phase D |
-| Registration groups | `registrations.extra.groupRole` + group member ids | `registration_group_members` — Phase D |
+| Hackathon membership | `hackathon_teams.member_registration_ids` / `extra.members` still written; `registrations.extra.hackathonTeamId/TrackId/Role` still written and read by the registration model | `hackathon_team_members` link table — **Phase D ✅** backfilled, trigger-synced, read for "which teams is X on" and rosters. D2: writers switch to the table, registration model reads role from it, old array/JSON dropped (approval) |
+| Staff assignment members | `event_staff_assignments.member_ids` still written | `event_staff_assignment_members` — **Phase D ✅** backfilled, trigger-synced, all reads (teams module; events + mobile API now ask the teams module). D2: writer → table, drop array |
+| Registration groups | `registrations.group_id` still written; `extra.groupRole` still read by the registration model | `registration_group_members` — **Phase D ✅** backfilled, trigger-synced (role from `lead_registration_id`), member lists read from it (events stats ask the groups module). D2: writer → table, drop `extra.groupRole` |
 | Legacy services | `src/services/{event,registeration,user,certificate*,notification*}.service.ts` | move into their modules' `server/` — Phase C |
 
 ## 6. Phases
@@ -135,6 +135,7 @@ event-type recommendations (never recommended) and sidebars (no item). Their old
 | B ✅ | Manifest-driven event tabs, Overview module cards, organizer sidebar |
 | C ✅ (1,483 → 44) | Deep imports rewritten to public files; client-graph + cycle-hazard checks in CI; `actions.ts` public file; legacy certificate facades removed |
 | C2 | The last 44: client components using another module's components/logic (barrel would grow the browser bundle). Needs `"sideEffects"` in package.json verified by a local `next build` (after the Docker stack); then `--strict`. Also: move `src/services/{event,registeration,user}` into their modules |
-| D | Link tables for every cross-module relation (§5), backfill, read only the table; drop old JSON/arrays later |
+| D ✅ | Link tables for the three relations (§5): additive migration `20261209120000_link_tables.sql`, backfill, triggers keep them in step with every current write path, relation reads moved to the tables (fallback to old fields until the migration is applied). Verified on PGlite: `supabase/tests/link_tables.pglite.mjs` |
+| D2 | Writers use the link tables directly; registration model reads hackathon/group role from them; then a separately approved migration drops `member_registration_ids`, `member_ids`, `extra.hackathon*` / `extra.groupRole` and the sync triggers |
 | E ✅ | Unbuilt modules marked "Coming soon" (§4b); plan gates for Invites & Access, Sponsors, AI Planner |
 | U ✅ | One UI kit + one theme source — `docs/architecture/theme.md` |

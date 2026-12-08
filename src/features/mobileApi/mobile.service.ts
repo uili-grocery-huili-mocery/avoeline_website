@@ -9,6 +9,7 @@ import { eventLifecycle } from "@/src/lib/eventState";
 import { getStaffEventGrant, tabAllowedByGrant } from "@/src/features/hackathon/server";
 import { signCheckInToken } from "@/src/features/registration";
 import type { BearerUser } from "@/src/features/auth";
+import { staffEventIdsForUser } from "@/src/features/teams/server";
 
 /** Event as the app shows it in lists and headers. */
 export type MobileEvent = {
@@ -43,30 +44,8 @@ export function toMobileEvent(e: EventModel): MobileEvent {
 
 const HIDDEN = new Set(["draft", "cancelled", "archived"]);
 
-/** Event ids where this user is on an assigned event-staff team. */
-async function staffEventIds(userId: string): Promise<string[]> {
-  const { data: memberships } = await supabaseAdmin
-    .from(TABLES.TEAM_MEMBERS)
-    .select("id, team_id")
-    .eq("user_id", userId);
-  const teamIds = [...new Set((memberships ?? []).map((m) => String(m.team_id)))];
-  if (!teamIds.length) return [];
-  const memberIds = new Set((memberships ?? []).map((m) => String(m.id)));
-  const { data: assigned } = await supabaseAdmin
-    .from(TABLES.EVENT_STAFF_ASSIGNMENTS)
-    .select("event_id, member_ids")
-    .in("team_id", teamIds);
-  return [
-    ...new Set(
-      (assigned ?? [])
-        .filter((a) => {
-          const subset = Array.isArray(a.member_ids) ? a.member_ids.map(String) : [];
-          return !subset.length || subset.some((id) => memberIds.has(id));
-        })
-        .map((a) => String(a.event_id)),
-    ),
-  ];
-}
+/** Event ids where this user is on an assigned event-staff team (teams module, Phase D). */
+const staffEventIds = (userId: string) => staffEventIdsForUser(userId);
 
 /**
  * Events this user can work at from the app: their own, plus events they staff.

@@ -10,3 +10,6 @@ export {
   attachRegistrationsToGroup,
   createRegistrationGroup,
 } from "./groups.service";
+
+// ── curated (kept by the generator) ──
+export { listRegistrationGroupsForEvents } from "./groups.service";

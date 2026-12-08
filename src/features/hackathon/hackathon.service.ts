@@ -10,6 +10,7 @@ import { normalizeJudgeInviteStatus } from "./judgeInvite.logic";
 import { EMPTY_SETTINGS, type HackathonSettings } from "./live";
 import { parseHackathonKind } from "./kinds";
 import { hydrateDoc, pickExtra } from "./teamWrite";
+import { teamIdsForRegistration } from "./teamMemberLinks";
 import {
   normalizeJoinCode,
   type FeeStatus,
@@ -288,6 +289,18 @@ export const listTeamsOfEvent = cache(async (eventId: string): Promise<Hackathon
   return (data ?? []).map((d) => mapToTeam(d, d.id)).sort((a, b) => a.name.localeCompare(b.name));
 });
 
+/** Teams of several events at once (dashboards / occupancy). */
+export async function listTeamsOfEvents(eventIds: string[]): Promise<HackathonTeam[]> {
+  const ids = [...new Set(eventIds.filter(Boolean))];
+  if (!ids.length) return [];
+  const { data, error } = await supabaseAdmin
+    .from(TABLES.HACKATHON_TEAMS)
+    .select(HACKATHON_TEAM_COLS)
+    .in("event_id", ids);
+  if (error) throw error;
+  return (data ?? []).map((d) => mapToTeam(d, d.id));
+}
+
 export const listTeams = cache(async (trackId: string): Promise<HackathonTeam[]> => {
   if (!trackId) return [];
   const { data, error } = await supabaseAdmin
@@ -304,9 +317,16 @@ export const listTeams = cache(async (trackId: string): Promise<HackathonTeam[]>
 export const teamsForRegistration = cache(
   async (registrationId: string): Promise<HackathonTeam[]> => {
     if (!registrationId) return [];
-    const { data, error } = await (supabaseAdmin.from(TABLES.HACKATHON_TEAMS) as unknown as DbRow)
-      .select(HACKATHON_TEAM_COLS)
-      .contains("member_registration_ids", [registrationId]);
+    // Phase D: membership from the hackathon_team_members link table; the team-row array
+    // is only the fallback while the migration is not applied.
+    const ids = await teamIdsForRegistration(registrationId);
+    if (ids && !ids.length) return [];
+    const query = (supabaseAdmin.from(TABLES.HACKATHON_TEAMS) as unknown as DbRow).select(
+      HACKATHON_TEAM_COLS,
+    );
+    const { data, error } = await (ids
+      ? query.in("id", ids)
+      : query.contains("member_registration_ids", [registrationId]));
     if (error) throw error;
     return ((data ?? []) as Record<string, unknown>[]).map((d) => mapToTeam(d, String(d.id)));
   },

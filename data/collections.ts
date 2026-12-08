@@ -24,10 +24,14 @@ export const TABLES = {
   EVENT_FORM_FIELDS: "event_form_fields",
   PROMO_REDEMPTIONS: "promo_redemptions",
   REGISTRATION_GROUPS: "registration_groups",
+  /** Phase D link table: group ↔ registration (owned by registration_groups). */
+  REGISTRATION_GROUP_MEMBERS: "registration_group_members",
   TEAMS: "teams",
   TEAM_POSITIONS: "team_positions",
   TEAM_MEMBERS: "team_members",
   EVENT_STAFF_ASSIGNMENTS: "event_staff_assignments",
+  /** Phase D link table: staff assignment ↔ team member (owned by teams). */
+  EVENT_STAFF_ASSIGNMENT_MEMBERS: "event_staff_assignment_members",
   RECRUITMENT_FORMS: "recruitment_forms",
   APPLICANTS: "applicants",
   ACCESS_GRANTS: "access_grants",
