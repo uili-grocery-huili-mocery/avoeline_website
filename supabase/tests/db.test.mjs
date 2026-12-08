@@ -1,0 +1,348 @@
+/**
+ * Database tests on PGlite (real Postgres in WASM — no Docker). `npm run test:db`.
+ *
+ *  1. Every migration applies on a fresh database (what `db:local:reset` does).
+ *  2. The replayed schema matches the production column snapshot
+ *     (docs/schema-inventory/columns.json) — no drift created outside migrations.
+ *  3. Access rules: RLS on every public table; anon/authenticated cannot write anything;
+ *     SECURITY DEFINER functions executable by anon only from an allow-list.
+ *  4. Role matrix: temporary users for every role (platform admin, two organizers,
+ *     department admin, club president, club member, attendee, vendor, outsider, anon)
+ *     read through the real policies — tenant isolation holds and every escalation /
+ *     rule-bypass write is refused.
+ */
+import { before, describe, it } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { applyAll, freshDb } from "./lib/pglite.mjs";
+
+let db;
+let replay;
+const q = async (sql, params) => (await db.query(sql, params)).rows;
+
+before(async () => {
+  db = await freshDb();
+  replay = await applyAll(db, { keepGoing: true, log: () => {} });
+});
+
+describe("migrations", () => {
+  it("all apply on a fresh database", () => {
+    assert.deepEqual(
+      replay.failures.map((f) => `${f.file}: ${f.message}`),
+      [],
+    );
+  });
+
+  it("schema matches the production column snapshot (types, nullability)", async () => {
+    const raw = JSON.parse(fs.readFileSync("docs/schema-inventory/columns.json", "utf8")).result;
+    const prod = JSON.parse(raw.slice(raw.indexOf("[{"), raw.lastIndexOf("}]") + 2));
+    const local = await q(
+      `select table_name, column_name, data_type, is_nullable from information_schema.columns where table_schema = 'public'`,
+    );
+    const L = new Map(local.map((r) => [`${r.table_name}.${r.column_name}`, r]));
+    const tables = new Set(local.map((r) => r.table_name));
+    // Dropped by schema-opt steps 7/8 in the migration history; production still had them
+    // on the snapshot date — see docs/qa/2026-12-09-qa-report.md (owner to confirm/drop).
+    const KNOWN_LEGACY = new Set([
+      "badge_meetup_attendees",
+      "hackathon_mentor_slots",
+      "hackathon_team_phases",
+      "solo_participants",
+    ]);
+    const problems = [];
+    for (const p of prod) {
+      if (KNOWN_LEGACY.has(p.table_name)) continue;
+      if (!tables.has(p.table_name)) {
+        problems.push(`table missing: ${p.table_name}`);
+        continue;
+      }
+      const l = L.get(`${p.table_name}.${p.column_name}`);
+      if (!l) problems.push(`column missing: ${p.table_name}.${p.column_name}`);
+      else if (l.data_type !== p.data_type)
+        problems.push(`type: ${p.table_name}.${p.column_name} ${l.data_type} ≠ ${p.data_type}`);
+      else if (l.is_nullable !== p.is_nullable)
+        problems.push(`nullable: ${p.table_name}.${p.column_name}`);
+    }
+    assert.deepEqual([...new Set(problems)], []);
+  });
+});
+
+describe("access rules", () => {
+  it("row level security is on for every public table", async () => {
+    const off =
+      await q(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relkind in ('r','p') and not c.relrowsecurity order by 1`);
+    assert.deepEqual(
+      off.map((r) => r.relname),
+      [],
+    );
+  });
+
+  it("anon and authenticated cannot write any public table", async () => {
+    const writable =
+      await q(`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relkind = 'r' and (
+        has_table_privilege('authenticated', c.oid, 'INSERT') or has_table_privilege('authenticated', c.oid, 'UPDATE')
+        or has_table_privilege('authenticated', c.oid, 'DELETE') or has_table_privilege('anon', c.oid, 'INSERT')
+        or has_table_privilege('anon', c.oid, 'UPDATE') or has_table_privilege('anon', c.oid, 'DELETE'))`);
+    assert.deepEqual(
+      writable.map((r) => r.relname),
+      [],
+    );
+    const policies =
+      await q(`select tablename || '.' || policyname p from pg_policies where schemaname = 'public'
+      and cmd <> 'SELECT' and roles && array['public','anon','authenticated']::name[]`);
+    assert.deepEqual(
+      policies.map((r) => r.p),
+      [],
+    );
+  });
+
+  it("only allow-listed SECURITY DEFINER functions are executable by anon", async () => {
+    const ALLOW = new Set(["get_public_stats", "is_platform_admin", "user_org_ids"]);
+    const rows =
+      await q(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public' and p.prosecdef and has_function_privilege('anon', p.oid, 'execute')`);
+    assert.deepEqual(
+      rows.map((r) => r.proname).filter((n) => !ALLOW.has(n)),
+      [],
+    );
+  });
+
+  it("no policy condition compares a column with itself", async () => {
+    const rows =
+      await q(`select tablename || '.' || policyname p, coalesce(qual, '') || ' ' || coalesce(with_check, '') c
+      from pg_policies where schemaname = 'public'`);
+    const bad = rows.filter((r) => /\b(\w+)\.(\w+) = \1\.\2\b/.test(r.c)).map((r) => r.p);
+    assert.deepEqual(bad, []);
+  });
+});
+
+describe("role matrix (temporary users)", () => {
+  const U = {};
+  let ev;
+  let reg;
+  let club;
+
+  const cols = (t) =>
+    q(
+      `select column_name, is_nullable, column_default, data_type from information_schema.columns
+       where table_schema='public' and table_name=$1`,
+      [t],
+    );
+  async function ins(table, values) {
+    const row = { ...values };
+    for (const c of await cols(table)) {
+      if (c.column_name in row || c.is_nullable === "YES" || c.column_default) continue;
+      row[c.column_name] =
+        c.data_type === "uuid"
+          ? crypto.randomUUID()
+          : c.data_type.includes("timestamp")
+            ? new Date().toISOString()
+            : c.data_type === "boolean"
+              ? false
+              : c.data_type === "jsonb"
+                ? {}
+                : c.data_type === "ARRAY"
+                  ? []
+                  : /int|numeric|double/.test(c.data_type)
+                    ? 0
+                    : `${c.column_name}-${crypto.randomUUID().slice(0, 8)}`;
+    }
+    const keys = Object.keys(row);
+    const sql = `insert into public.${table} (${keys.map((k) => `"${k}"`).join(",")}) values (${keys.map((_, i) => `$${i + 1}`).join(",")}) returning *`;
+    return (
+      await q(
+        sql,
+        keys.map((k) => row[k]),
+      )
+    )[0];
+  }
+  async function as(user, sql) {
+    await db.exec("begin");
+    try {
+      await db.query(`select set_config('request.jwt.claims', $1, true)`, [
+        JSON.stringify(user ? { sub: user, role: "authenticated" } : { role: "anon" }),
+      ]);
+      await db.exec(`set local role ${user ? "authenticated" : "anon"}`);
+      return { rows: (await db.query(sql)).rows };
+    } catch (e) {
+      return { error: e.message };
+    } finally {
+      await db.exec("rollback");
+    }
+  }
+  const read = async (user, sql) => {
+    const r = await as(user, sql);
+    if (r.error && /permission denied for table/.test(r.error)) return []; // no access = sees nothing
+    assert.equal(r.error, undefined, r.error);
+    return r.rows;
+  };
+  const titles = (rows) => rows.map((r) => r.title).sort();
+
+  before(async () => {
+    for (const [k, type] of [
+      ["admin", "platform_admin"],
+      ["orgA", "organizer"],
+      ["orgB", "organizer"],
+      ["dept", "organizer"],
+      ["president", "organizer"],
+      ["clubMember", "attendee"],
+      ["attendee", "attendee"],
+      ["vendor", "vendor"],
+      ["outsider", "attendee"],
+    ]) {
+      const id = crypto.randomUUID();
+      await q(`insert into auth.users (id, email) values ($1, $2)`, [id, `${k}@qa.test`]);
+      await q(
+        `insert into public.users (id, email, user_type) values ($1,$2,$3)
+               on conflict (id) do update set user_type = excluded.user_type`,
+        [id, `${k}@qa.test`, type],
+      );
+      U[k] = id;
+    }
+    const dept = await ins("organizations", {
+      name: "QA Dept",
+      org_type: "department",
+      owner_user_id: U.dept,
+    });
+    club = await ins("organizations", {
+      name: "QA Club",
+      org_type: "club",
+      parent_org_id: dept.id,
+      owner_user_id: U.president,
+    });
+    await ins("org_memberships", { user_id: U.dept, org_id: dept.id, role: "department_admin" });
+    await ins("org_memberships", { user_id: U.president, org_id: club.id, role: "president" });
+    await ins("org_memberships", { user_id: U.clubMember, org_id: club.id, role: "member" });
+    ev = {
+      aDraft: await ins("events", {
+        organizer_id: U.orgA,
+        title: "A draft",
+        status: "draft",
+        visibility: "public",
+      }),
+      aPub: await ins("events", {
+        organizer_id: U.orgA,
+        title: "A public",
+        status: "published",
+        visibility: "public",
+      }),
+      aPriv: await ins("events", {
+        organizer_id: U.orgA,
+        title: "A private",
+        status: "published",
+        visibility: "private",
+      }),
+      bDraft: await ins("events", {
+        organizer_id: U.orgB,
+        title: "B draft",
+        status: "draft",
+        visibility: "public",
+      }),
+      club: await ins("events", {
+        organizer_id: U.president,
+        title: "Club event",
+        status: "draft",
+        org_id: club.id,
+      }),
+    };
+    reg = await ins("registrations", {
+      event_id: ev.aPub.id,
+      user_id: U.attendee,
+      attendee_email: "a@qa.test",
+      attendee_name: "A",
+    });
+    await ins("registrations", {
+      event_id: ev.bDraft.id,
+      user_id: U.outsider,
+      attendee_email: "o@qa.test",
+      attendee_name: "O",
+    });
+    await ins("notifications", { user_id: U.attendee, title: "t", message: "m", type: "x" });
+    await ins("bookings", { organizer_id: U.orgA, vendor_id: U.vendor, event_id: ev.aPub.id });
+    await ins("feature_overrides", {
+      organizer_id: U.orgA,
+      module_key: "certificates",
+      denied: true,
+    });
+  });
+
+  it("events: anon sees only published public events", async () => {
+    assert.deepEqual(titles(await read(null, "select title from events")), ["A public"]);
+  });
+  it("events: organizers are isolated; owner sees all own", async () => {
+    const b = titles(await read(U.orgB, "select title from events"));
+    assert.ok(!b.includes("A draft") && !b.includes("A private") && b.includes("B draft"));
+    const a = titles(await read(U.orgA, "select title from events"));
+    assert.ok(["A draft", "A private", "A public"].every((t) => a.includes(t)));
+  });
+  it("events: platform admin sees everything", async () => {
+    assert.equal((await read(U.admin, "select count(*)::int n from events"))[0].n, 5);
+  });
+  it("events: club member, president and department admin see the club event; outsider does not", async () => {
+    for (const u of [U.clubMember, U.president, U.dept])
+      assert.ok(titles(await read(u, "select title from events")).includes("Club event"));
+    assert.ok(!titles(await read(U.outsider, "select title from events")).includes("Club event"));
+  });
+  it("registrations: attendee sees own, organizer sees own event's, others none", async () => {
+    assert.deepEqual(
+      (await read(U.attendee, "select id from registrations")).map((r) => r.id),
+      [reg.id],
+    );
+    assert.deepEqual(
+      (await read(U.orgA, "select id from registrations")).map((r) => r.id),
+      [reg.id],
+    );
+    assert.ok((await read(U.orgB, "select id from registrations")).every((r) => r.id !== reg.id));
+    assert.deepEqual(await read(null, "select id from registrations"), []);
+    assert.deepEqual(await read(U.vendor, "select id from registrations"), []);
+  });
+  it("users / notifications / profiles: self only", async () => {
+    assert.deepEqual(
+      (await read(U.attendee, "select id from users")).map((r) => r.id),
+      [U.attendee],
+    );
+    assert.deepEqual(await read(null, "select id from users"), []);
+    assert.deepEqual(await read(U.outsider, "select id from notifications"), []);
+    assert.deepEqual(await read(null, "select user_id from vendor_profiles"), []);
+  });
+  it("bookings: the two parties only", async () => {
+    assert.equal((await read(U.vendor, "select id from bookings")).length, 1);
+    assert.deepEqual(await read(U.orgB, "select id from bookings"), []);
+  });
+  it("secrets, outbox and grants are invisible to client roles", async () => {
+    for (const t of [
+      "integration_secrets",
+      "email_outbox",
+      "access_grants",
+      "integration_connections",
+    ])
+      assert.deepEqual(await read(U.orgA, `select * from ${t}`), [], t);
+  });
+  it("every escalation / rule-bypass write is refused", async () => {
+    const writes = [
+      [U.attendee, `update users set user_type = 'admin' where id = '${U.attendee}'`],
+      [U.attendee, `update users set account_status = 'active' where id = '${U.attendee}'`],
+      [
+        U.clubMember,
+        `insert into org_module_access (org_id, module_key, enabled) values ('${club.id}', 'certificates', true)`,
+      ],
+      [U.orgA, `delete from feature_overrides where organizer_id = '${U.orgA}'`],
+      [U.orgA, `update events set status = 'published' where id = '${ev.aDraft.id}'`],
+      [
+        null,
+        `insert into registrations (event_id, attendee_email, attendee_name) values ('${ev.aPub.id}', 'x@y.z', 'x')`,
+      ],
+      [U.vendor, `update bookings set status = 'confirmed' where vendor_id = '${U.vendor}'`],
+      [
+        U.attendee,
+        `insert into user_badges (user_id, badge_tier_id) values ('${U.attendee}', gen_random_uuid())`,
+      ],
+    ];
+    for (const [user, sql] of writes) {
+      const r = await as(user, sql);
+      assert.match(String(r.error), /permission denied|row-level security/, `not refused: ${sql}`);
+    }
+  });
+});

@@ -34,6 +34,8 @@ jobs:
         run: npm run lint
       - name: Unit tests
         run: npm run test:unit
+      - name: Database (migrations replay, RLS, role matrix — PGlite)
+        run: npm run test:db
       - name: Status unions vs DB CHECKs
         run: node --import tsx --test src/lib/__tests__/statusConstraints.test.ts
       - name: Database types committed

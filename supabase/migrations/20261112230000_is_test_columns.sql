@@ -21,8 +21,15 @@ ALTER TABLE public.certificate_templates
   ADD COLUMN IF NOT EXISTS is_test boolean NOT NULL DEFAULT false;
 ALTER TABLE public.certificates
   ADD COLUMN IF NOT EXISTS is_test boolean NOT NULL DEFAULT false;
-ALTER TABLE public.discount_offers
-  ADD COLUMN IF NOT EXISTS is_test boolean NOT NULL DEFAULT false;
+-- discount_offers exists in production but no migration creates it; skip it on a fresh
+-- database (QA 2026-12-09: fresh-DB replay).
+DO $d$
+BEGIN
+  IF to_regclass('public.discount_offers') IS NOT NULL THEN
+    ALTER TABLE public.discount_offers
+      ADD COLUMN IF NOT EXISTS is_test boolean NOT NULL DEFAULT false;
+  END IF;
+END $d$;
 ALTER TABLE public.hackathon_tracks
   ADD COLUMN IF NOT EXISTS is_test boolean NOT NULL DEFAULT false;
 ALTER TABLE public.hackathon_teams
@@ -45,7 +52,9 @@ AS $$
 BEGIN
   DELETE FROM public.certificates WHERE is_test;
   DELETE FROM public.certificate_templates WHERE is_test;
-  DELETE FROM public.discount_offers WHERE is_test;
+  IF to_regclass('public.discount_offers') IS NOT NULL THEN
+    EXECUTE 'DELETE FROM public.discount_offers WHERE is_test';
+  END IF;
   DELETE FROM public.event_invites WHERE is_test;
   DELETE FROM public.hackathon_teams WHERE is_test;
   DELETE FROM public.hackathon_tracks WHERE is_test;

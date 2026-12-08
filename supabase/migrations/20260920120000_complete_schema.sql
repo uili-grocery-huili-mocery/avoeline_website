@@ -942,18 +942,29 @@ create table public.notification_templates (
   default_channels text[] default '{"email"}'
 );
 
+-- Shape matches production (docs/schema-inventory/columns.json): ids are text because
+-- user_id may hold a user id or an email address (src/lib/notifications.ts), so there is
+-- no FK to users and no status check (production defaults status to 'queued').
+-- Corrected 2026-12-09 so a fresh database matches production (QA fresh-DB replay).
 create table public.notifications (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.users(id) on delete cascade,
-  type text not null,
+  user_id text not null,
+  notification_id text,
   title text not null,
   message text not null,
+  type text not null,
+  event_id text,
+  registration_id text,
   deep_link text,
-  channel text default 'email' check (channel in ('email','push','sms','whatsapp')),
-  status text default 'pending' check (status in ('pending','sent','failed','read')),
+  action text,
+  priority text default 'medium',
+  status text default 'queued',
   read_at timestamptz,
-  related_event_id uuid,
-  created_at timestamptz default now()
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(),
+  extra jsonb default '{}'::jsonb,
+  channel text,
+  related_event_id text
 );
 create index on public.notifications (user_id, status);
 
@@ -1114,7 +1125,7 @@ create policy memberships_self on public.org_memberships for select
   using (user_id = auth.uid() or public.is_platform_admin() or org_id in (select public.user_org_ids()));
 
 create policy notifications_own on public.notifications for all
-  using (user_id = auth.uid() or public.is_platform_admin());
+  using (user_id = auth.uid()::text or public.is_platform_admin());
 
 create policy certificates_public_verify on public.certificates for select using (true);
 

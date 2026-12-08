@@ -4,7 +4,7 @@
  * seeds pre-migration data, applies the migration twice (idempotency) and checks the
  * backfill and every trigger path.
  *
- *   npm i --no-save @electric-sql/pglite@0.2
+ *   (part of npm run test:db)
  *   node supabase/tests/link_tables.pglite.mjs supabase/migrations/20261209120000_link_tables.sql
  */
 import fs from "node:fs";

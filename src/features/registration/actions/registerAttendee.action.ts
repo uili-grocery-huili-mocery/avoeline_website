@@ -24,7 +24,7 @@ import {
   buildMemberRegistrationSchema,
   buildRegistrationSchema,
 } from "../forms/buildRegistrationSchema";
-import { registrationUploadExists } from "./requestRegistrationUpload.action";
+import { registrationUploadExists } from "../uploadExists";
 import { TicketingService } from "@/src/features/ticketing/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
