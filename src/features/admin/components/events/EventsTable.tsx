@@ -17,6 +17,7 @@ import type {
 } from "@/src/features/admin/eventModeration.types";
 import { CalendarDays } from "lucide-react";
 import { toDate } from "@/src/lib/datetime";
+import { Card } from "@/src/shared_components/ui/Card";
 
 function relativeSchedule(start: string | null): string {
   const d = toDate(start);
@@ -71,7 +72,7 @@ function RowMenu({ row, onModerate }: { row: AdminModerationEventRow; onModerate
         <MoreHorizontal className="h-4 w-4" />
       </button>
       {open ? (
-        <div className="absolute right-0 z-20 mt-1 w-52 rounded-xl border border-line bg-paper py-1 shadow-lg">
+        <Card className="absolute right-0 z-20 mt-1 w-52 py-1 shadow-lg">
           <Link
             href={`/e/${row.id}`}
             target="_blank"
@@ -118,7 +119,7 @@ function RowMenu({ row, onModerate }: { row: AdminModerationEventRow; onModerate
           >
             Moderate…
           </button>
-        </div>
+        </Card>
       ) : null}
     </div>
   );

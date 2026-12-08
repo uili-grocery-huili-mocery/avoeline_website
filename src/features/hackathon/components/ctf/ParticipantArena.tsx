@@ -31,6 +31,7 @@ import {
   submitDailyTaskAction,
 } from "../../actions/ctf.action";
 import { buttonClass, fieldClass } from "@/src/lib/ui";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export interface ParticipantArenaProps {
   eventId: string;
@@ -240,7 +241,7 @@ export function ParticipantArena({
   };
 
   return (
-    <div className="space-y-6 rounded-2xl border border-line bg-paper p-6 shadow-sm">
+    <Card radius="2xl" tone="raised" className="space-y-6 p-6">
       {/* Team Header & Live Points */}
       <div className="flex flex-col justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-center">
         <div>
@@ -746,6 +747,6 @@ export function ParticipantArena({
           )}
         </div>
       ) : null}
-    </div>
+    </Card>
   );
 }

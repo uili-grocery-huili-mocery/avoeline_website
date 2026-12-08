@@ -7,6 +7,7 @@ import {
   setTenantKillSwitchAction,
 } from "../actions/connections.action";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function AdminConnectionStatus({
   organizerId,
@@ -26,7 +27,7 @@ export function AdminConnectionStatus({
   const primary = connections.find((c) => c.status === "active") || connections[0] || null;
 
   return (
-    <section className="space-y-3 rounded-2xl border border-line bg-paper p-5">
+    <Card as="section" radius="2xl" className="space-y-3 p-5">
       <Heading level={2} size="lg">
         Connections
       </Heading>
@@ -142,6 +143,6 @@ export function AdminConnectionStatus({
       {message ? <p className="text-xs text-ink-soft">{message}</p> : null}
       {error ? <p className="text-xs text-danger">{error}</p> : null}
       {!primary ? null : null}
-    </section>
+    </Card>
   );
 }

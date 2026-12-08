@@ -608,7 +608,7 @@ export default async function EventDetailsPage({
                   {event.pricing?.tiers?.length ? (
                     <ul className="space-y-3">
                       {event.pricing.tiers.map((tier, index) => (
-                        <li key={index} className="rounded-xl border border-line bg-paper p-4">
+                        <Card as="li" className="p-4" key={index}>
                           <Eyebrow>{tier.name}</Eyebrow>
                           <p className="mt-0.5 text-base font-medium text-ink tabular-nums">
                             {formatCurrency(tier.price, currency)}
@@ -616,7 +616,7 @@ export default async function EventDetailsPage({
                           <p className="text-xs text-ink-soft tabular-nums">
                             Until {formatDate(tier.availableUntil)} • {tier.seats} seats
                           </p>
-                        </li>
+                        </Card>
                       ))}
                     </ul>
                   ) : (

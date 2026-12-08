@@ -7,6 +7,7 @@ import type { AttendeeClientSideProp } from "./AttendeeClientSide";
 import type { Registration } from "@/src/services/models/reg.type";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { formatCurrency } from "@/src/lib/money";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export type GroupedAttendeeGroup = {
   id: string;
@@ -56,7 +57,7 @@ export function GroupedAttendeeList({
         const hasAmount = typeof group.amount === "number" && group.amount > 0;
         const paymentStatus = hasAmount && group.payment === "not_required" ? null : group.payment;
         return (
-          <div key={group.id} className="overflow-hidden rounded-xl border border-line bg-paper">
+          <Card className="overflow-hidden" key={group.id}>
             <div className="flex items-center gap-3 px-5 py-4">
               <button
                 type="button"
@@ -146,11 +147,11 @@ export function GroupedAttendeeList({
                 </div>
               </div>
             ) : null}
-          </div>
+          </Card>
         );
       })}
       {leftover.length ? (
-        <div className="overflow-hidden rounded-xl border border-line bg-paper shadow-sm">
+        <Card tone="raised" className="overflow-hidden">
           <p className="border-b border-line px-5 py-4 text-sm font-medium text-ink">
             Unassigned people
           </p>
@@ -169,7 +170,7 @@ export function GroupedAttendeeList({
               />
             ))}
           </div>
-        </div>
+        </Card>
       ) : null}
     </div>
   );

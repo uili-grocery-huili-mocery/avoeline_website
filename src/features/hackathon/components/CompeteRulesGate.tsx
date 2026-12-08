@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import { buttonClass } from "@/src/lib/ui";
 import { acknowledgeCompetitionRules } from "../actions/participantSignals.action";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function CompeteRulesGate({ eventId, rules }: { eventId: string; rules: string[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
 
   return (
-    <div className="mx-auto max-w-lg space-y-4 rounded-xl border border-line bg-paper p-6">
+    <Card className="mx-auto max-w-lg space-y-4 p-6">
       <Heading level={2} size="xl">
         Active rules
       </Heading>
@@ -36,6 +37,6 @@ export function CompeteRulesGate({ eventId, rules }: { eventId: string; rules: s
       >
         I understand — continue
       </button>
-    </div>
+    </Card>
   );
 }

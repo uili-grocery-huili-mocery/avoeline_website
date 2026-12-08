@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { DepartmentPlan } from "../department.service";
 import { moduleDisplayLabel } from "@/src/features/permissions";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function PlanStatusBanner({
   plan,
@@ -11,7 +12,7 @@ export function PlanStatusBanner({
 }) {
   if (!plan) return null;
   return (
-    <div className="rounded-xl border border-line bg-paper px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-4">
+    <Card className="px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-4">
       <div>
         <p className="text-sm text-ink">
           You are on the <strong>{plan.name}</strong> plan
@@ -38,6 +39,6 @@ export function PlanStatusBanner({
           </Link>
         )}
       </p>
-    </div>
+    </Card>
   );
 }

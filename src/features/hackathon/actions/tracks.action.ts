@@ -23,6 +23,27 @@ import {
 } from "../competitionDates";
 import { sanitizeDescriptionHtml } from "@/src/lib/sanitizeHtml";
 import { EventService } from "@/src/services/event.service";
+import { DB_PARALLEL, mapWithConcurrency } from "@/src/lib/concurrency";
+
+/** Point one sponsor at a track (or clear it). Keeps the legacy extra keys in step. */
+async function pointSponsorAtTrack(orgId: string, trackId: string | null, now: string) {
+  const { data: orgRow } = await supabaseAdmin
+    .from(TABLES.EVENT_ORGANIZATIONS)
+    .select("extra")
+    .eq("id", orgId)
+    .maybeSingle();
+  const extra = {
+    ...pickExtra(orgRow as Record<string, unknown> | null),
+    trackId: trackId ?? "",
+    track_id: trackId ?? "",
+    sponsorTrackId: trackId ?? "",
+  };
+  const { error } = await supabaseAdmin
+    .from(TABLES.EVENT_ORGANIZATIONS)
+    .update({ track_id: trackId, extra, updated_at: now } as never)
+    .eq("id", orgId);
+  if (error) throw error;
+}
 
 const MAX_RULES_BYTES = 15 * 1024 * 1024;
 const MAX_TEAM_CEILING = 20;
@@ -227,28 +248,12 @@ export async function saveTrack(
     const sponsorOrgId = String(formData.get("sponsorOrgId") ?? "").trim();
     if (formData.has("sponsorOrgId")) {
       const orgs = await getEventOrganizations(event.id);
-      for (const org of orgs) {
-        if (org.type !== "sponsor") continue;
-        const pointsHere = org.trackId === id;
-        const shouldPoint = org.id === sponsorOrgId;
-        if (pointsHere === shouldPoint) continue;
-        const { data: orgRow } = await supabaseAdmin
-          .from(TABLES.EVENT_ORGANIZATIONS)
-          .select("extra")
-          .eq("id", org.id)
-          .maybeSingle();
-        const extra = {
-          ...pickExtra(orgRow as Record<string, unknown> | null),
-          trackId: shouldPoint ? id : "",
-          track_id: shouldPoint ? id : "",
-          sponsorTrackId: shouldPoint ? id : "",
-        };
-        const { error: orgErr } = await supabaseAdmin
-          .from(TABLES.EVENT_ORGANIZATIONS)
-          .update({ track_id: shouldPoint ? id : null, extra, updated_at: now } as never)
-          .eq("id", org.id);
-        if (orgErr) throw orgErr;
-      }
+      const changes = orgs.filter(
+        (org) => org.type === "sponsor" && (org.trackId === id) !== (org.id === sponsorOrgId),
+      );
+      await mapWithConcurrency(changes, DB_PARALLEL, (org) =>
+        pointSponsorAtTrack(org.id, org.id === sponsorOrgId ? id : null, now),
+      );
     }
 
     await replaceTrackPrizes(id, formData);
@@ -292,24 +297,7 @@ export async function removeTrack(eventId: string, formData: FormData): Promise<
     const orgs = await getEventOrganizations(event.id);
     const stale = orgs.filter((o) => o.sponsorTrackId === track.id);
     const now = new Date().toISOString();
-    for (const org of stale) {
-      const { data: orgRow } = await supabaseAdmin
-        .from(TABLES.EVENT_ORGANIZATIONS)
-        .select("extra")
-        .eq("id", org.id)
-        .maybeSingle();
-      const extra = {
-        ...pickExtra(orgRow as Record<string, unknown> | null),
-        trackId: "",
-        track_id: "",
-        sponsorTrackId: "",
-      };
-      const { error: orgErr } = await supabaseAdmin
-        .from(TABLES.EVENT_ORGANIZATIONS)
-        .update({ track_id: null, extra, updated_at: now } as never)
-        .eq("id", org.id);
-      if (orgErr) throw orgErr;
-    }
+    await mapWithConcurrency(stale, DB_PARALLEL, (org) => pointSponsorAtTrack(org.id, null, now));
 
     revalidatePath(backTo);
     revalidatePath(`/events/${event.id}/tracks`);

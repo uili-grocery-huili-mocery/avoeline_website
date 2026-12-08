@@ -7,6 +7,7 @@ import {
   buildIcs,
   googleCalendarTemplateUrl,
 } from "@/src/features/connections/lib/calendarFallbacks";
+import { Card } from "@/src/shared_components/ui/Card";
 
 /**
  * "Add reminder" for registration-not-yet-open — Google Calendar + .ics
@@ -61,7 +62,7 @@ export function RegistrationReminderButton({
         Add reminder
       </button>
       {open ? (
-        <div className="absolute left-0 z-20 mt-1 min-w-[10rem] rounded-xl border border-line bg-paper p-1 shadow-sm">
+        <Card tone="raised" className="absolute left-0 z-20 mt-1 min-w-[10rem] p-1">
           <a
             href={googleCalendarTemplateUrl(input)}
             target="_blank"
@@ -78,7 +79,7 @@ export function RegistrationReminderButton({
           >
             Apple / Outlook (.ics)
           </button>
-        </div>
+        </Card>
       ) : null}
     </div>
   );

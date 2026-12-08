@@ -125,7 +125,7 @@ async function DashboardStats({ organizerId }: { organizerId: string }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 rounded-xl border border-line bg-paper shadow-xs sm:grid-cols-3">
+      <Card className="grid grid-cols-1 shadow-xs sm:grid-cols-3">
         <MetricTile
           label="Active events"
           value={String(stats.activeEvents)}
@@ -146,7 +146,7 @@ async function DashboardStats({ organizerId }: { organizerId: string }) {
           icon={<Star size={14} />}
           sublabel={ratingSublabel}
         />
-      </div>
+      </Card>
     </section>
   );
 }
@@ -213,14 +213,14 @@ function StatsSkeleton() {
       className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2fr)]"
     >
       <div className="h-44 animate-pulse rounded-xl bg-muted-strong" />
-      <div className="grid grid-cols-2 rounded-xl border border-line bg-paper sm:grid-cols-3">
+      <Card className="grid grid-cols-2 sm:grid-cols-3">
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="border-line p-5 not-last:border-r sm:p-6">
             <div className="h-3 w-20 animate-pulse rounded-md bg-muted-strong" />
             <div className="mt-3 h-9 w-24 animate-pulse rounded-md bg-muted-strong" />
           </div>
         ))}
-      </div>
+      </Card>
     </section>
   );
 }

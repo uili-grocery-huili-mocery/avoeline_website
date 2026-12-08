@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { ShieldAlert, AlertTriangle, EyeOff, Clock, Zap, Info, Search } from "lucide-react";
 import type { AntiCheatAnomaly, AnomalyType } from "../../types";
 import { formatDateMedium } from "@/src/lib/datetime";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export interface AntiCheatAnomalyFeedProps {
   eventId: string;
@@ -111,13 +112,13 @@ export function AntiCheatAnomalyFeed({ anomalies }: AntiCheatAnomalyFeedProps) {
 
       {/* Anomaly Feed List */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-paper p-8 text-center">
+        <Card radius="2xl" className="p-8 text-center">
           <ShieldAlert className="mx-auto text-ink-faint mb-2" size={32} />
           <h4 className="font-semibold text-ink">No anomalies recorded</h4>
           <p className="text-xs text-ink-soft mt-1">
             Participant activity is clean with no suspicious signals detected so far.
           </p>
-        </div>
+        </Card>
       ) : (
         <div className="space-y-3">
           {filtered.map((anomaly) => (

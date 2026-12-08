@@ -1,10 +1,11 @@
 import type { PublicEventDto } from "@/src/features/events/types";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function PublicOrganizerCard({ dto }: { dto: PublicEventDto }) {
   const { name, logoUrl } = dto.organizerChip;
   return (
-    <section className="rounded-2xl border border-line bg-paper p-5">
+    <Card as="section" radius="2xl" className="p-5">
       <Heading level={2} size="lg">
         Organizer
       </Heading>
@@ -19,6 +20,6 @@ export function PublicOrganizerCard({ dto }: { dto: PublicEventDto }) {
         )}
         <p className="text-base font-medium text-ink">{name}</p>
       </div>
-    </section>
+    </Card>
   );
 }

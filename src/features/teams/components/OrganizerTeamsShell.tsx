@@ -161,7 +161,7 @@ export function OrganizerTeamsShell({
           }
         />
 
-        <div className="overflow-hidden rounded-xl border border-line bg-paper sm:grid sm:grid-cols-4 lg:grid-cols-8">
+        <Card className="overflow-hidden sm:grid sm:grid-cols-4 lg:grid-cols-8">
           {stats.staffSeats ? (
             <MetricTile
               label="Staff seats"
@@ -211,7 +211,7 @@ export function OrganizerTeamsShell({
             value={statDisplay(advanced, true, stats.pendingInvites)}
             size="md"
           />
-        </div>
+        </Card>
 
         <FilterTabs tabs={filterTabs} activeValue={filters.tab} label="Teams sections" />
 

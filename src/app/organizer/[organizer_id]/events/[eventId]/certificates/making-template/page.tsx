@@ -24,9 +24,11 @@ export default async function MakingTemplate({
     return <LockedModulePanel moduleKey="certificates" />;
   }
 
-  const template = await ensureTemplateForEvent(eventId, event.organizerId);
   const { listActiveFields } = await import("@/src/features/registration/server");
-  const fields = await listActiveFields(eventId).catch(() => []);
+  const [template, fields] = await Promise.all([
+    ensureTemplateForEvent(eventId, event.organizerId),
+    listActiveFields(eventId).catch(() => []),
+  ]);
   const formFieldKeys = fields
     .map((f) => f.key)
     .filter((k) => k && k !== "name" && k !== "email" && k !== "phone");

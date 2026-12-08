@@ -9,6 +9,7 @@ import { LibraryList } from "./LibraryList";
 import { NeedsConnection } from "./NeedsConnection";
 import { fieldClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function EntityFilesPanel({
   ownerType,
@@ -85,7 +86,7 @@ export function EntityFilesPanel({
           message="Connect Google Drive to attach or create files"
         />
       ) : (
-        <div className="space-y-3 rounded-xl border border-line bg-paper px-3 py-3">
+        <Card className="space-y-3 px-3 py-3">
           <label className="block text-xs text-ink">
             Drive account
             <select
@@ -114,7 +115,7 @@ export function EntityFilesPanel({
               onCreated={reloadFiles}
             />
           </div>
-        </div>
+        </Card>
       )}
 
       {pending && !files.length ? (

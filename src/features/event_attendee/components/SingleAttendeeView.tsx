@@ -45,6 +45,7 @@ import { hackathonTeamCodesVisible } from "../roster";
 import { registrantIdentity } from "@/src/features/event_attendee/registrantIdentity";
 import { approveDisabledReason } from "@/src/features/event_attendee/approveDisabledReason";
 import { paymentProofPlatformUrl } from "@/src/features/event_attendee/approveDisabledReason";
+import { Card } from "@/src/shared_components/ui/Card";
 
 interface SingleAttendeeViewProps {
   combined_data: AttendeeClientSideProp;
@@ -453,7 +454,7 @@ export function SingleAttendeeView({
         details={
           <div className="flex flex-col gap-6">
             {editing && eventId && registration.registrationId ? (
-              <section className="rounded-xl border border-line bg-paper p-4">
+              <Card as="section" className="p-4">
                 <Heading>Edit attendee</Heading>
                 <div className="space-y-3">
                   <div>
@@ -546,7 +547,7 @@ export function SingleAttendeeView({
                     </button>
                   </div>
                 </div>
-              </section>
+              </Card>
             ) : null}
 
             {!member ? (
@@ -642,7 +643,7 @@ export function SingleAttendeeView({
             ) : null}
 
             {registration?.status === "pending" ? (
-              <section className="rounded-xl border border-line bg-paper p-4">
+              <Card as="section" className="p-4">
                 <p className="text-sm font-medium text-ink">Waiting on your approval</p>
                 <p className="mt-1 text-xs text-ink-soft">
                   This event holds new registrations until you decide. They are emailed either way.
@@ -692,11 +693,11 @@ export function SingleAttendeeView({
                     </ConfirmSubmit>
                   </div>
                 </form>
-              </section>
+              </Card>
             ) : null}
 
             {registration?.status === "waitlisted" ? (
-              <section className="rounded-xl border border-line bg-paper p-4">
+              <Card as="section" className="p-4">
                 <p className="text-sm font-medium text-ink">
                   On the waitlist
                   {registration.waitlistPosition
@@ -706,10 +707,10 @@ export function SingleAttendeeView({
                 <p className="mt-1 text-xs text-ink-soft">
                   Promoted automatically, in order, when a place frees up.
                 </p>
-              </section>
+              </Card>
             ) : null}
 
-            <section className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-paper p-4">
+            <Card as="section" className="flex flex-wrap items-center gap-3 p-4">
               <CheckCircle2
                 size={20}
                 className={`shrink-0 ${isCheckedIn ? "text-ink" : "text-ink-faint"}`}
@@ -748,7 +749,7 @@ export function SingleAttendeeView({
               {checkInState?.error ? (
                 <FormFeedback error={checkInState.error} className="w-full" />
               ) : null}
-            </section>
+            </Card>
 
             {statusHistory.length ? (
               <section>

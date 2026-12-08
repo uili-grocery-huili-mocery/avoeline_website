@@ -20,6 +20,7 @@ import { formatTime } from "@/src/lib/datetime";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { buttonClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 const TYPE_ICON: Record<AgendaSessionType, LucideIcon> = {
   Opening: DoorOpen,
@@ -241,7 +242,7 @@ export default function AgendaTimeline({
 
   if (view === "list") {
     return (
-      <ul className="rounded-xl border border-line bg-paper px-4">
+      <Card as="ul" className="px-4">
         {sessions.map((s) => (
           <SessionCard
             key={s.id}
@@ -252,7 +253,7 @@ export default function AgendaTimeline({
             onDelete={onDelete}
           />
         ))}
-      </ul>
+      </Card>
     );
   }
 

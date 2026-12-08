@@ -52,9 +52,11 @@ export default async function VendorLayout({ children }: { children: React.React
     }
   }
 
-  const vendor = await EventVendorService.getVendorById(viewedId);
-  const notifications = await NotificationServices.getAllNotificationsOfUser(viewedId);
-  const unreadCount = previewing ? 0 : notifications.filter((n) => n.status !== "read").length;
+  const [vendor, unread] = await Promise.all([
+    EventVendorService.getVendorById(viewedId),
+    previewing ? 0 : NotificationServices.countUnread(viewedId),
+  ]);
+  const unreadCount = unread;
   const basePath = `/vendor/${viewedId}`;
   const displayName = previewing
     ? vendor?.businessName || "Vendor"

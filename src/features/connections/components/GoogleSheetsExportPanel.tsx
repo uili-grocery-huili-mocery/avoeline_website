@@ -11,6 +11,7 @@ import {
 import { NeedsConnection } from "./NeedsConnection";
 import { buttonClass, fieldClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function GoogleSheetsExportPanel({
   eventId,
@@ -61,7 +62,7 @@ export function GoogleSheetsExportPanel({
   ];
 
   return (
-    <section className="space-y-4 rounded-xl border border-line bg-paper p-5">
+    <Card as="section" className="space-y-4 p-5">
       <div>
         <Heading level={2} size="lg">
           Google Sheets
@@ -237,6 +238,6 @@ export function GoogleSheetsExportPanel({
       )}
 
       {message ? <p className="text-xs text-ink-soft">{message}</p> : null}
-    </section>
+    </Card>
   );
 }

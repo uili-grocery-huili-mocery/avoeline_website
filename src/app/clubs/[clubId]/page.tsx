@@ -48,10 +48,10 @@ export default async function ClubHomePage({
         ) : (
           <ul className="space-y-3">
             {(announcements ?? []).map((a) => (
-              <li key={a.id} className="rounded-xl border border-line bg-paper p-4">
+              <Card as="li" className="p-4" key={a.id}>
                 <p className="font-medium text-ink">{a.title}</p>
                 <p className="mt-1 text-sm text-ink-soft">{a.body}</p>
-              </li>
+              </Card>
             ))}
           </ul>
         )}

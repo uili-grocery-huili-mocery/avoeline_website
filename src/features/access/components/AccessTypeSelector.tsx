@@ -5,6 +5,7 @@ import { Globe, Lock, Mail, Crown, Layers, KeyRound, Plus, Trash2 } from "lucide
 import type { AccessType } from "../accessEngine.types";
 import { CsvWhitelistUploader } from "./CsvWhitelistUploader";
 import { fieldClass, labelClass } from "@/src/lib/ui";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export interface AccessTypeSelectorProps {
   accessType: AccessType;
@@ -170,7 +171,7 @@ export const AccessTypeSelector: React.FC<AccessTypeSelectorProps> = ({
 
       {/* CONDITIONAL SECTION 1: Private -> CSV Whitelist + Access Code */}
       {accessType === "private" && (
-        <div className="space-y-5 rounded-xl border border-line bg-paper p-5">
+        <Card className="space-y-5 p-5">
           <div className="border-b border-line pb-2">
             <h4 className="flex items-center gap-2 text-sm font-semibold text-ink">
               <Lock className="h-4 w-4 text-ink-soft" />
@@ -213,12 +214,12 @@ export const AccessTypeSelector: React.FC<AccessTypeSelectorProps> = ({
               disabled={disabled}
             />
           </div>
-        </div>
+        </Card>
       )}
 
       {/* CONDITIONAL SECTION 2: Invite-Only -> Email List */}
       {accessType === "invite_only" && (
-        <div className="space-y-4 rounded-xl border border-line bg-paper p-5">
+        <Card className="space-y-4 p-5">
           <div className="border-b border-line pb-2">
             <h4 className="flex items-center gap-2 text-sm font-semibold text-ink">
               <Mail className="h-4 w-4 text-ink-soft" />
@@ -250,12 +251,12 @@ export const AccessTypeSelector: React.FC<AccessTypeSelectorProps> = ({
               Invite links will be generated automatically once the event is created.
             </p>
           </div>
-        </div>
+        </Card>
       )}
 
       {/* CONDITIONAL SECTION 3: VIP / Tiered -> Repeatable Event Tiers */}
       {accessType === "vip_tiered" && (
-        <div className="space-y-4 rounded-xl border border-line bg-paper p-5">
+        <Card className="space-y-4 p-5">
           <div className="flex items-center justify-between border-b border-line pb-2">
             <div>
               <h4 className="flex items-center gap-2 text-sm font-semibold text-ink">
@@ -318,12 +319,12 @@ export const AccessTypeSelector: React.FC<AccessTypeSelectorProps> = ({
               </div>
             ))}
           </div>
-        </div>
+        </Card>
       )}
 
       {/* CONDITIONAL SECTION 4: Hybrid -> Public with Gated Tiers */}
       {accessType === "hybrid" && (
-        <div className="space-y-4 rounded-xl border border-line bg-paper p-5">
+        <Card className="space-y-4 p-5">
           <div className="border-b border-line pb-2">
             <h4 className="flex items-center gap-2 text-sm font-semibold text-ink">
               <Layers className="h-4 w-4 text-ink-soft" />
@@ -378,7 +379,7 @@ export const AccessTypeSelector: React.FC<AccessTypeSelectorProps> = ({
               className={fieldClass}
             />
           </div>
-        </div>
+        </Card>
       )}
     </div>
   );

@@ -6,6 +6,7 @@ import type { OrganizerFeedbackAnalysis } from "@/src/features/analytics";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { buttonClass, tableCell, tableHead, tableRow } from "@/src/lib/ui";
 import { Eyebrow, Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 function Donut({ distribution }: { distribution: Record<string, number> }) {
   const total = Object.values(distribution).reduce((a, b) => a + b, 0) || 1;
@@ -165,7 +166,7 @@ export default function EventFeedbackAnalysis({
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-line bg-paper p-5">
+        <Card radius="2xl" className="p-5">
           <Eyebrow className="mb-4">
             Rating distribution
             {data.averageRating != null ? (
@@ -178,7 +179,7 @@ export default function EventFeedbackAnalysis({
           <div className="mt-4">
             <Bars distribution={data.ratingDistribution} />
           </div>
-        </div>
+        </Card>
 
         <div className="space-y-4">
           <Block title="Summary" body={data.summary} />
@@ -215,10 +216,10 @@ export default function EventFeedbackAnalysis({
 
 function Block({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-paper p-4">
+    <Card radius="2xl" className="p-4">
       <Eyebrow>{title}</Eyebrow>
       <p className="mt-2 text-sm text-ink">{body}</p>
-    </div>
+    </Card>
   );
 }
 

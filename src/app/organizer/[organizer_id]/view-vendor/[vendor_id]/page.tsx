@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Heading } from "@/src/shared_components/ui/Text";
 import { PageShell } from "@/src/shared_components/ui/PageShell";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export const metadata = { title: "Vendor" };
 
@@ -287,7 +288,7 @@ export default async function VendorProfilePage({
             {portfolioImages.length > 0 ? (
               <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {portfolioImages.map((img, i: number) => (
-                  <li key={i} className="overflow-hidden rounded-2xl border border-line bg-paper">
+                  <Card as="li" radius="2xl" className="overflow-hidden" key={i}>
                     <div className="relative h-56 bg-muted">
                       {img?.url ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -311,7 +312,7 @@ export default async function VendorProfilePage({
                         </span>
                       </div>
                     </div>
-                  </li>
+                  </Card>
                 ))}
               </ul>
             ) : (
@@ -399,7 +400,7 @@ export default async function VendorProfilePage({
             {vendorReviews.length > 0 && (
               <ul className="space-y-4">
                 {vendorReviews.map((r) => (
-                  <li key={r.id} className="rounded-2xl border border-line bg-paper p-5">
+                  <Card as="li" radius="2xl" className="p-5" key={r.id}>
                     <div className="mb-3 flex items-center gap-2">
                       <StarRating rating={r.rating} size="sm" />
                       <span className="text-xs text-ink-soft tabular-nums">{r.rating}.0</span>
@@ -422,7 +423,7 @@ export default async function VendorProfilePage({
                         {r.createdAt ? formatDate(r.createdAt) : ""}
                       </span>
                     </div>
-                  </li>
+                  </Card>
                 ))}
               </ul>
             )}
@@ -436,7 +437,7 @@ export default async function VendorProfilePage({
                 </h3>
                 <ul className="space-y-4">
                   {testimonials.map((t, i: number) => (
-                    <li key={i} className="rounded-2xl border border-line bg-paper p-5">
+                    <Card as="li" radius="2xl" className="p-5" key={i}>
                       <div className="mb-3 flex items-center gap-2">
                         <StarRating rating={t?.rating || 5} size="sm" />
                         <span className="text-xs text-ink-soft tabular-nums">
@@ -457,7 +458,7 @@ export default async function VendorProfilePage({
                           {t?.eventDate ? formatDate(t.eventDate) : ""}
                         </span>
                       </div>
-                    </li>
+                    </Card>
                   ))}
                 </ul>
               </section>

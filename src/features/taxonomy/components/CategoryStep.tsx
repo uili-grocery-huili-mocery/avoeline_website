@@ -14,6 +14,7 @@ import { DynamicFieldRenderer } from "./DynamicFieldRenderer";
 import { RequestCategoryModal } from "./RequestCategoryModal";
 import { fieldClass, labelClass } from "@/src/lib/ui";
 import type { TaxonomyEntry } from "../types";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export type CategoryStepProps = {
   superCategories?: SuperCategoryDoc[];
@@ -195,13 +196,13 @@ export function CategoryStep({
 
       {/* Step 2: Dynamic Category Custom Fields */}
       {superCategoryId && activeFields.length > 0 && (
-        <div className="p-5 rounded-2xl border border-line bg-paper shadow-sm animate-fadeIn">
+        <Card radius="2xl" tone="raised" className="p-5 animate-fadeIn">
           <DynamicFieldRenderer
             fields={activeFields}
             values={{ ...(customFieldValues || {}), ...(categoryFields || {}) }}
             onChange={handleCustomFieldChange}
           />
-        </div>
+        </Card>
       )}
     </div>
   );

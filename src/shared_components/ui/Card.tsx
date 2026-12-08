@@ -33,13 +33,21 @@ const TONE: Record<Tone, string> = {
   panel: "ink-panel on-ink",
 };
 
+/** Literal classes so Tailwind sees them. `2xl` is the larger radius some sections use. */
+const RADIUS = { xl: "rounded-xl", "2xl": "rounded-2xl" } as const;
+
+type CardElement = "div" | "section" | "aside" | "article" | "ul" | "ol" | "li";
+
 export function Card({
   tone = "flat",
   title,
   action,
   interactive = false,
   className = "",
+  as: Tag = "div",
+  radius = "xl",
   children,
+  ...rest
 }: {
   tone?: Tone;
   title?: ReactNode;
@@ -47,10 +55,16 @@ export function Card({
   /** Adds the hover lift. Only for a card that is itself a link or a button. */
   interactive?: boolean;
   className?: string;
+  /** Render as another element (a list, a landmark) without changing the look. */
+  as?: CardElement;
+  radius?: keyof typeof RADIUS;
   children: ReactNode;
-}) {
+} & Omit<HTMLAttributes<HTMLElement>, "title" | "className" | "children">) {
   return (
-    <div className={`rounded-xl ${TONE[tone]} ${interactive ? "lift" : ""} ${className}`}>
+    <Tag
+      {...rest}
+      className={`${RADIUS[radius]} ${TONE[tone]} ${interactive ? "lift" : ""} ${className}`}
+    >
       {title ? (
         // The header rule is inset rather than full-bleed: a line running the
         // full width of a rounded box cuts its corners off visually.
@@ -64,7 +78,7 @@ export function Card({
         </div>
       ) : null}
       {children}
-    </div>
+    </Tag>
   );
 }
 

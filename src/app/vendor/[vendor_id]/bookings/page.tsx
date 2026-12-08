@@ -315,7 +315,12 @@ export default async function VendorBookingsPage({
           description="Every service you have been confirmed for, in service-date order."
         />
 
-        <section className="mb-8 grid grid-cols-1 rounded-2xl border border-line bg-paper shadow-sm sm:grid-cols-3">
+        <Card
+          as="section"
+          radius="2xl"
+          tone="raised"
+          className="mb-8 grid grid-cols-1 sm:grid-cols-3"
+        >
           <MetricTile
             label="Active"
             value={String(activeBookings.length)}
@@ -334,7 +339,7 @@ export default async function VendorBookingsPage({
             icon={<CalendarDays size={14} />}
             sublabel={`${allBookings.length} bookings all time`}
           />
-        </section>
+        </Card>
 
         <div className="mb-4 flex justify-end">
           <SearchField

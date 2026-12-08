@@ -6,6 +6,7 @@ import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import type { ActionResult } from "@/src/lib/action";
 import { scoreSubmissionAsJudgeAction } from "../actions/judging.action";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export type JudgeScoreRow = {
   id: string;
@@ -33,7 +34,7 @@ export function JudgeScoringPanel({ token, rows }: { token: string; rows: JudgeS
       {state?.success ? <FormFeedback success="Score saved." /> : null}
       <ul className="space-y-4">
         {rows.map((row) => (
-          <li key={row.id} className="rounded-xl border border-line bg-paper p-4">
+          <Card as="li" className="p-4" key={row.id}>
             <div className="mb-3">
               <p className="font-medium text-ink">
                 {row.teamName} · {row.taskTitle}
@@ -77,7 +78,7 @@ export function JudgeScoringPanel({ token, rows }: { token: string; rows: JudgeS
                 <SubmitButton className={buttonClass("primary", "sm")}>Save</SubmitButton>
               </div>
             </form>
-          </li>
+          </Card>
         ))}
       </ul>
     </div>

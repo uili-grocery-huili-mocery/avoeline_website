@@ -5,6 +5,7 @@ import { LogIn, CheckCircle2, AlertCircle, X, Users } from "lucide-react";
 import { useToast } from "@/src/shared_components/ui/Toast";
 import { joinTeamByCodeAction } from "../actions/teamEngine.action";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 interface JoinTeamModalProps {
   open: boolean;
@@ -63,7 +64,7 @@ export function JoinTeamModal({ open, onClose, onJoined }: JoinTeamModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="relative w-full max-w-md rounded-2xl border border-line bg-paper p-6 shadow-xl">
+      <Card radius="2xl" className="relative w-full max-w-md p-6 shadow-xl">
         <button
           type="button"
           onClick={handleReset}
@@ -144,7 +145,7 @@ export function JoinTeamModal({ open, onClose, onJoined }: JoinTeamModalProps) {
             </form>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

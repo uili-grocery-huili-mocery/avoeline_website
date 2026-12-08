@@ -32,6 +32,7 @@ import {
 import { OrganizerEventsToolbar } from "@/src/features/events/ui";
 import { OrganizerEventRowMenu } from "@/src/features/events/ui";
 import type { EventOccupancyTally } from "@/src/features/events";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export const metadata = { title: "My Events" };
 
@@ -487,14 +488,14 @@ export default async function MyEventsPage({
           </>
         ) : (
           <>
-            <div className="overflow-hidden rounded-xl border border-line bg-paper">
+            <Card className="overflow-hidden">
               <DataTable
                 caption={filters.status === "all" ? "All events" : `${filters.status} events`}
                 rows={pageEvents}
                 columns={columns}
                 getKey={(e) => e.id}
               />
-            </div>
+            </Card>
             <Pagination
               basePath={eventsPath}
               filters={{ ...filters, page }}

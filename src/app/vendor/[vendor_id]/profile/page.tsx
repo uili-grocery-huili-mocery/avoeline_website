@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import { Heading } from "@/src/shared_components/ui/Text";
 import { PageShell } from "@/src/shared_components/ui/PageShell";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export const metadata = { title: "Profile" };
 
@@ -181,7 +182,7 @@ export default async function VendorProfilePage({
         />
 
         {/* Hero */}
-        <section className="overflow-hidden rounded-2xl border border-line bg-paper">
+        <Card as="section" radius="2xl" className="overflow-hidden">
           <div className="relative h-48 bg-muted">
             {coverImage ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -271,12 +272,12 @@ export default async function VendorProfilePage({
               </a>
             )}
           </div>
-        </section>
+        </Card>
 
         {/* The rest of vendor.stats was sitting one property away the whole
                     time — completed count, cancellation rate, lifetime revenue — and
                     "Bookings 41" on its own says nothing about whether they went well. */}
-        <section className="grid grid-cols-1 rounded-2xl border border-line bg-paper shadow-sm sm:grid-cols-4">
+        <Card as="section" radius="2xl" tone="raised" className="grid grid-cols-1 sm:grid-cols-4">
           <MetricTile
             label="Bookings"
             value={String(totalBookings)}
@@ -305,7 +306,7 @@ export default async function VendorProfilePage({
                 : "No reviews yet"
             }
           />
-        </section>
+        </Card>
 
         {!isPreview && (
           <section className="mt-10">

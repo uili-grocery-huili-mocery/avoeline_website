@@ -5,6 +5,7 @@ import { signOutAction } from "@/src/features/auth/actions";
 import { AuthService } from "@/src/features/auth/server";
 import { resolvePostAuthDestination } from "@/src/features/auth/server";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export const metadata = {
   title: "Access Denied — Avoeline",
@@ -31,7 +32,7 @@ export default async function AccessDeniedPage({
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4 py-16 sm:px-6">
-      <div className="w-full max-w-md rounded-2xl border border-line bg-paper p-8 text-center shadow-lg">
+      <Card radius="2xl" className="w-full max-w-md p-8 text-center shadow-lg">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-danger-soft0/10 text-danger dark:bg-danger-soft0/20 dark:text-danger-on-ink">
           <ShieldAlert className="h-8 w-8" />
         </div>
@@ -89,7 +90,7 @@ export default async function AccessDeniedPage({
             </button>
           </form>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

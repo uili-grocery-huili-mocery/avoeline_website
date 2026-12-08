@@ -278,7 +278,7 @@ export default async function VendorDashboardPage({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 rounded-2xl border border-line bg-paper shadow-sm sm:grid-cols-3">
+            <Card radius="2xl" tone="raised" className="grid grid-cols-1 sm:grid-cols-3">
               <MetricTile
                 label="Active quotes"
                 value={String(activeQuotes.length)}
@@ -322,7 +322,7 @@ export default async function VendorDashboardPage({
                   { label: "Cancelled", value: `${cancellationRate}%` },
                 ]}
               />
-            </div>
+            </Card>
           </section>
 
           <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,2fr)_minmax(300px,0.95fr)]">

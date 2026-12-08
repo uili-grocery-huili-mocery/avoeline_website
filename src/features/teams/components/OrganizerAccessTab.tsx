@@ -22,6 +22,7 @@ import {
   updateGrantAction,
 } from "../actions/grants.action";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 const GRANT_STATUS_LABEL = {
   invited: "Invited",
@@ -130,7 +131,7 @@ export function OrganizerAccessTab({
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-line bg-paper">
+        <Card radius="2xl" className="overflow-hidden">
           <ClientDataTable
             rows={grants}
             getKey={(g) => g.id}
@@ -243,7 +244,7 @@ export function OrganizerAccessTab({
               },
             ]}
           />
-        </div>
+        </Card>
       )}
 
       {showInvite ? (

@@ -31,6 +31,7 @@ import { ExportTeamsModal } from "./ExportTeamsModal";
 import { GrantInviteModal } from "./GrantInviteModal";
 import { EntityFilesPanel } from "@/src/features/connections/components/EntityFilesPanel";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function TeamDetailDrawer({
   team,
@@ -186,7 +187,7 @@ export function TeamDetailDrawer({
               const busy = busyId === m.id || pending;
 
               return (
-                <li key={m.id} className="rounded-xl border border-line bg-paper px-3 py-3">
+                <Card as="li" className="px-3 py-3" key={m.id}>
                   <div className="flex items-start gap-3">
                     <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted font-display text-sm font-semibold text-ink">
                       {initialFromName(name)}
@@ -251,7 +252,7 @@ export function TeamDetailDrawer({
                       </div>
                     </div>
                   </div>
-                </li>
+                </Card>
               );
             })}
             {!team.members.length ? (

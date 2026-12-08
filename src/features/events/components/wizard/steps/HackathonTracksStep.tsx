@@ -6,6 +6,7 @@ import { AssetSpecGuide } from "@/src/features/media";
 import { DateField } from "@/src/shared_components/DateField";
 import { emptyTrack } from "../wizardUtils";
 import type { HackathonKind } from "@/src/features/hackathon";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function HackathonTracksStep({
   formData,
@@ -62,7 +63,7 @@ export function HackathonTracksStep({
       </div>
 
       {tracks.map((track, index) => (
-        <div key={track.id} className="space-y-3 rounded-2xl border border-line bg-paper p-5">
+        <Card radius="2xl" className="space-y-3 p-5" key={track.id}>
           <div className="flex items-center justify-between">
             <p className="text-sm font-bold text-ink">
               {formData.multiTrack ? `Competition ${index + 1}` : "Main competition"}
@@ -160,7 +161,7 @@ export function HackathonTracksStep({
             rows={6}
             className="w-full rounded-xl border border-line px-4 py-2 text-sm outline-none"
           />
-        </div>
+        </Card>
       ))}
 
       {formData.multiTrack ? (

@@ -112,7 +112,7 @@ function ActionsMenu({
         <span className="sr-only">⋯</span>
       </button>
       {open ? (
-        <div className="absolute right-0 z-20 mt-1 min-w-[9rem] rounded-xl border border-line bg-paper py-1 shadow-lg">
+        <Card className="absolute right-0 z-20 mt-1 min-w-[9rem] py-1 shadow-lg">
           <Link
             href={openHref}
             className="block px-3 py-2 text-sm text-ink hover:bg-muted"
@@ -144,7 +144,7 @@ function ActionsMenu({
               Delete
             </button>
           ) : null}
-        </div>
+        </Card>
       ) : null}
     </div>
   );
@@ -569,7 +569,7 @@ export function OrgBoard({
 
       {editing ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="relative w-full max-w-md rounded-2xl border border-line bg-paper p-6 shadow-xl">
+          <Card radius="2xl" className="relative w-full max-w-md p-6 shadow-xl">
             <button
               type="button"
               onClick={() => setEditing(null)}
@@ -622,13 +622,13 @@ export function OrgBoard({
                 </button>
               </div>
             </form>
-          </div>
+          </Card>
         </div>
       ) : null}
 
       {deleting ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="relative w-full max-w-md rounded-2xl border border-line bg-paper p-6 shadow-xl">
+          <Card radius="2xl" className="relative w-full max-w-md p-6 shadow-xl">
             <button
               type="button"
               onClick={() => setDeleting(null)}
@@ -682,7 +682,7 @@ export function OrgBoard({
                 </button>
               </div>
             </form>
-          </div>
+          </Card>
         </div>
       ) : null}
     </div>

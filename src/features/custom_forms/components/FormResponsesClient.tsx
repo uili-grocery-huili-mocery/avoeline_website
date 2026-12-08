@@ -50,7 +50,7 @@ export function FormResponsesClient({
           </CardBody>
         </Card>
       ) : (
-        <ul className="divide-y divide-line rounded-xl border border-line bg-paper">
+        <Card as="ul" className="divide-y divide-line">
           {responses.map((r) => (
             <li key={r.id} className="px-4 py-3 text-sm">
               <p className="font-medium text-ink">
@@ -69,7 +69,7 @@ export function FormResponsesClient({
               </dl>
             </li>
           ))}
-        </ul>
+        </Card>
       )}
     </div>
   );

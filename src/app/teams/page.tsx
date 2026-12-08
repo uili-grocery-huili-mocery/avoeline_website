@@ -7,6 +7,7 @@ import { TeamRosterView } from "@/src/features/teams/ui";
 import { buttonClass } from "@/src/lib/ui";
 import type { TeamWithMembers } from "@/src/features/teams";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export const metadata = {
   title: "My Teams — Avoeline",
@@ -53,7 +54,7 @@ export default async function MyTeamsPage() {
       </div>
 
       {teamsWithMembers.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-paper p-12 text-center">
+        <Card radius="2xl" className="p-12 text-center">
           <Users className="mx-auto h-12 w-12 text-ink-faint" />
           <Heading level={3} size="base" className="mt-4 font-semibold">
             You have not joined any teams yet
@@ -66,7 +67,7 @@ export default async function MyTeamsPage() {
             <Key className="h-4 w-4 mr-1.5" />
             Enter Team Join Code
           </Link>
-        </div>
+        </Card>
       ) : (
         <div className="space-y-8">
           {teamsWithMembers.map((team) => {

@@ -66,7 +66,12 @@ export default async function BookingDetailsPage({
                 right rail below the fold, and guest count and service date were
                 Fields in the middle of a six-item grid — all three are decisions,
                 not details. */}
-      <section className="mb-10 grid grid-cols-1 rounded-2xl border border-line bg-paper shadow-sm sm:grid-cols-4">
+      <Card
+        as="section"
+        radius="2xl"
+        tone="raised"
+        className="mb-10 grid grid-cols-1 sm:grid-cols-4"
+      >
         <MetricTile
           label="Agreed budget"
           value={formatCurrency(raw_booking?.payment?.totalAmount || 0, currency)}
@@ -103,7 +108,7 @@ export default async function BookingDetailsPage({
           icon={<Users size={14} />}
           sublabel={raw_booking?.requirements?.location || "Location not specified"}
         />
-      </section>
+      </Card>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7 xl:col-span-8">
@@ -218,7 +223,7 @@ export default async function BookingDetailsPage({
           <Card title="Your review">
             <CardBody>
               {existingReview ? (
-                <div className="rounded-2xl border border-line bg-paper p-5">
+                <Card radius="2xl" className="p-5">
                   <div className="mb-2 flex items-center gap-2">
                     <StarRating rating={existingReview.rating} size="sm" />
                     <span className="text-sm font-medium text-ink tabular-nums">
@@ -237,7 +242,7 @@ export default async function BookingDetailsPage({
                   <p className="mt-3 text-2xs font-medium uppercase text-ink-soft">
                     Published on {vendor?.businessName || "the vendor"}&apos;s profile
                   </p>
-                </div>
+                </Card>
               ) : isCompleted ? (
                 <OrganizerReviewForm
                   bookingId={booking_id}

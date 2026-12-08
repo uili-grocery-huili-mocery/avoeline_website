@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { submitTicketFeedbackAction } from "@/src/features/analytics/actions/submitTicketFeedback.action";
 import { buttonClass } from "@/src/lib/ui";
 import { Eyebrow, Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 const TAG_OPTIONS = [
   { id: "venue", label: "Venue" },
@@ -34,14 +35,14 @@ export default function TicketFeedbackForm({
 
   if (done) {
     return (
-      <section className="mt-8 rounded-2xl border border-line bg-paper p-6 text-center">
+      <Card as="section" radius="2xl" className="mt-8 p-6 text-center">
         <Heading level={2} size="base">
           Thanks for your feedback
         </Heading>
         <p className="mt-2 text-sm text-ink-soft">
           Your rating helps the organiser improve the next event.
         </p>
-      </section>
+      </Card>
     );
   }
 
@@ -50,7 +51,7 @@ export default function TicketFeedbackForm({
   }
 
   return (
-    <section className="mt-8 rounded-2xl border border-line bg-paper p-6">
+    <Card as="section" radius="2xl" className="mt-8 p-6">
       <Heading level={2} size="base">
         How was the event?
       </Heading>
@@ -135,6 +136,6 @@ export default function TicketFeedbackForm({
           Submit feedback
         </button>
       </div>
-    </section>
+    </Card>
   );
 }

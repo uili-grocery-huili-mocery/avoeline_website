@@ -5,6 +5,7 @@ import type { OwnerCalendarLinkRow } from "../server/calendarSync.service";
 import { removeEntityFromCalendarAction } from "../actions/calendar.action";
 import type { CalendarEntityType } from "../types";
 import { buttonClass } from "@/src/lib/ui";
+import { Card } from "@/src/shared_components/ui/Card";
 
 const ENTITY_LABEL: Record<string, string> = {
   event: "Event",
@@ -28,7 +29,7 @@ export function CalendarLinksHubPanel({ links }: { links: OwnerCalendarLinkRow[]
   }
 
   return (
-    <ul className="divide-y divide-line rounded-xl border border-line bg-paper">
+    <Card as="ul" className="divide-y divide-line">
       {links.map((link) => (
         <li key={link.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
@@ -73,6 +74,6 @@ export function CalendarLinksHubPanel({ links }: { links: OwnerCalendarLinkRow[]
           </div>
         </li>
       ))}
-    </ul>
+    </Card>
   );
 }

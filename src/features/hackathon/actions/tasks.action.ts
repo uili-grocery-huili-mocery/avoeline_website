@@ -562,18 +562,32 @@ export async function assignTasksToPhase(formData: FormData): Promise<void> {
     .from(TABLES.HACKATHON_TASKS)
     .select("id, phase_id")
     .eq("track_id", phase.track_id);
+  // Two set-based updates instead of one query per task. Detach only rows still in this
+  // phase, so a task moved elsewhere meanwhile is not cleared.
+  const attach: string[] = [];
+  const detach: string[] = [];
   for (const task of tasks ?? []) {
     const should = selected.has(String(task.id));
     const currently = String(task.phase_id || "") === phaseId;
-    if (should && !currently) {
-      await supabaseAdmin
-        .from(TABLES.HACKATHON_TASKS)
-        .update({ phase_id: phaseId })
-        .eq("id", task.id);
-    } else if (!should && currently) {
-      await supabaseAdmin.from(TABLES.HACKATHON_TASKS).update({ phase_id: null }).eq("id", task.id);
-    }
+    if (should && !currently) attach.push(String(task.id));
+    else if (!should && currently) detach.push(String(task.id));
   }
+  await Promise.all([
+    attach.length
+      ? supabaseAdmin
+          .from(TABLES.HACKATHON_TASKS)
+          .update({ phase_id: phaseId })
+          .eq("track_id", phase.track_id)
+          .in("id", attach)
+      : null,
+    detach.length
+      ? supabaseAdmin
+          .from(TABLES.HACKATHON_TASKS)
+          .update({ phase_id: null })
+          .eq("phase_id", phaseId)
+          .in("id", detach)
+      : null,
+  ]);
   for (const path of organizerHackathonCachePaths(organizerId, event.id)) revalidatePath(path);
   finishForm(formData, fallback, ok(), "Phase tasks updated.");
 }

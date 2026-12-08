@@ -5,6 +5,7 @@ import { Calendar, Clock, Plus, FileText, GitBranch, Globe, Paperclip } from "lu
 import type { HackathonDailySchedule } from "../../types";
 import { saveDailyScheduleAction } from "../../actions/ctf.action";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export interface DailyScheduleManagerProps {
   eventId: string;
@@ -65,7 +66,7 @@ export function DailyScheduleManager({ eventId, schedules }: DailyScheduleManage
 
       {/* Add Day Schedule Form */}
       {showAddModal ? (
-        <div className="rounded-2xl border border-line bg-paper p-5 shadow-xs">
+        <Card radius="2xl" className="p-5 shadow-xs">
           <div className="flex items-center justify-between pb-3 border-b border-line">
             <h4 className="font-bold text-ink text-sm">Schedule Day & Task Release</h4>
             <button
@@ -190,14 +191,14 @@ export function DailyScheduleManager({ eventId, schedules }: DailyScheduleManage
               </button>
             </div>
           </form>
-        </div>
+        </Card>
       ) : null}
 
       {/* Schedule Detail View */}
       {currentSchedule ? (
         <div className="space-y-6">
           {/* Shifts Grid */}
-          <div className="rounded-2xl border border-line bg-paper p-5">
+          <Card radius="2xl" className="p-5">
             <h4 className="font-bold text-sm text-ink mb-3 flex items-center gap-2">
               <Clock size={16} className="text-series-2" />
               Day {currentSchedule.dayNumber} Shifts & Mentor Hours
@@ -221,10 +222,10 @@ export function DailyScheduleManager({ eventId, schedules }: DailyScheduleManage
                 </div>
               ))}
             </div>
-          </div>
+          </Card>
 
           {/* Released Tasks */}
-          <div className="rounded-2xl border border-line bg-paper p-5">
+          <Card radius="2xl" className="p-5">
             <h4 className="font-bold text-sm text-ink mb-3 flex items-center gap-2">
               <FileText size={16} className="text-series-2" />
               Released Tasks & Prompts (Any File Format Supported)
@@ -267,16 +268,16 @@ export function DailyScheduleManager({ eventId, schedules }: DailyScheduleManage
                 ))}
               </div>
             )}
-          </div>
+          </Card>
         </div>
       ) : (
-        <div className="rounded-2xl border border-line bg-paper p-8 text-center">
+        <Card radius="2xl" className="p-8 text-center">
           <Calendar className="mx-auto text-ink-faint mb-2" size={32} />
           <h4 className="font-semibold text-ink">No daily schedules created</h4>
           <p className="text-xs text-ink-soft mt-1">
             Define multi-day schedules with shifts and day-wise task prompts.
           </p>
-        </div>
+        </Card>
       )}
     </div>
   );

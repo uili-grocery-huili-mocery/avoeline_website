@@ -22,6 +22,7 @@ import {
   type TimingFilter,
 } from "@/src/features/admin/eventModeration.types";
 import { MultiSelectPopover } from "./MultiSelectPopover";
+import { Card } from "@/src/shared_components/ui/Card";
 
 function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
@@ -206,7 +207,7 @@ export function FilterToolbar({
             More filters
           </button>
           {moreOpen ? (
-            <div className="absolute right-0 z-30 mt-1 w-72 space-y-3 rounded-xl border border-line bg-paper p-3 shadow-lg">
+            <Card className="absolute right-0 z-30 mt-1 w-72 space-y-3 p-3 shadow-lg">
               <div>
                 <label className={labelClass} htmlFor="from-date">
                   From date
@@ -285,7 +286,7 @@ export function FilterToolbar({
                   <option value="0">None</option>
                 </select>
               </div>
-            </div>
+            </Card>
           ) : null}
         </div>
 

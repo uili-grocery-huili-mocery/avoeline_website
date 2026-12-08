@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy, Link2 } from "lucide-react";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function CopyShareLink({ url, showQr = true }: { url: string; showQr?: boolean }) {
   const [copied, setCopied] = useState(false);
@@ -31,7 +32,7 @@ export function CopyShareLink({ url, showQr = true }: { url: string; showQr?: bo
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div className="flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-1.5 text-xs shadow-2xs">
+      <Card className="flex items-center gap-2 px-3 py-1.5 text-xs shadow-2xs">
         <span className="text-ink-soft">Link:</span>
         <span className="max-w-[14rem] truncate font-mono text-ink">{url}</span>
         <button
@@ -46,7 +47,7 @@ export function CopyShareLink({ url, showQr = true }: { url: string; showQr?: bo
             <Copy className="h-3.5 w-3.5" />
           )}
         </button>
-      </div>
+      </Card>
       <button
         type="button"
         onClick={() => void copy()}

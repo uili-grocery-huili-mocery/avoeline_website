@@ -67,9 +67,11 @@ export default async function EventAccessPage({
     notFound();
   }
 
-  const guests = await getEventGuestList(eventId);
-  const origin = await absoluteUrl(`/events/${eventId}`);
-  const sender = await requireConnectedSender(event.organizerId, { eventId });
+  const [guests, origin, sender] = await Promise.all([
+    getEventGuestList(eventId),
+    absoluteUrl(`/events/${eventId}`),
+    requireConnectedSender(event.organizerId, { eventId }),
+  ]);
 
   const accessType = accessTypeOf(event);
   const showWhitelistTools =

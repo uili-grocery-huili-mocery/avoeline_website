@@ -118,6 +118,61 @@ describe("access rules", () => {
   });
 });
 
+describe("performance (Supabase linter checks)", () => {
+  // Audit "who did it" columns are never filtered on; removed features are not indexed.
+  const AUDIT =
+    /^(created_by|requested_by|granted_by|set_by|decided_by|reviewed_by|invited_by|installed_by|published_by|uploaded_by|updated_by|changed_by|provisioned_by|actor_id|actor_user_id|assigned_to)$/;
+  const REMOVED = new Set(["hackathon_mentors", "hackathon_announcements"]);
+
+  it("every query-path foreign key has an index", async () => {
+    const rows = await q(`
+      with fk as (
+        select c.conrelid, c.conkey, cl.relname tbl,
+               (select array_agg(a.attname order by k.ord) from unnest(c.conkey) with ordinality k(attnum, ord)
+                  join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum) cols
+          from pg_constraint c join pg_class cl on cl.oid = c.conrelid join pg_namespace n on n.oid = cl.relnamespace
+         where c.contype = 'f' and n.nspname = 'public')
+      select tbl, cols from fk where not exists (
+        select 1 from pg_index i where i.indrelid = fk.conrelid
+           and (i.indkey::int2[])[0:array_length(fk.conkey,1)-1] = fk.conkey::int2[])`);
+    const missing = rows
+      .filter((r) => !(r.cols.length === 1 && AUDIT.test(r.cols[0])) && !REMOVED.has(r.tbl))
+      .map((r) => `${r.tbl}(${r.cols.join(",")})`);
+    assert.deepEqual(missing, []);
+  });
+
+  it("no duplicate indexes", async () => {
+    const rows = await q(`
+      select t.relname tbl from pg_index i join pg_class t on t.oid = i.indrelid
+        join pg_namespace n on n.oid = t.relnamespace where n.nspname = 'public'
+       group by t.relname, i.indkey::text, coalesce(pg_get_expr(i.indexprs, i.indrelid), ''),
+                coalesce(pg_get_expr(i.indpred, i.indrelid), '')
+      having count(*) > 1`);
+    assert.deepEqual(
+      rows.map((r) => r.tbl),
+      [],
+    );
+  });
+
+  it("policies evaluate auth.uid() once per statement, one permissive policy per role/action", async () => {
+    const perRow =
+      await q(`select tablename || '.' || policyname p from pg_policies where schemaname = 'public'
+       and (coalesce(qual,'') || coalesce(with_check,'')) ~ 'auth\\.uid\\(\\)'
+       and not (coalesce(qual,'') || coalesce(with_check,'')) ~ 'SELECT auth\\.uid\\(\\) AS uid'`);
+    assert.deepEqual(
+      perRow.map((r) => r.p),
+      [],
+    );
+    const multi =
+      await q(`select tablename || ' ' || cmd || ' ' || r k from pg_policies, unnest(roles) r
+       where schemaname='public' and permissive = 'PERMISSIVE' group by tablename, cmd, r having count(*) > 1`);
+    assert.deepEqual(
+      multi.map((r) => r.k),
+      [],
+    );
+  });
+});
+
 describe("role matrix (temporary users)", () => {
   const U = {};
   let ev;

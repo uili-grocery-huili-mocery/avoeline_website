@@ -31,6 +31,7 @@ import {
 import { RegService } from "@/src/services/registeration.service";
 import { EventService } from "@/src/services/event.service";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export const metadata = {
   title: "Your ticket — Avoeline",
@@ -153,7 +154,7 @@ export default async function TicketPage({
         </div>
       </div>
 
-      <section className="mt-8 rounded-2xl border border-line bg-paper p-6">
+      <Card as="section" radius="2xl" className="mt-8 p-6">
         <Heading level={2} size="base">
           Details
         </Heading>
@@ -194,17 +195,17 @@ export default async function TicketPage({
             </dd>
           </div>
         </dl>
-      </section>
+      </Card>
 
-      <section className="mt-6 rounded-2xl border border-line bg-paper p-6">
+      <Card as="section" radius="2xl" className="mt-6 p-6">
         <Heading level={2} size="base">
           What happens next
         </Heading>
         <p className="mt-2 text-sm text-ink-soft">{nextLine}</p>
-      </section>
+      </Card>
 
       {showQr && qrImageSrc ? (
-        <section className="mt-6 rounded-2xl border border-line bg-paper p-6">
+        <Card as="section" radius="2xl" className="mt-6 p-6">
           <Heading level={2} size="base">
             Your QR
           </Heading>
@@ -225,11 +226,11 @@ export default async function TicketPage({
             </a>
             <p className="mt-3 text-xs text-ink-soft">Show this at the entrance.</p>
           </div>
-        </section>
+        </Card>
       ) : null}
 
       {team && (team.name || preferredTrack) ? (
-        <section className="mt-6 rounded-2xl border border-line bg-paper p-6">
+        <Card as="section" radius="2xl" className="mt-6 p-6">
           <Heading level={2} size="base">
             Team
           </Heading>
@@ -271,11 +272,11 @@ export default async function TicketPage({
               ))}
             </ul>
           ) : null}
-        </section>
+        </Card>
       ) : null}
 
       {sessions.length ? (
-        <section className="mt-8 rounded-2xl border border-line bg-paper p-6">
+        <Card as="section" radius="2xl" className="mt-8 p-6">
           <Heading level={2} size="base">
             Your schedule
             {registration.tier ? (
@@ -301,7 +302,7 @@ export default async function TicketPage({
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       ) : null}
 
       {(() => {
@@ -320,7 +321,7 @@ export default async function TicketPage({
       })()}
 
       {hackathon && tracks.length ? (
-        <section className="mt-8 rounded-2xl border border-line bg-paper p-6">
+        <Card as="section" radius="2xl" className="mt-8 p-6">
           <Heading level={2} size="base" className="flex items-center gap-2">
             <Flag className="h-4 w-4" aria-hidden="true" />
             Hackathon dashboard
@@ -340,7 +341,7 @@ export default async function TicketPage({
               Enter access code
             </Link>
           </p>
-        </section>
+        </Card>
       ) : null}
 
       <p className="mt-6 text-center text-xs text-ink-soft">

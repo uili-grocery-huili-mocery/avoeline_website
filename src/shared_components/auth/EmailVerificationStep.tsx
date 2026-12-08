@@ -5,6 +5,7 @@ import { ArrowRight, Check, Info, Loader2, Mail, Send } from "lucide-react";
 import { buttonClass } from "@/src/lib/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 type StatusResult = { verified: boolean; email?: string };
 type ResendResult = { success: boolean; alreadyVerified?: boolean; error?: string };
@@ -114,7 +115,10 @@ export default function EmailVerificationStep({
 
   return (
     <div className="flex w-full flex-col items-center">
-      <div className="relative flex w-full max-w-2xl flex-col items-center rounded-2xl border border-line bg-paper p-8 text-center md:max-w-3xl md:p-12">
+      <Card
+        radius="2xl"
+        className="relative flex w-full max-w-2xl flex-col items-center p-8 text-center md:max-w-3xl md:p-12"
+      >
         {toastMsg && (
           <div
             role="status"
@@ -270,7 +274,7 @@ export default function EmailVerificationStep({
             </p>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

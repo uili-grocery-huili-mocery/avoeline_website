@@ -11,6 +11,7 @@ import { DateField } from "@/src/shared_components/DateField";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 interface CreateAgendaFormProps {
   eventId: string;
@@ -61,7 +62,7 @@ export default function CreateAgendaForm({
       parseScheduleDateTime(dateSnap, endSnap) ||
       (start ? new Date(start.getTime() + 60 * 60 * 1000) : null);
     return (
-      <div className="w-full max-w-4xl space-y-4 rounded-2xl border border-line bg-paper px-8 py-6">
+      <Card radius="2xl" className="w-full max-w-4xl space-y-4 px-8 py-6">
         <Heading level={2} size="xl">
           Session saved
         </Heading>
@@ -88,12 +89,12 @@ export default function CreateAgendaForm({
         >
           Done
         </button>
-      </div>
+      </Card>
     );
   }
 
   return (
-    <div className="w-full max-w-4xl rounded-2xl border border-line bg-paper">
+    <Card radius="2xl" className="w-full max-w-4xl">
       <div className="flex items-center justify-between border-b border-line px-8 py-6">
         <Heading level={2} size="xl">
           Add New Session
@@ -364,6 +365,6 @@ export default function CreateAgendaForm({
           </button>
         </div>
       </form>
-    </div>
+    </Card>
   );
 }

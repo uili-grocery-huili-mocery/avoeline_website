@@ -17,6 +17,7 @@ import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { FilterTabs } from "@/src/shared_components/ui/FilterTabs";
 import { buttonClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export const metadata = { title: "Quotes" };
 
@@ -158,7 +159,7 @@ export default async function QuoteManagementPage({
     const negotiations = quote?.negotiation || [];
 
     return (
-      <section className="rounded-xl border border-line bg-paper p-6 shadow-xs md:p-8">
+      <Card as="section" className="p-6 shadow-xs md:p-8">
         <div className="mb-8 flex items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-line bg-muted">
@@ -276,7 +277,7 @@ export default async function QuoteManagementPage({
             <AcceptQuoteButton quote={sanitizeForClient(booking)} accept_quote={accept_quote} />
           </div>
         </div>
-      </section>
+      </Card>
     );
   };
 

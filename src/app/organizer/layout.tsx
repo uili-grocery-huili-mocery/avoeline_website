@@ -99,8 +99,7 @@ export default async function OrganizerLayout({ children }: { children: React.Re
     const chrome = await clubChrome(clubId, u.userId);
     const bounce = clubRedirectFromOrganizer(pathname, viewedId, clubId, chrome.modules);
     if (bounce) redirect(bounce);
-    const notifications = await NotificationServices.getAllNotificationsOfUser(u.userId);
-    const unreadCount = notifications.filter((n) => n.status !== "read").length;
+    const unreadCount = await NotificationServices.countUnread(u.userId);
     return (
       <RequireRole allow={["platform_admin", "department_admin", "organizer"]}>
         <DashboardNav
@@ -121,9 +120,11 @@ export default async function OrganizerLayout({ children }: { children: React.Re
     );
   }
 
-  const organizer = await OrganizerService.getOrganizerById(viewedId);
-  const notifications = await NotificationServices.getAllNotificationsOfUser(viewedId);
-  const unreadCount = previewing ? 0 : notifications.filter((n) => n.status !== "read").length;
+  const [organizer, unread] = await Promise.all([
+    OrganizerService.getOrganizerById(viewedId),
+    previewing ? 0 : NotificationServices.countUnread(viewedId),
+  ]);
+  const unreadCount = unread;
   const basePath = `/organizer/${viewedId}`;
   const displayName = previewing
     ? organizer.organization.name || "Organizer"

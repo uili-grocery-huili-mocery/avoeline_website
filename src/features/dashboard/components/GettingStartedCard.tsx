@@ -6,6 +6,7 @@ import { CheckCircle2, Circle } from "lucide-react";
 import { buttonClass } from "@/src/lib/ui";
 import { dismissConnectionsChecklistAction } from "@/src/features/connections/actions";
 import type { GettingStartedStep } from "../gettingStarted.logic";
+import { Card } from "@/src/shared_components/ui/Card";
 
 /** S8 · First-run checklist for the organizer journey (dismissible). */
 export function GettingStartedCard({
@@ -20,7 +21,7 @@ export function GettingStartedCard({
   const next = steps.find((s) => !s.done);
 
   return (
-    <section className="rounded-2xl border border-line bg-paper p-5" aria-labelledby="gs-title">
+    <Card as="section" radius="2xl" className="p-5" aria-labelledby="gs-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="gs-title" className="font-display text-lg text-ink">
@@ -89,6 +90,6 @@ export function GettingStartedCard({
           </li>
         ))}
       </ol>
-    </section>
+    </Card>
   );
 }

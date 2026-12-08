@@ -97,7 +97,12 @@ export default async function VendorBookingDetailPage({
         {/* The four facts a vendor opens this page for. Payout was buried in
                     the right rail and the guest count / time window were dl rows in the
                     middle of a six-item grid — a vendor is planning staffing off those. */}
-        <section className="mb-10 grid grid-cols-1 rounded-2xl border border-line bg-paper shadow-sm sm:grid-cols-4">
+        <Card
+          as="section"
+          radius="2xl"
+          tone="raised"
+          className="mb-10 grid grid-cols-1 sm:grid-cols-4"
+        >
           <MetricTile
             label="You receive"
             value={formatCurrency(
@@ -133,7 +138,7 @@ export default async function VendorBookingDetailPage({
                 : "Not signed yet"
             }
           />
-        </section>
+        </Card>
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* ================= LEFT COLUMN ================= */}

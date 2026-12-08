@@ -6,6 +6,7 @@ import { useToast } from "@/src/shared_components/ui/Toast";
 import { createTeamAction } from "../actions/teamEngine.action";
 import type { TeamContextType } from "../teamEngine.types";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 interface TeamCreatorProps {
   contextType: TeamContextType;
@@ -136,7 +137,7 @@ export function TeamCreator({
   };
 
   return (
-    <div className="rounded-2xl border border-line bg-paper p-6 shadow-xs">
+    <Card radius="2xl" className="p-6 shadow-xs">
       <div className="flex items-start gap-3">
         <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <Icon className="h-5 w-5" />
@@ -279,6 +280,6 @@ export function TeamCreator({
           </div>
         </div>
       )}
-    </div>
+    </Card>
   );
 }

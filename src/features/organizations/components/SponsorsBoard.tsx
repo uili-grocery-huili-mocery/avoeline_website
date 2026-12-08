@@ -19,6 +19,7 @@ import {
   type EventOrganization,
 } from "../types";
 import type { PublicOrgCredit } from "@/src/features/events";
+import { Card } from "@/src/shared_components/ui/Card";
 
 function toPublicCredit(o: EventOrganization): PublicOrgCredit {
   return {
@@ -114,14 +115,14 @@ export function SponsorsBoard({
         </div>
       </div>
 
-      <div className="rounded-xl border border-line bg-paper p-4">
+      <Card className="p-4">
         <PublicShowToggles
           eventId={eventId}
           showSponsors={showSponsors}
           showCollaborators={showCollaborators}
           showPartners={showPartners}
         />
-      </div>
+      </Card>
 
       {!orgs.length ? (
         <EmptyState
@@ -129,7 +130,7 @@ export function SponsorsBoard({
           description="Add a sponsor, collaborator or partner. Nothing appears publicly until you turn on the switches above."
         />
       ) : (
-        <ul className="divide-y divide-line rounded-xl border border-line bg-paper">
+        <Card as="ul" className="divide-y divide-line">
           {orgs.map((o) => {
             const progress = o.type === "sponsor" ? benefitProgress(o.benefits) : null;
             return (
@@ -225,7 +226,7 @@ export function SponsorsBoard({
               </li>
             );
           })}
-        </ul>
+        </Card>
       )}
 
       <Modal

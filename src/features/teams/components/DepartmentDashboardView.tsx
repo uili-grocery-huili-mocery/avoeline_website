@@ -18,6 +18,7 @@ import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import type { ActionResult } from "@/src/lib/action";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 interface DepartmentDashboardViewProps {
   department: OrgDoc;
@@ -106,15 +107,15 @@ export function DepartmentDashboardView({
 
       {/* Department Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-line bg-paper p-5 shadow-xs">
+        <Card radius="2xl" className="p-5 shadow-xs">
           <p className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
             Affiliated Clubs
           </p>
           <p className="mt-2 font-display text-3xl font-bold text-ink">{clubs.length}</p>
           <p className="mt-1 text-xs text-ink-soft">Active student societies & clubs</p>
-        </div>
+        </Card>
 
-        <div className="rounded-2xl border border-line bg-paper p-5 shadow-xs">
+        <Card radius="2xl" className="p-5 shadow-xs">
           <p className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
             Assigned Presidents
           </p>
@@ -122,9 +123,9 @@ export function DepartmentDashboardView({
             {clubs.filter((c) => Boolean(c.ownerUid)).length}
           </p>
           <p className="mt-1 text-xs text-ink-soft">Clubs with active designated owners</p>
-        </div>
+        </Card>
 
-        <div className="rounded-2xl border border-line bg-paper p-5 shadow-xs">
+        <Card radius="2xl" className="p-5 shadow-xs">
           <p className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
             Department Standing
           </p>
@@ -135,7 +136,7 @@ export function DepartmentDashboardView({
           <p className="mt-1 text-xs text-ink-soft">
             ID: <span className="font-mono text-2xs">{department.id}</span>
           </p>
-        </div>
+        </Card>
       </div>
 
       {/* Clubs list */}
@@ -148,7 +149,7 @@ export function DepartmentDashboardView({
         </div>
 
         {clubs.length === 0 ? (
-          <div className="rounded-2xl border border-line bg-paper p-12 text-center">
+          <Card radius="2xl" className="p-12 text-center">
             <Building2 className="mx-auto h-12 w-12 text-ink-faint" />
             <Heading level={3} size="base" className="mt-4 font-semibold">
               No clubs registered under this department yet
@@ -164,7 +165,7 @@ export function DepartmentDashboardView({
               <Plus className="h-4 w-4 mr-1.5" />
               Add First Club
             </button>
-          </div>
+          </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {clubs.map((club) => (
@@ -222,7 +223,7 @@ export function DepartmentDashboardView({
       {/* Modal: Add Club */}
       {isAddClubOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-line bg-paper p-6 shadow-xl">
+          <Card radius="2xl" className="w-full max-w-md p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-line pb-3 mb-4">
               <Heading level={3} size="lg" className="font-semibold">
                 Add Club under {department.name}
@@ -278,14 +279,14 @@ export function DepartmentDashboardView({
                 </SubmitButton>
               </div>
             </form>
-          </div>
+          </Card>
         </div>
       )}
 
       {/* Modal: Assign Owner */}
       {assignTargetClub && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-line bg-paper p-6 shadow-xl">
+          <Card radius="2xl" className="w-full max-w-md p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-line pb-3 mb-4">
               <Heading level={3} size="lg" className="font-semibold">
                 Assign Owner for {assignTargetClub.name}
@@ -330,7 +331,7 @@ export function DepartmentDashboardView({
                 </SubmitButton>
               </div>
             </form>
-          </div>
+          </Card>
         </div>
       )}
     </div>

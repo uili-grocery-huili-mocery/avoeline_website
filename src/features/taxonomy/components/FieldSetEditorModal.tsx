@@ -9,6 +9,7 @@ import {
   DynamicFieldBuilder,
   type DynamicFieldDefinition,
 } from "@/src/shared_components/DynamicFieldBuilder";
+import { Card } from "@/src/shared_components/ui/Card";
 
 interface FieldSetEditorModalProps {
   superCategory: SuperCategoryDoc;
@@ -85,7 +86,10 @@ export const FieldSetEditorModal: React.FC<FieldSetEditorModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-paper border border-line rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <Card
+        radius="2xl"
+        className="shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-line">
           <div className="flex items-center gap-2.5">
@@ -189,7 +193,7 @@ export const FieldSetEditorModal: React.FC<FieldSetEditorModalProps> = ({
             {saving ? "Saving..." : "Save Custom Fields"}
           </button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 };

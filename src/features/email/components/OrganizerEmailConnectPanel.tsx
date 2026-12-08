@@ -8,6 +8,7 @@ import {
   testEmailConnectionAction,
 } from "@/src/features/email/actions/organizerEmailConnection.action";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 type Props = {
   organizerId: string;
@@ -41,7 +42,7 @@ export function OrganizerEmailConnectPanel({
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border border-line bg-paper p-5">
+    <Card as="section" radius="2xl" className="space-y-4 p-5">
       <div>
         <Heading level={2} size="lg">
           Outbound email
@@ -145,6 +146,6 @@ export function OrganizerEmailConnectPanel({
 
       {message ? <p className="text-sm text-ink">{message}</p> : null}
       {error ? <p className="text-sm text-danger">{error}</p> : null}
-    </section>
+    </Card>
   );
 }

@@ -564,7 +564,7 @@ function ApplicantCard({
   const applied = applicant.appliedAt ? new Date(applicant.appliedAt).toLocaleDateString() : "";
 
   return (
-    <div className="space-y-2 rounded-xl border border-line bg-paper p-3">
+    <Card className="space-y-2 p-3">
       <p className="text-sm font-medium text-ink">{applicantName(applicant)}</p>
       <p className="text-xs text-ink-soft">
         {applicant.email}
@@ -632,6 +632,6 @@ function ApplicantCard({
           </button>
         </form>
       ) : null}
-    </div>
+    </Card>
   );
 }

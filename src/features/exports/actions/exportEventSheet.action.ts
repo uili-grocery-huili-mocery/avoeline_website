@@ -40,6 +40,7 @@ import { RegService } from "@/src/services/registeration.service";
 import { UserService } from "@/src/services/user.service";
 import type { RegistrationStatus } from "@/src/services/models/reg.type";
 import type { ExportResult } from "@/src/features/exports/types";
+import { DB_PARALLEL, mapWithConcurrency } from "@/src/lib/concurrency";
 
 /** `"all"` rather than an empty string, so an unset filter cannot read as a status. */
 export type StatusFilter = RegistrationStatus | "all";
@@ -87,13 +88,17 @@ export async function exportEventSheetAction(request: SheetRequest): Promise<Exp
         contextType: "event_staff",
         eventId,
       });
-      const rows = [];
-      for (const team of teams) {
-        const [members, positions, applicants] = await Promise.all([
+      // Teams load in parallel (bounded); rows keep roster order.
+      const perTeam = await mapWithConcurrency(teams, DB_PARALLEL, (team) =>
+        Promise.all([
           TeamEngineService.getTeamMembers(team.id),
           advanced ? TeamEngineService.listPositions(team.id) : Promise.resolve([]),
           advanced ? TeamEngineService.listApplicants(team.id) : Promise.resolve([]),
-        ]);
+        ]),
+      );
+      const rows = [];
+      for (const [i, team] of teams.entries()) {
+        const [members, positions, applicants] = perTeam[i];
         const titleById = new Map(positions.map((p) => [p.id, p.title]));
         for (const m of members) {
           rows.push({

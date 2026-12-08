@@ -9,6 +9,7 @@ import {
 import type { SafeActionResult } from "@/src/lib/safeAction";
 import { buttonClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 type FolderRow = {
   kind: string;
@@ -52,7 +53,7 @@ export function EventDriveFoldersPanel({
   }, [reload]);
 
   return (
-    <section className="space-y-3 rounded-xl border border-line bg-paper p-4">
+    <Card as="section" className="space-y-3 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <Heading level={2} size="lg">
@@ -120,6 +121,6 @@ export function EventDriveFoldersPanel({
       {connected && !folders.length && !pending && !error ? (
         <p className="text-sm text-ink-soft">No folders yet. Refresh to ensure the event tree.</p>
       ) : null}
-    </section>
+    </Card>
   );
 }

@@ -1,4 +1,5 @@
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 /**
  * docs/22 A2 — how each access type works.
  */
@@ -48,7 +49,7 @@ const ROWS: Array<{
 
 export function HowAccessWorks() {
   return (
-    <section className="rounded-xl border border-line bg-paper p-5 shadow-sm">
+    <Card as="section" tone="raised" className="p-5">
       <Heading level={2} size="lg">
         How this works
       </Heading>
@@ -79,6 +80,6 @@ export function HowAccessWorks() {
           </tbody>
         </table>
       </div>
-    </section>
+    </Card>
   );
 }

@@ -6,6 +6,7 @@ import type { EventFormData } from "@/src/services/models/event.model";
 import { formatDate, formatTime } from "@/src/lib/datetime";
 import { MapPreview } from "../MapPreview";
 import { formatRegistrationSummary, isHackathonForm } from "../wizardUtils";
+import { Card } from "@/src/shared_components/ui/Card";
 
 const previewDate = (d: string) => {
   const f = formatDate(d);
@@ -36,7 +37,7 @@ export function ReviewStep({
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
       <div className="space-y-4">
         <h3 className="text-lg font-bold text-ink">Public page preview</h3>
-        <div className="overflow-hidden rounded-2xl border border-line bg-paper shadow-sm">
+        <Card radius="2xl" tone="raised" className="overflow-hidden">
           <div className="relative aspect-video w-full bg-muted">
             {formData.bannerImage ? (
               // eslint-disable-next-line @next/next/no-img-element -- wizard draft URL may be blob/data/storage
@@ -63,7 +64,7 @@ export function ReviewStep({
             <p className="text-sm text-ink-soft">{locationLine}</p>
             <p className="text-sm text-ink">{formatRegistrationSummary(formData)}</p>
           </div>
-        </div>
+        </Card>
 
         <ReviewCard title="Basic information" onEdit={() => goToStep(1)}>
           <p>{formData.eventTitle || "Untitled"}</p>
@@ -105,7 +106,7 @@ export function ReviewStep({
 
       <div>
         <h3 className="mb-4 text-lg font-bold text-ink">Publishing</h3>
-        <div className="space-y-6 rounded-2xl border border-line bg-paper p-6">
+        <Card radius="2xl" className="space-y-6 p-6">
           <AccessTypeSelector
             accessType={
               formData.accessType ||
@@ -198,7 +199,7 @@ export function ReviewStep({
               </p>
             </label>
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );
@@ -214,7 +215,7 @@ function ReviewCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-paper p-5 shadow-sm">
+    <Card radius="2xl" tone="raised" className="p-5">
       <div className="mb-2 flex items-start justify-between">
         <p className="text-sm font-bold text-ink">{title}</p>
         <button type="button" onClick={onEdit} className="text-xs text-ink-soft underline">
@@ -222,6 +223,6 @@ function ReviewCard({
         </button>
       </div>
       <div className="space-y-1 text-xs text-ink-soft">{children}</div>
-    </div>
+    </Card>
   );
 }

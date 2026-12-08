@@ -9,6 +9,7 @@ import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import type { OrganizerSetupProfileData } from "@/src/features/auth";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 type ActionResult = { success: boolean; error?: string };
 
@@ -125,7 +126,7 @@ export default function OrganizerProfileStep({
         Set up your organizer profile
       </Heading>
 
-      <div className="w-full max-w-3xl rounded-2xl border border-line bg-paper p-8 md:max-w-4xl md:p-12">
+      <Card radius="2xl" className="w-full max-w-3xl p-8 md:max-w-4xl md:p-12">
         <form onSubmit={handleSubmit} className="flex w-full flex-col items-center">
           <div className="mb-8 flex flex-col items-center">
             {/* sr-only rather than hidden: a display:none input is unreachable by
@@ -345,7 +346,7 @@ export default function OrganizerProfileStep({
             </div>
           </div>
         </form>
-      </div>
+      </Card>
 
       <AddSocialsModal
         isOpen={isSocialsOpen}

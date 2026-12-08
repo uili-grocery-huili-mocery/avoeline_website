@@ -7,6 +7,7 @@ import ReactMarkdown from "react-markdown";
 import { ArrowUp, CalendarDays, Clock, QrCode, Sparkles, Ticket, Trash2 } from "lucide-react";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { buttonClass } from "@/src/lib/ui";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export interface Message {
   id: string;
@@ -66,7 +67,7 @@ export default function OrganizerChatBotClient({
       <div className="mx-auto max-w-5xl">
         <PageHeader title="Avoeline AI" description="Your AI event planning assistant" />
 
-        <div className="flex h-[70vh] flex-col rounded-2xl border border-line bg-paper">
+        <Card radius="2xl" className="flex h-[70vh] flex-col">
           {/* Messages Area */}
           <div className="flex-1 space-y-6 overflow-y-auto px-5 py-6 md:px-8">
             {messages.length === 0 && (
@@ -164,7 +165,7 @@ export default function OrganizerChatBotClient({
               Avoeline may display inaccurate info, so double-check its responses.
             </p>
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );

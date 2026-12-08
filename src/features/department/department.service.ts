@@ -89,8 +89,8 @@ export async function getPlanForOrganizer(userId: string): Promise<DepartmentPla
   if (clubIds.length) {
     const granted = new Set<ModuleKey>();
     let workspace: DepartmentPlan | null = null;
-    for (const id of clubIds) {
-      const clubPlan = await getClubWorkspacePlan(id);
+    const clubPlans = await Promise.all(clubIds.map((id) => getClubWorkspacePlan(id)));
+    for (const clubPlan of clubPlans) {
       if (!clubPlan) continue;
       for (const m of clubPlan.modules) granted.add(m);
       if (!workspace || clubPlan.modules.length >= workspace.modules.length) workspace = clubPlan;

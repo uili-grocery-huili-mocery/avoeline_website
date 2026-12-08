@@ -182,7 +182,7 @@ export default async function DesignSystemPage() {
             action={<Button size="sm">Create event</Button>}
             size="sm"
           />
-          <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-paper">
+          <Card className="grid grid-cols-2 overflow-hidden">
             <MetricTile
               label="Registrations"
               value="2"
@@ -191,7 +191,7 @@ export default async function DesignSystemPage() {
               iconTone="success"
             />
             <MetricTile label="Active events" value="2" sublabel="Nothing on today" />
-          </div>
+          </Card>
         </div>
       </section>
 

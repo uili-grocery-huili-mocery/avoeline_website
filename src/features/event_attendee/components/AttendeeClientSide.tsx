@@ -618,7 +618,11 @@ export function AttendeeClientSide({
       </div>
 
       {openTeamMeta || openGroup ? (
-        <aside className="w-full shrink-0 overflow-hidden rounded-xl border border-line bg-paper shadow-sm lg:sticky lg:top-8 lg:h-fit lg:w-[400px]">
+        <Card
+          as="aside"
+          tone="raised"
+          className="w-full shrink-0 overflow-hidden lg:sticky lg:top-8 lg:h-fit lg:w-[400px]"
+        >
           {openTeamMeta ? (
             <TeamGroupView
               team={drawerTeamPayload!}
@@ -657,9 +661,13 @@ export function AttendeeClientSide({
               hidePayment={isFree}
             />
           ) : null}
-        </aside>
+        </Card>
       ) : open_attendee ? (
-        <aside className="w-full shrink-0 overflow-hidden rounded-xl border border-line bg-paper shadow-sm lg:sticky lg:top-8 lg:h-fit lg:w-[400px]">
+        <Card
+          as="aside"
+          tone="raised"
+          className="w-full shrink-0 overflow-hidden lg:sticky lg:top-8 lg:h-fit lg:w-[400px]"
+        >
           <SingleAttendeeView
             requiresApproval={requiresApproval}
             combined_data={open_attendee}
@@ -690,7 +698,7 @@ export function AttendeeClientSide({
               };
             })()}
           />
-        </aside>
+        </Card>
       ) : null}
     </div>
   );

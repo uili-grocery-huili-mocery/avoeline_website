@@ -17,6 +17,7 @@ import { matchesQuery, normalizeQuery } from "@/src/lib/search";
 import { ImageOff, Package, Pencil, Plus, Trash2 } from "lucide-react";
 import { Heading } from "@/src/shared_components/ui/Text";
 import { PageShell } from "@/src/shared_components/ui/PageShell";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export const metadata = { title: "Services" };
 
@@ -109,7 +110,12 @@ export default async function VendorServicesPage({
         {/* The whole vendor document is already in hand on this page and only
                     `services` was read off it. A catalogue screen with no sense of how
                     the catalogue is performing is the definition of bland. */}
-        <section className="mb-8 grid grid-cols-2 rounded-2xl border border-line bg-paper shadow-sm sm:grid-cols-4">
+        <Card
+          as="section"
+          radius="2xl"
+          tone="raised"
+          className="mb-8 grid grid-cols-2 sm:grid-cols-4"
+        >
           <MetricTile
             size="md"
             label="Services"
@@ -147,7 +153,7 @@ export default async function VendorServicesPage({
             )}
             sublabel="Listings with a photo or video"
           />
-        </section>
+        </Card>
 
         <div className="mb-4 flex justify-end">
           <SearchField

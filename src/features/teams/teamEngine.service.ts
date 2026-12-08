@@ -925,17 +925,21 @@ export const TeamEngineService = {
         }
       }
       const now = new Date().toISOString();
-      for (const m of members) {
-        if (!m.userId || otherUserIds.has(m.userId)) continue;
-        for (const g of grants) {
-          if (g.granteeUserId !== m.userId || g.revokedAt) continue;
-          const { error } = await supabaseAdmin
-            .from(TABLES.ACCESS_GRANTS)
-            .update({ revoked_at: now })
-            .eq("id", g.id)
-            .is("revoked_at", null);
-          if (!error) revokedGrantIds.push(g.id);
-        }
+      const leaving = new Set(
+        members.filter((m) => m.userId && !otherUserIds.has(m.userId)).map((m) => m.userId),
+      );
+      const toRevoke = grants
+        .filter((g) => !g.revokedAt && leaving.has(g.granteeUserId))
+        .map((g) => g.id);
+      // One set-based update; returns the rows actually revoked.
+      if (toRevoke.length) {
+        const { data: revoked, error } = await supabaseAdmin
+          .from(TABLES.ACCESS_GRANTS)
+          .update({ revoked_at: now })
+          .in("id", toRevoke)
+          .is("revoked_at", null)
+          .select("id");
+        if (!error) for (const r of revoked ?? []) revokedGrantIds.push(String(r.id));
       }
     }
 

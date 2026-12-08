@@ -19,6 +19,7 @@ import type {
 } from "../teamEngine.types";
 import type { OrganizerTeamsFilters } from "../organizerTeams.filters";
 import { TeamDetailDrawer } from "./TeamDetailDrawer";
+import { Card } from "@/src/shared_components/ui/Card";
 
 function matchesFilters(
   team: TeamWithMembers,
@@ -91,7 +92,7 @@ export function OrganizerTeamsTab({
 
   return (
     <>
-      <ul className="divide-y divide-line rounded-2xl border border-line bg-paper">
+      <Card as="ul" radius="2xl" className="divide-y divide-line">
         {filtered.map((team) => {
           const lead = leadOf(team);
           const leadName = lead ? memberDisplayName(lead) : "—";
@@ -151,7 +152,7 @@ export function OrganizerTeamsTab({
             </li>
           );
         })}
-      </ul>
+      </Card>
 
       {selected ? (
         <TeamDetailDrawer

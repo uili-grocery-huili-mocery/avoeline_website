@@ -1,5 +1,5 @@
 {
-  "total": 462,
+  "total": 313,
   "files": {
     "src/app/(marketing)/about/page.tsx": {
       "heading": 2
@@ -9,12 +9,6 @@
     },
     "src/app/(marketing)/unsubscribe/page.tsx": {
       "heading": 1
-    },
-    "src/app/access-denied/page.tsx": {
-      "card": 1
-    },
-    "src/app/admin/billing/pending/PendingPaymentsClient.tsx": {
-      "card": 1
     },
     "src/app/admin/categories/page.tsx": {
       "card": 1
@@ -56,9 +50,6 @@
     "src/app/clubs/[clubId]/layout.tsx": {
       "pagePadding": 1
     },
-    "src/app/clubs/[clubId]/page.tsx": {
-      "card": 1
-    },
     "src/app/clubs/[clubId]/requests/page.tsx": {
       "card": 1,
       "eyebrow": 1
@@ -79,12 +70,10 @@
       "card": 2
     },
     "src/app/dev/design-system/page.tsx": {
-      "card": 1,
       "heading": 10,
       "eyebrow": 3
     },
     "src/app/events/[eventId]/ticket/[registrationId]/page.tsx": {
-      "card": 6,
       "eyebrow": 1
     },
     "src/app/events/[eventId]/ticket/[registrationId]/team/page.tsx": {
@@ -102,26 +91,20 @@
     "src/app/network/page.tsx": {
       "heading": 1
     },
-    "src/app/organizer/[organizer_id]/analytics/EventFeedbackAnalysis.tsx": {
-      "card": 2
-    },
     "src/app/organizer/[organizer_id]/booking-details/[booking_id]/counter-offer/ClientCounterOffer.tsx": {
       "card": 1
     },
     "src/app/organizer/[organizer_id]/booking-details/[booking_id]/page.tsx": {
-      "card": 2,
       "eyebrow": 2,
       "pagePadding": 1
     },
     "src/app/organizer/[organizer_id]/chatbot/ChatBotClient.tsx": {
-      "card": 1,
       "pagePadding": 1
     },
     "src/app/organizer/[organizer_id]/dashboard/loading.tsx": {
       "pagePadding": 1
     },
     "src/app/organizer/[organizer_id]/dashboard/page.tsx": {
-      "card": 2,
       "eyebrow": 1
     },
     "src/app/organizer/[organizer_id]/events/[eventId]/access/page.tsx": {
@@ -152,7 +135,7 @@
       "eyebrow": 1
     },
     "src/app/organizer/[organizer_id]/events/[eventId]/page.tsx": {
-      "card": 2,
+      "card": 1,
       "eyebrow": 1
     },
     "src/app/organizer/[organizer_id]/events/[eventId]/scoreboard/page.tsx": {
@@ -180,11 +163,11 @@
       "eyebrow": 2
     },
     "src/app/organizer/[organizer_id]/events/page.tsx": {
-      "card": 2,
+      "card": 1,
       "eyebrow": 1
     },
     "src/app/organizer/[organizer_id]/quotes/page.tsx": {
-      "card": 2,
+      "card": 1,
       "eyebrow": 4
     },
     "src/app/organizer/[organizer_id]/vendor-marketplace/page.tsx": {
@@ -192,7 +175,7 @@
       "eyebrow": 2
     },
     "src/app/organizer/[organizer_id]/view-vendor/[vendor_id]/page.tsx": {
-      "card": 5,
+      "card": 2,
       "eyebrow": 2
     },
     "src/app/support/[ticketId]/page.tsx": {
@@ -205,37 +188,32 @@
       "eyebrow": 1
     },
     "src/app/teams/join/page.tsx": {
-      "card": 2
+      "card": 1
     },
     "src/app/teams/page.tsx": {
-      "card": 2
+      "card": 1
     },
     "src/app/vendor/[vendor_id]/bookings/[booking_id]/counter-offer/VendorCounterOffer.tsx": {
       "eyebrow": 2
     },
     "src/app/vendor/[vendor_id]/bookings/[booking_id]/page.tsx": {
-      "card": 1,
       "eyebrow": 11
-    },
-    "src/app/vendor/[vendor_id]/bookings/page.tsx": {
-      "card": 1
     },
     "src/app/vendor/[vendor_id]/dashboard/loading.tsx": {
       "pagePadding": 1
     },
     "src/app/vendor/[vendor_id]/dashboard/page.tsx": {
-      "card": 2,
+      "card": 1,
       "eyebrow": 1
     },
     "src/app/vendor/[vendor_id]/profile/page.tsx": {
-      "card": 2,
       "eyebrow": 1
     },
     "src/app/vendor/[vendor_id]/quotes/page.tsx": {
       "eyebrow": 3
     },
     "src/app/vendor/[vendor_id]/services/page.tsx": {
-      "card": 2,
+      "card": 1,
       "eyebrow": 1
     },
     "src/app/verify/[code]/page.tsx": {
@@ -244,17 +222,8 @@
     "src/app/verify/page.tsx": {
       "heading": 1
     },
-    "src/features/access/components/AccessGate.tsx": {
-      "card": 4
-    },
-    "src/features/access/components/AccessTypeSelector.tsx": {
-      "card": 4
-    },
     "src/features/access/components/GuestEmailComposer.tsx": {
       "eyebrow": 2
-    },
-    "src/features/access/components/HowAccessWorks.tsx": {
-      "card": 1
     },
     "src/features/admin/components/AdminCrudForms.tsx": {
       "card": 1
@@ -266,7 +235,7 @@
       "eyebrow": 1
     },
     "src/features/admin/components/OrgBoard.tsx": {
-      "card": 4
+      "card": 1
     },
     "src/features/admin/components/ReportEvent.tsx": {
       "card": 1
@@ -274,23 +243,14 @@
     "src/features/admin/components/events/AdminEventsPageClient.tsx": {
       "card": 1
     },
-    "src/features/admin/components/events/EventsTable.tsx": {
-      "card": 1
-    },
-    "src/features/admin/components/events/FilterToolbar.tsx": {
-      "card": 1
-    },
     "src/features/admin/components/events/MultiSelectPopover.tsx": {
       "card": 1
     },
     "src/features/agendas/components/AgendaTimeline.tsx": {
-      "card": 2
-    },
-    "src/features/agendas/components/CreateAgendaForm.tsx": {
-      "card": 2
+      "card": 1
     },
     "src/features/analytics/components/TicketFeedbackForm.tsx": {
-      "card": 3
+      "card": 1
     },
     "src/features/auth/components/GoogleAuthButton.tsx": {
       "card": 1
@@ -305,13 +265,9 @@
       "eyebrow": 1
     },
     "src/features/connections/components/AdminConnectionStatus.tsx": {
-      "card": 1,
       "eyebrow": 1
     },
     "src/features/connections/components/BlockedByAdminBanner.tsx": {
-      "card": 1
-    },
-    "src/features/connections/components/CalendarLinksHubPanel.tsx": {
       "card": 1
     },
     "src/features/connections/components/CalendarPicker.tsx": {
@@ -321,61 +277,24 @@
       "card": 1
     },
     "src/features/connections/components/CapacityDialog.tsx": {
-      "card": 3
-    },
-    "src/features/connections/components/ConnectDialog.tsx": {
-      "card": 1
+      "card": 2
     },
     "src/features/connections/components/CreateDriveFileMenu.tsx": {
-      "card": 1
-    },
-    "src/features/connections/components/EmailBatchesClient.tsx": {
-      "card": 1
-    },
-    "src/features/connections/components/EntityFilesPanel.tsx": {
       "card": 1
     },
     "src/features/connections/components/FilePickerButton.tsx": {
       "card": 1
     },
-    "src/features/connections/components/GoogleAccountCard.tsx": {
-      "card": 1
-    },
-    "src/features/connections/components/GoogleSheetsExportPanel.tsx": {
-      "card": 1
-    },
-    "src/features/connections/components/LibraryList.tsx": {
-      "card": 1
-    },
     "src/features/connections/components/SenderPicker.tsx": {
-      "card": 1
-    },
-    "src/features/connections/components/SheetSyncsHubPanel.tsx": {
-      "card": 1
-    },
-    "src/features/custom_forms/components/FormResponsesClient.tsx": {
-      "card": 1
-    },
-    "src/features/dashboard/components/GettingStartedCard.tsx": {
       "card": 1
     },
     "src/features/dashboard/components/TodaysSchedule.tsx": {
       "eyebrow": 2
     },
-    "src/features/dashboard/components/UpcomingEvents.tsx": {
-      "card": 1
-    },
     "src/features/department/components/ClubsWorkspace.tsx": {
       "card": 1
     },
-    "src/features/department/components/PlanStatusBanner.tsx": {
-      "card": 1
-    },
-    "src/features/email/components/OrganizerEmailConnectPanel.tsx": {
-      "card": 1
-    },
     "src/features/event_attendee/components/AttendeeClientSide.tsx": {
-      "card": 2,
       "eyebrow": 1
     },
     "src/features/event_attendee/components/AttendeeEmailMenu.tsx": {
@@ -388,30 +307,15 @@
       "card": 3,
       "eyebrow": 1
     },
-    "src/features/event_attendee/components/GroupedAttendeeList.tsx": {
-      "card": 2
-    },
     "src/features/event_attendee/components/SingleAttendeeView.tsx": {
-      "card": 4,
       "heading": 1,
       "eyebrow": 1
     },
     "src/features/event_attendee/import/AttendeeImportPanel.tsx": {
-      "card": 1,
       "eyebrow": 1
     },
-    "src/features/event_expenses/components/ExpensesClient.tsx": {
-      "card": 2
-    },
-    "src/features/event_speakers/components/CreateSpeakerForm.tsx": {
-      "card": 1
-    },
     "src/features/event_speakers/components/SpeakerCard.tsx": {
-      "card": 1,
       "eyebrow": 5
-    },
-    "src/features/events/components/OrganizerEventRowMenu.tsx": {
-      "card": 1
     },
     "src/features/events/components/PublishEventForm.tsx": {
       "card": 1
@@ -451,9 +355,6 @@
     "src/features/events/components/public/PublicMedia.tsx": {
       "heading": 1
     },
-    "src/features/events/components/public/PublicOrganizerCard.tsx": {
-      "card": 1
-    },
     "src/features/events/components/public/PublicRegisterCard.tsx": {
       "heading": 1
     },
@@ -469,37 +370,22 @@
     "src/features/events/components/public/PublicSponsorsStrip.tsx": {
       "eyebrow": 1
     },
-    "src/features/events/components/public/PublicTiersAndDiscounts.tsx": {
-      "card": 1
-    },
     "src/features/events/components/public/PublicTrackSwitcher.tsx": {
       "heading": 2
-    },
-    "src/features/events/components/public/RegistrationReminderButton.tsx": {
-      "card": 1
     },
     "src/features/events/components/wizard/DescriptionEditor.tsx": {
       "eyebrow": 1
     },
     "src/features/events/components/wizard/FormBuilder.tsx": {
-      "card": 3
+      "card": 2
     },
     "src/features/events/components/wizard/TimeField.tsx": {
       "card": 1
     },
     "src/features/events/components/wizard/steps/BasicStep.tsx": {
-      "card": 5
-    },
-    "src/features/events/components/wizard/steps/HackathonTracksStep.tsx": {
-      "card": 1
+      "card": 4
     },
     "src/features/events/components/wizard/steps/RegistrationStep.tsx": {
-      "card": 1
-    },
-    "src/features/events/components/wizard/steps/ReviewStep.tsx": {
-      "card": 3
-    },
-    "src/features/files/components/EventDriveFoldersPanel.tsx": {
       "card": 1
     },
     "src/features/hackathon/components/AssignCompetitionsPanel.tsx": {
@@ -508,11 +394,7 @@
     "src/features/hackathon/components/AssignLeftoverTeams.tsx": {
       "card": 1
     },
-    "src/features/hackathon/components/CompeteRulesGate.tsx": {
-      "card": 1
-    },
     "src/features/hackathon/components/ConfigToggleRow.tsx": {
-      "card": 1,
       "eyebrow": 1
     },
     "src/features/hackathon/components/HackathonPhasesTasksPanel.tsx": {
@@ -521,35 +403,20 @@
     "src/features/hackathon/components/HackathonTrackManagePage.tsx": {
       "eyebrow": 3
     },
-    "src/features/hackathon/components/JudgeScoringPanel.tsx": {
-      "card": 1
-    },
     "src/features/hackathon/components/TaskSubmissionsPanel.tsx": {
       "card": 1
     },
     "src/features/hackathon/components/ctf/AntiCheatAnomalyFeed.tsx": {
-      "card": 4
-    },
-    "src/features/hackathon/components/ctf/AttendanceActivityTracker.tsx": {
-      "card": 7
-    },
-    "src/features/hackathon/components/ctf/CTFChallengeManager.tsx": {
-      "card": 4
-    },
-    "src/features/hackathon/components/ctf/DailyScheduleManager.tsx": {
-      "card": 4
-    },
-    "src/features/hackathon/components/ctf/DockerSandboxConsole.tsx": {
-      "card": 5
-    },
-    "src/features/hackathon/components/ctf/LiveCTFScoreboard.tsx": {
       "card": 3
     },
-    "src/features/hackathon/components/ctf/ParticipantArena.tsx": {
+    "src/features/hackathon/components/ctf/AttendanceActivityTracker.tsx": {
       "card": 1
     },
-    "src/features/hackathon/components/ctf/PhaseProgressionManager.tsx": {
-      "card": 2
+    "src/features/hackathon/components/ctf/DockerSandboxConsole.tsx": {
+      "card": 1
+    },
+    "src/features/hackathon/components/ctf/LiveCTFScoreboard.tsx": {
+      "card": 1
     },
     "src/features/notifications/NotificationsView.tsx": {
       "card": 1,
@@ -567,9 +434,6 @@
     "src/features/organizations/components/SponsorStrip.tsx": {
       "eyebrow": 1
     },
-    "src/features/organizations/components/SponsorsBoard.tsx": {
-      "card": 2
-    },
     "src/features/registration/components/RegistrationForm.tsx": {
       "card": 2,
       "eyebrow": 1
@@ -578,7 +442,7 @@
       "card": 1
     },
     "src/features/registration/forms/components/EventFormFieldsEditor.tsx": {
-      "card": 4
+      "card": 3
     },
     "src/features/saas/components/PlansBoard.tsx": {
       "card": 1,
@@ -590,11 +454,8 @@
     "src/features/saas/components/tenants/EmailLimitsPanel.tsx": {
       "eyebrow": 2
     },
-    "src/features/saas/components/tenants/OverridesTab.tsx": {
-      "card": 1
-    },
     "src/features/saas/components/tenants/TenantCardsGrid.tsx": {
-      "card": 2
+      "card": 1
     },
     "src/features/saas/components/tenants/TenantFilters.tsx": {
       "eyebrow": 3
@@ -602,57 +463,33 @@
     "src/features/saas/components/tenants/TenantManageDrawer.tsx": {
       "eyebrow": 1
     },
-    "src/features/taxonomy/components/CategoryStep.tsx": {
-      "card": 1
-    },
     "src/features/taxonomy/components/ChecklistTemplateModal.tsx": {
       "card": 1
     },
     "src/features/teams/components/ClubDetailView.tsx": {
-      "card": 1,
       "heading": 1
     },
     "src/features/teams/components/CopyShareLink.tsx": {
-      "card": 2
+      "card": 1
     },
     "src/features/teams/components/DepartmentDashboardView.tsx": {
-      "card": 7,
+      "card": 1,
       "eyebrow": 3
     },
-    "src/features/teams/components/JoinTeamModal.tsx": {
-      "card": 1
-    },
-    "src/features/teams/components/OrganizerAccessTab.tsx": {
-      "card": 1
-    },
     "src/features/teams/components/OrganizerRecruitmentTab.tsx": {
-      "card": 3,
       "eyebrow": 4
     },
     "src/features/teams/components/OrganizerTeamsBoard.tsx": {
       "card": 2
     },
-    "src/features/teams/components/OrganizerTeamsShell.tsx": {
-      "card": 1
-    },
-    "src/features/teams/components/OrganizerTeamsTab.tsx": {
-      "card": 1
-    },
     "src/features/teams/components/StaffRecruitmentSection.tsx": {
-      "card": 1,
       "eyebrow": 1
     },
     "src/features/teams/components/TeamCreator.tsx": {
-      "card": 3
-    },
-    "src/features/teams/components/TeamDetailDrawer.tsx": {
-      "card": 1
+      "card": 2
     },
     "src/features/teams/components/TeamRosterView.tsx": {
-      "card": 6
-    },
-    "src/features/teams/components/TeamsManager.tsx": {
-      "card": 2
+      "card": 4
     },
     "src/features/vendor_quotes/components/QuotationTemplatesBoard.tsx": {
       "eyebrow": 1
@@ -699,9 +536,6 @@
     "src/features/website/blocks/renderers/Timeline.tsx": {
       "heading": 1
     },
-    "src/features/website/components/ConsentCheckboxes.tsx": {
-      "card": 1
-    },
     "src/features/website/components/ContactForm.tsx": {
       "heading": 2
     },
@@ -745,19 +579,13 @@
     "src/shared_components/auth/AuthShell.tsx": {
       "heading": 1
     },
-    "src/shared_components/auth/EmailVerificationStep.tsx": {
-      "card": 1
-    },
     "src/shared_components/auth/OrganizerProfileStep.tsx": {
-      "card": 1,
       "eyebrow": 1
     },
     "src/shared_components/auth/VendorProfileStep.tsx": {
-      "card": 1,
       "eyebrow": 1
     },
     "src/shared_components/home/AnalyticsCardMockup.tsx": {
-      "card": 1,
       "eyebrow": 3
     },
     "src/shared_components/organizer/ProfileEventsTabs.tsx": {

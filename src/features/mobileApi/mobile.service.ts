@@ -10,6 +10,7 @@ import { getStaffEventGrant, tabAllowedByGrant } from "@/src/features/hackathon/
 import { signCheckInToken } from "@/src/features/registration";
 import type { BearerUser } from "@/src/features/auth";
 import { staffEventIdsForUser } from "@/src/features/teams/server";
+import { DB_PARALLEL, mapWithConcurrency } from "@/src/lib/concurrency";
 
 /** Event as the app shows it in lists and headers. */
 export type MobileEvent = {
@@ -73,9 +74,13 @@ export async function listWorkEvents(
     if (HIDDEN.has(String(e.status).toLowerCase())) continue;
     out.push({ ...toMobileEvent(e), role: "owner", canCheckIn: true });
   }
-  for (const e of staffEvents) {
-    if (HIDDEN.has(String(e.status).toLowerCase())) continue;
-    const grant = await getStaffEventGrant(e.id);
+  const visibleStaff = staffEvents.filter((e) => !HIDDEN.has(String(e.status).toLowerCase()));
+  // One grant lookup per staffed event, in parallel (bounded).
+  const grants = await mapWithConcurrency(visibleStaff, DB_PARALLEL, (e) =>
+    getStaffEventGrant(e.id),
+  );
+  for (const [i, e] of visibleStaff.entries()) {
+    const grant = grants[i];
     out.push({
       ...toMobileEvent(e),
       role: "staff",

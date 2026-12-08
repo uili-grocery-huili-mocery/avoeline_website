@@ -13,6 +13,7 @@ import {
 } from "../actions/teamEngine.action";
 import type { TeamMemberDoc, TeamWithMembers, TeamMemberRole } from "../teamEngine.types";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 interface TeamRosterViewProps {
   team: TeamWithMembers;
@@ -117,7 +118,7 @@ export function TeamRosterView({
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-paper shadow-xs">
+    <Card radius="2xl" className="overflow-hidden shadow-xs">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-muted/20 px-6 py-4">
         <div className="flex items-center gap-3">
@@ -188,7 +189,7 @@ export function TeamRosterView({
           ) : null}
           {showJoinCodes ? (
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-1.5 text-xs shadow-2xs">
+              <Card className="flex items-center gap-2 px-3 py-1.5 text-xs shadow-2xs">
                 <span className="text-ink-soft">Code:</span>
                 <span className="font-mono font-bold tracking-wider text-ink">{team.joinCode}</span>
                 <button
@@ -203,7 +204,7 @@ export function TeamRosterView({
                     <Copy className="h-3.5 w-3.5" />
                   )}
                 </button>
-              </div>
+              </Card>
 
               <button
                 type="button"
@@ -412,6 +413,6 @@ export function TeamRosterView({
           </button>
         </form>
       ) : null}
-    </div>
+    </Card>
   );
 }

@@ -19,6 +19,7 @@ import { formatPickerUserError } from "@/src/features/connections/lib/pickerErro
 import { buttonClass, fieldClass } from "@/src/lib/ui";
 import { PAID_IMPORT_TOOLTIP } from "@/src/features/event_attendee/importGate";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 type Preview =
   | {
@@ -395,7 +396,7 @@ export function AttendeeImportPanel({ eventId }: { eventId: string }) {
           : "4 · Done";
 
   return (
-    <section className="space-y-4 rounded-xl border border-line bg-paper p-5">
+    <Card as="section" className="space-y-4 p-5">
       <div>
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           {stepLabel}
@@ -684,7 +685,7 @@ export function AttendeeImportPanel({ eventId }: { eventId: string }) {
           </div>
         </div>
       ) : null}
-    </section>
+    </Card>
   );
 }
 

@@ -10,6 +10,7 @@ import type { SheetFormat } from "@/src/features/exports";
 import type { CsvColumn } from "@/src/lib/csv";
 import type { TeamDoc } from "@/src/features/teams/teamEngine.types";
 import { APPLICANT_STATUS_LABEL } from "@/src/features/teams/teamEngine.types";
+import { DB_PARALLEL, mapWithConcurrency } from "@/src/lib/concurrency";
 
 const MEMBER_COLUMN_KEYS = [
   "teamName",
@@ -153,11 +154,9 @@ export const exportTeamsAction = safeAction({
     const teamIds = input.teamIds ?? [];
     if (!teamIds.length) return safeFail("VALIDATION", "Select at least one team.");
 
-    const docs: TeamDoc[] = [];
-    for (const id of teamIds) {
-      const t = await TeamEngineService.getTeam(id);
-      if (t) docs.push(t);
-    }
+    const docs: TeamDoc[] = (
+      await mapWithConcurrency(teamIds, DB_PARALLEL, (id) => TeamEngineService.getTeam(id))
+    ).filter((t): t is TeamDoc => Boolean(t));
     const teams = await TeamEngineService.getTeamsWithMembers(docs);
     const positions = await TeamEngineService.listPositionsForTeams(teams.map((t) => t.id));
 

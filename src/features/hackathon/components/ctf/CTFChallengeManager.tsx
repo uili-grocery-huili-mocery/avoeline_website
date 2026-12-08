@@ -5,6 +5,7 @@ import { Terminal, Plus, Trash2, Shuffle, Box, KeyRound, Hash } from "lucide-rea
 import { CTF_CATEGORIES, type CTFChallenge } from "../../types";
 import { saveCTFChallengeAction, deleteCTFChallengeAction } from "../../actions/ctf.action";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export interface CTFChallengeManagerProps {
   eventId: string;
@@ -231,7 +232,7 @@ export function CTFChallengeManager({ eventId, tracks, challenges }: CTFChalleng
             </div>
 
             {/* Flag Configuration */}
-            <div className="rounded-xl border border-line bg-paper p-4">
+            <Card className="p-4">
               <h5 className="text-xs font-bold text-ink uppercase tracking-wider mb-2">
                 Flag Verification Mode
               </h5>
@@ -261,10 +262,10 @@ export function CTFChallengeManager({ eventId, tracks, challenges }: CTFChalleng
                   </span>
                 </div>
               </div>
-            </div>
+            </Card>
 
             {/* Docker Sandbox Option */}
-            <div className="rounded-xl border border-line bg-paper p-4">
+            <Card className="p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Box className="text-series-2" size={16} />
@@ -296,7 +297,7 @@ export function CTFChallengeManager({ eventId, tracks, challenges }: CTFChalleng
                   className={fieldClass}
                 />
               </div>
-            </div>
+            </Card>
 
             <div className="flex justify-end gap-2 pt-2">
               <button
@@ -316,7 +317,7 @@ export function CTFChallengeManager({ eventId, tracks, challenges }: CTFChalleng
 
       {/* Challenges Table */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-paper p-8 text-center">
+        <Card radius="2xl" className="p-8 text-center">
           <Terminal className="mx-auto text-ink-faint mb-2" size={32} />
           <h4 className="font-semibold text-ink">No challenges yet</h4>
           <p className="text-xs text-ink-soft mt-1">
@@ -329,9 +330,9 @@ export function CTFChallengeManager({ eventId, tracks, challenges }: CTFChalleng
           >
             <Plus size={14} /> Add Challenge
           </button>
-        </div>
+        </Card>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-paper shadow-xs">
+        <Card radius="2xl" className="overflow-x-auto shadow-xs">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-line bg-muted/40 text-ink-soft">
               <tr>
@@ -405,7 +406,7 @@ export function CTFChallengeManager({ eventId, tracks, challenges }: CTFChalleng
               ))}
             </tbody>
           </table>
-        </div>
+        </Card>
       )}
     </div>
   );

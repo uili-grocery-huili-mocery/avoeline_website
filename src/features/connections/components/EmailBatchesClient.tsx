@@ -6,6 +6,7 @@ import {
   listBatchesAction,
   rescheduleBatchAction,
 } from "../actions/send.action";
+import { Card } from "@/src/shared_components/ui/Card";
 
 type BatchRow = {
   id: string;
@@ -41,7 +42,7 @@ export function EmailBatchesClient({
       {!rows.length ? (
         <p className="text-sm text-ink-soft">No batches yet.</p>
       ) : (
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-paper">
+        <Card as="ul" radius="2xl" className="divide-y divide-line">
           {rows.map((b) => (
             <li key={b.id} className="space-y-2 px-4 py-3 text-sm">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -94,7 +95,7 @@ export function EmailBatchesClient({
               </div>
             </li>
           ))}
-        </ul>
+        </Card>
       )}
       {cursor ? (
         <button

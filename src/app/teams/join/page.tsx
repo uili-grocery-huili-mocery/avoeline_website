@@ -7,6 +7,7 @@ import { Users, LogIn, CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react
 import { useToast } from "@/src/shared_components/ui/Toast";
 import { joinTeamByCodeAction } from "@/src/features/teams/actions";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 function JoinTeamContent() {
   const searchParams = useSearchParams();
@@ -61,7 +62,7 @@ function JoinTeamContent() {
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-line bg-paper p-8 shadow-xs">
+      <Card radius="2xl" className="p-8 shadow-xs">
         {joinedTeam ? (
           <div className="text-center">
             <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary-soft0/10 text-primary dark:text-primary">
@@ -149,7 +150,7 @@ function JoinTeamContent() {
             </form>
           </div>
         )}
-      </div>
+      </Card>
     </main>
   );
 }

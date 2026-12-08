@@ -10,6 +10,7 @@ import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { MediaUpload } from "@/src/features/media/ui";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 const BIO_LIMIT = 500;
 
@@ -45,7 +46,7 @@ export default function CreateSpeakerForm({
   const prefixedInput = `${fieldClass} rounded-l-none`;
 
   return (
-    <div className="w-full max-w-4xl rounded-xl border border-line bg-paper p-8">
+    <Card className="w-full max-w-4xl p-8">
       <div className="mb-8 flex items-center justify-between">
         <Heading level={2} size="xl">
           Add New Speaker
@@ -264,6 +265,6 @@ export default function CreateSpeakerForm({
           </SubmitButton>
         </div>
       </form>
-    </div>
+    </Card>
   );
 }
