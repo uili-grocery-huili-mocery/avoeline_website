@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { TABLES } from "@/data/collections";
 
 const all_possible_roles = ["organizer", "vendor", "attendee"];
@@ -13,6 +14,73 @@ function redirectToSignIn(request: NextRequest) {
 }
 
 const PUBLIC_PATHS = ["/admin/signin"];
+
+/**
+ * Authorization reads (user type, onboarding, profile review, staff/grant access) use the
+ * service role with an explicit user-id filter. The session client is only for
+ * auth.getUser() and the staff RPC: profile tables are not readable by client roles
+ * (server decides), and a failed read must never fall back to "approved" (fail open) or
+ * to "pending" (locks an approved vendor out). Read errors answer 503 instead.
+ */
+let serviceClient: SupabaseClient | null = null;
+function service(): SupabaseClient {
+  serviceClient ??= createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  return serviceClient;
+}
+
+function unavailable(request: NextRequest, requestId: string) {
+  console.error("[proxy] authorization read failed", {
+    requestId,
+    path: request.nextUrl.pathname,
+  });
+  return new NextResponse("Service temporarily unavailable. Please retry.", {
+    status: 503,
+    headers: { "retry-after": "5", "x-request-id": requestId },
+  });
+}
+
+const EVENT_PATH = /^\/organizer\/([^/]+)\/(?:events|hackathon)\/([0-9a-f-]{36})(?:\/|$)/i;
+
+/**
+ * May a non-organizer open this organizer event page? Staff-team members (the RPC, same
+ * rule the RLS policies use) or holders of a live access grant on the event or on its
+ * organizer. The URL's organizer must own the event, so a grant cannot be replayed under
+ * another tenant's URL. Returns null when a read fails.
+ */
+async function mayOpenOrganizerEvent(
+  supabase: { rpc: SupabaseClient["rpc"] },
+  userId: string,
+  urlOrganizerId: string,
+  eventId: string,
+): Promise<boolean | null> {
+  const { data: event, error: eventErr } = await service()
+    .from(TABLES.EVENTS)
+    .select("organizer_id")
+    .eq("id", eventId)
+    .maybeSingle();
+  if (eventErr) return null;
+  if (!event || String(event.organizer_id) !== urlOrganizerId) return false;
+
+  const { data: isStaff } = await supabase.rpc("user_is_event_staff", { p_event_id: eventId });
+  if (isStaff === true) return true;
+
+  const { data: grants, error: grantErr } = await service()
+    .from(TABLES.ACCESS_GRANTS)
+    .select("id")
+    .eq("grantee_user_id", userId)
+    .is("revoked_at", null)
+    .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+    .or(
+      `and(scope_type.eq.event,scope_id.eq.${eventId}),and(scope_type.eq.organizer,scope_id.eq.${urlOrganizerId})`,
+    )
+    .limit(1);
+  if (grantErr) return null;
+  return (grants ?? []).length > 0;
+}
 
 export async function proxy(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") || crypto.randomUUID();
@@ -54,11 +122,12 @@ export async function proxy(request: NextRequest) {
     return redirectToSignIn(request);
   }
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileErr } = await service()
     .from(TABLES.USERS)
     .select("id, user_type, must_reset_password, setup_complete, onboarding_status")
     .eq("id", user.id)
     .maybeSingle();
+  if (profileErr) return unavailable(request, requestId);
 
   if (
     profile?.must_reset_password &&
@@ -113,21 +182,25 @@ export async function proxy(request: NextRequest) {
       !path.startsWith("/auth/signup/awaiting-approval")
     ) {
       if (userType === "organizer") {
-        const { data: orgProfile } = await supabase
+        const { data: orgProfile, error: orgErr } = await service()
           .from(TABLES.ORGANIZER_PROFILES)
           .select("review_status")
           .eq("user_id", user.id)
           .maybeSingle();
+        if (orgErr) return unavailable(request, requestId);
+        // No profile row = admin-created/legacy organizer: approved, as before. An explicit
+        // pending/rejected review now actually blocks (the read used to be denied by RLS).
         const review = String(orgProfile?.review_status || "approved").toLowerCase();
         if (review !== "approved") {
           return NextResponse.redirect(new URL("/auth/signup/awaiting-approval", request.url));
         }
       } else {
-        const { data: vendorProfile } = await supabase
+        const { data: vendorProfile, error: vendorErr } = await service()
           .from(TABLES.VENDOR_PROFILES)
           .select("status")
           .eq("user_id", user.id)
           .maybeSingle();
+        if (vendorErr) return unavailable(request, requestId);
         const vendorStatus = String(vendorProfile?.status || "pending").toLowerCase();
         const normalized = vendorStatus === "active" ? "approved" : vendorStatus;
         if (normalized === "pending" || normalized === "rejected") {
@@ -137,14 +210,26 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  for (const role of all_possible_roles) {
-    if (request.nextUrl.pathname.startsWith(`/${role}`) && userType !== role) {
-      const staffEvent = request.nextUrl.pathname.match(/^\/organizer\/[^/]+\/events\/([^/]+)/);
-      if (role === "organizer" && staffEvent?.[1]) {
-        const { data: isStaff } = await supabase.rpc("user_is_event_staff", {
-          p_event_id: staffEvent[1],
-        });
-        if (isStaff === true) return response;
+  // Tenant areas: /organizer/{id}, /vendor/{id}, /attendee/{id} belong to {id}. Pages load
+  // data by the URL id, so the URL owner is enforced here, on every request (client-side
+  // navigations included) — not left to each page. The only way into someone else's area
+  // is an organizer event page the viewer is staff on or holds a live grant for.
+  const path = request.nextUrl.pathname;
+  const area = /^\/(organizer|vendor|attendee)(?:\/([^/]+))?/.exec(path);
+  if (area) {
+    const [, role, urlId] = area;
+    const ownArea = userType === role && (!urlId || urlId === user.id);
+    if (!ownArea) {
+      const staffEvent = role === "organizer" ? path.match(EVENT_PATH) : null;
+      if (staffEvent) {
+        const allowed = await mayOpenOrganizerEvent(
+          supabase,
+          user.id,
+          staffEvent[1]!,
+          staffEvent[2]!,
+        );
+        if (allowed === null) return unavailable(request, requestId);
+        if (allowed) return response;
       }
       if (all_possible_roles.includes(userType)) {
         return NextResponse.redirect(new URL(`/${userType}/${roleId}/dashboard`, request.url));

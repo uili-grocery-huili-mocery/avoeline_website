@@ -362,6 +362,16 @@ describe("role matrix (temporary users)", () => {
     assert.deepEqual(await read(U.outsider, "select id from notifications"), []);
     assert.deepEqual(await read(null, "select user_id from vendor_profiles"), []);
   });
+  // Review/approval status is server-only: client roles cannot read organizer/vendor
+  // profiles (not even their own). src/proxy.ts therefore reads them with the service role
+  // — guarded by src/lib/__tests__/proxyAuthReads.guardrails.test.ts.
+  it("organizer / vendor profiles are server-only (no client-role reads, own included)", async () => {
+    await ins("organizer_profiles", { user_id: U.orgA, review_status: "approved" });
+    await ins("vendor_profiles", { user_id: U.vendor, status: "approved" });
+    assert.deepEqual(await read(U.orgA, "select review_status from organizer_profiles"), []);
+    assert.deepEqual(await read(U.vendor, "select status from vendor_profiles"), []);
+    assert.deepEqual(await read(null, "select status from vendor_profiles"), []);
+  });
   it("bookings: the two parties only", async () => {
     assert.equal((await read(U.vendor, "select id from bookings")).length, 1);
     assert.deepEqual(await read(U.orgB, "select id from bookings"), []);

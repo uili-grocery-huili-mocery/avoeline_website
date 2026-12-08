@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { AuthService } from "@/src/features/auth/server";
-import { assertEventActor } from "@/src/features/events/server";
+import { assertEventCheckInActor } from "@/src/features/events/server";
 import { lookupAndCheckIn } from "@/src/features/event_attendee/lookupCheckIn.service";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
@@ -30,7 +30,7 @@ export const lookupAndCheckInAction = safeAction({
     keyFrom: (input) => input.clientRequestId,
   },
   run: async ({ eventId, query }, auth) => {
-    const event = await assertEventActor(eventId, "attendees");
+    const event = await assertEventCheckInActor(eventId);
     if (!event) return safeFail("FORBIDDEN", "Not allowed.");
 
     const limited = rateLimit(`checkin-lookup:${auth.userId}:${eventId}`, 60, 60);

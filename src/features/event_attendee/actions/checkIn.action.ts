@@ -5,7 +5,7 @@ import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
 import { writeCheckIn } from "@/src/features/event_attendee/checkInWrite";
 import { AuthService } from "@/src/features/auth/server";
-import { assertEventActor } from "@/src/features/events/server";
+import { assertEventCheckInActor } from "@/src/features/events/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 
 /**
@@ -51,7 +51,7 @@ async function setCheckInImpl(formData: FormData): Promise<ActionResult> {
     // The registration names its event; the event names its owner. Checking
     // someone in is an organizer action on their own event, so authorization
     // is resolved from stored data rather than anything the caller sent.
-    const event = await assertEventActor(String(row.event_id ?? ""), "attendees");
+    const event = await assertEventCheckInActor(String(row.event_id ?? ""));
     if (!event) return fail("You cannot check in attendees for that event.");
 
     const actor = await AuthService.getCurrentUser().catch(() => null);

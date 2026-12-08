@@ -1,5 +1,5 @@
 import { v1, ApiError, readJson } from "@/src/features/mobileApi/server";
-import { assertEventActor } from "@/src/features/events/server";
+import { assertEventCheckInActor } from "@/src/features/events/server";
 import { lookupAndCheckIn } from "@/src/features/event_attendee/server";
 
 export const runtime = "nodejs";
@@ -11,7 +11,7 @@ export const runtime = "nodejs";
  */
 export const POST = v1<{ eventId: string }>(
   async ({ req, params, user }) => {
-    const event = await assertEventActor(params.eventId, "attendees");
+    const event = await assertEventCheckInActor(params.eventId);
     if (!event) throw new ApiError(403, "FORBIDDEN", "You can't check people in for this event.");
     const body = await readJson<{ code?: unknown }>(req);
     const code = String(body.code ?? "").trim();

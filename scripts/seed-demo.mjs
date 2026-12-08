@@ -8,7 +8,7 @@
  *
  * Emails: see docs/TESTING.md § Demo seed.
  */
-import { createHash } from "crypto";
+import { createHash, randomInt } from "crypto";
 import { config } from "dotenv";
 import { createClient } from "@supabase/supabase-js";
 import { assertSafeTestTargetOrExit } from "./lib/testSafety.mjs";
@@ -58,6 +58,13 @@ const ALL = [
 
 function sha256(text) {
   return createHash("sha256").update(text).digest("hex");
+}
+/** Same format as src/features/registration/shortCode.ts (registrations.short_code is NOT NULL). */
+const SHORT_CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+function shortCode() {
+  let body = "";
+  for (let i = 0; i < 6; i++) body += SHORT_CODE_ALPHABET[randomInt(SHORT_CODE_ALPHABET.length)];
+  return `AVO-${body}`;
 }
 function joinCode(prefix, n) {
   return `${prefix}${String(n).padStart(2, "0")}`.slice(0, 6).toUpperCase();
@@ -127,6 +134,8 @@ async function ensureUser({ email, name, userType, plan, orgName, extra = {} }) 
     is_owner: false,
     must_reset_password: false,
     setup_complete: true,
+    // proxy.ts requires setup_complete AND onboarding_status = complete for /organizer, /vendor.
+    onboarding_status: "complete",
     email_verified: true,
     extra: { demo_seed: TAG, ...extra },
     updated_at: now,
@@ -353,6 +362,7 @@ async function seedListRows(eventId, organizerId, attendees) {
         attendee_name: a.name,
         attendee_email: a.email,
         user_id: a.id,
+        short_code: shortCode(),
         status:
           i === regs.length - 1 && regs.length > 1
             ? "waitlisted"
@@ -829,6 +839,15 @@ async function main() {
   const hack =
     created.find((e) => e.title === "Demo Spring Hackathon") || created.find((e) => e.hack);
   if (hack) {
+    // P11: hackathon is a per-event module (event_modules.hackathon_ops), as the app's
+    // create flow writes it; extra.isHackathon alone no longer turns the tabs on.
+    const { error: modErr } = await admin
+      .from("event_modules")
+      .upsert(
+        { event_id: hack.id, module_key: "hackathon_ops", enabled: true },
+        { onConflict: "event_id,module_key" },
+      );
+    await throwIf(modErr, "event_modules hackathon_ops");
     const trackSpecs = [
       { name: "Cyber CTF", kind: "ctf" },
       { name: "Business Innovation", kind: "business" },

@@ -183,10 +183,12 @@ export async function upsertField(
         .slice(0, 200) || finalKey,
     type,
     required,
-    options: (input.options ?? []).map((o) => String(o).trim()).filter(Boolean) as unknown as Json,
+    options: (input.options ?? [])
+      .map((o) => String(o).trim())
+      .filter(Boolean) as unknown as NonNullable<Json>,
     help_text: input.helpText ?? null,
     placeholder: input.placeholder ?? null,
-    validation: (input.validation ?? {}) as Json,
+    validation: (input.validation ?? {}) as NonNullable<Json>,
     order_index: input.orderIndex ?? existing?.order_index ?? 0,
     scope:
       input.scope ?? (isFormFieldScope(existing?.scope ?? "") ? existing!.scope : "per_member"),
@@ -298,11 +300,11 @@ export async function seedDefaultsForEvent(
       label: def.label,
       type: def.type,
       required: def.required,
-      options: [] as unknown as Json,
+      options: [] as unknown as NonNullable<Json>,
       order_index: def.orderIndex,
       scope: def.scope,
       is_system: true,
-      validation: {} as Json,
+      validation: {} as NonNullable<Json>,
     });
   }
 
@@ -375,7 +377,7 @@ export async function syncPaymentField(eventId: string, isFree: boolean): Promis
     label: PAYMENT_FIELD.label,
     type: PAYMENT_FIELD.type,
     required: true,
-    options: [] as unknown as Json,
+    options: [] as unknown as NonNullable<Json>,
     order_index: (maxRow?.order_index ?? 99) + 1,
     scope: PAYMENT_FIELD.scope,
     is_system: true,

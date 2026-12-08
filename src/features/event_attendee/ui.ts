@@ -4,4 +4,5 @@
  * Other modules and app/ pages import event_attendee only through index.ts / server.ts / actions.ts / ui.ts.
  */
 export { AttendeeClientSide } from "./components/AttendeeClientSide";
+export { CheckInLookupBar } from "./components/CheckInLookupBar";
 export { AttendeeImportPanel } from "./import/AttendeeImportPanel";

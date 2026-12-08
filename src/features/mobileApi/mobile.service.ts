@@ -6,10 +6,11 @@ import { regStatusFromDb } from "@/data/statusMaps";
 import { EventService } from "@/src/services/event.service";
 import { EventModel } from "@/src/services/models/event.model";
 import { eventLifecycle } from "@/src/lib/eventState";
-import { getStaffEventGrant, tabAllowedByGrant } from "@/src/features/hackathon/server";
+import { getStaffEventGrant, grantAllowsCheckIn } from "@/src/features/hackathon/server";
 import { signCheckInToken } from "@/src/features/registration";
 import type { BearerUser } from "@/src/features/auth";
 import { staffEventIdsForUser } from "@/src/features/teams/server";
+import { listActiveGrantsForUser } from "@/src/features/permissions/server";
 import { DB_PARALLEL, mapWithConcurrency } from "@/src/lib/concurrency";
 
 /** Event as the app shows it in lists and headers. */
@@ -46,11 +47,29 @@ export function toMobileEvent(e: EventModel): MobileEvent {
 const HIDDEN = new Set(["draft", "cancelled", "archived"]);
 
 /** Event ids where this user is on an assigned event-staff team (teams module, Phase D). */
-const staffEventIds = (userId: string) => staffEventIdsForUser(userId);
+/** Staff-team events plus events covered by a live access grant (event or organizer scope). */
+async function staffEventIds(userId: string): Promise<string[]> {
+  const [teamEvents, grants] = await Promise.all([
+    staffEventIdsForUser(userId),
+    listActiveGrantsForUser(userId),
+  ]);
+  const eventGrantIds = grants.filter((g) => g.scopeType === "event").map((g) => g.scopeId);
+  const organizerIds = grants.filter((g) => g.scopeType === "organizer").map((g) => g.scopeId);
+  let organizerEventIds: string[] = [];
+  if (organizerIds.length) {
+    const { data, error } = await supabaseAdmin
+      .from(TABLES.EVENTS)
+      .select("id")
+      .in("organizer_id", organizerIds);
+    if (error) throw error;
+    organizerEventIds = (data ?? []).map((r) => String(r.id));
+  }
+  return [...new Set([...teamEvents, ...eventGrantIds, ...organizerEventIds])];
+}
 
 /**
  * Events this user can work at from the app: their own, plus events they staff.
- * `canCheckIn` follows the same grant as the web Attendees tab.
+ * `canCheckIn` follows the web check-in desk rule (check_in permission or Attendees access).
  */
 export async function listWorkEvents(
   userId: string,
@@ -84,7 +103,7 @@ export async function listWorkEvents(
     out.push({
       ...toMobileEvent(e),
       role: "staff",
-      canCheckIn: tabAllowedByGrant(grant, "attendees") && grant.isStaff,
+      canCheckIn: grantAllowsCheckIn(grant),
     });
   }
   // Soonest first; finished events last.

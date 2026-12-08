@@ -9,6 +9,7 @@ export { getEventsDirectory } from "./browse.service";
 export { getOrganizerEventOccupancyTallies } from "./organizerEvents.stats";
 export {
   assertEventActor,
+  assertEventCheckInActor,
   assertOwnedEvent,
   eventPassesModuleGate,
   assertParticipant,

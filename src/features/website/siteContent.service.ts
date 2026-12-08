@@ -212,7 +212,7 @@ export async function publishPage({
 
 export type SaveDraftBlockInput = {
   blockId: string;
-  draft: Json;
+  draft: NonNullable<Json>;
   visible?: boolean;
   type?: string;
   sort?: number;

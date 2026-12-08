@@ -42,6 +42,8 @@ export {
   getStaffEventGrant,
   tabAllowedByGrant,
   staffMayOpenTab,
+  staffMayCheckIn,
+  grantAllowsCheckIn,
   eventTabFromPath,
 } from "./staffEventAccess";
 export { listTaskSubmissionsForEvent } from "./taskSubmissions.service";

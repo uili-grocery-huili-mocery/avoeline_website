@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 import { createSupabaseServer, supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
 import { pgGet, pgInsert, pgUpdate, pgUpsert } from "@/data/pg";
@@ -119,6 +120,9 @@ export const AuthService = {
       if (!accountIsLive(profile.accountStatus)) return null;
       return await converting_to_current_user_data(profile);
     } catch (err) {
+      // Next control flow (dynamic-usage bailout during build, redirect, notFound) must
+      // propagate; swallowing it could let a session-dependent page prerender as anonymous.
+      unstable_rethrow(err);
       console.error("[getCurrentUser] failed", err);
       return null;
     }

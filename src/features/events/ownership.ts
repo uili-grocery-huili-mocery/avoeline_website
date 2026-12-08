@@ -4,7 +4,7 @@ import { accountIsLive } from "@/src/features/admin";
 import { EventService } from "@/src/services/event.service";
 import type { EventModel } from "@/src/services/models/event.model";
 import { getCollaboratingEventIds } from "@/src/features/organizations/server";
-import { staffCanAct } from "@/src/features/hackathon/server";
+import { staffCanAct, staffMayCheckIn } from "@/src/features/hackathon/server";
 import { getRegistrationById } from "@/src/features/registration/server";
 import type { Registration } from "@/src/services/models/reg.type";
 import { TABLES } from "@/data/collections";
@@ -158,6 +158,19 @@ export async function assertEventActor(
   trackId?: string | null,
 ): Promise<EventModel | null> {
   return eventActor(eventId, tab, trackId, "write");
+}
+
+/**
+ * Check-in desk (web lookup, attendee toggle, mobile/API check-ins): event owners and
+ * managers, staff with Attendees access, or staff/grantees holding `check_in`.
+ */
+export async function assertEventCheckInActor(eventId: string): Promise<EventModel | null> {
+  const full = await assertEventActor(eventId, "attendees");
+  if (full) return full;
+  if (!eventId || !(await staffMayCheckIn(eventId))) return null;
+  const event = await EventService.getEventByID(eventId);
+  if (!event || !(await eventPassesModuleGate(event, "attendees", "write"))) return null;
+  return event;
 }
 
 /** For pages that only read: also allowed while the module is read-only (S4). */

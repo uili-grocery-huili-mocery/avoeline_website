@@ -21,7 +21,8 @@ import { buildOverviewCards } from "@/src/lib/moduleShell";
 import { DetailCard, InfoRow } from "@/src/shared_components/ui/DetailCard";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { assertEventActor } from "@/src/features/events/server";
+import { assertEventActor, assertEventCheckInActor } from "@/src/features/events/server";
+import { CheckInLookupBar } from "@/src/features/event_attendee/ui";
 import { isVideoUrl } from "@/src/features/media";
 import { toggleChecklistItem } from "@/src/features/events/actions";
 import { RegService } from "@/src/services/registeration.service";
@@ -40,7 +41,7 @@ import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { ImageLightbox } from "@/src/shared_components/ui/ImageLightbox";
 import { RichDescription } from "@/src/shared_components/ui/RichDescription";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
-import { staffCanAct } from "@/src/features/hackathon/server";
+import { staffCanAct, staffMayOpenTab } from "@/src/features/hackathon/server";
 import { assertOwnedEvent } from "@/src/features/events/server";
 import { hasModuleAccess } from "@/src/features/permissions/server";
 import { eventNextStep } from "@/src/features/events";
@@ -137,25 +138,42 @@ export default async function EventDetailsPage({
 }) {
   const { eventId, organizer_id } = await params;
   const owned = await assertEventActor(eventId, "overview");
-  if (!owned) notFound();
+  if (!owned) {
+    // Check-in desk without overview access: the desk only — no metrics, revenue or roster.
+    const desk = await assertEventCheckInActor(eventId);
+    if (!desk) notFound();
+    return (
+      <div className="mx-auto max-w-3xl space-y-4">
+        <p className="text-sm text-ink-soft">
+          Check attendees in by short code (AVO-XXXXXX), ticket token or email.
+        </p>
+        <CheckInLookupBar eventId={eventId} />
+      </div>
+    );
+  }
 
   const event: EventModel | null = await EventService.getEventByID(eventId);
   if (!event) notFound();
 
   // Live metrics from registrations — parallel after ownership/event load.
-  const [regs, teams, groups, shareable, hackathon, tracks, dbTiers, isOwner] = await Promise.all([
-    RegService.getRegsOfEvent(eventId),
-    listTeamsOfEvent(eventId).catch(() => []),
-    eventAllowsGroups(event) ? listRegistrationGroups(eventId) : Promise.resolve([]),
-    getPublicEvent(eventId),
-    eventIsHackathon(event),
-    listTracks(eventId).catch(() => []),
-    TicketingService.listTiers(eventId).catch(() => []),
-    // S4: owner, or staff allowed on the hackathon Settings tab, may switch it.
-    assertOwnedEvent(eventId)
-      .then((owned) => (owned ? true : staffCanAct(eventId, "settings")))
-      .catch(() => false),
-  ]);
+  const [regs, teams, groups, shareable, hackathon, tracks, dbTiers, isOwner, deskOnly] =
+    await Promise.all([
+      RegService.getRegsOfEvent(eventId),
+      listTeamsOfEvent(eventId).catch(() => []),
+      eventAllowsGroups(event) ? listRegistrationGroups(eventId) : Promise.resolve([]),
+      getPublicEvent(eventId),
+      eventIsHackathon(event),
+      listTracks(eventId).catch(() => []),
+      TicketingService.listTiers(eventId).catch(() => []),
+      // S4: owner, or staff allowed on the hackathon Settings tab, may switch it.
+      assertOwnedEvent(eventId)
+        .then((owned) => (owned ? true : staffCanAct(eventId, "settings")))
+        .catch(() => false),
+      // Staff who may check in but cannot open Attendees get the desk on the overview.
+      staffMayOpenTab(eventId, "attendees").then(async (full) =>
+        full ? false : Boolean(await assertEventCheckInActor(eventId)),
+      ),
+    ]);
   // Same seat rule as My Events, the public page and registration enforcement.
   const registrationsCount = occupancyCount({
     regs,
@@ -249,6 +267,7 @@ export default async function EventDetailsPage({
     // No <main>, no page padding and no title here: the event layout renders all
     // of them, along with the breadcrumb, the status and the section tabs.
     <div className="mx-auto max-w-7xl space-y-4">
+      {deskOnly ? <CheckInLookupBar eventId={eventId} /> : null}
       {nextStep ? (
         <div
           role="status"
