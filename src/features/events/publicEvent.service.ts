@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 
 import { cache } from "react";
 import { TABLES } from "@/data/collections";
@@ -31,7 +32,7 @@ import type { TrackPrize } from "@/src/features/hackathon";
 import { trackDueAmount, trackSponsor } from "@/src/features/hackathon";
 import { isHackathonKind, type HackathonKind } from "@/src/features/hackathon";
 import { TicketingService } from "@/src/features/ticketing/server";
-import { RegService } from "@/src/services/registeration.service";
+import { RegService, REG_OCCUPANCY_COLUMNS } from "@/src/services/registeration.service";
 import { EventService } from "@/src/services/event.service";
 import type { EventModel, EventFormat } from "@/src/services/models/event.model";
 import type {
@@ -201,7 +202,7 @@ async function buildDto(
     shareUrl,
     publicPromos,
   ] = await Promise.all([
-    RegService.getRegsOfEvent(event.id),
+    RegService.getRegsOfEvent(event.id, { columns: REG_OCCUPANCY_COLUMNS }),
     getEventOrganizations(event.id),
     hackathon ? listTracks(event.id) : Promise.resolve([]),
     hackathon ? listTeamsOfEvent(event.id) : Promise.resolve([]),
@@ -613,15 +614,34 @@ export const getPublicEventView = cache(
     const lockedTiers: string[] =
       accessType === "hybrid" && access.allowed ? [...access.lockedTiers] : [];
 
-    const dto = await buildDto(event, {
-      preview,
-      lockedTiers,
-      attempt,
-    });
+    // The everyday case — a visitor with no preview, invite or code — gets the same page
+    // as everyone else, so it is cached per event (2026-12-09 load test: rendering it
+    // fresh for every visitor collapsed at ~12 req/s on 2 vCPU). Seat counts may lag up
+    // to PUBLIC_EVENT_TTL seconds; registration still enforces capacity on the server.
+    const shared = !preview && lockedTiers.length === 0 && !attempt.code && !attempt.token;
+    const dto = shared
+      ? await cachedPublicDto(event)
+      : await buildDto(event, { preview, lockedTiers, attempt });
 
     return { kind: "full", dto, preview };
   },
 );
+
+/** Seconds a shared public event page may be served from cache. */
+export const PUBLIC_EVENT_TTL = 30;
+
+/** Tag to revalidate an event's shared public page (edits, publish, capacity changes). */
+export function publicEventTag(eventId: string): string {
+  return `public-event:${eventId}`;
+}
+
+function cachedPublicDto(event: EventModel): Promise<PublicEventDto> {
+  return unstable_cache(
+    () => buildDto(event, { preview: false, lockedTiers: [], attempt: {} }),
+    ["public-event-dto", String(event.id), String(event.updatedAt ?? "")],
+    { revalidate: PUBLIC_EVENT_TTL, tags: [publicEventTag(String(event.id))] },
+  )();
+}
 
 /** Lightweight SEO metadata fetch — title + banner only; no secrets. */
 export const getPublicEventMeta = cache(async (eventId: string) => {

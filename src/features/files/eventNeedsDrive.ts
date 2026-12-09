@@ -16,16 +16,12 @@ export async function evaluateEventFileNeeds(eventId: string): Promise<EventFile
   const reasons: string[] = [];
 
   const [{ data: event }, { data: fields }, { count: certCount }] = await Promise.all([
-    supabaseAdmin
-      .from(TABLES.EVENTS)
-      .select("id, pricing, registration, extra")
-      .eq("id", eventId)
-      .maybeSingle(),
+    supabaseAdmin.from(TABLES.EVENTS).select("id, pricing, extra").eq("id", eventId).maybeSingle(),
     supabaseAdmin
       .from(TABLES.EVENT_FORM_FIELDS)
-      .select("id, type, key, active")
+      .select("id, type, key")
       .eq("event_id", eventId)
-      .eq("active", true),
+      .is("archived_at", null),
     supabaseAdmin
       .from(TABLES.CERTIFICATES)
       .select("id", { count: "exact", head: true })

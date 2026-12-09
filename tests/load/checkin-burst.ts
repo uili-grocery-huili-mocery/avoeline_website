@@ -15,6 +15,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { chunked } from "@/src/lib/concurrency";
 import {
   DEFAULT_BURST,
   assertLocalSupabase,
@@ -95,11 +96,16 @@ async function main() {
   );
   const wallMs = Date.now() - t0;
 
-  const { data: after, error: afterErr } = await supabaseAdmin
-    .from(TABLES.REGISTRATIONS)
-    .select("id, checked_in, status_history")
-    .in("id", [...new Set(outcomes.map((o) => o.ticket))]);
-  if (afterErr) throw afterErr;
+  // Chunked: one .in() with every ticket id overflows the URL limit past ~250 ids.
+  const after: { id: string; checked_in: boolean | null; status_history: unknown }[] = [];
+  for (const ids of chunked([...new Set(outcomes.map((o) => o.ticket))])) {
+    const { data, error: afterErr } = await supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .select("id, checked_in, status_history")
+      .in("id", ids);
+    if (afterErr) throw afterErr;
+    after.push(...((data ?? []) as typeof after));
+  }
   const db = (after ?? []).map((r) => ({
     ticket: String(r.id),
     checkedIn: Boolean(r.checked_in),

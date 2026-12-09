@@ -109,11 +109,14 @@ async function revalidateRecipient(payload: Record<string, unknown>): Promise<st
   if (!to) return "missing_recipient";
 
   if (registrationId) {
-    const { data: reg } = await supabaseAdmin
+    // (Selected a non-existent `attendee` column: the query errored, the error was
+    // ignored, and every queued mail tied to a registration was cancelled as "missing".)
+    const { data: reg, error: regErr } = await supabaseAdmin
       .from(TABLES.REGISTRATIONS)
-      .select("id, status, attendee")
+      .select("id, status")
       .eq("id", registrationId)
       .maybeSingle();
+    if (regErr) throw regErr; // a read failure is retried, never treated as "missing"
     if (!reg) return "registration_missing";
     if (String(reg.status) === "cancelled") return "registration_cancelled";
   }
@@ -288,10 +291,17 @@ export async function processEmailOutbox(limit = 40): Promise<{
     const available = isTimeSensitiveKind(kind) ? capacity.remainingNow : capacity.remainingBulk;
     if (available < 1) continue;
 
-    const skipReason = await revalidateRecipient({
-      ...payload,
-      connectionId: conn.id,
-    });
+    let skipReason: string | null;
+    try {
+      skipReason = await revalidateRecipient({ ...payload, connectionId: conn.id });
+    } catch (err) {
+      // Transient read failure: leave the row queued for the next run.
+      console.warn(
+        "[outbox] revalidation read failed; will retry",
+        err instanceof Error ? err.message : err,
+      );
+      continue;
+    }
     if (skipReason) {
       await supabaseAdmin
         .from(TABLES.EMAIL_OUTBOX)

@@ -3,9 +3,11 @@
   "entry": [
     "src/app/**/{page,layout,loading,error,not-found,default,template,route}.{ts,tsx,js,jsx}",
     "src/proxy.ts",
-    "scripts/*.{mjs,js,ts}"
+    "scripts/*.{mjs,js,ts}",
+    "e2e/**/*.{ts,mjs}",
+    "tests/**/*.{ts,mjs,js}"
   ],
-  "project": ["src/**/*.{ts,tsx}", "data/**/*.{ts,tsx}"],
+  "project": ["src/**/*.{ts,tsx}", "data/**/*.{ts,tsx}", "e2e/**/*.ts"],
   "ignore": [".next/**", "src/lib/database.types.ts", "src/features/hackathon/components/ctf/**"],
   "ignoreDependencies": [
     "@tailwindcss/typography",
@@ -16,7 +18,8 @@
     "lint-staged",
     "husky",
     "prettier",
-    "eslint-config-prettier"
+    "eslint-config-prettier",
+    "@stryker-mutator/vitest-runner"
   ],
   "ignoreBinaries": ["supabase"]
 }

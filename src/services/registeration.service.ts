@@ -297,6 +297,16 @@ function registrationToRow(reg: Registration): Record<string, unknown> {
   };
 }
 
+/** PostgREST's per-response row cap (Supabase default max_rows). */
+const REG_PAGE = 1000;
+
+/**
+ * Enough to decide seats (status, check-in, group / hackathon role in `extra`), the
+ * duplicate-email check and plan people limits — without every registration's full row.
+ */
+export const REG_OCCUPANCY_COLUMNS =
+  "id, event_id, user_id, organizer_id, status, checked_in, attendee_name, attendee_email, group_id, extra, created_at";
+
 export const RegService = {
   /**
    * Every registration one person holds, newest first.
@@ -324,14 +334,30 @@ export const RegService = {
 
   // Fetch every registration for an event in one query. Used to resolve each
   // attendee's this-event registration without an extra read per attendee.
-  async getRegsOfEvent(event_id: string): Promise<Registration[]> {
-    const { data, error } = await supabaseAdmin
-      .from(TABLES.REGISTRATIONS)
-      .select("*")
-      .eq("event_id", event_id);
-    if (error) throw error;
-    return (data ?? []).map((row) =>
-      mapToRegistration(hydrateRegistrationRow(row as RegRow), row.id),
+  /**
+   * Every registration of an event, paged. PostgREST returns at most 1,000 rows per
+   * request (Supabase default `max_rows`), so a single select silently dropped everyone
+   * after the first 1,000 — seat counts, plan limits, exports, bulk mail, certificates
+   * and the attendee list (2026-12-09 load test). `columns` narrows the read for hot paths
+   * (see REG_OCCUPANCY_COLUMNS).
+   */
+  async getRegsOfEvent(event_id: string, opts: { columns?: string } = {}): Promise<Registration[]> {
+    const columns = opts.columns ?? "*";
+    const rows: Record<string, unknown>[] = [];
+    for (let from = 0; ; from += REG_PAGE) {
+      const { data, error } = await supabaseAdmin
+        .from(TABLES.REGISTRATIONS)
+        .select(columns)
+        .eq("event_id", event_id)
+        .order("id", { ascending: true })
+        .range(from, from + REG_PAGE - 1);
+      if (error) throw error;
+      const page = (data ?? []) as unknown as Record<string, unknown>[];
+      rows.push(...page);
+      if (page.length < REG_PAGE) break;
+    }
+    return rows.map((row) =>
+      mapToRegistration(hydrateRegistrationRow(row as RegRow), String(row.id)),
     );
   },
 

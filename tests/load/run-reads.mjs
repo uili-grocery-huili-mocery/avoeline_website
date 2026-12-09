@@ -38,7 +38,9 @@ const health = spawnSync(
   process.execPath,
   [
     "-e",
-    `fetch(${JSON.stringify(target.baseUrl + "/events")}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))`,
+    // exitCode, not process.exit(): on Windows/Node 24 exiting with a live fetch handle
+    // aborts with a libuv assertion, which read as "server not reachable".
+    `fetch(${JSON.stringify(target.baseUrl + "/events")}).then(r=>{process.exitCode=r.ok?0:1}).catch(()=>{process.exitCode=1})`,
   ],
   { encoding: "utf8" },
 );

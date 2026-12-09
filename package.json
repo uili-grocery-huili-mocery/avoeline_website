@@ -75,7 +75,9 @@
     "theme:check": "node scripts/theme/theme.mjs check",
     "theme:report": "node scripts/theme/theme.mjs report",
     "theme:apply": "node scripts/theme/theme.mjs apply",
-    "check:ui-kit": "node scripts/ui/check-ui-kit.mjs"
+    "check:ui-kit": "node scripts/ui/check-ui-kit.mjs",
+    "cron:run": "node scripts/cron/run.mjs",
+    "cron:once": "node scripts/cron/run.mjs --once"
   },
   "dependencies": {
     "@react-email/components": "^1.0.12",
@@ -106,7 +108,6 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
     "@electric-sql/pglite": "^0.6.2",
-    "@faker-js/faker": "^10.6.0",
     "@next/bundle-analyzer": "^16.2.6",
     "@playwright/test": "^1.56.0",
     "@stryker-mutator/core": "^10.1.1",

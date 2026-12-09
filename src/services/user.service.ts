@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { chunked, DB_PARALLEL, mapWithConcurrency } from "@/src/lib/concurrency";
 import { User } from "./models/user.type";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
@@ -143,12 +144,15 @@ export const UserService = {
     const uniqueIds = [...new Set(ids.filter(Boolean).map(String))];
     const map = new Map<string, User>();
     if (uniqueIds.length === 0) return map;
-    const { data, error } = await supabaseAdmin.from(TABLES.USERS).select("*").in("id", uniqueIds);
-    if (error) throw error;
-    for (const id of uniqueIds) {
-      const row = (data ?? []).find((d) => d.id === id);
-      map.set(id, mapToUser((row as UserRow) ?? { id }));
-    }
+    // Chunked: one `.in()` with every attendee's id exceeded the URL limit past ~250
+    // ids ("URI too long"), breaking exports, certificate mail and sheet sync at scale.
+    const pages = await mapWithConcurrency(chunked(uniqueIds), DB_PARALLEL, async (ids) => {
+      const { data, error } = await supabaseAdmin.from(TABLES.USERS).select("*").in("id", ids);
+      if (error) throw error;
+      return data ?? [];
+    });
+    const byId = new Map(pages.flat().map((row) => [String(row.id), row as UserRow]));
+    for (const id of uniqueIds) map.set(id, mapToUser(byId.get(id) ?? ({ id } as UserRow)));
     return map;
   },
 

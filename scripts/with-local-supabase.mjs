@@ -58,6 +58,9 @@ const childEnv = {
   // Every non-allowlisted send lands in the stack's Mailpit (UI: http://127.0.0.1:54324).
   MAILPIT_SMTP_URL: "smtp://127.0.0.1:54325",
   EMAIL_TEST_ALLOWLIST: "",
+  // Local-only value so `npm run cron:once` / the runner can call /api/cron/* here; the
+  // real CRON_SECRET in .env.local is never used against the local stack.
+  CRON_SECRET: "local-only-cron-secret",
 };
 
 console.info(`→ local Supabase ${url} (Studio: ${s.STUDIO_URL || "http://127.0.0.1:54323"})`);

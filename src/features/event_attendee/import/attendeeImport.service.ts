@@ -1,4 +1,5 @@
 import "server-only";
+import { chunked } from "@/src/lib/concurrency";
 
 import { randomUUID } from "crypto";
 import ExcelJS from "exceljs";
@@ -18,7 +19,6 @@ import { readSpreadsheetValuesForActor } from "@/src/features/connections/server
 import {
   ATTENDEE_IMPORT_CHUNK_SIZE,
   ATTENDEE_IMPORT_FILE_CAP,
-  ATTENDEE_IMPORT_ROW_CAP,
   filterUndoableImportIds,
   IMPORT_UPDATE_COLUMNS,
   mapRows,
@@ -797,8 +797,8 @@ export async function undoAttendeeImport(opts: {
   }
   const now = new Date().toISOString();
   let cancelled = 0;
-  for (let i = 0; i < created.length; i += ATTENDEE_IMPORT_ROW_CAP) {
-    const ids = created.slice(i, i + ATTENDEE_IMPORT_ROW_CAP);
+  // IN_FILTER_CHUNK, not the 500-row import cap: 500 ids overflow the URL limit.
+  for (const ids of chunked(created)) {
     // Soft-cancel (D6): status is enough for undo; rows stay for the audit trail.
     const { data: upd, error } = await supabaseAdmin
       .from(TABLES.REGISTRATIONS)

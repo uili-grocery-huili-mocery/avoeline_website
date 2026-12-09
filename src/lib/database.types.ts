@@ -3739,6 +3739,7 @@ export type Database = {
           last_scored_at: string | null;
           name: string;
           track_ids: string[] | null;
+          updated_at: string;
         };
         ComputedFields: never;
         Insert: {
@@ -3751,6 +3752,7 @@ export type Database = {
           last_scored_at?: string | null;
           name: string;
           track_ids?: string[] | null;
+          updated_at?: string;
         };
         Update: {
           email?: string;
@@ -3762,6 +3764,7 @@ export type Database = {
           last_scored_at?: string | null;
           name?: string;
           track_ids?: string[] | null;
+          updated_at?: string;
         };
         Relationships: [
           {
@@ -4203,6 +4206,7 @@ export type Database = {
           id: string;
           link_url: string | null;
           mime: string | null;
+          organizer_notes: string | null;
           phase_id: string | null;
           points_awarded: number | null;
           review_note: string | null;
@@ -4225,6 +4229,7 @@ export type Database = {
           id?: string;
           link_url?: string | null;
           mime?: string | null;
+          organizer_notes?: string | null;
           phase_id?: string | null;
           points_awarded?: number | null;
           review_note?: string | null;
@@ -4246,6 +4251,7 @@ export type Database = {
           id?: string;
           link_url?: string | null;
           mime?: string | null;
+          organizer_notes?: string | null;
           phase_id?: string | null;
           points_awarded?: number | null;
           review_note?: string | null;
@@ -4303,6 +4309,7 @@ export type Database = {
           challenge_file_path: string | null;
           created_at: string | null;
           description: string | null;
+          extra: NonNullable<Json>;
           flag_hash: string | null;
           hints: Json | null;
           id: string;
@@ -4320,6 +4327,7 @@ export type Database = {
           challenge_file_path?: string | null;
           created_at?: string | null;
           description?: string | null;
+          extra?: NonNullable<Json>;
           flag_hash?: string | null;
           hints?: Json | null;
           id?: string;
@@ -4336,6 +4344,7 @@ export type Database = {
           challenge_file_path?: string | null;
           created_at?: string | null;
           description?: string | null;
+          extra?: NonNullable<Json>;
           flag_hash?: string | null;
           hints?: Json | null;
           id?: string;

@@ -31,8 +31,27 @@ async function ids() {
     .eq("title", "Avoeline Product Summit")
     .single();
   const { data: who } = await db.from("users").select("id").eq("email", ATTENDEE).single();
-  // Fresh start: the walkthrough registers this attendee itself.
-  await db.from("registrations").delete().eq("event_id", ev!.id).eq("user_id", who!.id);
+  // Fresh start: the walkthrough registers this attendee itself. Certificates (W4)
+  // reference the registration, so they go first.
+  const { data: old } = await db
+    .from("registrations")
+    .select("id")
+    .eq("event_id", ev!.id)
+    .eq("user_id", who!.id);
+  const oldIds = (old ?? []).map((r) => r.id);
+  if (oldIds.length) {
+    const { data: certs } = await db
+      .from("certificates")
+      .select("id")
+      .in("registration_id", oldIds);
+    const certIds = (certs ?? []).map((c) => c.id);
+    if (certIds.length) {
+      await db.from("certificate_verifications").delete().in("certificate_id", certIds);
+      await db.from("certificates").delete().in("id", certIds);
+    }
+    const { error } = await db.from("registrations").delete().in("id", oldIds);
+    if (error) throw new Error(`cleanup failed: ${error.message}`);
+  }
   return { organizerId: org!.id as string, eventId: ev!.id as string };
 }
 

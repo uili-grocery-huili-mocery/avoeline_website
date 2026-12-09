@@ -40,3 +40,18 @@ export async function mapWithConcurrency<T, R>(
 
 /** Default width for database writes from one request (well under the pool size). */
 export const DB_PARALLEL = 8;
+
+/**
+ * Max ids in one `.in("col", ids)` filter. PostgREST filters travel in the URL; the
+ * gateway rejects long URLs ("URI too long") — measured on the local stack: 200 UUIDs ok,
+ * 300 fail. 150 leaves headroom for the rest of the query string.
+ */
+export const IN_FILTER_CHUNK = 150;
+
+/** Split a list into chunks (default: safe size for an `.in()` filter). */
+export function chunked<T>(items: readonly T[], size: number = IN_FILTER_CHUNK): T[][] {
+  const n = Math.max(1, Math.floor(size));
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += n) out.push(items.slice(i, i + n));
+  return out;
+}

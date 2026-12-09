@@ -107,7 +107,7 @@ export async function getTenantBoardBundle(
       .limit(50),
     supabaseAdmin
       .from(TABLES.VENDOR_PROFILES)
-      .select("user_id, business_name, business_email, status, created_at")
+      .select("user_id, business_name, business_email, status, updated_at")
       .eq("status", "pending")
       .limit(50),
     supabaseAdmin
@@ -495,7 +495,8 @@ export async function getTenantBoardBundle(
       name: String(v.business_name || "Vendor"),
       email: v.business_email ? String(v.business_email) : null,
       subtitle: "pending",
-      createdAt: v.created_at ? String(v.created_at) : null,
+      // vendor_profiles has no created_at (the old select errored → queue always empty).
+      createdAt: v.updated_at ? String(v.updated_at) : null,
     })),
   };
 

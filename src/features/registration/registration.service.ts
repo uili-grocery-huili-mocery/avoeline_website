@@ -6,6 +6,7 @@ import { regStatusToDb, payStatusToDb } from "@/data/statusMaps";
 import { EventService } from "@/src/services/event.service";
 import {
   RegService,
+  REG_OCCUPANCY_COLUMNS,
   mapToRegistration,
   hydrateRegistrationRow,
 } from "@/src/services/registeration.service";
@@ -251,7 +252,7 @@ export async function createPublicRegistration(
   const { getRegistrationState } = await import("@/src/lib/registrationState");
 
   // One read serves the guards below.
-  const existing = await RegService.getRegsOfEvent(eventId);
+  const existing = await RegService.getRegsOfEvent(eventId, { columns: REG_OCCUPANCY_COLUMNS });
 
   const alreadyHere = existing.some(
     (r) => occupiesASeat(r) && (r.attendee?.email || "").trim().toLowerCase() === email,

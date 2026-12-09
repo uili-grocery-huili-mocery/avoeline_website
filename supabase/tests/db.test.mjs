@@ -118,6 +118,24 @@ describe("access rules", () => {
   });
 });
 
+describe("code ↔ schema", () => {
+  it("every column named in literal select / insert / update / upsert calls exists", async () => {
+    const { codeColumnRefs } = await import("./lib/codeColumns.mjs");
+    const rows = await q(
+      `select table_name, column_name from information_schema.columns where table_schema = 'public'`,
+    );
+    const cols = new Map();
+    for (const r of rows) {
+      if (!cols.has(r.table_name)) cols.set(r.table_name, new Set());
+      cols.get(r.table_name).add(r.column_name);
+    }
+    const missing = codeColumnRefs(process.cwd())
+      .filter((r) => cols.has(r.table) && !cols.get(r.table).has(r.column))
+      .map((r) => `${r.file}:${r.line} ${r.op} ${r.table}.${r.column}`);
+    assert.deepEqual([...new Set(missing)], []);
+  });
+});
+
 describe("performance (Supabase linter checks)", () => {
   // Audit "who did it" columns are never filtered on; removed features are not indexed.
   const AUDIT =
