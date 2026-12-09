@@ -9,8 +9,8 @@ import {
 } from "@/src/shared_components/auth/authMarketingDefaults";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { PasswordField } from "@/src/shared_components/ui/PasswordField";
-import { Button } from "@/components/ui";
-import { completePasswordResetAction } from "@/src/features/auth/actions/resetPassword.action";
+import { Button } from "@/src/shared_components/ui/Button";
+import { completePasswordResetAction } from "@/src/features/auth/actions";
 
 export function ResetPasswordClient({ hasSession }: { hasSession: boolean }) {
   const [password, setPassword] = useState("");

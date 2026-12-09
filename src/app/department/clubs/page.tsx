@@ -1,13 +1,13 @@
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { PlanStatusBanner } from "@/src/features/department/components/PlanStatusBanner";
-import { ClubsWorkspace } from "@/src/features/department/components/ClubsWorkspace";
+import { PlanStatusBanner } from "@/src/features/department/ui";
+import { ClubsWorkspace } from "@/src/features/department/ui";
 import {
   getDepartmentPlan,
   listClubOverviews,
   moduleOptions,
   resolveDepartment,
-} from "@/src/features/department/department.service";
+} from "@/src/features/department/server";
 
 export const metadata = { title: "Clubs — Department — Avoeline" };
 

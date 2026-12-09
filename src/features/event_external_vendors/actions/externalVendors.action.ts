@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "crypto";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { AuthService } from "@/src/features/auth/authService";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { assertEventActor } from "@/src/features/events/server";
+import { AuthService } from "@/src/features/auth/server";
+import { hasModuleAccess } from "@/src/features/permissions/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 import { isExternalVendorStatus } from "../types";
 

@@ -3,11 +3,11 @@
 import React, { useState } from "react";
 import EmailVerificationStep from "@/src/shared_components/auth/EmailVerificationStep";
 import VendorProfileStep from "@/src/shared_components/auth/VendorProfileStep";
-import { PlanSelectStep } from "@/src/features/onboarding/components/PlanSelectStep";
+import { PlanSelectStep } from "@/src/features/onboarding/ui";
 import { Check } from "lucide-react";
-import type { VendorSetupProfileData } from "@/src/features/auth/authService";
-import type { PlanRow } from "@/src/features/saas/saas.service";
-import type { PlatformBillingSettings } from "@/src/features/billing/billing.service";
+import type { VendorSetupProfileData } from "@/src/features/auth";
+import type { PlanRow } from "@/src/features/saas";
+import type { PlatformBillingSettings } from "@/src/features/billing";
 
 type ActionResult = { success: boolean; error?: string };
 

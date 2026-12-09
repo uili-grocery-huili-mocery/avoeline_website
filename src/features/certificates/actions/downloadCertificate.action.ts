@@ -5,7 +5,7 @@ import {
   getCertificateByCode,
   getCertificateById,
 } from "@/src/features/certificates/certificates.service";
-import type { ExportResult } from "@/src/features/exports/types";
+import type { ExportResult } from "@/src/features/exports";
 
 /**
  * Returns the public on-demand PDF URL for a certificate.

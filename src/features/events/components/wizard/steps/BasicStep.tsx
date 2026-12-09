@@ -1,18 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { CategoryStep } from "@/src/features/taxonomy/components/CategoryStep";
-import type { TaxonomyEntry } from "@/src/features/taxonomy/types";
+import { CategoryStep } from "@/src/features/taxonomy/ui";
+import type { TaxonomyEntry } from "@/src/features/taxonomy";
 import type {
   SuperCategoryDoc,
   EventFormatDoc,
   CategoryFieldSetDoc,
-} from "@/src/features/taxonomy/categoryEngine.types";
+} from "@/src/features/taxonomy";
 import type { EventFormData } from "@/src/services/models/event.model";
-import { MediaUpload } from "@/src/features/media/MediaUpload";
-import { AssetSpecGuide } from "@/src/features/media/AssetSpecGuide";
-import { isVideoUrl } from "@/src/features/media/media.utils";
+import { MediaUpload } from "@/src/features/media/ui";
+import { AssetSpecGuide } from "@/src/features/media";
+import { isVideoUrl } from "@/src/features/media";
 import { DescriptionEditor } from "@/src/features/events/components/wizard/DescriptionEditor";
+import { RecommendedModulesHint } from "@/src/features/modules/ui";
+import type { ModuleGuide } from "@/src/features/modules";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function BasicStep({
   formData,
@@ -25,6 +28,7 @@ export function BasicStep({
   hideHackathonFormats = true,
   skipCategory = false,
   canHackathon = false,
+  moduleGuide,
 }: {
   formData: EventFormData;
   updateForm: (field: keyof EventFormData, value: unknown) => void;
@@ -36,6 +40,8 @@ export function BasicStep({
   hideHackathonFormats?: boolean;
   skipCategory?: boolean;
   canHackathon?: boolean;
+  /** P5: recommended modules for the chosen event type. */
+  moduleGuide?: ModuleGuide;
 }) {
   const [tagInput, setTagInput] = useState("");
 
@@ -91,6 +97,15 @@ export function BasicStep({
           hideHackathonFormats={hideHackathonFormats}
         />
       )}
+
+      <RecommendedModulesHint
+        eventTypeId={
+          formData.isHackathon
+            ? "hackathon"
+            : formData.eventFormatId || formData.categoryFormatId || ""
+        }
+        guide={moduleGuide}
+      />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div className="space-y-6">
@@ -153,7 +168,7 @@ export function BasicStep({
             <label className="mb-2 block text-2xs font-bold uppercase tracking-wider text-ink-soft">
               Tags
             </label>
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-paper px-3 py-2">
+            <Card className="flex flex-wrap items-center gap-2 px-3 py-2">
               {formData.tags.map((tag) => (
                 <span
                   key={tag}
@@ -191,7 +206,7 @@ export function BasicStep({
                 placeholder="Add tag..."
                 className="min-w-[80px] flex-1 py-1 text-sm outline-none"
               />
-            </div>
+            </Card>
           </div>
         </div>
 

@@ -5,6 +5,7 @@ import { useTransition } from "react";
 import type { OwnerSheetSyncRow } from "../server/sheetSync.service";
 import { setSheetKeepInSyncAction } from "../actions/sheets.action";
 import { buttonClass } from "@/src/lib/ui";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function SheetSyncsHubPanel({
   ownerId,
@@ -25,7 +26,7 @@ export function SheetSyncsHubPanel({
   }
 
   return (
-    <ul className="divide-y divide-line rounded-xl border border-line bg-paper">
+    <Card as="ul" className="divide-y divide-line">
       {syncs.map((s) => (
         <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
@@ -80,6 +81,6 @@ export function SheetSyncsHubPanel({
           </div>
         </li>
       ))}
-    </ul>
+    </Card>
   );
 }

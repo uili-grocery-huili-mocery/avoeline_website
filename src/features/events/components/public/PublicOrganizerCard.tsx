@@ -1,10 +1,14 @@
 import type { PublicEventDto } from "@/src/features/events/types";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function PublicOrganizerCard({ dto }: { dto: PublicEventDto }) {
   const { name, logoUrl } = dto.organizerChip;
   return (
-    <section className="rounded-2xl border border-line bg-paper p-5">
-      <h2 className="font-display text-lg text-ink">Organizer</h2>
+    <Card as="section" radius="2xl" className="p-5">
+      <Heading level={2} size="lg">
+        Organizer
+      </Heading>
       <div className="mt-3 flex items-center gap-3">
         {logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -16,6 +20,6 @@ export function PublicOrganizerCard({ dto }: { dto: PublicEventDto }) {
         )}
         <p className="text-base font-medium text-ink">{name}</p>
       </div>
-    </section>
+    </Card>
   );
 }

@@ -1,26 +1,31 @@
+import type { DbRow, DbValue } from "@/src/lib/dbRow";
 import { cache } from "react";
 import { randomUUID } from "crypto";
 import { EventFormData, EventModel } from "./models/event.model";
-import { RecentRegistration } from "../features/dashboard/types";
+import type { RecentRegistration } from "@/src/features/dashboard";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { formatDate, formatTime, toIsoDate } from "@/src/lib/datetime";
-import { CertificateTemplateService } from "./certificate.template.services";
-import { listTaxonomy } from "@/src/features/taxonomy/taxonomy.service";
-import { missingRequired, resolveChecklist, selectable } from "@/src/features/taxonomy/types";
-import { CategoryEngineService } from "@/src/features/taxonomy/categoryEngine.service";
-import { seedEventTasksFromTemplate } from "@/src/features/taxonomy/actions/categoryEngine.action";
-import { parseHackathonKind } from "@/src/features/hackathon/kinds";
+import { ensureTemplateForEvent } from "@/src/features/certificates/server";
+import { listTaxonomy } from "@/src/features/taxonomy/server";
+import {
+  missingRequired,
+  resolveChecklist,
+  selectable,
+  type TaxonomyEntry,
+} from "@/src/features/taxonomy";
+import { CategoryEngineService } from "@/src/features/taxonomy/server";
+import { seedEventTasksFromTemplate } from "@/src/features/taxonomy/actions";
+import { parseHackathonKind } from "@/src/features/hackathon";
+import { setEventModule } from "@/src/features/modules/server";
+import { checkPlanLimit } from "@/src/features/plans/server";
 import { isValidMapsUrl } from "@/src/lib/mapsUrl";
 import {
   FormFieldsService,
   fieldsToCustomForm,
   listActiveFields,
-} from "@/src/features/registration/forms/formFields.service";
-import type {
-  FormFieldDraft,
-  FormFieldType,
-} from "@/src/features/registration/forms/formFields.types";
+} from "@/src/features/registration/server";
+import type { FormFieldDraft, FormFieldType } from "@/src/features/registration";
 
 const VISIBILITY = new Set(["public", "private", "invite_only", "hybrid", "vip_tiered"]);
 
@@ -293,6 +298,33 @@ export const EventService = {
     return map;
   },
 
+  /**
+   * Event row only (no checklist / speakers / agenda / form fields).
+   * Use for ACL, layout grants, and tab gates — prefer getEventByID for Overview UI.
+   */
+  getEventCore: cache(async (id: string) => {
+    const eventId = String(id ?? "").trim();
+    if (!eventId) return null;
+    try {
+      const { data, error } = await supabaseAdmin
+        .from(TABLES.EVENTS)
+        .select("*")
+        .eq("id", eventId)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return null;
+      return EventModel.fromJson({
+        ...data,
+        id: data.id,
+        eventId: data.id,
+        pricing: data.pricing || {},
+      });
+    } catch (err) {
+      console.error("[getEventCore] read failed", { id: eventId, err });
+      throw new Error(`Failed to fetch event core ${eventId}`, { cause: err });
+    }
+  }),
+
   getEventByID: cache(async (id: string) => {
     const eventId = String(id ?? "").trim();
     if (!eventId) {
@@ -440,25 +472,29 @@ export const EventService = {
     const event_to_be_added: EventModel = mapFormDataToEventModel(formdata);
     event_to_be_added.organizerId = organizer_id;
 
+    // P3: plan limit on active events (warn-only unless PLAN_LIMITS_MODE=enforce).
+    const eventLimit = await checkPlanLimit({ organizerId: organizer_id, kind: "events" });
+    if (!eventLimit.allowed) throw new Error(eventLimit.message);
+
     // O1 A6: require Drive only when publishing an event that collects files / paid proofs.
     const publishing =
       !formdata.isDraft &&
       !!formdata.publishImmediately &&
       event_to_be_added.status === "published";
     if (publishing) {
-      const { formDataNeedsDrive } = await import("@/src/features/files/eventNeedsDrive");
+      const { formDataNeedsDrive } = await import("@/src/features/files/server");
       if (
         formDataNeedsDrive({
           PriceOfTicket: formdata.PriceOfTicket,
           isPaid: Number(formdata.PriceOfTicket) > 0,
         })
       ) {
-        const { assertOrganizerDriveAndGmail } =
-          await import("@/src/features/connections/server/assertOrganizerDriveAndGmail");
-        const gate = await assertOrganizerDriveAndGmail(organizer_id);
+        // P6: Drive no longer required (tenant storage); Gmail still sends confirmations.
+        const { assertOrganizerGmail } = await import("@/src/features/connections/server");
+        const gate = await assertOrganizerGmail(organizer_id);
         if (!gate.ok) {
           throw new Error(
-            "This event collects payment proofs or files. Connect Google Drive and Gmail in Connections before publishing.",
+            "This event is paid, so attendees get confirmation emails. Connect Gmail in Connections before publishing.",
           );
         }
       }
@@ -502,15 +538,17 @@ export const EventService = {
       throw new Error("Choose a category and an event format before publishing.");
     }
 
-    if ("fields" in superCategory && Array.isArray((superCategory as any).fields)) {
+    if ("fields" in superCategory && Array.isArray((superCategory as DbRow).fields)) {
       const missing = missingRequired(
-        (superCategory as any).fields,
+        (superCategory as DbRow).fields,
         event_to_be_added.categoryFields,
       );
       if (missing.length) {
         throw new Error(`Please fill in: ${missing.join(", ")}.`);
       }
-      const allowed = new Set((superCategory as any).fields.map((f: any) => f.fieldId || f.key));
+      const allowed = new Set(
+        (superCategory as DbRow).fields.map((f: DbValue) => f.fieldId || f.key),
+      );
       event_to_be_added.categoryFields = Object.fromEntries(
         Object.entries(event_to_be_added.categoryFields).filter(([k]) => allowed.has(k)),
       );
@@ -526,12 +564,13 @@ export const EventService = {
       formdata.customFieldValues || formdata.categoryFields || {};
 
     if ("checklist" in superCategory || "checklist" in eventFormat) {
-      event_to_be_added.checklist = resolveChecklist(superCategory as any, eventFormat as any).map(
-        (label) => ({
-          label,
-          done: false,
-        }),
-      );
+      event_to_be_added.checklist = resolveChecklist(
+        superCategory as TaxonomyEntry,
+        eventFormat as TaxonomyEntry,
+      ).map((label) => ({
+        label,
+        done: false,
+      }));
     }
 
     if (formdata.isDraft) {
@@ -878,7 +917,7 @@ export const EventService = {
     }
 
     try {
-      await CertificateTemplateService.insert_generic_Template(id_generated, organizer_id);
+      await ensureTemplateForEvent(id_generated, organizer_id);
     } catch (certErr) {
       console.error("[create_event] certificate template skipped", certErr);
     }
@@ -892,6 +931,14 @@ export const EventService = {
       formatId.includes("hackathon") ||
       formatName.includes("hackathon");
     if (isHackathonEvent) {
+      // P2: record "this event runs the Hackathon module" explicitly (event_modules),
+      // so later reads stop guessing from format/title strings.
+      await setEventModule({
+        eventId: id_generated,
+        moduleKey: "hackathon_ops",
+        enabled: true,
+        actorId: organizer_id,
+      });
       const drafts =
         Array.isArray(formdata.wizardTracks) && formdata.wizardTracks.length
           ? formdata.wizardTracks
@@ -951,8 +998,8 @@ export const EventService = {
         );
       }
       const { UserService } = await import("@/src/services/user.service");
-      const { recordLegalAcceptance } = await import("@/src/features/website/consent.service");
-      const { EVENT_PUBLISH_LEGAL_SLUGS } = await import("@/src/features/website/consent.logic");
+      const { recordLegalAcceptance } = await import("@/src/features/website/server");
+      const { EVENT_PUBLISH_LEGAL_SLUGS } = await import("@/src/features/website");
       const organizer = await UserService.getUserById(organizer_id).catch(() => null);
       const email = String(organizer?.email || "").trim();
       if (!email.includes("@")) {
@@ -1012,6 +1059,8 @@ export const EventService = {
     for (const [k, v] of Object.entries(patch)) {
       // Nested access flags live in extra.access — never write a fake `access` column.
       if (k === "access") continue;
+      // P11: trigger-owned mirror of event_modules — never written from a model.
+      if (k === "hackathonEnabled") continue;
       const col = map[k] || k;
       if (col === "visibility" && (v === "tiered" || v === "vip_tiered")) {
         snake.visibility = "vip_tiered";

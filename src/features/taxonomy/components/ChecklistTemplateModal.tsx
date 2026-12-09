@@ -9,6 +9,7 @@ import type {
 } from "../categoryEngine.types";
 import { saveChecklistTemplateAction } from "../actions/categoryEngine.action";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
+import { Card } from "@/src/shared_components/ui/Card";
 
 interface ChecklistTemplateModalProps {
   superCategory: SuperCategoryDoc;
@@ -96,8 +97,11 @@ export const ChecklistTemplateModal: React.FC<ChecklistTemplateModalProps> = ({
       } else {
         setError(res.error || "Failed to save checklist template.");
       }
-    } catch (err: any) {
-      setError(err?.message || "An unexpected error occurred.");
+    } catch (err) {
+      setError(
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+          "An unexpected error occurred.",
+      );
     } finally {
       setSaving(false);
     }
@@ -107,7 +111,10 @@ export const ChecklistTemplateModal: React.FC<ChecklistTemplateModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-paper border border-line rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <Card
+        radius="2xl"
+        className="shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-line">
           <div className="flex items-center gap-2.5">
@@ -289,7 +296,7 @@ export const ChecklistTemplateModal: React.FC<ChecklistTemplateModalProps> = ({
             {saving ? "Saving..." : "Save Checklist Template"}
           </button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 };

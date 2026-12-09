@@ -1,12 +1,11 @@
-import { AcceptQuoteButton } from "@/src/features/bookings/components/AcceptQuoteButton";
-import { ok, fail, type ActionResult } from "@/src/lib/action";
-import { revalidatePath } from "next/cache";
-import { BookingServices } from "@/src/features/bookings/bookings.service";
-import { BookingData } from "@/src/features/bookings/types";
-import { hasVendorModuleAccess } from "@/src/features/permissions/permissions.service";
+import type { DbValue } from "@/src/lib/dbRow";
+import { AcceptQuoteButton } from "@/src/features/bookings/ui";
+import { acceptingParty } from "@/src/features/bookings/server";
+import { BookingServices } from "@/src/features/bookings/server";
+import { hasVendorModuleAccess } from "@/src/features/permissions/server";
 import { EventService } from "@/src/services/event.service";
 import Link from "next/link";
-import { formatDate, timeAgo, toIsoString } from "@/src/lib/datetime";
+import { formatDate, timeAgo } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
 import { statusMeta } from "@/src/lib/status";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
@@ -14,45 +13,10 @@ import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { buttonClass } from "@/src/lib/ui";
 import { ChevronRight, Eye, FileText, PenLine, Repeat } from "lucide-react";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
-function sanitizeForClient<T>(obj: T): T {
-  if (!obj) return obj;
-  return JSON.parse(
-    JSON.stringify(obj, (key, value) => {
-      // Convert legacy serialized {_seconds, _nanoseconds} shapes to ISO string
-      if (value && typeof value === "object" && "_seconds" in value) {
-        return toIsoString(value);
-      }
-      return value;
-    }),
-  );
-}
-const accept_quote = async (booking: BookingData): Promise<ActionResult> => {
-  "use server";
-  try {
-    const new_status_history = {
-      status: "quote_accepted",
-      timestamp: new Date().toISOString(),
-    };
-
-    booking?.statusHistory.push(new_status_history);
-    booking.status = "quote_accepted";
-    await BookingServices.update_booking(booking);
-
-    // This had no revalidation at all, so the write landed and the page
-    // never changed -- indistinguishable from a failure. Re-read rather
-    // than trusting the client-supplied booking for the ids, and refresh
-    // the organizer under "layout" scope so their side updates too.
-    const fresh = await BookingServices.getBookingById(booking.bookingId);
-    const target = fresh ?? booking;
-    revalidatePath(`/vendor/${target.vendorId}/quotes`);
-    revalidatePath(`/organizer/${target.organizerId}`, "layout");
-    return ok();
-  } catch (err) {
-    console.error("[accept_quote:vendor]", err);
-    return fail("Could not accept the quote. Please try again.");
-  }
-};
+export const metadata = { title: "Quotes" };
 
 export default async function VendorQuoteManagementPage({
   params,
@@ -66,8 +30,7 @@ export default async function VendorQuoteManagementPage({
 
   const quotesAllowed = await hasVendorModuleAccess(vendor_id, "vendor_quotes");
   if (!quotesAllowed) {
-    const { LockedModulePanel } =
-      await import("@/src/features/permissions/components/LockedModulePanel");
+    const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return <LockedModulePanel moduleKey="vendor_quotes" />;
   }
 
@@ -87,23 +50,21 @@ export default async function VendorQuoteManagementPage({
   ];
   const pastStatuses = ["completed", "cancelled"];
 
-  const activeQuotes = raw_bookings.filter((b: any) =>
+  const activeQuotes = raw_bookings.filter((b) =>
     activeStatuses.includes(b?.status?.toLowerCase()),
   );
 
-  const pastQuotes = raw_bookings.filter((b: any) =>
-    pastStatuses.includes(b?.status?.toLowerCase()),
-  );
+  const pastQuotes = raw_bookings.filter((b) => pastStatuses.includes(b?.status?.toLowerCase()));
 
   const displayQuotes = activeTab === "active" ? activeQuotes : pastQuotes;
 
   // Get selected quote ID from URL
   const selectedQuoteId = awaitedSearchParams?.quote as string;
   const selectedQuote =
-    displayQuotes.find((b: any) => b?.bookingId === selectedQuoteId) || displayQuotes[0];
+    displayQuotes.find((b) => b?.bookingId === selectedQuoteId) || displayQuotes[0];
 
   // Fetch event data for the selected quote (the vendor's counterpart is the event/organizer, not another vendor)
-  let selectedEvent: any = null;
+  let selectedEvent: DbValue = null;
   if (selectedQuote?.eventId) {
     try {
       selectedEvent = await EventService.getEventByID(selectedQuote.eventId);
@@ -136,7 +97,7 @@ export default async function VendorQuoteManagementPage({
   ];
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-5xl">
         <PageHeader
           title="Quotes"
@@ -181,7 +142,9 @@ export default async function VendorQuoteManagementPage({
                     <FileText size={18} />
                   </span>
                   <div>
-                    <h2 className="font-display text-xl text-ink">{eventName}</h2>
+                    <Heading level={2} size="xl">
+                      {eventName}
+                    </Heading>
                     <p className="mt-1 text-sm text-ink-soft">
                       {organizerName} • Submitted {timeAgo(submittedAt)} • Proposal {proposalNumber}
                     </p>
@@ -210,7 +173,7 @@ export default async function VendorQuoteManagementPage({
                   </h3>
                   {breakdown.length > 0 ? (
                     <ul className="divide-y divide-line">
-                      {breakdown.map((item: any, i: number) => (
+                      {breakdown.map((item, i: number) => (
                         <li key={i} className="flex items-center justify-between gap-3 py-3">
                           <span className="text-sm text-ink-soft">{item?.item || "Item"}</span>
                           <span className="text-sm font-medium text-ink tabular-nums">
@@ -242,7 +205,7 @@ export default async function VendorQuoteManagementPage({
                   </h3>
                   {negotiations.length > 0 ? (
                     <ul className="space-y-5">
-                      {negotiations.map((n: any, i: number) => {
+                      {negotiations.map((n, i: number) => {
                         const isOrganizer = n?.from === "organizer";
                         return (
                           <li key={i} className="flex gap-3">
@@ -312,24 +275,23 @@ export default async function VendorQuoteManagementPage({
                   View details
                 </Link>
 
-                <AcceptQuoteButton
-                  quote={sanitizeForClient(selectedQuote)}
-                  accept_quote={accept_quote}
-                />
+                {acceptingParty(selectedQuote) === "vendor" ? (
+                  <AcceptQuoteButton bookingId={selectedQuote.bookingId} as="vendor" />
+                ) : null}
               </div>
             </article>
 
             {/* Other Quotes */}
             {displayQuotes.length > 1 && (
               <section className="mt-12">
-                <h2 className="mb-4 border-b border-line pb-3 font-display text-xl text-ink">
+                <Heading level={2} size="xl" className="mb-4 border-b border-line pb-3">
                   Other requests
-                </h2>
+                </Heading>
                 <ul className="divide-y divide-line">
                   {displayQuotes
-                    .filter((b: any) => b?.bookingId !== selectedQuote?.bookingId)
-                    .map((booking: any, i: number) => {
-                      const bq = booking?.quote?.vendorQuote || {};
+                    .filter((b) => b?.bookingId !== selectedQuote?.bookingId)
+                    .map((booking, i: number) => {
+                      const bq = booking?.quote?.vendorQuote;
                       return (
                         <li key={booking?.bookingId || i}>
                           <Link
@@ -392,6 +354,6 @@ export default async function VendorQuoteManagementPage({
           />
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }

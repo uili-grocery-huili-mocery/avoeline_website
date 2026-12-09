@@ -24,13 +24,25 @@ export type EmailRouteDecision =
 
 let realSendsThisProcess = 0;
 
+/**
+ * Real production: APP_ENV=production, or Vercel's own production marker (always set by
+ * Vercel), so a deployment that forgot APP_ENV cannot silently sink every mail.
+ * The VPS must set APP_ENV=production explicitly.
+ */
+export function isProductionDeployment(env: NodeJS.ProcessEnv = process.env): boolean {
+  return (
+    (env.APP_ENV || "").trim().toLowerCase() === "production" ||
+    (env.VERCEL_ENV || "").trim().toLowerCase() === "production"
+  );
+}
+
 export function decideEmailRoute(input: {
   to: string | string[];
   subject: string;
 }): EmailRouteDecision {
   const recipients = normalizeList(input.to);
   const subject = String(input.subject || "");
-  if ((process.env.APP_ENV || "").trim().toLowerCase() === "production") {
+  if (isProductionDeployment()) {
     return { route: "real", recipients, subject };
   }
 
@@ -56,7 +68,7 @@ export function decideEmailRoute(input: {
 
   return {
     route: "sink",
-    sink: useMailpit() ? "mailpit" : "log",
+    sink: mailpitEnabled() ? "mailpit" : "log",
     recipients,
     subject: prefixTest(subject),
   };
@@ -141,7 +153,7 @@ function prefixTest(subject: string): string {
   return subject.startsWith("[TEST]") ? subject : `[TEST] ${subject}`;
 }
 
-function useMailpit(): boolean {
+function mailpitEnabled(): boolean {
   if (process.env.MAILPIT_SMTP_URL?.trim()) return true;
   if ((process.env.EMAIL_TRANSPORT || "").trim().toLowerCase() === "mailpit") return true;
   return (process.env.APP_ENV || "").trim().toLowerCase() === "local";

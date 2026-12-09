@@ -2,7 +2,7 @@ import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { listAllFields } from "../formFields.service";
 import { EventFormFieldsEditor } from "./EventFormFieldsEditor";
 import { EventService } from "@/src/services/event.service";
-import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
+import { eventIsHackathon } from "@/src/features/hackathon/server";
 
 export async function RegistrationQuestionsCard({
   eventId,

@@ -1,4 +1,4 @@
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import {
   canManageArea,
   canWebsiteCap,
@@ -6,7 +6,7 @@ import {
   isAdminArea,
   isWebsiteCap,
   type AdminArea,
-} from "@/src/features/admin/types";
+} from "@/src/features/admin";
 import { isModuleKey, type ModuleKey } from "./moduleKeys";
 import { hasModuleAccess } from "./permissions.service";
 import { EventService } from "@/src/services/event.service";

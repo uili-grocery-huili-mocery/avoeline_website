@@ -1,9 +1,12 @@
 import { notFound } from "next/navigation";
-import { AgendaService } from "@/src/features/agendas/agenda.service";
-import AgendaClientContent from "@/src/features/agendas/components/AgendaClientContent";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { SpeakerService } from "@/src/features/event_speakers/types/speakers.service";
-import { eventIsHackathon, listTracks } from "@/src/features/hackathon/hackathon.service";
+import { AgendaService } from "@/src/features/agendas/server";
+import { AgendaClientContent } from "@/src/features/agendas/ui";
+import { assertOwnedEvent } from "@/src/features/events/server";
+import { SpeakerService } from "@/src/features/event_speakers/server";
+import { eventIsHackathon, listTracks } from "@/src/features/hackathon/server";
+import { Heading } from "@/src/shared_components/ui/Text";
+
+export const metadata = { title: "Agenda" };
 
 export default async function AgendaPage({
   params,
@@ -28,7 +31,9 @@ export default async function AgendaPage({
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Agenda
         </p>
-        <h2 className="font-display text-xl text-ink">Agenda</h2>
+        <Heading level={2} size="xl">
+          Agenda
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Build the run of show by day — sessions, speakers, and timing for this event.
         </p>

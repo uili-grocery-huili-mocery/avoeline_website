@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { hackathonTrackManagePath } from "@/src/features/hackathon/kinds";
+import { hackathonTrackManagePath } from "@/src/features/hackathon";
 
 export default async function LegacyHackathonTrackRedirect({
   params,

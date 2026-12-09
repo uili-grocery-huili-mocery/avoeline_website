@@ -1,3 +1,4 @@
+import type { DbRow, DbValue } from "@/src/lib/dbRow";
 import { cache } from "react";
 import {
   VendorData,
@@ -12,27 +13,26 @@ import {
 } from "@/src/services/models/vendor.model";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { vendorIsBookable } from "@/src/features/admin/types";
+import { vendorIsBookable } from "@/src/features/admin";
 import type { Database, Json } from "@/src/lib/database.types";
 
 type VendorRow = Database["public"]["Tables"]["vendor_profiles"]["Row"];
-type VendorUpdate = Database["public"]["Tables"]["vendor_profiles"]["Update"];
 
-function toDt(v: any): Date {
+function toDt(v: DbValue): Date {
   if (v && typeof v.toDate === "function") return v.toDate();
   const d = v ? new Date(v) : new Date();
   return isNaN(d.getTime()) ? new Date() : d;
 }
 
-function asRecord(v: unknown): Record<string, any> {
-  return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, any>) : {};
+function asRecord(v: unknown): DbRow {
+  return v && typeof v === "object" && !Array.isArray(v) ? (v as DbRow) : {};
 }
 
 function asJson(value: unknown): Json {
   return value as Json;
 }
 
-export function mapToAddress(raw: any): Address {
+export function mapToAddress(raw: DbValue): Address {
   return {
     street: raw?.street || "",
     city: raw?.city || "",
@@ -44,7 +44,7 @@ export function mapToAddress(raw: any): Address {
   };
 }
 
-export function mapToContact(raw: any): Contact {
+export function mapToContact(raw: DbValue): Contact {
   return {
     primaryPhone: raw?.primaryPhone || "",
     secondaryPhone: raw?.secondaryPhone || "",
@@ -54,7 +54,7 @@ export function mapToContact(raw: any): Contact {
   };
 }
 
-export function mapToPricingPackage(raw: any): PricingPackage {
+export function mapToPricingPackage(raw: DbValue): PricingPackage {
   return {
     packageId: raw?.packageId || "",
     name: raw?.name || "",
@@ -66,7 +66,7 @@ export function mapToPricingPackage(raw: any): PricingPackage {
   };
 }
 
-export function mapToService(raw: any): Service {
+export function mapToService(raw: DbValue): Service {
   return {
     serviceId: raw?.serviceId || "",
     name: raw?.name || "",
@@ -80,7 +80,7 @@ export function mapToService(raw: any): Service {
   };
 }
 
-export function mapToRatings(raw: any): Ratings {
+export function mapToRatings(raw: DbValue): Ratings {
   const totalReviews = Number(raw?.totalReviews) || 0;
   return {
     // A rating with no reviews behind it is not a rating. The vendor model seeds
@@ -93,9 +93,9 @@ export function mapToRatings(raw: any): Ratings {
   };
 }
 
-export function mapToPortfolio(raw: any): VendorPortfolio {
+export function mapToPortfolio(raw: DbValue): VendorPortfolio {
   const images: PortfolioImage[] = Array.isArray(raw?.images)
-    ? raw.images.map((img: any) => ({
+    ? raw.images.map((img: DbValue) => ({
         url: img?.url || "",
         caption: img?.caption || "",
         eventType: img?.eventType || "",
@@ -104,7 +104,7 @@ export function mapToPortfolio(raw: any): VendorPortfolio {
     : [];
 
   const clientTestimonials: ClientTestimonial[] = Array.isArray(raw?.clientTestimonials)
-    ? raw.clientTestimonials.map((t: any) => ({
+    ? raw.clientTestimonials.map((t: DbValue) => ({
         clientName: t?.clientName || "",
         testimonial: t?.testimonial || "",
         rating: Number(t?.rating) || 0,
@@ -114,17 +114,19 @@ export function mapToPortfolio(raw: any): VendorPortfolio {
 
   return {
     images,
-    videos: Array.isArray(raw?.videos) ? raw.videos.filter((v: any) => typeof v === "string") : [],
+    videos: Array.isArray(raw?.videos)
+      ? raw.videos.filter((v: DbValue) => typeof v === "string")
+      : [],
     clientTestimonials,
     pastEvents: Array.isArray(raw?.pastEvents)
-      ? raw.pastEvents.filter((e: any) => typeof e === "string")
+      ? raw.pastEvents.filter((e: DbValue) => typeof e === "string")
       : [],
     coverImage: raw?.coverImage || "",
   };
 }
 
 /** Flatten a vendor_profiles row (+ extra jsonb) into the camelCase shape mapToVendorData expects. */
-function vendorRowToRaw(row: VendorRow): Record<string, any> {
+function vendorRowToRaw(row: VendorRow): DbRow {
   const extra = asRecord(row.extra);
   const portfolioCol = asRecord(row.portfolio);
   const portfolioExtra = asRecord(extra.portfolio);
@@ -189,7 +191,7 @@ function vendorRowToRaw(row: VendorRow): Record<string, any> {
   };
 }
 
-export function mapToVendorData(raw: any, fallbackId: string = ""): VendorData {
+export function mapToVendorData(raw: DbValue, fallbackId: string = ""): VendorData {
   return {
     vendorId: raw?.vendorId || fallbackId,
     userId: raw?.userId || "",

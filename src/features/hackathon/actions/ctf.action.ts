@@ -1,5 +1,7 @@
 "use server";
 
+import type { DbRow } from "@/src/lib/dbRow";
+
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { TABLES } from "@/data/collections";
@@ -9,7 +11,7 @@ import { logger } from "@/src/lib/logger";
 import { submitFlagSchema } from "../compete.schema";
 import { checkFlag, getChallenge, mapToPhase } from "../ctf.service";
 import type { CTFTaskCategory, AnomalyType, DockerSandboxInstance } from "../types";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventActor } from "@/src/features/events/server";
 import { pickExtra, patchHackathonTeam } from "../teamWrite";
 
 const NOT_OWNER = { success: false, error: "Only this event's organizer can do that." } as const;
@@ -18,13 +20,13 @@ async function organizerMayEdit(eventId: string, table: string, rowId?: string):
   if (!(await assertEventActor(eventId, "competitions"))) return false;
   if (!rowId) return true;
   const { data } = await supabaseAdmin
-    .from(table as any)
+    .from(table as never) // table name chosen at runtime from a fixed set (callers pass constants)
     .select("event_id, extra")
     .eq("id", rowId)
     .maybeSingle();
   if (!data) return true;
   const extra = pickExtra(data as Record<string, unknown>);
-  return String((data as any).event_id || extra.eventId || "") === eventId;
+  return String((data as DbRow).event_id || extra.eventId || "") === eventId;
 }
 
 export async function saveCTFChallengeAction(

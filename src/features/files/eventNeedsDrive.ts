@@ -2,7 +2,7 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { assertOrganizerDriveAndGmail } from "@/src/features/connections/server/assertOrganizerDriveAndGmail";
+import { assertOrganizerGmail } from "@/src/features/connections/server";
 
 export type EventFileNeeds = {
   needsDrive: boolean;
@@ -16,16 +16,12 @@ export async function evaluateEventFileNeeds(eventId: string): Promise<EventFile
   const reasons: string[] = [];
 
   const [{ data: event }, { data: fields }, { count: certCount }] = await Promise.all([
-    supabaseAdmin
-      .from(TABLES.EVENTS)
-      .select("id, pricing, registration, extra")
-      .eq("id", eventId)
-      .maybeSingle(),
+    supabaseAdmin.from(TABLES.EVENTS).select("id, pricing, extra").eq("id", eventId).maybeSingle(),
     supabaseAdmin
       .from(TABLES.EVENT_FORM_FIELDS)
-      .select("id, type, key, active")
+      .select("id, type, key")
       .eq("event_id", eventId)
-      .eq("active", true),
+      .is("archived_at", null),
     supabaseAdmin
       .from(TABLES.CERTIFICATES)
       .select("id", { count: "exact", head: true })
@@ -68,12 +64,12 @@ export async function assertDriveIfEventNeedsFiles(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const needs = await evaluateEventFileNeeds(eventId);
   if (!needs.needsDrive) return { ok: true };
-  const gate = await assertOrganizerDriveAndGmail(organizerId);
+  const gate = await assertOrganizerGmail(organizerId);
   if (!gate.ok) {
     return {
       ok: false,
       error:
-        "This event collects files or certificates. Connect Google Drive (and Gmail) in Connections before publishing.",
+        "This event sends confirmation emails. Connect Gmail in Connections before publishing.",
     };
   }
   return { ok: true };

@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { ShieldAlert, ArrowLeft, LogOut, Home } from "lucide-react";
+import { ShieldAlert, LogOut, Home } from "lucide-react";
 import { buttonClass } from "@/src/lib/ui";
-import { signOutAction } from "@/src/features/auth/actions/signOut.action";
-import { AuthService } from "@/src/features/auth/authService";
-import { landingPathFor } from "@/src/services/user.service";
+import { signOutAction } from "@/src/features/auth/actions";
+import { AuthService } from "@/src/features/auth/server";
+import { resolvePostAuthDestination } from "@/src/features/auth/server";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export const metadata = {
   title: "Access Denied — Avoeline",
@@ -19,16 +21,25 @@ export default async function AccessDeniedPage({
   const currentRole = sp.role || currentUser?.role || currentUser?.userType || "attendee";
   const requiredRoles = sp.required ? sp.required.split(",") : [];
 
-  const getDashboardPath = () => landingPathFor(currentUser);
+  const dashboardPath = currentUser?.userId
+    ? await resolvePostAuthDestination({
+        userId: currentUser.userId,
+        userType: currentUser.userType,
+        role: currentUser.role,
+        presidentOfOrgIds: currentUser.presidentOfOrgIds,
+      })
+    : "/";
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4 py-16 sm:px-6">
-      <div className="w-full max-w-md rounded-2xl border border-line bg-paper p-8 text-center shadow-lg">
+      <Card radius="2xl" className="w-full max-w-md p-8 text-center shadow-lg">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-danger-soft0/10 text-danger dark:bg-danger-soft0/20 dark:text-danger-on-ink">
           <ShieldAlert className="h-8 w-8" />
         </div>
 
-        <h1 className="mt-5 font-display text-2xl font-semibold text-ink">Access Denied</h1>
+        <Heading level={1} size="2xl" className="mt-5 font-semibold">
+          Access Denied
+        </Heading>
 
         <p className="mt-2 text-sm text-ink-soft">
           You do not have the required permissions to view or perform actions on this page.
@@ -62,7 +73,7 @@ export default async function AccessDeniedPage({
 
         <div className="flex flex-col gap-3">
           <Link
-            href={getDashboardPath()}
+            href={dashboardPath}
             className={buttonClass("primary", "md", "w-full justify-center")}
           >
             <Home className="h-4 w-4 mr-2" />
@@ -79,7 +90,7 @@ export default async function AccessDeniedPage({
             </button>
           </form>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

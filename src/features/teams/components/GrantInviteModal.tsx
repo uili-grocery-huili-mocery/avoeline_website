@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { PERMISSION_GROUPS, PERMISSION_PRESETS } from "@/src/lib/permissions";
 import { grantAccessAction } from "../actions/grants.action";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";

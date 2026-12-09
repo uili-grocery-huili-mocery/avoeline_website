@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { startOAuthConnect } from "@/src/features/connections/server/oauth.service";
 import {
   disconnectConnection,

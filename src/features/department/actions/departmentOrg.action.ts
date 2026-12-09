@@ -3,7 +3,7 @@
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { revalidatePath } from "next/cache";
 import { NotificationServices } from "@/src/services/notification.services";
 import { canLeadClub, canManageOrg } from "../orgScope";
@@ -38,10 +38,9 @@ async function createTenureImpl(_formData: FormData): Promise<ActionResult> {
 async function setClubModuleAccessImpl(formData: FormData): Promise<ActionResult> {
   const user = await AuthService.getCurrentUser();
   if (!user) return fail("Please sign in.");
-  const { isModuleKey } = await import("@/src/features/permissions/moduleKeys");
+  const { isModuleKey } = await import("@/src/features/permissions");
   const { getDepartmentPlan, moduleOptions } = await import("../department.service");
-  const TeamEngineService = (await import("@/src/features/teams/teamEngine.service"))
-    .TeamEngineService;
+  const TeamEngineService = (await import("@/src/features/teams/server")).TeamEngineService;
 
   const departmentId = String(formData.get("departmentId") ?? "");
   const orgId = String(formData.get("orgId") ?? "");

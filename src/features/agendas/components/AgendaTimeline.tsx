@@ -19,6 +19,8 @@ import type { AgendaSessionType } from "@/src/features/agendas/agendaTypes";
 import { formatTime } from "@/src/lib/datetime";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 const TYPE_ICON: Record<AgendaSessionType, LucideIcon> = {
   Opening: DoorOpen,
@@ -161,7 +163,9 @@ function SessionCard({
               <Badge type={session.type} />
               <span className="text-2xs tabular-nums text-ink-soft">{timeLabel}</span>
             </div>
-            <h3 className="mt-2 font-display text-lg text-ink">{session.title}</h3>
+            <Heading level={3} size="lg" className="mt-2">
+              {session.title}
+            </Heading>
           </div>
           {(onEdit || onDelete) && (
             <div className="flex gap-2">
@@ -238,7 +242,7 @@ export default function AgendaTimeline({
 
   if (view === "list") {
     return (
-      <ul className="rounded-xl border border-line bg-paper px-4">
+      <Card as="ul" className="px-4">
         {sessions.map((s) => (
           <SessionCard
             key={s.id}
@@ -249,7 +253,7 @@ export default function AgendaTimeline({
             onDelete={onDelete}
           />
         ))}
-      </ul>
+      </Card>
     );
   }
 

@@ -29,7 +29,7 @@ export function CompeteMonitoring({
     const ms = Math.max(1, intervalMinutes) * 60_000;
     const id = window.setInterval(() => ping(), ms);
     return () => window.clearInterval(id);
-  }, [activityOn, intervalMinutes, ping]);
+  }, [activityOn, intervalMinutes]);
 
   useEffect(() => {
     if (!integrityOn) return;
@@ -43,7 +43,7 @@ export function CompeteMonitoring({
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("blur", onBlur);
     };
-  }, [integrityOn, integrity]);
+  }, [integrityOn]);
 
   if (!activityOn && !integrityOn) return null;
 

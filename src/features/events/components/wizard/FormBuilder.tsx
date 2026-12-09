@@ -1,6 +1,7 @@
 "use client";
 
 import type { CustomField, CustomFieldType } from "@/src/services/models/event.model";
+import { Card } from "@/src/shared_components/ui/Card";
 
 const FIELD_TYPES: { value: CustomFieldType; label: string }[] = [
   { value: "text", label: "Short text" },
@@ -97,7 +98,7 @@ export function FormBuilder({
       ) : null}
 
       {fields.map((field, index) => (
-        <div key={field.id} className="space-y-3 rounded-2xl border border-line bg-paper p-4">
+        <Card radius="2xl" className="space-y-3 p-4" key={field.id}>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_12rem]">
             <input
               value={field.label}
@@ -218,7 +219,7 @@ export function FormBuilder({
               </button>
             </div>
           </div>
-        </div>
+        </Card>
       ))}
     </div>
   );

@@ -51,7 +51,56 @@ export type PlanRow = {
   audience?: string | null;
   email_daily_cap?: number | null;
   email_monthly_cap?: number | null;
+  /** plan_email_limits.max_per_send (loaded by withPlanLimits). */
+  email_max_per_send?: number | null;
+  /** P3 plan limits (null field = unlimited; undefined = not loaded). */
+  limits?: {
+    max_active_events: number | null;
+    max_attendees_per_event: number | null;
+    storage_mb: number | null;
+    staff_seats: number | null;
+  } | null;
 };
+
+/** Attach plan_limits rows (separate read: a failure leaves plans intact). */
+export async function withPlanLimits(plans: PlanRow[]): Promise<PlanRow[]> {
+  if (!plans.length) return plans;
+  const { data, error } = await supabaseAdmin
+    .from(TABLES.PLAN_LIMITS)
+    .select("plan_key, max_active_events, max_attendees_per_event, storage_mb, staff_seats")
+    .in(
+      "plan_key",
+      plans.map((p) => p.key),
+    );
+  const { data: emailRows } = await supabaseAdmin
+    .from(TABLES.PLAN_EMAIL_LIMITS)
+    .select("plan_key, max_per_send")
+    .in(
+      "plan_key",
+      plans.map((p) => p.key),
+    );
+  const maxSendByKey = new Map(
+    (emailRows ?? []).map((r) => [String(r.plan_key), Number(r.max_per_send) || null]),
+  );
+  if (error)
+    return plans.map((p) => ({ ...p, email_max_per_send: maxSendByKey.get(p.key) ?? null }));
+  const byKey = new Map((data ?? []).map((r) => [String(r.plan_key), r]));
+  return plans.map((p) => {
+    const r = byKey.get(p.key);
+    return {
+      ...p,
+      email_max_per_send: maxSendByKey.get(p.key) ?? null,
+      limits: r
+        ? {
+            max_active_events: r.max_active_events,
+            max_attendees_per_event: r.max_attendees_per_event,
+            storage_mb: r.storage_mb,
+            staff_seats: r.staff_seats,
+          }
+        : null,
+    };
+  });
+}
 
 export async function listPlans(opts: { activeOnly?: boolean } = {}): Promise<PlanRow[]> {
   let q = supabaseAdmin

@@ -3,8 +3,8 @@
 import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { TeamEngineService } from "../teamEngine.service";
-import { AuthService } from "@/src/features/auth/authService";
-import { syncPresidentOrganizerProfile } from "@/src/features/clubs/club.service";
+import { AuthService } from "@/src/features/auth/server";
+import { syncPresidentOrganizerProfile } from "@/src/features/clubs/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import type { ActionResult } from "@/src/lib/action";
@@ -14,9 +14,9 @@ import { sendEmail, escapeHtml } from "@/src/lib/email";
 import { absoluteUrl } from "@/src/lib/appUrl";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { logger } from "@/src/lib/logger";
-import { isModuleKey } from "@/src/features/permissions/moduleKeys";
-import { getDepartmentPlan } from "@/src/features/department/department.service";
-import { createClubSchema } from "@/src/features/department/schemas";
+import { isModuleKey } from "@/src/features/permissions";
+import { getDepartmentPlan } from "@/src/features/department/server";
+import { createClubSchema } from "@/src/features/department";
 
 async function createAuthUser(input: {
   email: string;
@@ -118,7 +118,9 @@ async function createClubAccountImpl(formData: FormData): Promise<ActionResult> 
   try {
     await assertDepartmentAdminOrPlatformAdmin(departmentId);
   } catch (err: unknown) {
-    return fail(err instanceof Error ? err.message : "Not allowed.");
+    return fail(
+      err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "Not allowed.",
+    );
   }
 
   const actor = await AuthService.getCurrentUser();
@@ -155,7 +157,7 @@ async function createClubAccountImpl(formData: FormData): Promise<ActionResult> 
     }
   } catch (err) {
     logger.error("[createClubAccount] auth", {
-      err: err instanceof Error ? err.message : "unknown",
+      err: err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "unknown",
     });
     return fail("Could not invite that email. It may already be in use.");
   }
@@ -297,9 +299,12 @@ export async function addClubUnderDepartmentAction(
     revalidatePath(`/admin/orgs`);
 
     return ok();
-  } catch (err: any) {
+  } catch (err) {
     console.error("[addClubUnderDepartmentAction]", err);
-    return fail(err?.message || "Failed to create club under department.");
+    return fail(
+      (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+        "Failed to create club under department.",
+    );
   }
 }
 
@@ -372,8 +377,11 @@ export async function assignClubOwnerAction(
     revalidatePath(`/clubs/${clubId}`);
 
     return ok();
-  } catch (err: any) {
+  } catch (err) {
     console.error("[assignClubOwnerAction]", err);
-    return fail(err?.message || "Failed to assign club owner.");
+    return fail(
+      (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+        "Failed to assign club owner.",
+    );
   }
 }

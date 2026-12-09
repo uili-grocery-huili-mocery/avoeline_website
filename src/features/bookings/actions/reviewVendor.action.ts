@@ -1,10 +1,7 @@
 "use server";
 
 import { BookingServices, patchBookingFields } from "@/src/features/bookings/bookings.service";
-import {
-  EventVendorService,
-  patchVendorProfile,
-} from "@/src/features/event_vendors/event_venders.services";
+import { EventVendorService, patchVendorProfile } from "@/src/features/event_vendors/server";
 import { FeedbackService } from "@/src/services/feedback.service";
 import { OrganizerService } from "@/src/services/organizer.service";
 import { Ratings } from "@/src/services/models/vendor.model";
@@ -13,8 +10,8 @@ import {
   isServerActionRequest,
   isSupportPreviewPath,
   isSupportViewer,
-} from "@/src/features/admin/supportPreview";
-import { AuthService } from "@/src/features/auth/authService";
+} from "@/src/features/admin/server";
+import { AuthService } from "@/src/features/auth/server";
 import { revalidatePath } from "next/cache";
 
 type ActionResult = { success: boolean; error?: string };
@@ -67,7 +64,7 @@ export async function submitVendorReview(input: SubmitVendorReviewInput): Promis
 
     const gate = await requireSelfOrAdmin(organizerId);
     if (!gate.ok) return { success: false, error: gate.error };
-    const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
+    const { hasModuleAccess } = await import("@/src/features/permissions/server");
     if (!(await hasModuleAccess(organizerId, "vendor_store"))) {
       return { success: false, error: "Vendor Store is not enabled for this organizer." };
     }
@@ -156,8 +153,13 @@ export async function submitVendorReview(input: SubmitVendorReviewInput): Promis
     revalidatePath(`/vendor/${vendorId}/dashboard`);
 
     return { success: true };
-  } catch (err: any) {
+  } catch (err) {
     console.error("[reviewVendor]", err);
-    return { success: false, error: err?.message ?? "Failed to submit the review." };
+    return {
+      success: false,
+      error:
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : undefined) ??
+        "Failed to submit the review.",
+    };
   }
 }

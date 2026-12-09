@@ -1,15 +1,7 @@
-import { Card, CardBody } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
+import { Card, CardBody } from "@/src/shared_components/ui/Card";
+import { Badge } from "@/src/shared_components/ui/Badge";
 
-export function ProfileCard({
-  name,
-  role,
-  tags,
-}: {
-  name: string;
-  role: string;
-  tags: string[];
-}) {
+export function ProfileCard({ name, role, tags }: { name: string; role: string; tags: string[] }) {
   return (
     <Card>
       <CardBody className="space-y-2">

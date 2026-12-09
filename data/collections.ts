@@ -24,10 +24,14 @@ export const TABLES = {
   EVENT_FORM_FIELDS: "event_form_fields",
   PROMO_REDEMPTIONS: "promo_redemptions",
   REGISTRATION_GROUPS: "registration_groups",
+  /** Phase D link table: group ↔ registration (owned by registration_groups). */
+  REGISTRATION_GROUP_MEMBERS: "registration_group_members",
   TEAMS: "teams",
   TEAM_POSITIONS: "team_positions",
   TEAM_MEMBERS: "team_members",
   EVENT_STAFF_ASSIGNMENTS: "event_staff_assignments",
+  /** Phase D link table: staff assignment ↔ team member (owned by teams). */
+  EVENT_STAFF_ASSIGNMENT_MEMBERS: "event_staff_assignment_members",
   RECRUITMENT_FORMS: "recruitment_forms",
   APPLICANTS: "applicants",
   ACCESS_GRANTS: "access_grants",
@@ -60,6 +64,7 @@ export const TABLES = {
   CERTIFICATE_TEMPLATE_VERSIONS: "certificate_template_versions",
   CERTIFICATES: "certificates",
   CERTIFICATE_JOBS: "certificate_jobs",
+  CERTIFICATE_VERIFICATIONS: "certificate_verifications",
   PAYMENTS: "payments",
   BUDGET_ENTRIES: "budget_entries",
   REVIEWS: "reviews",
@@ -106,6 +111,15 @@ export const TABLES = {
   PLATFORM_BILLING_SETTINGS: "platform_billing_settings",
   ORG_TENURES: "org_tenures",
   ORG_MODULE_ACCESS: "org_module_access",
+  /** P2 module registry (plans/2026-12-06-modular-multi-tenant-platform.md). */
+  MODULES: "modules",
+  TENANT_MODULES: "tenant_modules",
+  EVENT_MODULES: "event_modules",
+  /** P3 plan limits. */
+  PLAN_LIMITS: "plan_limits",
+  ATTENDEE_IMPORT_BATCHES: "attendee_import_batches",
+  /** P6 Back up to my Drive jobs. */
+  DRIVE_BACKUPS: "drive_backups",
   ORG_ANNOUNCEMENTS: "org_announcements",
   ANNOUNCEMENT_DELIVERIES: "announcement_deliveries",
   ORG_REQUESTS: "org_requests",

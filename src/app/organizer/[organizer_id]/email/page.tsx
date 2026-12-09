@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 
+export const metadata = { title: "Email" };
+
 /** Legacy path — Connections C1 moved settings to /settings/connections. */
 export default async function OrganizerEmailSettingsRedirect({
   params,

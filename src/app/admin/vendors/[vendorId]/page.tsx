@@ -9,17 +9,17 @@ import StarRating from "@/src/shared_components/ui/StarRating";
 import { VideoPreview } from "@/src/shared_components/ui/VideoPreview";
 import { ImageLightbox } from "@/src/shared_components/ui/ImageLightbox";
 import { formatDateMedium } from "@/src/lib/datetime";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { canManageArea } from "@/src/features/admin/types";
-import { listVendorReviews, listVendors, moderationFor } from "@/src/features/admin/admin.service";
-import { ModerationForm, QuickAction } from "@/src/features/admin/components/ModerationForm";
-import { setVendorStatus } from "@/src/features/admin/actions/vendors.action";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { canManageArea } from "@/src/features/admin";
+import { listVendorReviews, listVendors, moderationFor } from "@/src/features/admin/server";
+import { ModerationForm, QuickAction } from "@/src/features/admin/ui";
+import { setVendorStatus } from "@/src/features/admin/actions";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { AdminDeleteForm, AdminEditNameForm } from "@/src/features/admin/components/AdminCrudForms";
-import {
-  deleteVendorAccount,
-  updateVendorAccount,
-} from "@/src/features/admin/actions/tenancy.action";
+import { AdminDeleteForm, AdminEditNameForm } from "@/src/features/admin/ui";
+import { deleteVendorAccount, updateVendorAccount } from "@/src/features/admin/actions";
+import { Heading } from "@/src/shared_components/ui/Text";
+
+export const metadata = { title: "Vendor — Admin — Avoeline" };
 
 export default async function AdminVendorDetailPage({
   params,
@@ -55,7 +55,9 @@ export default async function AdminVendorDetailPage({
 
       <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl text-ink">{vendor.businessName}</h1>
+          <Heading level={1} size="2xl">
+            {vendor.businessName}
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">
             {vendor.email || "no email on file"}
             {vendor.phone ? ` · ${vendor.phone}` : ""}

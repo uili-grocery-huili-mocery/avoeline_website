@@ -8,6 +8,7 @@ import { formatSafeActionError } from "../lib/connectionUserErrors";
 import { disconnectConnectionAction } from "../actions/connections.action";
 import { ConnectDialog } from "./ConnectDialog";
 import { buttonClass } from "@/src/lib/ui";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function GoogleAccountCard({
   connection,
@@ -35,7 +36,7 @@ export function GoogleAccountCard({
     .join("");
 
   return (
-    <section className="space-y-4 rounded-2xl border border-line bg-paper p-5">
+    <Card as="section" radius="2xl" className="space-y-4 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           {connection.avatarUrl ? (
@@ -139,6 +140,6 @@ export function GoogleAccountCard({
         ownerId={ownerId}
         ownerType={ownerType}
       />
-    </section>
+    </Card>
   );
 }

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { ConfirmDialog } from "@/src/shared_components/ui/ConfirmDialog";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { publishLegalVersionAction } from "../../actions/legal.action";
 import { diffLines } from "../../cms.logic";
 import { sanitizeLegalMarkdown } from "../../legalMarkdown";

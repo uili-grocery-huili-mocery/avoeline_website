@@ -6,9 +6,9 @@ import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { eventLifecycle, isActiveLifecycle } from "@/src/lib/eventState";
 import { getPublicEvent } from "../registration.service";
-import { fileStore } from "@/src/features/files/fileStore";
-import { validateAndNormalizeProof } from "@/src/features/files/validateUpload";
-import { publicFileUrl } from "@/src/features/files/storedFiles.repo";
+import { fileStore } from "@/src/features/files/server";
+import { validateAndNormalizeProof } from "@/src/features/files";
+import { publicFileUrl } from "@/src/features/files/server";
 
 /**
  * Public registration payment/file upload → FileStore (Drive first, fallback).

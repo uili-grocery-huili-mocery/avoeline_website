@@ -8,8 +8,9 @@ import { ConfirmDialog } from "@/src/shared_components/ui/ConfirmDialog";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { adminTenantsHref } from "@/src/features/saas/tenantBoard.filters";
 import type { OverrideListRow, TenantBoardFilters } from "@/src/features/saas/tenantBoard.types";
-import { MODULE_LABELS } from "@/src/features/permissions/moduleKeys";
+import { MODULE_LABELS } from "@/src/features/permissions";
 import { bulkClearOverridesAction } from "@/src/features/saas/actions/subscriptions.action";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function OverridesTab({
   rows,
@@ -183,7 +184,7 @@ export function OverridesTab({
       />
 
       {confirmOpen ? (
-        <div className="fixed bottom-6 left-1/2 z-[60] w-full max-w-md -translate-x-1/2 rounded-xl border border-line bg-paper p-4 shadow-lg">
+        <Card className="fixed bottom-6 left-1/2 z-[60] w-full max-w-md -translate-x-1/2 p-4 shadow-lg">
           <label className="block">
             <span className={labelClass}>Reason</span>
             <input
@@ -193,7 +194,7 @@ export function OverridesTab({
               placeholder="Required"
             />
           </label>
-        </div>
+        </Card>
       ) : null}
     </div>
   );

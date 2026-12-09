@@ -1,6 +1,8 @@
 import { formatCurrency } from "@/src/lib/money";
 import { formatDateMedium } from "@/src/lib/datetime";
 import type { PublicEventDto } from "@/src/features/events/types";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 /** Public pricing tiers + automatic student/group discounts (no promo material). */
 export function PublicTiersAndDiscounts({ dto }: { dto: PublicEventDto }) {
@@ -26,14 +28,16 @@ export function PublicTiersAndDiscounts({ dto }: { dto: PublicEventDto }) {
 
   return (
     <section className="space-y-4">
-      <h2 className="font-display text-lg text-ink">{sectionTitle}</h2>
+      <Heading level={2} size="lg">
+        {sectionTitle}
+      </Heading>
 
       {multiTiers ? (
         <p className="text-sm text-ink-soft">
           {dto.admissionLabel}. Choose your ticket in the registration panel on the right.
         </p>
       ) : singleTier ? (
-        <div className="rounded-2xl border border-line bg-paper p-4">
+        <Card radius="2xl" className="p-4">
           <div className="flex items-start justify-between gap-3">
             <p className="text-sm font-medium text-ink">{singleTier.name}</p>
             <p className="shrink-0 font-display text-base text-ink">
@@ -55,7 +59,7 @@ export function PublicTiersAndDiscounts({ dto }: { dto: PublicEventDto }) {
               </li>
             ) : null}
           </ul>
-        </div>
+        </Card>
       ) : null}
 
       {hasDiscounts ? (

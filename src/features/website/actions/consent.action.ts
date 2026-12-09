@@ -2,9 +2,9 @@
 
 import { z } from "zod";
 import { headers } from "next/headers";
-import { requireWebsiteCap } from "@/src/features/admin/guard";
-import { logModeration } from "@/src/features/admin/actions/moderation";
-import { AuthService } from "@/src/features/auth/authService";
+import { requireWebsiteCap } from "@/src/features/admin/server";
+import { logModeration } from "@/src/features/admin/server";
+import { AuthService } from "@/src/features/auth/server";
 import { sendPlatformEmail } from "@/src/lib/email/resend";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
@@ -132,7 +132,7 @@ export const sendCommunityUpdateAction = safeAction({
   auth: () => requireWebsiteCap("community:view"),
   async run(input, admin) {
     // Sending also requires edit-level trust: owners pass; staff need website:edit or be owner.
-    const { canWebsiteCap } = await import("@/src/features/admin/types");
+    const { canWebsiteCap } = await import("@/src/features/admin");
     if (!canWebsiteCap(admin, "website:edit") && !admin.isOwner) {
       return safeFail("FORBIDDEN", "You need website:edit to send community updates.");
     }

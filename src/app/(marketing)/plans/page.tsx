@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { getPublishedPage } from "@/src/features/website/siteContent.service";
-import { buildPageMetadata, getSiteOrigin } from "@/src/features/website/pageMetadata";
+import { getPublishedPage } from "@/src/features/website/server";
+import { buildPageMetadata, getSiteOrigin } from "@/src/features/website";
 import {
   getModuleComparison,
   listPublicPlans,
   listVisibleFaqs,
-} from "@/src/features/website/marketingData.service";
-import { PlansPageContent } from "@/src/features/website/components/PlansComparison";
-import { MarketingPageBlocks } from "@/src/features/website/components/MarketingPageBlocks";
-import { buildFaqPageJsonLd } from "@/src/features/website/seo.logic";
+} from "@/src/features/website/server";
+import { PlansPageContent } from "@/src/features/website/ui";
+import { MarketingPageBlocks } from "@/src/features/website/server";
+import { buildFaqPageJsonLd } from "@/src/features/website";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPublishedPage("plans");

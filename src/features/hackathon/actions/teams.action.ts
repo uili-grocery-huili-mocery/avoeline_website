@@ -5,8 +5,9 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { TABLES } from "@/data/collections";
 import { CERTIFICATES_BUCKET, supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
-import { assertParticipant } from "@/src/features/events/ownership";
-import { uploadMedia } from "@/src/features/media/uploadMedia.action";
+import { assertParticipant } from "@/src/features/events/server";
+import { HACKATHON_READ_ONLY_MESSAGE, hackathonWritable } from "../hackathonWritable";
+import { uploadMedia } from "@/src/features/media/actions";
 import {
   getTrack,
   joinCodeTaken,
@@ -16,7 +17,7 @@ import {
 } from "../hackathon.service";
 import { trackConfig } from "../tasks.service";
 import { organizerHackathonCachePaths } from "../kinds";
-import { insertHackathonTeamRow, patchHackathonTeam, patchRegistration } from "../teamWrite";
+import { insertHackathonTeamRow, patchHackathonTeam } from "../teamWrite";
 import {
   canJoin,
   deadlinePassed,
@@ -90,6 +91,7 @@ export async function createTeam(
   try {
     const who = await assertParticipant(eventId, registrationId);
     if (!who) return fail("That registration is not valid for this event.");
+    if (!(await hackathonWritable(eventId))) return fail(HACKATHON_READ_ONLY_MESSAGE);
 
     const trackId = String(formData.get("trackId") ?? "").trim();
     const track = trackId ? await getTrack(trackId) : null;
@@ -138,8 +140,7 @@ export async function createTeam(
       feeStatus: track.fee > 0 ? "fee_pending" : "not_required",
     });
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(who.event.id, ["hackathon_teams"]);
 
     revalidateAll(who.event.id, registrationId, who.event.organizerId, track.id);
@@ -163,6 +164,7 @@ export async function joinTeam(
   try {
     const who = await assertParticipant(eventId, registrationId);
     if (!who) return fail("That registration is not valid for this event.");
+    if (!(await hackathonWritable(eventId))) return fail(HACKATHON_READ_ONLY_MESSAGE);
 
     const code = normalizeJoinCode(formData.get("joinCode"));
     if (!code) return fail("Enter the join code your team shared with you.");
@@ -238,8 +240,7 @@ export async function joinTeam(
       updatedAt: now,
     });
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(who.event.id, ["hackathon_teams"]);
 
     revalidateAll(who.event.id, registrationId, who.event.organizerId, found.trackId);
@@ -263,6 +264,7 @@ export async function leaveTeam(
   try {
     const who = await assertParticipant(eventId, registrationId);
     if (!who) return fail("That registration is not valid for this event.");
+    if (!(await hackathonWritable(eventId))) return fail(HACKATHON_READ_ONLY_MESSAGE);
 
     const teamId = String(formData.get("teamId") ?? "").trim();
     const now = new Date();
@@ -296,8 +298,7 @@ export async function leaveTeam(
       });
     }
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(who.event.id, ["hackathon_teams"]);
 
     revalidateAll(who.event.id, registrationId, who.event.organizerId, trackId);
@@ -321,6 +322,7 @@ export async function updateTeamPrefs(
   try {
     const who = await assertParticipant(eventId, registrationId);
     if (!who) return fail("That registration is not valid for this event.");
+    if (!(await hackathonWritable(eventId))) return fail(HACKATHON_READ_ONLY_MESSAGE);
 
     const teamId = String(formData.get("teamId") ?? "").trim();
     const { data: teamRow, error } = await supabaseAdmin
@@ -344,8 +346,7 @@ export async function updateTeamPrefs(
 
     await patchHackathonTeam(team.id, { members, lookingForMembers, updatedAt: new Date() });
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(who.event.id, ["hackathon_teams"]);
 
     revalidateAll(who.event.id, registrationId, who.event.organizerId, team.trackId);
@@ -368,6 +369,7 @@ export async function submitProject(
   try {
     const who = await assertParticipant(eventId, registrationId);
     if (!who) return fail("That registration is not valid for this event.");
+    if (!(await hackathonWritable(eventId))) return fail(HACKATHON_READ_ONLY_MESSAGE);
 
     const teamId = String(formData.get("teamId") ?? "").trim();
     const { data: teamRow, error } = await supabaseAdmin

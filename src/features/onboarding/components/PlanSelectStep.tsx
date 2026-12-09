@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import type { PlanRow } from "@/src/features/saas/saas.service";
-import type { PlatformBillingSettings } from "@/src/features/billing/billing.service";
+import { useState, useTransition } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
+import type { PlanRow } from "@/src/features/saas";
+import type { PlatformBillingSettings } from "@/src/features/billing";
 import { planIsFree } from "@/src/features/onboarding/planHelpers";
 import {
   formatAnnualEffectiveMonthly,
@@ -15,6 +16,7 @@ export function PlanSelectStep({
   billing,
   billingPeriod = "month",
   initialPlanKey,
+  bestFitKey,
   onSelectFree,
   onSubmitPaid,
 }: {
@@ -22,6 +24,8 @@ export function PlanSelectStep({
   billing: PlatformBillingSettings;
   billingPeriod?: PlanBillingPeriod;
   initialPlanKey?: string;
+  /** P5: plan that best covers the organizer's event types (overrides the default highlight). */
+  bestFitKey?: string | null;
   onSelectFree: (planKey: string) => Promise<{ success: boolean; error?: string } | void>;
   onSubmitPaid: (input: {
     planKey: string;
@@ -34,13 +38,12 @@ export function PlanSelectStep({
   const paidPlan = plans.find((p) => p.key === paidKey) || null;
   const period: PlanBillingPeriod = billingPeriod === "year" ? "year" : "month";
 
-  useEffect(() => {
-    if (!initialPlanKey) return;
+  // A paid plan from the signup link opens its payment step.
+  const linkChanged = useKeyChange([initialPlanKey, plans], { onMount: true });
+  if (linkChanged && initialPlanKey) {
     const match = plans.find((p) => p.key === initialPlanKey);
-    if (!match) return;
-    if (planIsFree(match)) return;
-    setPaidKey(initialPlanKey);
-  }, [initialPlanKey, plans]);
+    if (match && !planIsFree(match)) setPaidKey(initialPlanKey);
+  }
 
   return (
     <div className="mkt-card w-full max-w-2xl space-y-6 rounded-2xl p-6 sm:p-8">
@@ -62,7 +65,9 @@ export function PlanSelectStep({
         <ul className="grid gap-4 sm:grid-cols-1">
           {plans.map((plan) => {
             const free = planIsFree(plan);
-            const recommended = plan.key === "pro" || plan.key === "organizer_pro";
+            const recommended = bestFitKey
+              ? plan.key === bestFitKey
+              : plan.key === "pro" || plan.key === "organizer_pro";
             const priceLabel = free ? "Free" : formatPlanPrice(plan, period);
             const annualSub =
               !free && period === "year" ? formatAnnualEffectiveMonthly(plan) : null;

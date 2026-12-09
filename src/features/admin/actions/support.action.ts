@@ -5,12 +5,12 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { TABLES } from "@/data/collections";
 import { SUPPORT_ATTACHMENTS_BUCKET, supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { absoluteUrl } from "@/src/lib/appUrl";
 import { sendNotification } from "@/src/lib/notifications";
 import { NotificationServices } from "@/src/services/notification.services";
 import { canManageArea, isTicketStatus } from "../types";
-import { sendSupportStatusEmail } from "@/src/features/email/platformMail.service";
+import { sendSupportStatusEmail } from "@/src/features/email/server";
 import { logger } from "@/src/lib/logger";
 
 const SUPPORT_MAX_BYTES = 10 * 1024 * 1024;

@@ -6,6 +6,7 @@ import { PermissionList } from "./PermissionList";
 import { startConnectAction } from "../actions/connections.action";
 import { formatSafeActionError } from "../lib/connectionUserErrors";
 import { buttonClass } from "@/src/lib/ui";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function ConnectDialog({
   open,
@@ -35,7 +36,7 @@ export function ConnectDialog({
       aria-modal="true"
       aria-labelledby="connect-dialog-title"
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-paper p-5 shadow-lg">
+      <Card radius="2xl" className="max-h-[90vh] w-full max-w-lg overflow-y-auto p-5 shadow-lg">
         <h2 id="connect-dialog-title" className="font-display text-lg text-ink">
           Connect {entry.name}
         </h2>
@@ -95,7 +96,7 @@ export function ConnectDialog({
             {entry.active ? "Continue with Google" : "Coming soon"}
           </button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

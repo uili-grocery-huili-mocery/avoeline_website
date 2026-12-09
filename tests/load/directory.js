@@ -17,7 +17,7 @@ export const options = {
   },
 };
 
-export default function () {
+export default function directoryLoad() {
   const path = __ITER % 2 === 0 ? "/events" : "/events?q=concert";
   const res = http.get(`${base}${path}`, { tags: { name: "directory" } });
   check(res, {

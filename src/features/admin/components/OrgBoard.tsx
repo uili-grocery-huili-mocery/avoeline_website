@@ -28,6 +28,7 @@ import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { buttonClass, fieldClass } from "@/src/lib/ui";
 import { formatDateMedium } from "@/src/lib/datetime";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 type Tab = "hierarchy" | "departments" | "clubs";
 type StatusFilter = "all" | "active" | "suspended";
@@ -111,7 +112,7 @@ function ActionsMenu({
         <span className="sr-only">⋯</span>
       </button>
       {open ? (
-        <div className="absolute right-0 z-20 mt-1 min-w-[9rem] rounded-xl border border-line bg-paper py-1 shadow-lg">
+        <Card className="absolute right-0 z-20 mt-1 min-w-[9rem] py-1 shadow-lg">
           <Link
             href={openHref}
             className="block px-3 py-2 text-sm text-ink hover:bg-muted"
@@ -143,7 +144,7 @@ function ActionsMenu({
               Delete
             </button>
           ) : null}
-        </div>
+        </Card>
       ) : null}
     </div>
   );
@@ -329,7 +330,9 @@ export function OrgBoard({
     <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-ink">Departments & clubs</h1>
+          <Heading level={1} size="2xl" className="font-bold">
+            Departments & clubs
+          </Heading>
           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-ink-soft">
             University tree — browse and edit folders; create logins under Tenant accounts.
             <span
@@ -458,9 +461,9 @@ export function OrgBoard({
                     <OrgAvatar name={dept.name} logoUrl={dept.logoUrl} />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-display text-base font-semibold text-ink">
+                        <Heading level={3} size="base" className="font-semibold">
                           {dept.name}
-                        </h3>
+                        </Heading>
                         <StatusBadge status="pending" label="Department" size="sm" marker="dot" />
                         {dept.planName ? (
                           <span className="rounded-full border border-line bg-muted px-2 py-0.5 text-2xs font-semibold uppercase text-ink-soft">
@@ -566,7 +569,7 @@ export function OrgBoard({
 
       {editing ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="relative w-full max-w-md rounded-2xl border border-line bg-paper p-6 shadow-xl">
+          <Card radius="2xl" className="relative w-full max-w-md p-6 shadow-xl">
             <button
               type="button"
               onClick={() => setEditing(null)}
@@ -574,7 +577,9 @@ export function OrgBoard({
             >
               <X className="h-5 w-5" />
             </button>
-            <h3 className="font-display text-lg font-bold text-ink">Quick edit department</h3>
+            <Heading level={3} size="lg" className="font-bold">
+              Quick edit department
+            </Heading>
             <p className="mt-1 text-xs text-ink-soft">Name and plan only.</p>
             <form action={updateOrg} className="mt-5 space-y-4">
               <input type="hidden" name="orgId" value={editing.id} />
@@ -617,13 +622,13 @@ export function OrgBoard({
                 </button>
               </div>
             </form>
-          </div>
+          </Card>
         </div>
       ) : null}
 
       {deleting ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="relative w-full max-w-md rounded-2xl border border-line bg-paper p-6 shadow-xl">
+          <Card radius="2xl" className="relative w-full max-w-md p-6 shadow-xl">
             <button
               type="button"
               onClick={() => setDeleting(null)}
@@ -631,7 +636,9 @@ export function OrgBoard({
             >
               <X className="h-5 w-5" />
             </button>
-            <h3 className="font-display text-lg font-bold text-ink">Delete {deleting.name}?</h3>
+            <Heading level={3} size="lg" className="font-bold">
+              Delete {deleting.name}?
+            </Heading>
             <p className="mt-2 text-sm text-ink-soft">
               This removes the folder
               {deleting.clubsCount
@@ -675,7 +682,7 @@ export function OrgBoard({
                 </button>
               </div>
             </form>
-          </div>
+          </Card>
         </div>
       ) : null}
     </div>

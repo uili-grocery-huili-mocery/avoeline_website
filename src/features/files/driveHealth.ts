@@ -1,6 +1,6 @@
 import "server-only";
 
-import { listConnections } from "@/src/features/connections/server/connections.service";
+import { listConnections } from "@/src/features/connections/server";
 import { countNeedsPromote } from "./storedFiles.repo";
 import type { DriveHealthSnapshot, DriveHealthStatus } from "./types";
 

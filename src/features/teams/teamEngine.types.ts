@@ -93,6 +93,8 @@ export interface TeamMemberDoc {
     name: string;
     email: string;
   };
+  /** Ids of duplicate rows for the same person merged into this one (read-time). */
+  aliasIds?: string[];
 }
 
 export interface TeamWithMembers extends TeamDoc {
@@ -137,6 +139,8 @@ export type OrganizerTeamsStats = {
   newApplicants7d: number;
   inInterview: number;
   pendingInvites: number;
+  /** S9 · Distinct people on event-staff teams vs plan_limits.staff_seats (null = unlimited). */
+  staffSeats?: { used: number; limit: number | null };
 };
 
 export type OrganizerAccessGrantSummary = {

@@ -8,22 +8,26 @@ import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";
 import { buttonClass } from "@/src/lib/ui";
 import { formatDate } from "@/src/lib/datetime";
 import { absoluteUrl } from "@/src/lib/appUrl";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { getEventGuestList, accessTypeOf } from "@/src/features/access/access.service";
-import { AccessSettingsForm } from "@/src/features/access/components/AccessSettingsForm";
-import { GuestListPanel } from "@/src/features/access/components/GuestListPanel";
-import { HowAccessWorks } from "@/src/features/access/components/HowAccessWorks";
-import { GuestEmailComposer } from "@/src/features/access/components/GuestEmailComposer";
-import { removeGuest, revokeInvite } from "@/src/features/access/actions/guestList.action";
+import { assertEventViewer, assertOwnedEvent } from "@/src/features/events/server";
+import { LockedModulePanel } from "@/src/features/permissions/ui";
+import { getEventGuestList, accessTypeOf } from "@/src/features/access/server";
+import { AccessSettingsForm } from "@/src/features/access/ui";
+import { GuestListPanel } from "@/src/features/access/ui";
+import { HowAccessWorks } from "@/src/features/access/ui";
+import { GuestEmailComposer } from "@/src/features/access/ui";
+import { removeGuest, revokeInvite } from "@/src/features/access/actions";
 import {
   inviteDisplayStatus,
   type EventInvite,
   type InviteDisplayStatus,
-} from "@/src/features/access/types";
-import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
-import { TiersPromosOnAccess } from "@/src/features/ticketing/components/TiersPromosOnAccess";
-import { requireConnectedSender } from "@/src/features/email/organizerTransport.service";
+} from "@/src/features/access";
+import { eventIsHackathon } from "@/src/features/hackathon/server";
+import { TiersPromosOnAccess } from "@/src/features/ticketing/server";
+import { requireConnectedSender } from "@/src/features/email/server";
 import Link from "next/link";
+import { Heading } from "@/src/shared_components/ui/Text";
+
+export const metadata = { title: "Access" };
 
 function statusBadgeProps(status: InviteDisplayStatus): {
   status: "confirmed" | "in_progress" | "pending" | "cancelled" | "rejected";
@@ -55,12 +59,19 @@ export default async function EventAccessPage({
   const { eventId, organizer_id } = await params;
   const sp = searchParams ? await searchParams : {};
 
-  const event = await assertEventActor(eventId, "access");
-  if (!event) notFound();
+  // Phase E: Invites & Access follows the plan. Read-only during a lapse window (writes
+  // re-check in the actions); the owner sees the locked panel once it is off.
+  const event = await assertEventViewer(eventId, "access");
+  if (!event) {
+    if (await assertOwnedEvent(eventId)) return <LockedModulePanel moduleKey="access_control" />;
+    notFound();
+  }
 
-  const guests = await getEventGuestList(eventId);
-  const origin = await absoluteUrl(`/events/${eventId}`);
-  const sender = await requireConnectedSender(event.organizerId, { eventId });
+  const [guests, origin, sender] = await Promise.all([
+    getEventGuestList(eventId),
+    absoluteUrl(`/events/${eventId}`),
+    requireConnectedSender(event.organizerId, { eventId }),
+  ]);
 
   const accessType = accessTypeOf(event);
   const showWhitelistTools =
@@ -207,7 +218,9 @@ export default async function EventAccessPage({
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Access & ticketing
         </p>
-        <h2 className="font-display text-xl text-ink">Access</h2>
+        <Heading level={2} size="xl">
+          Access
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Who can register, guest lists, and ticket SKUs for this event.
         </p>

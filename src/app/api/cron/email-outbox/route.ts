@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { processEmailOutbox } from "@/src/features/connections/server/outboxWorker.service";
+import { processEmailOutbox } from "@/src/features/connections/server";
 import { logger } from "@/src/lib/logger";
 
 export const runtime = "nodejs";

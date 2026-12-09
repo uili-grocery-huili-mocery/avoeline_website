@@ -6,19 +6,19 @@
 // which is why every service in Postgres still has empty images/videos.
 // Mirrors add-service: plain form + inline server action + name-based FormData.
 
-import {
-  EventVendorService,
-  patchVendorProfile,
-} from "@/src/features/event_vendors/event_venders.services";
-import { AuthService } from "@/src/features/auth/authService";
+import { EventVendorService, patchVendorProfile } from "@/src/features/event_vendors/server";
+import { AuthService } from "@/src/features/auth/server";
 import { Service, VendorData } from "@/src/services/models/vendor.model";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
-import { MediaUploadField } from "@/src/features/media/MediaUploadField";
-import { isVideoUrl } from "@/src/features/media/media.utils";
+import { MediaUploadField } from "@/src/features/media/ui";
+import { isVideoUrl } from "@/src/features/media";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
+
+export const metadata = { title: "Edit service" };
 
 const CATEGORY_LABELS: Record<string, string> = {
   catering: "Catering",
@@ -66,7 +66,7 @@ export default async function EditServicePage({
   const inclusions = service.inclusions || [];
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-2xl">
         <PageHeader
           title="Edit service"
@@ -211,7 +211,7 @@ export default async function EditServicePage({
           </div>
         </form>
       </div>
-    </div>
+    </PageShell>
   );
 }
 

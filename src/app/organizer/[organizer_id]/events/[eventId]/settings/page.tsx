@@ -1,5 +1,8 @@
-import HackathonWorkspace from "@/src/features/hackathon/components/HackathonWorkspace";
-import { HackathonTabGate } from "@/src/features/hackathon/components/HackathonTabGate";
+import { HackathonWorkspace } from "@/src/features/hackathon/server";
+import { HackathonTabGate } from "@/src/features/hackathon/server";
+import { Heading } from "@/src/shared_components/ui/Text";
+
+export const metadata = { title: "Hackathon settings" };
 
 export default async function EventHackathonSettingsPage(props: {
   params: Promise<{ organizer_id: string; eventId: string }>;
@@ -12,7 +15,9 @@ export default async function EventHackathonSettingsPage(props: {
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Settings
         </p>
-        <h2 className="font-display text-xl text-ink">Event & competition settings</h2>
+        <Heading level={2} size="xl">
+          Event & competition settings
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Hackathon toggles and per-competition configuration for this event.
         </p>

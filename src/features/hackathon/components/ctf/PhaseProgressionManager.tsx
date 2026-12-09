@@ -5,6 +5,7 @@ import { Layers, Lock, Unlock, Plus, Clock, ShieldCheck } from "lucide-react";
 import type { HackathonPhase } from "../../types";
 import { lockPhaseAction, savePhaseAction } from "../../actions/ctf.action";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export interface PhaseProgressionManagerProps {
   eventId: string;
@@ -108,7 +109,7 @@ export function PhaseProgressionManager({ eventId, tracks, phases }: PhaseProgre
 
       {/* Add Phase Form */}
       {showAddForm ? (
-        <div className="rounded-2xl border border-line bg-paper p-5 shadow-xs">
+        <Card radius="2xl" className="p-5 shadow-xs">
           <div className="flex items-center justify-between pb-3 border-b border-line">
             <h4 className="font-bold text-ink text-sm">Add New Competition Phase</h4>
             <button
@@ -202,12 +203,12 @@ export function PhaseProgressionManager({ eventId, tracks, phases }: PhaseProgre
               </button>
             </div>
           </form>
-        </div>
+        </Card>
       ) : null}
 
       {/* Phases Timeline List */}
       {trackPhases.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-paper p-8 text-center">
+        <Card radius="2xl" className="p-8 text-center">
           <Layers className="mx-auto text-ink-faint mb-2" size={32} />
           <h4 className="font-semibold text-ink">No phases configured yet</h4>
           <p className="text-xs text-ink-soft mt-1">
@@ -220,7 +221,7 @@ export function PhaseProgressionManager({ eventId, tracks, phases }: PhaseProgre
           >
             <Plus size={14} /> Add First Phase
           </button>
-        </div>
+        </Card>
       ) : (
         <div className="space-y-4">
           {trackPhases.map((phase) => (

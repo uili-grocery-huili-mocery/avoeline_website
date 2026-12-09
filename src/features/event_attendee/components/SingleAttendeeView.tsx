@@ -1,4 +1,6 @@
 "use client";
+
+import type { DbRow } from "@/src/lib/dbRow";
 import { Registration } from "@/src/services/models/reg.type";
 
 import {
@@ -15,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 // clientRequestId: one UUID per form mount (T8)
 import { useRouter } from "next/navigation";
 import { MemberEmailForm } from "./EventEmailPanels";
@@ -32,7 +35,7 @@ import { ConfirmDialog, ConfirmSubmit } from "@/src/shared_components/ui/Confirm
 import { ImageLightbox } from "@/src/shared_components/ui/ImageLightbox";
 import { buttonClass } from "@/src/lib/ui";
 import { setCheckIn } from "@/src/features/event_attendee/actions/checkIn.action";
-import { decideRegistration } from "@/src/features/access/actions/registrationDecision.action";
+import { decideRegistration } from "@/src/features/access/actions";
 import { updateAttendeeDetailsAction } from "@/src/features/event_attendee/actions/updateAttendeeDetails.action";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import type { ActionResult } from "@/src/lib/action";
@@ -43,6 +46,7 @@ import { hackathonTeamCodesVisible } from "../roster";
 import { registrantIdentity } from "@/src/features/event_attendee/registrantIdentity";
 import { approveDisabledReason } from "@/src/features/event_attendee/approveDisabledReason";
 import { paymentProofPlatformUrl } from "@/src/features/event_attendee/approveDisabledReason";
+import { Card } from "@/src/shared_components/ui/Card";
 
 interface SingleAttendeeViewProps {
   combined_data: AttendeeClientSideProp;
@@ -109,9 +113,9 @@ export function SingleAttendeeView({
   teamCodes = null,
 }: SingleAttendeeViewProps) {
   // 1. Safely extract core data
-  const a = combined_data?.a || ({} as any);
-  const u = combined_data?.user || ({} as any);
-  const r = combined_data?.register || ({} as any);
+  const a = combined_data?.a || ({} as DbRow);
+  const u = combined_data?.user || ({} as DbRow);
+  const r = combined_data?.register || ({} as DbRow);
   const proofDriveUrl = combined_data?.proofDriveUrl ?? null;
   const proofUrl =
     paymentProofPlatformUrl(r?.payment?.proofPath) || combined_data?.proofUrl || null;
@@ -119,6 +123,18 @@ export function SingleAttendeeView({
 
   // State for local registration updates
   const [registration, setRegistration] = useState<Registration>(r);
+  // The server copy changes after a decision / payment / check-in + router.refresh();
+  // without re-syncing, the panel kept showing the old status (e.g. still "Waiting on
+  // your approval" after Approve). Optimistic edits stay until the server catches up.
+  const serverVersion = [
+    r?.registrationId,
+    r?.updatedAt,
+    r?.status,
+    r?.payment?.paymentStatus,
+    r?.checkIn?.checkedIn,
+    (r?.statusHistory ?? []).length,
+  ].join("|");
+  if (useKeyChange(serverVersion)) setRegistration(r);
   const [isUpdating, setIsUpdating] = useState(false);
   // A change waiting on the confirmation dialog. The selects stay controlled
   // by `registration`, so cancelling snaps them back on its own.
@@ -229,6 +245,11 @@ export function SingleAttendeeView({
     async (_prev: ActionResult | null, fd: FormData) => decideRegistration(fd),
     null,
   );
+  // Like check-in: re-read the registration after a decision, or the panel keeps
+  // showing "Waiting on your approval" for a registration that is already decided.
+  useEffect(() => {
+    if (decisionState?.success) router.refresh();
+  }, [decisionState, router]);
 
   const isCheckedIn =
     Boolean(registration?.checkIn?.checkedIn) || registration?.status === "checked_in";
@@ -451,7 +472,7 @@ export function SingleAttendeeView({
         details={
           <div className="flex flex-col gap-6">
             {editing && eventId && registration.registrationId ? (
-              <section className="rounded-xl border border-line bg-paper p-4">
+              <Card as="section" className="p-4">
                 <Heading>Edit attendee</Heading>
                 <div className="space-y-3">
                   <div>
@@ -544,7 +565,7 @@ export function SingleAttendeeView({
                     </button>
                   </div>
                 </div>
-              </section>
+              </Card>
             ) : null}
 
             {!member ? (
@@ -640,7 +661,7 @@ export function SingleAttendeeView({
             ) : null}
 
             {registration?.status === "pending" ? (
-              <section className="rounded-xl border border-line bg-paper p-4">
+              <Card as="section" className="p-4">
                 <p className="text-sm font-medium text-ink">Waiting on your approval</p>
                 <p className="mt-1 text-xs text-ink-soft">
                   This event holds new registrations until you decide. They are emailed either way.
@@ -690,11 +711,11 @@ export function SingleAttendeeView({
                     </ConfirmSubmit>
                   </div>
                 </form>
-              </section>
+              </Card>
             ) : null}
 
             {registration?.status === "waitlisted" ? (
-              <section className="rounded-xl border border-line bg-paper p-4">
+              <Card as="section" className="p-4">
                 <p className="text-sm font-medium text-ink">
                   On the waitlist
                   {registration.waitlistPosition
@@ -704,10 +725,10 @@ export function SingleAttendeeView({
                 <p className="mt-1 text-xs text-ink-soft">
                   Promoted automatically, in order, when a place frees up.
                 </p>
-              </section>
+              </Card>
             ) : null}
 
-            <section className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-paper p-4">
+            <Card as="section" className="flex flex-wrap items-center gap-3 p-4">
               <CheckCircle2
                 size={20}
                 className={`shrink-0 ${isCheckedIn ? "text-ink" : "text-ink-faint"}`}
@@ -746,7 +767,7 @@ export function SingleAttendeeView({
               {checkInState?.error ? (
                 <FormFeedback error={checkInState.error} className="w-full" />
               ) : null}
-            </section>
+            </Card>
 
             {statusHistory.length ? (
               <section>

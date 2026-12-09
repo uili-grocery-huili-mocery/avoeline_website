@@ -6,6 +6,7 @@ import { Meter } from "@/src/shared_components/ui/charts/Meter";
 import { EventThumb } from "@/src/shared_components/ui/EventThumb";
 import { CalendarDays, MapPin } from "lucide-react";
 import Link from "next/link";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export default function UpcomingEvents({ events }: { events: DashboardEvent[] }) {
   if (events.length === 0) {
@@ -22,7 +23,7 @@ export default function UpcomingEvents({ events }: { events: DashboardEvent[] })
   return (
     <ul className="space-y-3">
       {events.map((event) => (
-        <li key={event.id} className="rounded-xl border border-line bg-paper p-4">
+        <Card as="li" className="p-4" key={event.id}>
           <div className="mb-2 flex items-start justify-between gap-3">
             <EventThumb title={event.title} src={event.bannerUrl} size="sm" className="min-w-0" />
             <time className="shrink-0 text-xs text-ink-soft tabular-nums">
@@ -55,7 +56,7 @@ export default function UpcomingEvents({ events }: { events: DashboardEvent[] })
               Manage
             </Link>
           </div>
-        </li>
+        </Card>
       ))}
     </ul>
   );

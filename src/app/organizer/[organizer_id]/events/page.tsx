@@ -14,12 +14,9 @@ import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { EventThumb } from "@/src/shared_components/ui/EventThumb";
 import { DataTable, CellStack, type Column } from "@/src/shared_components/ui/DataTable";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { AuthService } from "@/src/features/auth/authService";
-import {
-  isHackathon,
-  listHackathonEventIdsForOrganizer,
-} from "@/src/features/hackathon/hackathon.service";
-import { getOrganizerEventOccupancyTallies } from "@/src/features/events/organizerEvents.stats";
+import { AuthService } from "@/src/features/auth/server";
+import { isHackathon, listHackathonEventIdsForOrganizer } from "@/src/features/hackathon/server";
+import { getOrganizerEventOccupancyTallies } from "@/src/features/events/server";
 import {
   ORGANIZER_EVENTS_PAGE_SIZE,
   countOrganizerEventStatuses,
@@ -31,10 +28,13 @@ import {
   sortOrganizerEvents,
   type OrganizerEventFilters,
   type OrganizerEventListItem,
-} from "@/src/features/events/organizerEvents.filters";
-import { OrganizerEventsToolbar } from "@/src/features/events/components/OrganizerEventsToolbar";
-import { OrganizerEventRowMenu } from "@/src/features/events/components/OrganizerEventRowMenu";
-import type { EventOccupancyTally } from "@/src/features/events/organizerEvents.occupancy";
+} from "@/src/features/events";
+import { OrganizerEventsToolbar } from "@/src/features/events/ui";
+import { OrganizerEventRowMenu } from "@/src/features/events/ui";
+import type { EventOccupancyTally } from "@/src/features/events";
+import { Card } from "@/src/shared_components/ui/Card";
+
+export const metadata = { title: "My Events" };
 
 function RegOccupancy({
   occupied,
@@ -165,7 +165,10 @@ export default async function MyEventsPage({
       eventType: e.eventType,
       venueName: e.location?.venueName,
       city: e.location?.city,
-      isHackathon: isHackathon(e) || trackEventIds.has(e.id),
+      isHackathon:
+        typeof e.hackathonEnabled === "boolean"
+          ? e.hackathonEnabled
+          : isHackathon(e) || trackEventIds.has(e.id),
       lifecycle: eventLifecycle(e.status, e.schedule, now),
       createdAtMs: created?.getTime() ?? 0,
       startAtMs: start?.getTime() ?? null,
@@ -209,7 +212,10 @@ export default async function MyEventsPage({
       header: "Event",
       width: "w-[28%] max-w-0",
       cell: (e) => {
-        const hack = isHackathon(e) || trackEventIds.has(e.id);
+        const hack =
+          typeof e.hackathonEnabled === "boolean"
+            ? e.hackathonEnabled
+            : isHackathon(e) || trackEventIds.has(e.id);
         return (
           <Link
             href={`${base_address}/events/${e.id}`}
@@ -246,7 +252,11 @@ export default async function MyEventsPage({
       cell: (e) => (
         <div className="flex flex-col gap-1">
           <StatusBadge status={lifecycleOf.get(e.id)} size="sm" />
-          {isHackathon(e) || trackEventIds.has(e.id) ? (
+          {(
+            typeof e.hackathonEnabled === "boolean"
+              ? e.hackathonEnabled
+              : isHackathon(e) || trackEventIds.has(e.id)
+          ) ? (
             <span className="text-2xs uppercase text-ink-faint">Hackathon</span>
           ) : null}
         </div>
@@ -478,14 +488,14 @@ export default async function MyEventsPage({
           </>
         ) : (
           <>
-            <div className="overflow-hidden rounded-xl border border-line bg-paper">
+            <Card className="overflow-hidden">
               <DataTable
                 caption={filters.status === "all" ? "All events" : `${filters.status} events`}
                 rows={pageEvents}
                 columns={columns}
                 getKey={(e) => e.id}
               />
-            </div>
+            </Card>
             <Pagination
               basePath={eventsPath}
               filters={{ ...filters, page }}

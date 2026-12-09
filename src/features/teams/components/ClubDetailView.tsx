@@ -3,6 +3,8 @@ import { Building2, GraduationCap, Users, ArrowLeft } from "lucide-react";
 import { TeamCreator } from "./TeamCreator";
 import { TeamRosterView } from "./TeamRosterView";
 import type { OrgDoc, TeamWithMembers } from "../teamEngine.types";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 interface ClubDetailViewProps {
   club: OrgDoc;
@@ -34,7 +36,7 @@ export function ClubDetailView({
       </div>
 
       {/* Club Banner Card */}
-      <div className="rounded-2xl border border-line bg-paper p-6 shadow-xs">
+      <Card radius="2xl" className="p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft0/10 text-primary dark:text-primary">
@@ -42,7 +44,9 @@ export function ClubDetailView({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-display text-2xl font-bold text-ink">{club.name}</h1>
+                <Heading level={1} size="2xl" className="font-bold">
+                  {club.name}
+                </Heading>
                 <span className="rounded-md bg-primary-soft0/10 px-2 py-0.5 text-2xs font-semibold text-primary dark:text-primary">
                   Student Club
                 </span>
@@ -56,7 +60,7 @@ export function ClubDetailView({
             </div>
           </div>
         </div>
-      </div>
+      </Card>
 
       {/* TeamCreator for Club Committees */}
       <TeamCreator
@@ -71,13 +75,13 @@ export function ClubDetailView({
       <div className="space-y-6">
         <div className="flex items-center gap-2">
           <Users className="h-5 w-5 text-primary" />
-          <h3 className="font-display text-lg font-semibold text-ink">
+          <Heading level={3} size="lg" className="font-semibold">
             Club Committees ({committees.length})
-          </h3>
+          </Heading>
         </div>
 
         {committees.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-line bg-paper p-10 text-center">
+          <Card radius="2xl" className="border-dashed p-10 text-center">
             <Users className="mx-auto h-8 w-8 text-ink-faint" />
             <h4 className="mt-3 font-display text-sm font-semibold text-ink">
               No committees created yet
@@ -85,7 +89,7 @@ export function ClubDetailView({
             <p className="mt-1 text-xs text-ink-soft">
               Use the form above to set up the first committee for this club.
             </p>
-          </div>
+          </Card>
         ) : (
           <div className="space-y-6">
             {committees.map((committee) => (

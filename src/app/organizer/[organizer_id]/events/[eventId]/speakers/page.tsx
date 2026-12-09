@@ -1,12 +1,17 @@
-import { SpeakerService } from "@/src/features/event_speakers/types/speakers.service";
+import { SpeakerService } from "@/src/features/event_speakers/server";
 import Link from "next/link";
-import { SpeakerSearchBar } from "@/src/features/event_speakers/components/SpeakerSearchBar";
-import { SpeakerCard } from "@/src/features/event_speakers/components/SpeakerCard";
+import { SpeakerSearchBar } from "@/src/features/event_speakers/ui";
+import { SpeakerCard } from "@/src/features/event_speakers/ui";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { buttonClass } from "@/src/lib/ui";
 import { UserRoundCog, Plus } from "lucide-react";
-import { sessionsBySpeakerIds } from "@/src/features/agendas/agendaSpeakers.service";
+import { sessionsBySpeakerIds } from "@/src/features/agendas/server";
+import { assertEventActor } from "@/src/features/events/server";
+import { notFound } from "next/navigation";
+import { Heading } from "@/src/shared_components/ui/Text";
+
+export const metadata = { title: "Speakers" };
 
 export default async function SpeakerPage({
   params,
@@ -18,13 +23,14 @@ export default async function SpeakerPage({
   const { eventId, organizer_id } = await params;
   const resolvedParams = await searchParams;
 
+  if (!(await assertEventActor(eventId, "speakers"))) notFound();
+
   const allSpeakers = await SpeakerService.getAllSpeakers(eventId);
-  let allSpeaker;
 
   const needle = String(resolvedParams.input_val || "")
     .trim()
     .toLowerCase();
-  allSpeaker = needle
+  const allSpeaker = needle
     ? allSpeakers.filter((s) => s.name.toLowerCase().includes(needle))
     : allSpeakers;
 
@@ -43,12 +49,12 @@ export default async function SpeakerPage({
           <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
             Event · Speakers
           </p>
-          <h2 className="font-display text-xl text-ink">
+          <Heading level={2} size="xl">
             Speakers
             <span className="ml-2 text-sm font-normal text-ink-soft tabular-nums">
               {count_of_speakers}
             </span>
-          </h2>
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">
             Directory of presenters for this event — profiles, contacts, and session links.
           </p>

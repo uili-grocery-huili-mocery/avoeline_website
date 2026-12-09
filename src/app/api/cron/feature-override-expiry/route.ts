@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { mailAccessEnded } from "@/src/features/email/tenantMail.service";
-import { MODULE_LABELS, type ModuleKey } from "@/src/features/permissions/moduleKeys";
+import { mailAccessEnded } from "@/src/features/email/server";
+import { MODULE_LABELS, type ModuleKey } from "@/src/features/permissions";
 import { logger } from "@/src/lib/logger";
 
 export const runtime = "nodejs";

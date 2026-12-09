@@ -5,7 +5,7 @@ import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { requireAdminArea } from "@/src/features/admin/guard";
 import { logModeration } from "@/src/features/admin/actions/moderation";
-import { assertStaffPiiReason } from "@/src/features/website/consent.logic";
+import { assertStaffPiiReason } from "@/src/features/website";
 import { safeAction, safeFail, safeOk, type SafeActionResult } from "@/src/lib/safeAction";
 
 async function requireSupportStaff() {

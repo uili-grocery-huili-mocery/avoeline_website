@@ -1,5 +1,5 @@
 import { parseScheduleDateTime } from "@/src/lib/datetime";
-import type { EventOrganization } from "@/src/features/organizations/types";
+import type { EventOrganization } from "@/src/features/organizations";
 import type { HackathonKind } from "./kinds";
 
 /**

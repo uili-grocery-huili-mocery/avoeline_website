@@ -2,9 +2,9 @@
 
 import { DateField } from "@/src/shared_components/DateField";
 import type { CustomField, EventFormData } from "@/src/services/models/event.model";
-import { EventFormFieldsEditor } from "@/src/features/registration/forms/components/EventFormFieldsEditor";
-import type { FormFieldDraft } from "@/src/features/registration/forms/formFields.types";
-import { TiersAndPromosEditor } from "@/src/features/ticketing/components/TiersAndPromosEditor";
+import { EventFormFieldsEditor } from "@/src/features/registration/ui";
+import type { FormFieldDraft } from "@/src/features/registration";
+import { TiersAndPromosEditor } from "@/src/features/ticketing/ui";
 import { isHackathonForm } from "../wizardUtils";
 
 function draftsFromCustomFields(fields: CustomField[]): FormFieldDraft[] {

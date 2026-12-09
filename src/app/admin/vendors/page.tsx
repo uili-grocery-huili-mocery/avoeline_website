@@ -8,14 +8,16 @@ import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { canManageArea } from "@/src/features/admin/types";
-import { listVendors } from "@/src/features/admin/admin.service";
-import { QuickAction } from "@/src/features/admin/components/ModerationForm";
-import { setVendorStatus } from "@/src/features/admin/actions/vendors.action";
-import { AdminDeleteForm } from "@/src/features/admin/components/AdminCrudForms";
-import { deleteVendorAccount } from "@/src/features/admin/actions/tenancy.action";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { canManageArea } from "@/src/features/admin";
+import { listVendors } from "@/src/features/admin/server";
+import { QuickAction } from "@/src/features/admin/ui";
+import { setVendorStatus } from "@/src/features/admin/actions";
+import { AdminDeleteForm } from "@/src/features/admin/ui";
+import { deleteVendorAccount } from "@/src/features/admin/actions";
 import { buttonClass } from "@/src/lib/ui";
+
+export const metadata = { title: "Vendors — Admin — Avoeline" };
 
 export default async function AdminVendorsPage({
   searchParams,

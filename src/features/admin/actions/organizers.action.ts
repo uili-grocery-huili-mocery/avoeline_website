@@ -6,7 +6,7 @@ import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { NotificationServices } from "@/src/services/notification.services";
 import { canManageArea } from "../types";
 import { getOrganizerRow } from "../admin.service";
@@ -54,6 +54,37 @@ async function setOrganizerReviewImpl(formData: FormData): Promise<ActionResult>
     action: action === "approve" ? "approved" : "rejected",
     reason:
       action === "approve" ? "Approved from organizers list" : "Rejected from organizers list",
+  });
+
+  // Tell the organizer (they were waiting on "awaiting approval" with no notice):
+  // platform mail (Resend lane, logged) + an in-app notification. A mail failure
+  // must not undo the decision.
+  const dashboardPath = `/organizer/${row.userId}/dashboard`;
+  const reason = String(formData.get("reason") ?? "").trim() || null;
+  if (row.email) {
+    const { absoluteUrl } = await import("@/src/lib/appUrl");
+    const { mailApprovalDecision } = await import("@/src/features/email/server");
+    await mailApprovalDecision({
+      to: row.email,
+      userId: row.userId,
+      tenantName: row.name || "there",
+      decision: review_status,
+      entityLabel: "organizer application",
+      reason,
+      dashboardUrl: await absoluteUrl(dashboardPath),
+    }).catch((err) =>
+      console.warn("[setOrganizerReview] mail failed", err instanceof Error ? err.message : err),
+    );
+  }
+  await NotificationServices.createNotification({
+    userId: row.userId,
+    type: "account_review",
+    title: review_status === "approved" ? "You were approved" : "Application update",
+    message:
+      review_status === "approved"
+        ? "Your organizer account is approved. You can start creating events."
+        : `Your organizer application was not approved.${reason ? ` Reason: ${reason}` : ""}`,
+    deepLink: review_status === "approved" ? dashboardPath : undefined,
   });
 
   revalidatePath("/admin/organizers");

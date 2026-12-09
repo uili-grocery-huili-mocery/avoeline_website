@@ -1,3 +1,4 @@
+import type { DbRow, DbValue } from "@/src/lib/dbRow";
 import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
@@ -7,18 +8,18 @@ import { isOrganizationType, type EventOrganization, type SponsorBenefit } from 
 function mapToBenefits(raw: unknown): SponsorBenefit[] {
   if (!Array.isArray(raw)) return [];
   return raw
-    .filter((b: any) => b?.label)
-    .map((b: any) => ({
+    .filter((b) => b?.label)
+    .map((b) => ({
       label: String(b.label),
       delivered: !!b.delivered,
       deliveredAt: toIsoString(b.deliveredAt),
     }));
 }
 
-function mapRowToOrganization(row: Record<string, any>): EventOrganization {
+function mapRowToOrganization(row: DbRow): EventOrganization {
   const extra = (row.extra && typeof row.extra === "object" ? row.extra : {}) as Record<
     string,
-    any
+    DbValue
   >;
   const typeRaw = row.type || extra.type;
   return {
@@ -97,7 +98,7 @@ export const getEventOrganizations = cache(
         .eq("event_id", eventId);
       if (error) throw error;
       return (data ?? [])
-        .map((d) => mapRowToOrganization(d as Record<string, any>))
+        .map((d) => mapRowToOrganization(d as DbRow))
         .sort((a, b) => a.name.localeCompare(b.name));
     } catch (err) {
       console.error("[getEventOrganizations] read failed", { eventId, err });
@@ -124,7 +125,7 @@ export const findCollaboratorByToken = cache(
         .limit(1)
         .maybeSingle();
       if (error) throw error;
-      return data ? mapRowToOrganization(data as Record<string, any>) : null;
+      return data ? mapRowToOrganization(data as DbRow) : null;
     } catch (err) {
       console.error("[findCollaboratorByToken] read failed", err);
       throw new Error("Failed to look up that invitation", { cause: err });
@@ -148,7 +149,7 @@ export const getCollaboratingEventIds = cache(async (userId: string): Promise<st
       .eq("user_id", userId);
     if (error) throw error;
     return (data ?? [])
-      .map((d) => mapRowToOrganization(d as Record<string, any>))
+      .map((d) => mapRowToOrganization(d as DbRow))
       .filter((o) => o.type === "collaborator" && o.role === "full" && !!o.acceptedAt)
       .map((o) => o.eventId);
   } catch (err) {

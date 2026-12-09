@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { parseTenantBoardFilters } from "@/src/features/saas/tenantBoard.filters";
-import { getTenantBoardBundle } from "@/src/features/saas/tenantBoard.service";
-import { AdminTenantsBoard } from "@/src/features/saas/components/tenants/AdminTenantsBoard";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { parseTenantBoardFilters } from "@/src/features/saas";
+import { getTenantBoardBundle } from "@/src/features/saas/server";
+import { AdminTenantsBoard } from "@/src/features/saas/ui";
 
 export const metadata: Metadata = {
   title: "Tenant accounts · Admin",

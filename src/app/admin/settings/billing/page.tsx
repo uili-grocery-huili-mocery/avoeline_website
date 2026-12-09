@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { getPlatformBillingSettings } from "@/src/features/billing/billing.service";
-import { BillingSettingsBoard } from "@/src/features/billing/components/BillingSettingsBoard";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { getPlatformBillingSettings } from "@/src/features/billing/server";
+import { BillingSettingsBoard } from "@/src/features/billing/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { buttonClass } from "@/src/lib/ui";
+
+export const metadata = { title: "Billing settings — Admin — Avoeline" };
 
 export default async function AdminBillingSettingsPage({
   searchParams,

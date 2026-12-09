@@ -1,7 +1,7 @@
 import { Users } from "lucide-react";
 import type { RegistrationState } from "@/src/lib/registrationState";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
-import type { EventFormField } from "@/src/features/registration/forms/formFields.types";
+import type { EventFormField } from "@/src/features/registration";
 import type { PublicEventDto } from "@/src/features/events/types";
 import { whatHappensNextLine } from "./publicPage.logic";
 import { RegistrationReminderButton } from "./RegistrationReminderButton";
@@ -192,9 +192,11 @@ function RegisterBody({
       openCompetitions.length > 0;
     if (needsConnections && !dto.organizerConnectionsReady) {
       return (
+        // Visitors get a visitor sentence; the organiser's "connect Gmail" instruction
+        // lives in their console (publish gate + Connections), not on the public page.
         <p className="rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-sm text-ink">
-          {dto.organizerConnectionsMessage ||
-            "Registration uploads and confirmation email are not available until the organiser connects Google Drive and Gmail."}
+          Registration is paused while the organiser finishes setting up confirmation email. Please
+          check back soon.
         </p>
       );
     }

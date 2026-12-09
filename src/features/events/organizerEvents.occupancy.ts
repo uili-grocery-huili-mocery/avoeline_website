@@ -7,7 +7,7 @@ import {
   occupyingGroupRegs,
   occupyingHackathonRegs,
   registrationCountsTowardCapacity,
-} from "@/src/features/registration/occupancy";
+} from "@/src/features/registration";
 import type { Registration } from "@/src/services/models/reg.type";
 
 export type OccupancyTeam = {
@@ -36,6 +36,17 @@ export function occupyingRegsForEvent(input: EventOccupancyInput): Registration[
   if (isHackathon) return occupyingHackathonRegs(regs, teams);
   if (allowGroupRegistration) return occupyingGroupRegs(regs, groups);
   return regs.filter(registrationCountsTowardCapacity);
+}
+
+/** Group-registration flag on any event shape (all three spellings appear in data). */
+export function eventAllowsGroups(event: {
+  registration?: { groupRegistration?: boolean; groupRegistrationEnabled?: boolean } | null;
+}): boolean {
+  return !!(
+    event.registration?.groupRegistrationEnabled ||
+    event.registration?.groupRegistration ||
+    (event as { allowGroupRegistration?: boolean }).allowGroupRegistration
+  );
 }
 
 export function occupancyCount(input: EventOccupancyInput): number {

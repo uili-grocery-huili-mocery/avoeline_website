@@ -1,6 +1,8 @@
 import { Speaker } from "@/src/services/models/event.model";
 import { formatTime } from "@/src/lib/datetime";
 import { SpeakerPhoto } from "./SpeakerPhoto";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function SpeakerCard({ speaker, sessions = [] }: { speaker: Speaker; sessions?: string[] }) {
   const initials = speaker.name
@@ -15,10 +17,12 @@ export function SpeakerCard({ speaker, sessions = [] }: { speaker: Speaker; sess
 
   return (
     // A genuine container: a grid tile that has to hold together as one unit.
-    <div className="flex flex-col items-center rounded-xl border border-line bg-paper p-6 text-center">
+    <Card className="flex flex-col items-center p-6 text-center">
       <SpeakerPhoto src={speaker.profileImage} alt="" initials={initials} />
 
-      <h3 className="font-display text-lg text-ink">{speaker.name}</h3>
+      <Heading level={3} size="lg">
+        {speaker.name}
+      </Heading>
 
       {(speaker.designation || speaker.company) && (
         <p className="mt-1 text-sm text-ink-soft">
@@ -121,6 +125,6 @@ export function SpeakerCard({ speaker, sessions = [] }: { speaker: Speaker; sess
           ))}
         </div>
       ) : null}
-    </div>
+    </Card>
   );
 }

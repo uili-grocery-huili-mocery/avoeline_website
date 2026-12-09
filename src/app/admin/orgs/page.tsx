@@ -1,6 +1,6 @@
-import { OrgBoard } from "@/src/features/admin/components/OrgBoard";
-import { getOrgListBundle } from "@/src/features/admin/orgList.service";
-import { requireAdminArea } from "@/src/features/admin/guard";
+import { OrgBoard } from "@/src/features/admin/ui";
+import { getOrgListBundle } from "@/src/features/admin/server";
+import { requireAdminArea } from "@/src/features/admin/server";
 import { redirect } from "next/navigation";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 

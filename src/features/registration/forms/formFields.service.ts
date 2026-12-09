@@ -2,6 +2,7 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+import { TicketingService } from "@/src/features/ticketing/server";
 import type { Database, Json } from "@/src/lib/database.types";
 import {
   type EventFormField,
@@ -183,10 +184,12 @@ export async function upsertField(
         .slice(0, 200) || finalKey,
     type,
     required,
-    options: (input.options ?? []).map((o) => String(o).trim()).filter(Boolean) as unknown as Json,
+    options: (input.options ?? [])
+      .map((o) => String(o).trim())
+      .filter(Boolean) as unknown as NonNullable<Json>,
     help_text: input.helpText ?? null,
     placeholder: input.placeholder ?? null,
-    validation: (input.validation ?? {}) as Json,
+    validation: (input.validation ?? {}) as NonNullable<Json>,
     order_index: input.orderIndex ?? existing?.order_index ?? 0,
     scope:
       input.scope ?? (isFormFieldScope(existing?.scope ?? "") ? existing!.scope : "per_member"),
@@ -298,11 +301,11 @@ export async function seedDefaultsForEvent(
       label: def.label,
       type: def.type,
       required: def.required,
-      options: [] as unknown as Json,
+      options: [] as unknown as NonNullable<Json>,
       order_index: def.orderIndex,
       scope: def.scope,
       is_system: true,
-      validation: {} as Json,
+      validation: {} as NonNullable<Json>,
     });
   }
 
@@ -315,8 +318,17 @@ export async function seedDefaultsForEvent(
   return listActiveFields(eventId);
 }
 
-/** Ensure payment_screenshot exists for paid events; archive it when free. */
-export async function syncPaymentField(eventId: string, isFree: boolean): Promise<void> {
+/**
+ * Ensure payment_screenshot exists whenever registering can cost money; archive it only
+ * when the event is free AND no active ticket tier carries a price. Registration charges
+ * the chosen tier's price, so a "free" event with a priced tier still needs the proof.
+ */
+export async function syncPaymentField(eventId: string, eventIsFree: boolean): Promise<void> {
+  const isFree =
+    eventIsFree &&
+    !(await TicketingService.listTiers(eventId)).some(
+      (t) => t.active !== false && (Number(t.price) || 0) > 0,
+    );
   const { data: rows } = await supabaseAdmin
     .from(TABLES.EVENT_FORM_FIELDS)
     .select("*")
@@ -375,7 +387,7 @@ export async function syncPaymentField(eventId: string, isFree: boolean): Promis
     label: PAYMENT_FIELD.label,
     type: PAYMENT_FIELD.type,
     required: true,
-    options: [] as unknown as Json,
+    options: [] as unknown as NonNullable<Json>,
     order_index: (maxRow?.order_index ?? 99) + 1,
     scope: PAYMENT_FIELD.scope,
     is_system: true,

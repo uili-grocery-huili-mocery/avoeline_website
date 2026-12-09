@@ -1,3 +1,4 @@
+import type { DbRow, DbValue } from "@/src/lib/dbRow";
 import { parseScheduleDateTime } from "@/src/lib/datetime";
 
 // `category` and `eventType` are plain strings because the vocabulary lives in
@@ -210,7 +211,7 @@ export interface AgendaItem {
   isRegistrationRequired: boolean;
   maxAttendees: number;
   currentAttendees: number;
-  customFields: Record<string, any>;
+  customFields: DbRow;
   /** Attendee tiers this session is for. Empty or absent means everyone. */
   tiers?: string[];
   /** Explicit opt-in for calendar sync (default off). */
@@ -256,9 +257,14 @@ export class EventModel {
   eventFormatId: string;
   categorySuperId?: string;
   categoryFormatId?: string;
+  /**
+   * P11: mirror of event_modules.hackathon_ops (events.hackathon_enabled, trigger-owned).
+   * Undefined when the row was read without that column; never written by the app.
+   */
+  hackathonEnabled?: boolean;
   /** Answers to the super-category's extra fields, keyed by CustomFieldOption.fieldId. */
   categoryFields: Record<string, string | number | boolean>;
-  customFieldValues?: Record<string, any>;
+  customFieldValues?: DbRow;
   /** The starter checklist resolved from the category + format templates. */
   checklist: { label: string; done: boolean }[];
   language: "en" | "ur";
@@ -330,7 +336,7 @@ export class EventModel {
   /** Plain-text payment instructions for paid public registration. */
   paymentInstructions: string;
 
-  constructor(raw: any) {
+  constructor(raw: DbValue) {
     this.id = String(raw.id || raw.event_id || raw.eventId || "").trim();
     this.organizerId = raw.organizerId || raw.organizer_id || "";
     this.title = raw.title || "Untitled Event";
@@ -347,6 +353,10 @@ export class EventModel {
     this.eventFormatId = raw.eventFormatId || raw.categoryFormatId || raw.event_format_id || "";
     this.categorySuperId = raw.categorySuperId || raw.superCategoryId || "";
     this.categoryFormatId = raw.categoryFormatId || raw.eventFormatId || "";
+    {
+      const flag = raw.hackathon_enabled ?? raw.hackathonEnabled;
+      this.hackathonEnabled = typeof flag === "boolean" ? flag : undefined;
+    }
     this.categoryFields =
       raw.categoryFields && typeof raw.categoryFields === "object"
         ? raw.categoryFields
@@ -463,7 +473,7 @@ export class EventModel {
     this.speakers = Array.isArray(raw.speakers) ? raw.speakers : [];
 
     this.agenda = Array.isArray(raw.agenda)
-      ? raw.agenda.map((item: any) => ({
+      ? raw.agenda.map((item: DbValue) => ({
           ...item,
           activities: Array.isArray(item.activities) ? item.activities : [],
           customFields: item.customFields || {},
@@ -471,11 +481,11 @@ export class EventModel {
         }))
       : [];
 
-    const parseDate = (d: any) => (d ? (d.toDate ? d.toDate() : new Date(d)) : new Date());
-    const parseOptionalDate = (d: any) => (d ? (d.toDate ? d.toDate() : new Date(d)) : null);
+    const parseDate = (d: DbValue) => (d ? (d.toDate ? d.toDate() : new Date(d)) : new Date());
+    const parseOptionalDate = (d: DbValue) => (d ? (d.toDate ? d.toDate() : new Date(d)) : null);
 
     this.vendorRequirements = Array.isArray(raw.vendorRequirements)
-      ? raw.vendorRequirements.map((v: any) => ({
+      ? raw.vendorRequirements.map((v: DbValue) => ({
           ...v,
           requestedAt: parseDate(v.requestedAt),
           assignedAt: parseOptionalDate(v.assignedAt),
@@ -484,7 +494,7 @@ export class EventModel {
       : [];
 
     this.teamMembers = Array.isArray(raw.teamMembers)
-      ? raw.teamMembers.map((tm: any) => ({
+      ? raw.teamMembers.map((tm: DbValue) => ({
           ...tm,
           addedAt: parseDate(tm.addedAt),
         }))
@@ -519,7 +529,7 @@ export class EventModel {
         : raw.visibility || this.accessType
     ) as EventVisibility;
     this.whitelistEmails = Array.isArray(raw.whitelistEmails)
-      ? raw.whitelistEmails.map((e: any) => String(e).trim().toLowerCase()).filter(Boolean)
+      ? raw.whitelistEmails.map((e: DbValue) => String(e).trim().toLowerCase()).filter(Boolean)
       : [];
     this.accessCode =
       raw.accessCode || raw.access_code ? String(raw.accessCode || raw.access_code).trim() : null;
@@ -592,7 +602,7 @@ export class EventModel {
       raw.deletedAt || raw.deleted_at ? parseOptionalDate(raw.deletedAt || raw.deleted_at) : null;
   }
 
-  static fromJson(json: any): EventModel {
+  static fromJson(json: DbValue): EventModel {
     return new EventModel(json);
   }
   get registrationProgress(): number {
@@ -715,7 +725,7 @@ export interface EventFormData {
   categorySuperId?: string;
   categoryFormatId?: string;
   categoryFields: Record<string, string | number | boolean>;
-  customFieldValues?: Record<string, any>;
+  customFieldValues?: DbRow;
   shortDescription: string;
   tags: string[];
   bannerImage: string | null;

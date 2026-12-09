@@ -5,6 +5,8 @@ import { Users, Plus, Check, Copy, Sparkles, Shield, Trophy, Link2 } from "lucid
 import { useToast } from "@/src/shared_components/ui/Toast";
 import { createTeamAction } from "../actions/teamEngine.action";
 import type { TeamContextType } from "../teamEngine.types";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 interface TeamCreatorProps {
   contextType: TeamContextType;
@@ -135,15 +137,15 @@ export function TeamCreator({
   };
 
   return (
-    <div className="rounded-2xl border border-line bg-paper p-6 shadow-xs">
+    <Card radius="2xl" className="p-6 shadow-xs">
       <div className="flex items-start gap-3">
         <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <Icon className="h-5 w-5" />
         </div>
         <div>
-          <h3 className="font-display text-base font-semibold text-ink">
+          <Heading level={3} size="base" className="font-semibold">
             {title || meta.defaultTitle}
-          </h3>
+          </Heading>
           <p className="mt-1 text-xs text-ink-soft">{subtitle || meta.defaultSubtitle}</p>
         </div>
       </div>
@@ -278,6 +280,6 @@ export function TeamCreator({
           </div>
         </div>
       )}
-    </div>
+    </Card>
   );
 }

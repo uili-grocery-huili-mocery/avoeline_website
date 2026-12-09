@@ -44,6 +44,8 @@ export type RegistrationRefusal =
   | "event_not_found"
   | "event_closed"
   | "event_full"
+  // P3: organizer's plan attendee limit reached (attendee sees no plan details).
+  | "plan_limit"
   | "already_registered"
   // Access refusals (spec 2.1). Each maps from one AccessDenial so the form
   // can say what is actually missing rather than "not found".

@@ -1,15 +1,13 @@
 import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";
-import {
-  EventVendorService,
-  patchVendorProfile,
-} from "@/src/features/event_vendors/event_venders.services";
-import { AuthService } from "@/src/features/auth/authService";
+import { EventVendorService, patchVendorProfile } from "@/src/features/event_vendors/server";
+import { AuthService } from "@/src/features/auth/server";
 import { Service, VendorData } from "@/src/services/models/vendor.model";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { formatCurrency } from "@/src/lib/money";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
+import { StorageUsageBanner } from "@/src/features/files/server";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { FilterTabs } from "@/src/shared_components/ui/FilterTabs";
@@ -17,6 +15,11 @@ import { buttonClass } from "@/src/lib/ui";
 import { SearchField } from "@/src/shared_components/ui/SearchField";
 import { matchesQuery, normalizeQuery } from "@/src/lib/search";
 import { ImageOff, Package, Pencil, Plus, Trash2 } from "lucide-react";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
+import { Card } from "@/src/shared_components/ui/Card";
+
+export const metadata = { title: "Services" };
 
 // --- Helper Functions ---
 const getCategoryLabel = (category: string) => {
@@ -36,10 +39,6 @@ const getCategoryLabel = (category: string) => {
 
 const sameCategory = (a?: string, b?: string) =>
   (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
-
-const getCategoryCount = (services: any[], category: string) => {
-  return services.filter((s: any) => sameCategory(s.category, category)).length;
-};
 
 export default async function VendorServicesPage({
   params,
@@ -90,7 +89,7 @@ export default async function VendorServicesPage({
   );
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-6xl">
         <PageHeader
           title="Services"
@@ -105,11 +104,18 @@ export default async function VendorServicesPage({
             </Link>
           }
         />
+        {/* S9: logo, cover, portfolio and service photos count against the vendor plan. */}
+        <StorageUsageBanner organizerId={vendor_id} audience="vendor" full />
 
         {/* The whole vendor document is already in hand on this page and only
                     `services` was read off it. A catalogue screen with no sense of how
                     the catalogue is performing is the definition of bland. */}
-        <section className="mb-8 grid grid-cols-2 rounded-2xl border border-line bg-paper shadow-sm sm:grid-cols-4">
+        <Card
+          as="section"
+          radius="2xl"
+          tone="raised"
+          className="mb-8 grid grid-cols-2 sm:grid-cols-4"
+        >
           <MetricTile
             size="md"
             label="Services"
@@ -147,7 +153,7 @@ export default async function VendorServicesPage({
             )}
             sublabel="Listings with a photo or video"
           />
-        </section>
+        </Card>
 
         <div className="mb-4 flex justify-end">
           <SearchField
@@ -238,7 +244,9 @@ export default async function VendorServicesPage({
                       {getCategoryLabel(service.category || "general")}
                     </p>
 
-                    <h2 className="mt-2 font-display text-lg text-ink">{service.name}</h2>
+                    <Heading level={2} size="lg" className="mt-2">
+                      {service.name}
+                    </Heading>
 
                     <p className="mt-2 line-clamp-2 text-sm text-ink-soft">
                       {service.description || "No description yet."}
@@ -313,7 +321,7 @@ export default async function VendorServicesPage({
           />
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }
 

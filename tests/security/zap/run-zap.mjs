@@ -46,8 +46,6 @@ if (docker.error || docker.status !== 0) {
   process.exit(0);
 }
 
-const reportHtml = path.join(outDir, "baseline.html").replace(/\\/g, "/");
-const reportMd = path.join(outDir, "baseline.md").replace(/\\/g, "/");
 // Use host.docker.internal for Windows Docker Desktop to reach host Next.
 const targetUrl = target.baseUrl
   .replace("127.0.0.1", "host.docker.internal")

@@ -1,20 +1,19 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { registrantIdentity } from "@/src/features/event_attendee";
 import { z } from "zod";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { assertOwnedEvent } from "@/src/features/events/server";
+import { hasModuleAccess } from "@/src/features/permissions/server";
 import { getCertsOfEventByRegistration } from "@/src/features/certificates/certificates.service";
 import { DRIVE_SHARE_WARNING } from "@/src/features/certificates/certificateEmail";
 import { RegService } from "@/src/services/registeration.service";
 import { UserService } from "@/src/services/user.service";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
-import {
-  enqueueBatch,
-  type ResolvedRecipient,
-} from "@/src/features/connections/server/batch.service";
-import { findActiveEmailConnection } from "@/src/features/connections/server/connections.service";
+import { enqueueBatch } from "@/src/features/connections/server";
+import type { ResolvedRecipient } from "@/src/features/connections";
+import { findActiveEmailConnection } from "@/src/features/connections/server";
 
 const schema = z.object({
   eventId: z.string().min(1),
@@ -46,10 +45,8 @@ export const emailCertificatesAction = safeAction({
       return safeFail("VALIDATION", DRIVE_SHARE_WARNING);
     }
 
-    const { requireConnectedSender } =
-      await import("@/src/features/email/organizerTransport.service");
-    const { getConnectionById } =
-      await import("@/src/features/connections/server/connections.service");
+    const { requireConnectedSender } = await import("@/src/features/email/server");
+    const { getConnectionById } = await import("@/src/features/connections/server");
     const sender = await requireConnectedSender(event.organizerId, { eventId: input.eventId });
     if (!sender.connected) {
       return safeFail(
@@ -86,11 +83,13 @@ export const emailCertificatesAction = safeAction({
     const emailByRegistration = new Map<string, { email: string; name: string; userId: string }>();
     for (const reg of regs) {
       const user = usersById.get(String(reg.userId));
-      const email = (user?.email || reg.attendee?.email || "").trim();
+      // Registration snapshot first: never mail the linked account (may be the organizer).
+      const who = registrantIdentity(reg, user);
+      const email = who.email.trim();
       if (email) {
         emailByRegistration.set(String(reg.registrationId), {
           email,
-          name: user?.profile?.fullName || reg.attendee?.name || "",
+          name: who.name === "Unknown" ? "" : who.name,
           userId: String(reg.userId || ""),
         });
       }

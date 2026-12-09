@@ -6,8 +6,8 @@ import { adminAuth } from "@/data/adminAuth";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
-import { AuthService } from "@/src/features/auth/authService";
-import { sendStaffAccountEmail } from "@/src/features/email/platformMail.service";
+import { AuthService } from "@/src/features/auth/server";
+import { sendStaffAccountEmail } from "@/src/features/email/server";
 import { logger } from "@/src/lib/logger";
 import { isStoredAdminType, sanitizeAreas } from "../types";
 

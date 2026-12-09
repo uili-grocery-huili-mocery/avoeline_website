@@ -28,12 +28,14 @@ jobs:
       - run: npm ci
       - name: Typecheck
         run: npm run typecheck
-      # Pre-existing ESLint debt (~270 errors); gate stays soft until burn-down.
+      # S7 (2026-12-07): ESLint error debt cleared — lint errors now fail the build.
+      # Warnings still pass; the only sanctioned `any` is src/lib/dbRow.ts.
       - name: Lint
         run: npm run lint
-        continue-on-error: true
       - name: Unit tests
         run: npm run test:unit
+      - name: Database (migrations replay, RLS, role matrix — PGlite)
+        run: npm run test:db
       - name: Status unions vs DB CHECKs
         run: node --import tsx --test src/lib/__tests__/statusConstraints.test.ts
       - name: Database types committed

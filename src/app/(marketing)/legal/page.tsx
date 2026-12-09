@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { buildPageMetadata } from "@/src/features/website/pageMetadata";
-import { LegalSuitePage } from "@/src/features/website/components/LegalSuitePage";
+import { buildPageMetadata } from "@/src/features/website";
+import { LegalSuitePage } from "@/src/features/website/server";
 
 export const revalidate = 60;
 

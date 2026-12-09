@@ -7,16 +7,12 @@ import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { formatExactSecond } from "@/src/lib/datetime";
 import { RichDescription } from "@/src/shared_components/ui/RichDescription";
-import {
-  eventIsHackathon,
-  getTrack,
-  listTeamsOfEvent,
-} from "@/src/features/hackathon/hackathon.service";
-import { requireCompeteRegistration } from "@/src/features/hackathon/competeSession";
-import { getParticipantAccess } from "@/src/features/hackathon/participantAccess";
-import { HackathonCountdown } from "@/src/features/hackathon/components/HackathonCountdown";
-import { CompeteMonitoring } from "@/src/features/hackathon/components/CompeteMonitoring";
-import { CompeteRulesGate } from "@/src/features/hackathon/components/CompeteRulesGate";
+import { eventIsHackathon, getTrack, listTeamsOfEvent } from "@/src/features/hackathon/server";
+import { requireCompeteRegistration } from "@/src/features/hackathon/server";
+import { getParticipantAccess } from "@/src/features/hackathon/server";
+import { HackathonCountdown } from "@/src/features/hackathon/ui";
+import { CompeteMonitoring } from "@/src/features/hackathon/ui";
+import { CompeteRulesGate } from "@/src/features/hackathon/ui";
 import {
   getEffectiveConfig,
   listPhasesForTrack,
@@ -30,18 +26,21 @@ import {
   taskOrganizerAttachment,
   taskOrganizerBrief,
   fileStoreProxyUrl,
-} from "@/src/features/hackathon/tasks.service";
-import { listTaskSubmissionsForEvent } from "@/src/features/hackathon/taskSubmissions.service";
+} from "@/src/features/hackathon/server";
+import { listTaskSubmissionsForEvent } from "@/src/features/hackathon/server";
 import {
   revealHint,
   startTask,
   submitTaskFlag,
   submitTaskWork,
-} from "@/src/features/hackathon/actions/tasks.action";
-import { LiveRefresh } from "@/src/features/hackathon/components/LiveRefresh";
-import { TaskWorkSubmit } from "@/src/features/hackathon/components/TaskWorkSubmit";
+} from "@/src/features/hackathon/actions";
+import { LiveRefresh } from "@/src/features/hackathon/ui";
+import { TaskWorkSubmit } from "@/src/features/hackathon/ui";
 import { EventService } from "@/src/services/event.service";
-import { HACKATHON_CONFIG_KEYS } from "@/src/features/hackathon/configKeys";
+import { getModuleAccessLevel } from "@/src/features/permissions/server";
+import { HACKATHON_READ_ONLY_MESSAGE } from "@/src/features/hackathon/server";
+import { HACKATHON_CONFIG_KEYS } from "@/src/features/hackathon";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Compete — Avoeline" };
 
@@ -61,6 +60,10 @@ export default async function CompeteDashboardPage({
     requireCompeteRegistration(eventId),
   ]);
   if (!event || !(await eventIsHackathon(event))) notFound();
+  // S4: the portal follows the organizer's Hackathon module — gone when it is off,
+  // read-only (visible, nothing saves) while it has lapsed.
+  const hackathonLevel = await getModuleAccessLevel(event.organizerId, "hackathon_ops");
+  if (hackathonLevel === "none") notFound();
   if (!session) redirect(`/events/${eventId}/enter`);
 
   const access = await getParticipantAccess({
@@ -71,7 +74,9 @@ export default async function CompeteDashboardPage({
   if (!access.allowed) {
     return (
       <main className="mx-auto w-full max-w-lg space-y-4 px-4 py-10 sm:px-6">
-        <h1 className="font-display text-2xl text-ink">{access.title}</h1>
+        <Heading level={1} size="2xl">
+          {access.title}
+        </Heading>
         <p className="text-sm text-ink-soft">{access.message}</p>
         <p className="text-sm font-medium text-ink">{access.nextAction}</p>
         {access.reasonCode === "competition_not_open" && access.opensAt ? (
@@ -168,13 +173,23 @@ export default async function CompeteDashboardPage({
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6">
       <header className="space-y-2">
-        <h1 className="font-display text-2xl text-ink">{event.title}</h1>
+        <Heading level={1} size="2xl">
+          {event.title}
+        </Heading>
         <p className="text-sm text-ink-soft">
           {team.name} · {track.name} ·{" "}
           {Math.max(team.members.length, team.memberRegistrationIds.length)} members · your points{" "}
           {myPoints}
         </p>
         {cutoff ? <HackathonCountdown endsAt={cutoff} label="Event timer" /> : null}
+        {hackathonLevel === "read" ? (
+          <p
+            role="status"
+            className="rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-sm text-warning"
+          >
+            {HACKATHON_READ_ONLY_MESSAGE}
+          </p>
+        ) : null}
         <CompeteMonitoring
           eventId={eventId}
           activityOn={cfg.on("team_attendance") || cfg.on("activity_check_interval")}

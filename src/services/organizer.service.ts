@@ -48,16 +48,24 @@ function mapToOrganizer(item: Record<string, unknown> | null): Organizer {
 }
 
 export const OrganizerService = {
-  getOrganizerById: cache(async (id: String) => {
+  getOrganizerById: cache(async (id: string) => {
     const { data: profile } = await supabaseAdmin
       .from(TABLES.ORGANIZER_PROFILES)
       .select("*")
       .eq("user_id", String(id))
       .maybeSingle();
     if (profile) return mapToOrganizer(profile);
-    const { data: user } = await supabaseAdmin.from(TABLES.USERS).select("*").eq("id", String(id)).maybeSingle();
+    const { data: user } = await supabaseAdmin
+      .from(TABLES.USERS)
+      .select("*")
+      .eq("id", String(id))
+      .maybeSingle();
     if (user) {
-      return mapToOrganizer({ user_id: user.id, org_name: user.full_name, contact_email: user.email });
+      return mapToOrganizer({
+        user_id: user.id,
+        org_name: user.full_name,
+        contact_email: user.email,
+      });
     }
     return mapToOrganizer(null);
   }),

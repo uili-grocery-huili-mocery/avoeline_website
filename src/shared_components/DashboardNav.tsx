@@ -26,7 +26,7 @@ import {
 import { NotificationBell } from "@/src/shared_components/NotificationBell";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
 import { ThemeToggle } from "@/src/shared_components/ui/ThemeToggle";
-import { signOutAction } from "@/src/features/auth/actions/signOut.action";
+import { signOutAction } from "@/src/features/auth/actions";
 
 /**
  * Icons are keyed by name rather than passed as components, because the layouts

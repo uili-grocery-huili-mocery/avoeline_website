@@ -1,15 +1,16 @@
 "use client";
 import { Attendee } from "../type";
 import { User } from "@/src/services/models/user.type";
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import { AttendeeListItem } from "./AttendeeListItem";
 import { SingleAttendeeView } from "./SingleAttendeeView";
 import { AttendeeInput } from "./AttendeeInput";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
-import { ExportButton } from "@/src/features/exports/components/ExportButton";
-import type { ExportResult } from "@/src/features/exports/types";
+import { ExportButton } from "@/src/features/exports/ui";
+import type { ExportResult } from "@/src/features/exports";
 import { Users, UserCheck, Clock, Ban } from "lucide-react";
 import type { ReactNode } from "react";
 import { Registration } from "@/src/services/models/reg.type";
@@ -42,6 +43,7 @@ import {
 } from "@/src/features/event_attendee/importGate";
 import { useToast } from "@/src/shared_components/ui/Toast";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export interface AttendeeTeamGroup {
   id: string;
@@ -142,14 +144,14 @@ export function AttendeeClientSide({
   const toast = useToast();
   const canImport = importAttendeesAllowed(isFree);
 
-  useEffect(() => {
-    const team = searchParams.get("team");
-    if (team) {
-      setExpandedTeamId(team);
-      setOpenTeamId(team);
-      set_open_registration_id(null);
-    }
-  }, [searchParams]);
+  // ?team=… deep link opens that team (adjusted during render when the URL changes).
+  const teamParam = searchParams.get("team");
+  const teamParamChanged = useKeyChange(teamParam, { onMount: true });
+  if (teamParamChanged && teamParam) {
+    setExpandedTeamId(teamParam);
+    setOpenTeamId(teamParam);
+    set_open_registration_id(null);
+  }
 
   const handleOnClick = useCallback((registration_id: string) => {
     setOpenTeamId(null);
@@ -375,9 +377,9 @@ export function AttendeeClientSide({
             <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
               Roster · Check-in
             </p>
-            <h2 className="font-display text-xl text-ink">
+            <Heading level={2} size="xl">
               {(teams?.length || groups?.length) && view === "grouped" ? "Groups" : "Attendees"}
-            </h2>
+            </Heading>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {teams?.length || groups?.length || defaultGrouped ? (
@@ -616,7 +618,11 @@ export function AttendeeClientSide({
       </div>
 
       {openTeamMeta || openGroup ? (
-        <aside className="w-full shrink-0 overflow-hidden rounded-xl border border-line bg-paper shadow-sm lg:sticky lg:top-8 lg:h-fit lg:w-[400px]">
+        <Card
+          as="aside"
+          tone="raised"
+          className="w-full shrink-0 overflow-hidden lg:sticky lg:top-8 lg:h-fit lg:w-[400px]"
+        >
           {openTeamMeta ? (
             <TeamGroupView
               team={drawerTeamPayload!}
@@ -655,9 +661,13 @@ export function AttendeeClientSide({
               hidePayment={isFree}
             />
           ) : null}
-        </aside>
+        </Card>
       ) : open_attendee ? (
-        <aside className="w-full shrink-0 overflow-hidden rounded-xl border border-line bg-paper shadow-sm lg:sticky lg:top-8 lg:h-fit lg:w-[400px]">
+        <Card
+          as="aside"
+          tone="raised"
+          className="w-full shrink-0 overflow-hidden lg:sticky lg:top-8 lg:h-fit lg:w-[400px]"
+        >
           <SingleAttendeeView
             requiresApproval={requiresApproval}
             combined_data={open_attendee}
@@ -688,7 +698,7 @@ export function AttendeeClientSide({
               };
             })()}
           />
-        </aside>
+        </Card>
       ) : null}
     </div>
   );

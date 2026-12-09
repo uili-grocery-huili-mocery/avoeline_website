@@ -7,20 +7,22 @@ import type {
   CertificateGenerationAttendeeResult,
   CertificateGenerationResult,
   CertificateRow,
-} from "@/src/features/certificates/types";
+} from "@/src/features/certificates";
 import { CERTIFICATE_ROLES } from "@/src/features/certificates/types";
 import { formatDateMedium } from "@/src/lib/datetime";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { ConfirmButton } from "@/src/shared_components/ui/ConfirmDialog";
-import { DownloadCertificate } from "@/src/features/certificates/components/DownloadCertificate";
+import { DownloadCertificate } from "@/src/features/certificates/ui";
+import { RevokeCertificateButton } from "@/src/features/certificates/ui";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
-import { Card, CardBody } from "@/src/shared_components/ui/Card";
+import { Card } from "@/src/shared_components/ui/Card";
 import { CapacityStrip } from "@/src/features/connections/components/CapacityStrip";
 import { SenderPicker } from "@/src/features/connections/components/SenderPicker";
 import { buttonClass, fieldClass, tableCell, tableHead, tableRow } from "@/src/lib/ui";
 import { Award, ChevronLeft, ChevronRight, Users } from "lucide-react";
-import { Button, Input } from "@/components/ui";
+import { Button } from "@/src/shared_components/ui/Button";
+import { Input } from "@/src/shared_components/ui/Input";
 
 export interface AttendeeCertProp {
   registrationId: string;
@@ -553,6 +555,11 @@ export default function CertificateIssuanceClient({
                           <DownloadCertificate
                             verificationCode={cert.verificationCode}
                             label="PDF"
+                          />
+                          <RevokeCertificateButton
+                            eventId={eventId}
+                            certificateId={cert.id}
+                            name={a.name}
                           />
                         </div>
                       </td>

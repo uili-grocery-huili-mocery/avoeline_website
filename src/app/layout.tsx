@@ -76,7 +76,9 @@ export default function RootLayout({
           }}
         />
         <ToastProvider>{children}</ToastProvider>
-        <SpeedInsights />
+        {/* Vercel serves /_vercel/speed-insights only on its platform; elsewhere (local,
+            self-hosted VPS) the script 404s and logs a console error on every page. */}
+        {process.env.VERCEL === "1" ? <SpeedInsights /> : null}
       </body>
     </html>
   );

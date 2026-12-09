@@ -2,9 +2,9 @@
 
 import { finishForm } from "@/src/lib/formRedirect";
 import { ok, fail } from "@/src/lib/action";
-import { looksLikeEmail, normalizeEmail } from "@/src/features/access/types";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { looksLikeEmail, normalizeEmail } from "@/src/features/access";
+import { assertOwnedEvent } from "@/src/features/events/server";
+import { hasModuleAccess } from "@/src/features/permissions/server";
 import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
 import {
   APPLICANT_STATUSES,
@@ -136,8 +136,7 @@ export async function setStaffApplicantStatus(formData: FormData): Promise<void>
           willEmail = !existingUser?.id;
         }
         if (willEmail) {
-          const { hasActiveOrganizerEmailConnection } =
-            await import("@/src/features/email/organizerEmailConnection.service");
+          const { hasActiveOrganizerEmailConnection } = await import("@/src/features/email/server");
           const { RECRUITMENT_CONNECT_GOOGLE_MSG } =
             await import("@/src/features/teams/recruitmentEmail");
           const connected = await hasActiveOrganizerEmailConnection(mailOrgId);

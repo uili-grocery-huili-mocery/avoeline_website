@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { diagnoseGooglePickerEnv, getGoogleOAuthConfig } from "@/src/env";
 import { rateLimit } from "@/src/lib/rateLimit";
 

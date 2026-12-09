@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import {
   CERT_TOKENS,
   CURATED_FONTS,
@@ -23,8 +24,14 @@ import {
   saveDraftAction,
   setEmailAttachPdfAction,
 } from "@/src/features/certificates/actions/template.action";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
+import { DesignImportPanel } from "@/src/features/certificates/components/DesignImportPanel";
+import {
+  applyImportedDesign,
+  detectionsToElements,
+} from "@/src/features/certificates/designImport.logic";
 import { buttonClass, fieldClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 const Stage = dynamic(() => import("react-konva").then((m) => m.Stage), { ssr: false });
 const Layer = dynamic(() => import("react-konva").then((m) => m.Layer), { ssr: false });
@@ -32,13 +39,20 @@ const Rect = dynamic(() => import("react-konva").then((m) => m.Rect), { ssr: fal
 const Text = dynamic(() => import("react-konva").then((m) => m.Text), { ssr: false });
 const Line = dynamic(() => import("react-konva").then((m) => m.Line), { ssr: false });
 const Ellipse = dynamic(() => import("react-konva").then((m) => m.Ellipse), { ssr: false });
+const KonvaImage = dynamic(() => import("react-konva").then((m) => m.Image), { ssr: false });
 const Group = dynamic(() => import("react-konva").then((m) => m.Group), { ssr: false });
 const Transformer = dynamic(() => import("react-konva").then((m) => m.Transformer), {
   ssr: false,
 });
 
 function hydrateLayout(raw: CertificateLayout | null | undefined): CertificateLayout {
-  if (raw && raw.page && Array.isArray(raw.elements) && raw.elements.length > 0) {
+  // An imported design may legitimately have no elements yet (P10).
+  if (
+    raw &&
+    raw.page &&
+    Array.isArray(raw.elements) &&
+    (raw.elements.length > 0 || raw.page.background?.imageAsset)
+  ) {
     return cloneLayout(raw);
   }
   return cloneLayout(defaultLayout());
@@ -104,6 +118,7 @@ export default function CertificateEditor({
   const [name, setName] = useState(initial.name);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [bgImage, setBgImage] = useState<HTMLImageElement | null>(null);
 
   const history = useRef<CertificateLayout[]>([hydrateLayout(initial.layout)]);
   const future = useRef<CertificateLayout[]>([]);
@@ -114,22 +129,26 @@ export default function CertificateEditor({
   const nodeRefs = useRef<Map<string, any>>(new Map());
 
   // Re-hydrate when async initial.layout arrives (avoids blank Konva after load).
-  useEffect(() => {
-    const next = hydrateLayout(initial.layout);
-    setLayout(next);
-    setAssets(initial.assets || {});
-    setName(initial.name);
-    setEmailAttachPdf(initial.emailAttachPdf);
-    history.current = [cloneLayout(next)];
-    future.current = [];
-  }, [
+  // State is adjusted during render; the undo history (refs) is reset in an effect.
+  const initialKey = [
     initial.id,
     initial.updatedAt,
     initial.layout,
     initial.assets,
     initial.name,
     initial.emailAttachPdf,
-  ]);
+  ];
+  const initialChanged = useKeyChange(initialKey);
+  if (initialChanged) {
+    setLayout(hydrateLayout(initial.layout));
+    setAssets(initial.assets || {});
+    setName(initial.name);
+    setEmailAttachPdf(initial.emailAttachPdf);
+  }
+  useEffect(() => {
+    history.current = [cloneLayout(hydrateLayout(initial.layout))];
+    future.current = [];
+  }, [initial.id, initial.updatedAt, initial.layout]);
 
   useEffect(() => {
     const tr = trRef.current;
@@ -142,6 +161,23 @@ export default function CertificateEditor({
       tr.nodes([]);
     }
   }, [selectedId, layout.elements]);
+
+  // P10: show the imported design behind the fields on the canvas.
+  const bgKey = layout.page.background.imageAsset;
+  const bgUrl = bgKey ? assets[bgKey] || null : null;
+  useEffect(() => {
+    if (!bgUrl) return;
+    let alive = true;
+    const img = new window.Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      if (alive) setBgImage(img);
+    };
+    img.src = bgUrl;
+    return () => {
+      alive = false;
+    };
+  }, [bgUrl]);
 
   const sample =
     stress === "long" ? SAMPLE_LONG : stress === "nonlatin" ? SAMPLE_NON_LATIN : SAMPLE_SHORT;
@@ -307,7 +343,9 @@ export default function CertificateEditor({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-xl text-ink">Certificate editor</h1>
+          <Heading level={1} size="xl">
+            Certificate editor
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">
             Draft autosaves. Publish to bump the template version for new issues.
             {statusMsg ? ` · ${statusMsg}` : ""}
@@ -497,6 +535,38 @@ export default function CertificateEditor({
         </div>
       </div>
 
+      <DesignImportPanel
+        eventId={eventId}
+        designUrl={bgUrl}
+        onImported={(url, page, clearElements) => {
+          setAssets((a) => ({ ...a, background: url }));
+          updateLayout((prev) => applyImportedDesign(prev, page, { clearElements }));
+          setSelectedId(null);
+        }}
+        onAddFields={(detections) =>
+          updateLayout((prev) => {
+            const z = prev.elements.reduce((m, e) => Math.max(m, e.z ?? 0), 0) + 1;
+            return {
+              ...prev,
+              elements: [
+                ...prev.elements,
+                ...detectionsToElements(detections, prev.page, z).map((e) => ({
+                  ...e,
+                  id: uid(e.type),
+                })),
+              ],
+            };
+          })
+        }
+        onRemove={() => {
+          setAssets((a) => ({ ...a, background: undefined }));
+          updateLayout((prev) => ({
+            ...prev,
+            page: { ...prev.page, background: { color: prev.page.background.color || "#ffffff" } },
+          }));
+        }}
+      />
+
       <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
         <div className="overflow-auto rounded-lg border border-line bg-muted/40 p-3">
           <div style={{ width: layout.page.width * scale, height: layout.page.height * scale }}>
@@ -517,6 +587,16 @@ export default function CertificateEditor({
                   height={layout.page.height}
                   fill={layout.page.background.color || "#ffffff"}
                 />
+                {bgUrl && bgImage && bgImage.src === bgUrl ? (
+                  <KonvaImage
+                    image={bgImage}
+                    x={0}
+                    y={0}
+                    width={layout.page.width}
+                    height={layout.page.height}
+                    listening={false}
+                  />
+                ) : null}
                 {showGrid
                   ? Array.from({ length: Math.ceil(layout.page.width / 40) }).map((_, i) => (
                       <Line

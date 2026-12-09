@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { assertOwnedEvent } from "@/src/features/events/server";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -6,20 +8,37 @@ import { EventService } from "@/src/services/event.service";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { eventLifecycle } from "@/src/lib/eventState";
-import { AuthService } from "@/src/features/auth/authService";
-import { DeleteEventForm } from "@/src/features/events/components/DeleteEventForm";
-import { ArchiveEventForm } from "@/src/features/events/components/ArchiveEventForm";
+import { AuthService } from "@/src/features/auth/server";
+import { DeleteEventForm } from "@/src/features/events/ui";
+import { ArchiveEventForm } from "@/src/features/events/ui";
+import { PublishEventForm } from "@/src/features/events/ui";
 import { EventHeaderMedia } from "@/src/shared_components/organizer/EventHeaderMedia";
-import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { eventIsHackathon } from "@/src/features/hackathon/server";
+import { MODULE_MANIFESTS } from "@/src/app/_shell/moduleRegistry.generated";
+import { moduleLevels } from "@/src/app/_shell/eventShell.server";
+import { buildEventTabs, eventShellGateKeys } from "@/src/lib/moduleShell";
 import {
   eventTabFromPath,
   getStaffEventGrant,
   tabAllowedByGrant,
-} from "@/src/features/hackathon/staffEventAccess";
+} from "@/src/features/hackathon/server";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const dynamic = "force-dynamic";
+
+/** S10: event pages read "Attendees · <event title>" in the browser tab. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}): Promise<Metadata> {
+  const { eventId } = await params;
+  const event = await EventService.getEventCore(eventId).catch(() => null);
+  const name = event?.title?.trim() || "Event";
+  return { title: { default: name, template: `%s · ${name}` } };
+}
 
 export default async function EventLayout({
   children,
@@ -35,13 +54,25 @@ export default async function EventLayout({
   // Load event + session first (cookies). Do not Promise.all with headers() —
   // pairing cookies() and headers() in one all() has raced empty sessions here.
   const [event, current] = await Promise.all([
-    EventService.getEventByID(eventId),
+    EventService.getEventCore(eventId),
     AuthService.getCurrentUser(),
   ]);
   if (!event) notFound();
 
-  const grant = await getStaffEventGrant(eventId);
-  const pathname = (await headers()).get("x-pathname") || "";
+  // Session already warm — grant (cache-hits user/event), pathname, module levels and
+  // hackathon flag can share one wave.
+  const [grant, pathname, levels, hackathonOn] = await Promise.all([
+    getStaffEventGrant(eventId),
+    headers().then((h) => h.get("x-pathname") || ""),
+    moduleLevels(organizer_id, eventShellGateKeys(MODULE_MANIFESTS)),
+    eventIsHackathon(event),
+  ]);
+
+  // Every event tab passes through here. Owners, managers (department / club) and
+  // collaborators pass assertOwnedEvent; staff and grantees get a StaffEventGrant. Anyone
+  // else — e.g. another organizer opening this event under their own URL — gets a 404
+  // (the proxy only guarantees the URL's organizer is the viewer, not who owns the event).
+  if (!grant.isOwner && !grant.isStaff && !(await assertOwnedEvent(eventId))) notFound();
 
   const eventsListHref =
     current?.role === "department_admin"
@@ -50,40 +81,18 @@ export default async function EventLayout({
         ? `/clubs/${current.presidentOfOrgIds[0]}/events`
         : `/organizer/${organizer_id}/events`;
 
-  const takesRegistrations = event.requiresRegistration !== false;
-  const [hackathon, certsOk, vendorsOk] = await Promise.all([
-    eventIsHackathon(event),
-    hasModuleAccess(organizer_id, "certificates"),
-    hasModuleAccess(organizer_id, "vendor_store"),
-  ]);
   const ev = `/organizer/${organizer_id}/events/${eventId}`;
-  const tabs = [
-    { label: "Overview", value: "overview", href: ev },
-    ...(takesRegistrations
-      ? [{ label: "Attendees", value: "attendees", href: `${ev}/attendees` }]
-      : []),
-    { label: "Team", value: "staff", href: `${ev}/staff` },
-    { label: "Access", value: "access", href: `${ev}/access` },
-    { label: "Agenda", value: "agenda", href: `${ev}/agenda` },
-    { label: "Speakers", value: "speakers", href: `${ev}/speakers` },
-    ...(vendorsOk ? [{ label: "Vendors", value: "vendors", href: `${ev}/vendors` }] : []),
-    { label: "Sponsors", value: "sponsors", href: `${ev}/sponsors` },
-    { label: "Expenses", value: "expenses", href: `${ev}/expenses` },
-    ...(hackathon
-      ? [
-          { label: "Competitions", value: "competitions", href: `${ev}/competitions` },
-          { label: "Phases & Tasks", value: "tasks", href: `${ev}/tasks` },
-          { label: "Submissions", value: "submissions", href: `${ev}/submissions` },
-          { label: "Scoreboard", value: "scoreboard", href: `${ev}/scoreboard` },
-          { label: "Settings", value: "settings", href: `${ev}/settings` },
-        ]
-      : []),
-    ...(certsOk
-      ? [{ label: "Certificates", value: "certificates", href: `${ev}/certificates` }]
-      : []),
-    { label: "Files", value: "files", href: `${ev}/files` },
-    { label: "Exports", value: "exports", href: `${ev}/exports` },
-  ];
+  // Phase B: each module's manifest declares its tabs (label, path, order, gate). Gated
+  // tabs stay while a module is read-only after a lapse (S4/S9).
+  const tabs = buildEventTabs(
+    MODULE_MANIFESTS,
+    {
+      takesRegistrations: event.requiresRegistration !== false,
+      isHackathon: hackathonOn,
+      levels,
+    },
+    ev,
+  );
   const visibleTabs = tabs.filter((tab) => tabAllowedByGrant(grant, tab.value));
   const currentTab = eventTabFromPath(pathname, eventId);
   // Only staff grants may hide tabs; owners and non-staff keep full access.
@@ -105,7 +114,7 @@ export default async function EventLayout({
   // grey second surface is gone: every other screen in the product sits directly
   // on the canvas, so the event sections looked like a different app.
   return (
-    <div className="px-4 py-8 text-ink sm:px-6 lg:px-8">
+    <PageShell className="text-ink">
       <header className="mb-8 border-b border-line pb-0">
         <Breadcrumbs
           items={[{ label: "Events", href: eventsListHref }, { label: event?.title ?? "Event" }]}
@@ -125,9 +134,9 @@ export default async function EventLayout({
               />
             </div>
           ) : null}
-          <h1 className="font-display text-3xl tracking-tight break-words text-ink sm:text-4xl">
+          <Heading level={1} size="3xl" className="tracking-tight break-words sm:text-4xl">
             {event?.title ?? "Event"}
-          </h1>
+          </Heading>
           {/* Derived, not stored. event.status is written once at creation and
                         never updated, so a finished event would sit here reading
                         "Published" indefinitely. */}
@@ -142,6 +151,13 @@ export default async function EventLayout({
           ) : null}
           {event && grant.isOwner ? (
             <div className="ml-auto flex flex-wrap items-center gap-2">
+              {String(event.status).toLowerCase() === "draft" ? (
+                <PublishEventForm
+                  eventId={eventId}
+                  organizerId={organizer_id}
+                  returnTo={`/organizer/${organizer_id}/events/${eventId}`}
+                />
+              ) : null}
               <Link
                 href={`/organizer/${organizer_id}/events/${eventId}/edit`}
                 className={buttonClass("secondary", "sm")}
@@ -169,6 +185,6 @@ export default async function EventLayout({
       </header>
 
       <div className="min-w-0">{children}</div>
-    </div>
+    </PageShell>
   );
 }

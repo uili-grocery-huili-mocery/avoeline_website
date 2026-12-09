@@ -1,4 +1,4 @@
-import type { GoogleMappedError } from "../providers/google/errors";
+import type { GoogleMappedError } from "../server/googleFacade";
 
 const SAFE_BY_CODE: Record<string, string> = {
   NO_CONNECTION: "Connect Google first.",

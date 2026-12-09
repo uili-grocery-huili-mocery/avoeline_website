@@ -9,6 +9,8 @@ import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { DateField } from "@/src/shared_components/DateField";
 import { ListPlus, Plus, X } from "lucide-react";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 // --- Types ---
 
@@ -228,7 +230,7 @@ export default function PrepareQuoteClient({
   };
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-6xl">
         {/* One submit control, in the masthead. The second one lived in a
                     `fixed bottom-0 left-0 right-0` bar that spanned the whole
@@ -255,9 +257,9 @@ export default function PrepareQuoteClient({
           {/* Left Column: Quote Builder */}
           <div className="space-y-10 lg:col-span-8">
             <section>
-              <h2 className="mb-4 border-b border-line pb-3 font-display text-xl text-ink">
+              <Heading level={2} size="xl" className="mb-4 border-b border-line pb-3">
                 Service package
-              </h2>
+              </Heading>
               <label htmlFor="servicePackage" className={labelClass}>
                 Package
               </label>
@@ -280,9 +282,9 @@ export default function PrepareQuoteClient({
             </section>
 
             <section>
-              <h2 className="mb-4 border-b border-line pb-3 font-display text-xl text-ink">
+              <Heading level={2} size="xl" className="mb-4 border-b border-line pb-3">
                 Itemized pricing
-              </h2>
+              </Heading>
 
               {items.length > 0 ? (
                 <>
@@ -420,9 +422,9 @@ export default function PrepareQuoteClient({
             </section>
 
             <section>
-              <h2 className="mb-4 border-b border-line pb-3 font-display text-xl text-ink">
+              <Heading level={2} size="xl" className="mb-4 border-b border-line pb-3">
                 Terms &amp; conditions
-              </h2>
+              </Heading>
               {quoteTemplates.length > 0 && (
                 <div className="mb-4">
                   <label htmlFor="quoteTemplate" className={labelClass}>
@@ -560,6 +562,6 @@ export default function PrepareQuoteClient({
           </div>
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }

@@ -9,27 +9,27 @@ import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { EventThumb } from "@/src/shared_components/ui/EventThumb";
 import { formatDate, formatDateMedium } from "@/src/lib/datetime";
 import { eventLifecycle } from "@/src/lib/eventState";
-import { accessTypeOf } from "@/src/features/access/access.service";
+import { accessTypeOf } from "@/src/features/access/server";
 import { EventService } from "@/src/services/event.service";
 import { OrganizerService } from "@/src/services/organizer.service";
 import type { EventModel } from "@/src/services/models/event.model";
-import { requireAdminArea } from "@/src/features/admin/guard";
+import { requireAdminArea } from "@/src/features/admin/server";
 import {
   departmentOrgIdForUser,
   getOrganizerRow,
   moderationFor,
-} from "@/src/features/admin/admin.service";
-import { ModerationForm, QuickAction } from "@/src/features/admin/components/ModerationForm";
-import { setOrganizerStatus } from "@/src/features/admin/actions/organizers.action";
-import { listPlans } from "@/src/features/saas/saas.service";
+} from "@/src/features/admin/server";
+import { ModerationForm, QuickAction } from "@/src/features/admin/ui";
+import { setOrganizerStatus } from "@/src/features/admin/actions";
+import { listPlans } from "@/src/features/saas/server";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { AdminDeleteForm, AdminEditNameForm } from "@/src/features/admin/components/AdminCrudForms";
-import {
-  deleteOrganizerAccount,
-  updateOrganizerAccount,
-} from "@/src/features/admin/actions/tenancy.action";
-import { AdminConnectionStatus } from "@/src/features/connections/components/AdminConnectionStatus";
-import { listConnections } from "@/src/features/connections/server/connections.service";
+import { AdminDeleteForm, AdminEditNameForm } from "@/src/features/admin/ui";
+import { deleteOrganizerAccount, updateOrganizerAccount } from "@/src/features/admin/actions";
+import { AdminConnectionStatus } from "@/src/features/connections/ui";
+import { listConnections } from "@/src/features/connections/server";
+import { Heading } from "@/src/shared_components/ui/Text";
+
+export const metadata = { title: "Organizer — Admin — Avoeline" };
 
 /**
  * Spec 9.3: organizer detail inside the admin shell (no Enter View).
@@ -106,7 +106,9 @@ export default async function AdminOrganizerDetailPage({
 
       <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl text-ink">{row.name}</h1>
+          <Heading level={1} size="2xl">
+            {row.name}
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">
             {row.email || "no email on file"}
             {row.signedUpAt ? ` · joined ${formatDateMedium(row.signedUpAt)}` : ""}

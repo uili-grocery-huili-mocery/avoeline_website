@@ -210,7 +210,7 @@ export async function enqueueBatch(opts: {
     ? preview.capacity.remainingNow
     : preview.capacity.remainingBulk;
 
-  let sendNowCount =
+  const sendNowCount =
     opts.mode === "selection_cap"
       ? recipients.length
       : opts.mode === "spread_days"

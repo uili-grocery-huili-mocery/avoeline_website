@@ -1,7 +1,7 @@
 import "server-only";
 
 import { escapeHtml } from "@/src/lib/email";
-import { sendViaOrganizerConnection } from "@/src/features/email/organizerTransport.service";
+import { sendViaOrganizerConnection } from "@/src/features/email/server";
 
 export type RecruitmentEmailKind = "shortlisted" | "onboarded" | "interview";
 

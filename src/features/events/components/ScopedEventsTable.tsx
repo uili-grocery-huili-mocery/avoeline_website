@@ -7,7 +7,7 @@ import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { buttonClass } from "@/src/lib/ui";
 import { formatDate } from "@/src/lib/datetime";
 import { eventLifecycle } from "@/src/lib/eventState";
-import type { DeptEventRow } from "@/src/features/department/department.service";
+import type { DeptEventRow } from "@/src/features/department";
 
 type Props = {
   rows: DeptEventRow[];
@@ -25,7 +25,7 @@ export function ScopedEventsTable({ rows, manageBase }: Props) {
           href={`/events/${row.id}`}
           className="flex items-center gap-3 font-medium text-ink hover:underline"
         >
-          <EventThumb title={row.title} src={row.bannerUrl} size="md" />
+          <EventThumb title={row.title} src={row.bannerUrl} size="md" showTitle={false} />
           <span className="min-w-0">
             <span className="block truncate">{row.title}</span>
             {row.shortDescription ? (

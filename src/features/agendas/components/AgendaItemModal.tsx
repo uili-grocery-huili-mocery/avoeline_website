@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
-import { Modal } from "@/src/components/ui/Modal";
+import { useKeyChange } from "@/src/lib/useKeyChange";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { DateField } from "@/src/shared_components/DateField";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
@@ -46,8 +47,8 @@ export function AgendaItemModal({
   const [location, setLocation] = useState("");
   const [selectedSpeakers, setSelectedSpeakers] = useState<string[]>([]);
 
-  useEffect(() => {
-    if (!open) return;
+  const formChanged = useKeyChange([open, editing], { onMount: true });
+  if (formChanged && open) {
     if (editing) {
       setType(editing.type);
       setDate(editing.date);
@@ -63,7 +64,7 @@ export function AgendaItemModal({
       setLocation("");
       setSelectedSpeakers([]);
     }
-  }, [open, editing]);
+  }
 
   useEffect(() => {
     if (state?.success) onClose();

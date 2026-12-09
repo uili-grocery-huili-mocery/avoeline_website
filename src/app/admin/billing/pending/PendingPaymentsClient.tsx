@@ -4,8 +4,9 @@ import { useTransition } from "react";
 import {
   approveSubscriptionPaymentAction,
   rejectSubscriptionPaymentAction,
-} from "@/src/features/billing/actions/billing.action";
+} from "@/src/features/billing/actions";
 import { formatCurrency } from "@/src/lib/money";
+import { Card } from "@/src/shared_components/ui/Card";
 
 type Row = {
   id: string;
@@ -29,14 +30,16 @@ export function PendingPaymentsClient({ rows }: { rows: Row[] }) {
   return (
     <ul className="mt-6 space-y-4">
       {rows.map((row) => (
-        <li key={row.id} className="rounded-xl border border-line bg-paper p-4">
+        <Card as="li" className="p-4" key={row.id}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="font-medium text-ink">
                 {row.name} · {row.email}
               </p>
               <p className="text-sm text-ink-soft">
-                {row.role} · plan {row.planKey} · {formatCurrency(row.amount, row.currency)}
+                {row.role} ·{" "}
+                {row.planKey.startsWith("module:") ? row.planKey : `plan ${row.planKey}`} ·{" "}
+                {formatCurrency(row.amount, row.currency)}
               </p>
             </div>
             <div className="flex gap-2">
@@ -70,8 +73,9 @@ export function PendingPaymentsClient({ rows }: { rows: Row[] }) {
             </div>
           </div>
           {row.screenshotUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <a href={row.screenshotUrl} target="_blank" rel="noreferrer" className="mt-3 block">
+              {/* Short-lived signed URL: not cacheable by the image optimizer. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={row.screenshotUrl}
                 alt="Payment screenshot"
@@ -81,7 +85,7 @@ export function PendingPaymentsClient({ rows }: { rows: Row[] }) {
           ) : (
             <p className="mt-2 text-xs text-ink-soft">No preview available</p>
           )}
-        </li>
+        </Card>
       ))}
     </ul>
   );

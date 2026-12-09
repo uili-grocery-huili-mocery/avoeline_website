@@ -1,11 +1,18 @@
-import { getCertsOfEventByRegistration } from "@/src/features/certificates/certificates.service";
-import { issueCertificatesAction } from "@/src/features/certificates/actions/issueCertificates.action";
-import { emailCertificatesLegacy } from "@/src/features/certificates/actions/emailCertificates.action";
-import { rankTeamMembersForCertificates } from "@/src/features/certificates/recipientPresets";
+import { getCertsOfEventByRegistration } from "@/src/features/certificates/server";
+import { issueCertificatesAction } from "@/src/features/certificates/actions";
+import { registrantIdentity } from "@/src/features/event_attendee";
+import { emailCertificatesLegacy } from "@/src/features/certificates/actions";
+import { rankTeamMembersForCertificates } from "@/src/features/certificates";
 import { RegService } from "@/src/services/registeration.service";
 import { UserService } from "@/src/services/user.service";
 import CertificateIssuanceClient, { type AttendeeCertProp } from "./certificateClient";
-import { DriveHealthBanner } from "@/src/features/files/components/DriveHealthBanner";
+import { StorageUsageBanner } from "@/src/features/files/server";
+import { assertEventViewer } from "@/src/features/events/server";
+import { ReadOnlyModuleBanner } from "@/src/features/permissions/ui";
+import { notFound } from "next/navigation";
+import { Heading } from "@/src/shared_components/ui/Text";
+
+export const metadata = { title: "Certificates" };
 
 export default async function CertificateIssuancePage({
   params,
@@ -14,18 +21,22 @@ export default async function CertificateIssuancePage({
 }) {
   const { organizer_id, eventId } = await params;
 
-  const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
-  if (!(await hasModuleAccess(organizer_id, "certificates"))) {
-    const { LockedModulePanel } =
-      await import("@/src/features/permissions/components/LockedModulePanel");
+  // S9: a lapsed module stays readable (read-only window); actions still need full access.
+  const owned = await assertEventViewer(eventId, "certificates");
+  if (!owned) notFound();
+
+  const { getModuleAccessLevel } = await import("@/src/features/permissions/server");
+  const certLevel = await getModuleAccessLevel(organizer_id, "certificates");
+  if (certLevel === "none") {
+    const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return <LockedModulePanel moduleKey="certificates" />;
   }
 
   const regs = await RegService.getRegsOfEvent(eventId);
 
-  let rankByReg = new Map<string, { teamName: string; competitionName?: string; rank: number }>();
+  const rankByReg = new Map<string, { teamName: string; competitionName?: string; rank: number }>();
   try {
-    const { listTeamsOfEvent } = await import("@/src/features/hackathon/hackathon.service");
+    const { listTeamsOfEvent } = await import("@/src/features/hackathon/server");
     const teams = await listTeamsOfEvent(eventId);
     if (teams.length) {
       const trackIds = [...new Set(teams.map((t) => t.trackId).filter(Boolean))];
@@ -83,8 +94,9 @@ export default async function CertificateIssuancePage({
           !!r.checkIn?.checkedIn;
         return {
           registrationId: r.registrationId,
-          name: user?.profile?.fullName || r.attendee?.name || "Attendee",
-          email: user?.email || r.attendee?.email || "",
+          // Registration snapshot first: the linked account may be the organizer's own.
+          name: registrantIdentity(r, user).name,
+          email: registrantIdentity(r, user).email,
           checkedIn: !!r.checkIn?.checkedIn || r.status === "checked_in" || r.status === "attended",
           confirmed,
           certStatus: certByRegistration.get(r.registrationId) ?? null,
@@ -144,7 +156,7 @@ export default async function CertificateIssuancePage({
     return emailCertificatesLegacy(eventId, resend, opts);
   }
 
-  const { listConnections } = await import("@/src/features/connections/server/connections.service");
+  const { listConnections } = await import("@/src/features/connections/server");
   const conns = await listConnections({
     ownerType: "user",
     ownerId: organizer_id,
@@ -162,16 +174,21 @@ export default async function CertificateIssuancePage({
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Certificates
         </p>
-        <h2 className="font-display text-xl text-ink">Certificates</h2>
+        <Heading level={2} size="xl">
+          Certificates
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Issue and email credentials for registrants of this event.
         </p>
       </div>
-      <DriveHealthBanner
-        organizerId={organizer_id}
-        eventId={eventId}
-        connectionsHref={`/organizer/${organizer_id}/connections`}
-      />
+      <StorageUsageBanner organizerId={organizer_id} />
+      {certLevel === "read" ? (
+        <ReadOnlyModuleBanner
+          moduleName="Certificates"
+          modulesHref={`/organizer/${organizer_id}/modules`}
+          what="issued certificates, verification and downloads"
+        />
+      ) : null}
       <CertificateIssuanceClient
         attendees={attendeesWithData}
         eventId={eventId}

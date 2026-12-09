@@ -8,6 +8,8 @@ import { FilePickerButton } from "./FilePickerButton";
 import { LibraryList } from "./LibraryList";
 import { NeedsConnection } from "./NeedsConnection";
 import { fieldClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function EntityFilesPanel({
   ownerType,
@@ -61,7 +63,9 @@ export function EntityFilesPanel({
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg text-ink">Files</h2>
+          <Heading level={2} size="lg">
+            Files
+          </Heading>
           <p className="text-sm text-ink-soft">
             Link Docs, Sheets and Slides from Google Drive. We never read file contents.
           </p>
@@ -82,7 +86,7 @@ export function EntityFilesPanel({
           message="Connect Google Drive to attach or create files"
         />
       ) : (
-        <div className="space-y-3 rounded-xl border border-line bg-paper px-3 py-3">
+        <Card className="space-y-3 px-3 py-3">
           <label className="block text-xs text-ink">
             Drive account
             <select
@@ -111,7 +115,7 @@ export function EntityFilesPanel({
               onCreated={reloadFiles}
             />
           </div>
-        </div>
+        </Card>
       )}
 
       {pending && !files.length ? (

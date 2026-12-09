@@ -6,6 +6,7 @@ import { gateOpenAfterVerify, mimeLabel } from "../lib/linkedFiles.logic";
 import type { LinkedFilePublic, LinkedFileStatus } from "../types";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function LibraryList({
   files,
@@ -53,7 +54,7 @@ export function LibraryList({
           {banner}
         </p>
       ) : null}
-      <ul className="divide-y divide-line rounded-xl border border-line bg-paper">
+      <Card as="ul" className="divide-y divide-line">
         {files.map((f) => (
           <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
             <div className="min-w-0 flex items-center gap-3">
@@ -117,7 +118,7 @@ export function LibraryList({
             </div>
           </li>
         ))}
-      </ul>
+      </Card>
     </div>
   );
 }

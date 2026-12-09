@@ -1,26 +1,25 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { AccessGate } from "@/src/features/access/components/AccessGate";
-import { markInviteOpenedAction } from "@/src/features/access/actions/inviteLinks.action";
-import { accessUnlockCookieName } from "@/src/features/access/lib/accessUnlock";
-import { ReportEvent } from "@/src/features/admin/components/ReportEvent";
-import { reportEvent } from "@/src/features/admin/actions/events.action";
-import { AuthService } from "@/src/features/auth/authService";
-import { getPublicEventMeta, getPublicEventView } from "@/src/features/events/publicEvent.service";
-import { PublicAbout } from "@/src/features/events/components/public/PublicAbout";
-import { PublicAgenda } from "@/src/features/events/components/public/PublicAgenda";
-import { PublicEventFacts } from "@/src/features/events/components/public/PublicEventFacts";
-import { PublicEventHero } from "@/src/features/events/components/public/PublicEventHero";
-import { PublicEventQuickBar } from "@/src/features/events/components/public/PublicEventQuickBar";
-import { PublicMedia } from "@/src/features/events/components/public/PublicMedia";
-import { PublicMediaGuidelineStrip } from "@/src/features/events/components/public/PublicMediaGuidelineStrip";
-import { PublicOrganizerCard } from "@/src/features/events/components/public/PublicOrganizerCard";
-import { PublicRegisterCard } from "@/src/features/events/components/public/PublicRegisterCard";
-import { PublicSpeakers } from "@/src/features/events/components/public/PublicSpeakers";
-import { PublicSponsorsStrip } from "@/src/features/events/components/public/PublicSponsorsStrip";
-import { PublicTiersAndDiscounts } from "@/src/features/events/components/public/PublicTiersAndDiscounts";
-import { PublicTrackSwitcher } from "@/src/features/events/components/public/PublicTrackSwitcher";
+import { AccessGate } from "@/src/features/access/ui";
+import { markInviteOpenedAction } from "@/src/features/access/actions";
+import { accessUnlockCookieName } from "@/src/features/access";
+import { ReportEvent } from "@/src/features/admin/ui";
+import { reportEvent } from "@/src/features/admin/actions";
+import { AuthService } from "@/src/features/auth/server";
+import { getPublicEventMeta, getPublicEventView } from "@/src/features/events/server";
+import { PublicAbout } from "@/src/features/events/ui";
+import { PublicAgenda } from "@/src/features/events/ui";
+import { PublicEventFacts } from "@/src/features/events/ui";
+import { PublicEventHero } from "@/src/features/events/ui";
+import { PublicEventQuickBar } from "@/src/features/events/ui";
+import { PublicMedia } from "@/src/features/events/ui";
+import { PublicOrganizerCard } from "@/src/features/events/ui";
+import { PublicRegisterCard } from "@/src/features/events/ui";
+import { PublicSpeakers } from "@/src/features/events/ui";
+import { PublicSponsorsStrip } from "@/src/features/events/ui";
+import { PublicTiersAndDiscounts } from "@/src/features/events/ui";
+import { PublicTrackSwitcher } from "@/src/features/events/ui";
 import { absoluteUrl } from "@/src/lib/appUrl";
 
 export const revalidate = 60;
@@ -179,7 +178,6 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
       ) : null}
 
       <PublicEventHero dto={dto} preview={preview} />
-      <PublicMediaGuidelineStrip />
       <PublicEventQuickBar dto={dto} />
 
       <div className="mx-auto w-full max-w-[var(--mkt-max,80rem)] px-6 py-10 sm:py-14 lg:px-10">

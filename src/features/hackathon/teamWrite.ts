@@ -58,6 +58,8 @@ const EXTRA_KEYS = new Set([
   "join_code_revoked",
   "feeStatus",
   "hintsRevealed",
+  "hintsRevealedAt",
+  "taskStarts",
   "taskStartedAt",
   "completedPhaseNumbers",
   "currentPhaseNumber",

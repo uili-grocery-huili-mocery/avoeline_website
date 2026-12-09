@@ -1,0 +1,595 @@
+{
+  "total": 313,
+  "files": {
+    "src/app/(marketing)/about/page.tsx": {
+      "heading": 2
+    },
+    "src/app/(marketing)/page.tsx": {
+      "heading": 1
+    },
+    "src/app/(marketing)/unsubscribe/page.tsx": {
+      "heading": 1
+    },
+    "src/app/admin/categories/page.tsx": {
+      "card": 1
+    },
+    "src/app/admin/layout.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/admin/organizers/[organizerId]/page.tsx": {
+      "card": 1
+    },
+    "src/app/admin/signin/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/attendee/layout.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/auth/change-password/page.tsx": {
+      "heading": 1
+    },
+    "src/app/auth/forgot-password/ForgotPasswordClient.tsx": {
+      "heading": 1
+    },
+    "src/app/auth/reset-password/ResetPasswordClient.tsx": {
+      "heading": 1
+    },
+    "src/app/auth/signin/signinClient.tsx": {
+      "heading": 1
+    },
+    "src/app/auth/signup/SignupPageClient.tsx": {
+      "heading": 1,
+      "eyebrow": 1
+    },
+    "src/app/auth/signup/choose-role/ChooseRoleClient.tsx": {
+      "card": 1
+    },
+    "src/app/certificate/[code]/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/clubs/[clubId]/layout.tsx": {
+      "pagePadding": 1
+    },
+    "src/app/clubs/[clubId]/requests/page.tsx": {
+      "card": 1,
+      "eyebrow": 1
+    },
+    "src/app/collaborate/[token]/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/department/announcements/[id]/page.tsx": {
+      "card": 1
+    },
+    "src/app/department/clubs/[clubId]/page.tsx": {
+      "card": 1
+    },
+    "src/app/department/layout.tsx": {
+      "pagePadding": 1
+    },
+    "src/app/department/requests/page.tsx": {
+      "card": 2
+    },
+    "src/app/dev/design-system/page.tsx": {
+      "heading": 10,
+      "eyebrow": 3
+    },
+    "src/app/events/[eventId]/ticket/[registrationId]/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/events/[eventId]/ticket/[registrationId]/team/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/events/[eventId]/tracks/[trackId]/page.tsx": {
+      "eyebrow": 2
+    },
+    "src/app/events/[eventId]/tracks/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/events/page.tsx": {
+      "heading": 2
+    },
+    "src/app/network/page.tsx": {
+      "heading": 1
+    },
+    "src/app/organizer/[organizer_id]/booking-details/[booking_id]/counter-offer/ClientCounterOffer.tsx": {
+      "card": 1
+    },
+    "src/app/organizer/[organizer_id]/booking-details/[booking_id]/page.tsx": {
+      "eyebrow": 2,
+      "pagePadding": 1
+    },
+    "src/app/organizer/[organizer_id]/chatbot/ChatBotClient.tsx": {
+      "pagePadding": 1
+    },
+    "src/app/organizer/[organizer_id]/dashboard/loading.tsx": {
+      "pagePadding": 1
+    },
+    "src/app/organizer/[organizer_id]/dashboard/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/access/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/agenda/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/certificates/making-template/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/certificates/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/competitions/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/expenses/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/exports/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/files/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/layout.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/page.tsx": {
+      "card": 1,
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/scoreboard/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/settings/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/speakers/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/sponsors/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/staff/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/submissions/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/tasks/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/events/[eventId]/vendors/page.tsx": {
+      "eyebrow": 2
+    },
+    "src/app/organizer/[organizer_id]/events/page.tsx": {
+      "card": 1,
+      "eyebrow": 1
+    },
+    "src/app/organizer/[organizer_id]/quotes/page.tsx": {
+      "card": 1,
+      "eyebrow": 4
+    },
+    "src/app/organizer/[organizer_id]/vendor-marketplace/page.tsx": {
+      "card": 1,
+      "eyebrow": 2
+    },
+    "src/app/organizer/[organizer_id]/view-vendor/[vendor_id]/page.tsx": {
+      "card": 2,
+      "eyebrow": 2
+    },
+    "src/app/support/[ticketId]/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/support/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/suspended/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/teams/join/page.tsx": {
+      "card": 1
+    },
+    "src/app/teams/page.tsx": {
+      "card": 1
+    },
+    "src/app/vendor/[vendor_id]/bookings/[booking_id]/counter-offer/VendorCounterOffer.tsx": {
+      "eyebrow": 2
+    },
+    "src/app/vendor/[vendor_id]/bookings/[booking_id]/page.tsx": {
+      "eyebrow": 11
+    },
+    "src/app/vendor/[vendor_id]/dashboard/loading.tsx": {
+      "pagePadding": 1
+    },
+    "src/app/vendor/[vendor_id]/dashboard/page.tsx": {
+      "card": 1,
+      "eyebrow": 1
+    },
+    "src/app/vendor/[vendor_id]/profile/page.tsx": {
+      "eyebrow": 1
+    },
+    "src/app/vendor/[vendor_id]/quotes/page.tsx": {
+      "eyebrow": 3
+    },
+    "src/app/vendor/[vendor_id]/services/page.tsx": {
+      "card": 1,
+      "eyebrow": 1
+    },
+    "src/app/verify/[code]/page.tsx": {
+      "eyebrow": 2
+    },
+    "src/app/verify/page.tsx": {
+      "heading": 1
+    },
+    "src/features/access/components/GuestEmailComposer.tsx": {
+      "eyebrow": 2
+    },
+    "src/features/admin/components/AdminCrudForms.tsx": {
+      "card": 1
+    },
+    "src/features/admin/components/AdminForms.tsx": {
+      "eyebrow": 2
+    },
+    "src/features/admin/components/AdminSignInForm.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/admin/components/OrgBoard.tsx": {
+      "card": 1
+    },
+    "src/features/admin/components/ReportEvent.tsx": {
+      "card": 1
+    },
+    "src/features/admin/components/events/AdminEventsPageClient.tsx": {
+      "card": 1
+    },
+    "src/features/admin/components/events/MultiSelectPopover.tsx": {
+      "card": 1
+    },
+    "src/features/agendas/components/AgendaTimeline.tsx": {
+      "card": 1
+    },
+    "src/features/analytics/components/TicketFeedbackForm.tsx": {
+      "card": 1
+    },
+    "src/features/auth/components/GoogleAuthButton.tsx": {
+      "card": 1
+    },
+    "src/features/bookings/shared_components/VendorPrepBookingClient.tsx": {
+      "eyebrow": 6
+    },
+    "src/features/certificates/components/CertificateEditor.tsx": {
+      "eyebrow": 4
+    },
+    "src/features/certificates/components/DesignImportPanel.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/connections/components/AdminConnectionStatus.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/connections/components/BlockedByAdminBanner.tsx": {
+      "card": 1
+    },
+    "src/features/connections/components/CalendarPicker.tsx": {
+      "card": 1
+    },
+    "src/features/connections/components/CapabilityIntegrationCards.tsx": {
+      "card": 1
+    },
+    "src/features/connections/components/CapacityDialog.tsx": {
+      "card": 2
+    },
+    "src/features/connections/components/CreateDriveFileMenu.tsx": {
+      "card": 1
+    },
+    "src/features/connections/components/FilePickerButton.tsx": {
+      "card": 1
+    },
+    "src/features/connections/components/SenderPicker.tsx": {
+      "card": 1
+    },
+    "src/features/dashboard/components/TodaysSchedule.tsx": {
+      "eyebrow": 2
+    },
+    "src/features/department/components/ClubsWorkspace.tsx": {
+      "card": 1
+    },
+    "src/features/event_attendee/components/AttendeeClientSide.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/event_attendee/components/AttendeeEmailMenu.tsx": {
+      "card": 1
+    },
+    "src/features/event_attendee/components/CheckInLookupBar.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/event_attendee/components/EventEmailPanels.tsx": {
+      "card": 3,
+      "eyebrow": 1
+    },
+    "src/features/event_attendee/components/SingleAttendeeView.tsx": {
+      "heading": 1,
+      "eyebrow": 1
+    },
+    "src/features/event_attendee/import/AttendeeImportPanel.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/event_speakers/components/SpeakerCard.tsx": {
+      "eyebrow": 5
+    },
+    "src/features/events/components/PublishEventForm.tsx": {
+      "card": 1
+    },
+    "src/features/events/components/ShareEventLink.tsx": {
+      "card": 1,
+      "eyebrow": 1
+    },
+    "src/features/events/components/browse/EventsBrowseCard.tsx": {
+      "heading": 1
+    },
+    "src/features/events/components/browse/EventsBrowseCtas.tsx": {
+      "heading": 2
+    },
+    "src/features/events/components/browse/EventsSpotlight.tsx": {
+      "heading": 1
+    },
+    "src/features/events/components/public/PublicAbout.tsx": {
+      "heading": 1
+    },
+    "src/features/events/components/public/PublicCalendarMenu.tsx": {
+      "card": 1
+    },
+    "src/features/events/components/public/PublicCompetitions.tsx": {
+      "heading": 2,
+      "eyebrow": 2
+    },
+    "src/features/events/components/public/PublicEventFacts.tsx": {
+      "heading": 1
+    },
+    "src/features/events/components/public/PublicEventHero.tsx": {
+      "heading": 1
+    },
+    "src/features/events/components/public/PublicFeaturedTracks.tsx": {
+      "heading": 2
+    },
+    "src/features/events/components/public/PublicMedia.tsx": {
+      "heading": 1
+    },
+    "src/features/events/components/public/PublicRegisterCard.tsx": {
+      "heading": 1
+    },
+    "src/features/events/components/public/PublicRegisterFormBlock.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/events/components/public/PublicShareMenu.tsx": {
+      "card": 1
+    },
+    "src/features/events/components/public/PublicSpeakers.tsx": {
+      "heading": 1
+    },
+    "src/features/events/components/public/PublicSponsorsStrip.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/events/components/public/PublicTrackSwitcher.tsx": {
+      "heading": 2
+    },
+    "src/features/events/components/wizard/DescriptionEditor.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/events/components/wizard/FormBuilder.tsx": {
+      "card": 2
+    },
+    "src/features/events/components/wizard/TimeField.tsx": {
+      "card": 1
+    },
+    "src/features/events/components/wizard/steps/BasicStep.tsx": {
+      "card": 4
+    },
+    "src/features/events/components/wizard/steps/RegistrationStep.tsx": {
+      "card": 1
+    },
+    "src/features/hackathon/components/AssignCompetitionsPanel.tsx": {
+      "card": 1
+    },
+    "src/features/hackathon/components/AssignLeftoverTeams.tsx": {
+      "card": 1
+    },
+    "src/features/hackathon/components/ConfigToggleRow.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/hackathon/components/HackathonPhasesTasksPanel.tsx": {
+      "card": 3
+    },
+    "src/features/hackathon/components/HackathonTrackManagePage.tsx": {
+      "eyebrow": 3
+    },
+    "src/features/hackathon/components/TaskSubmissionsPanel.tsx": {
+      "card": 1
+    },
+    "src/features/hackathon/components/ctf/AntiCheatAnomalyFeed.tsx": {
+      "card": 3
+    },
+    "src/features/hackathon/components/ctf/AttendanceActivityTracker.tsx": {
+      "card": 1
+    },
+    "src/features/hackathon/components/ctf/DockerSandboxConsole.tsx": {
+      "card": 1
+    },
+    "src/features/hackathon/components/ctf/LiveCTFScoreboard.tsx": {
+      "card": 1
+    },
+    "src/features/notifications/NotificationsView.tsx": {
+      "card": 1,
+      "eyebrow": 1
+    },
+    "src/features/onboarding/components/EventTypesStep.tsx": {
+      "heading": 1
+    },
+    "src/features/onboarding/components/PlanSelectStep.tsx": {
+      "heading": 2
+    },
+    "src/features/organizations/components/PublicShowToggles.tsx": {
+      "card": 1
+    },
+    "src/features/organizations/components/SponsorStrip.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/registration/components/RegistrationForm.tsx": {
+      "card": 2,
+      "eyebrow": 1
+    },
+    "src/features/registration/components/ticket/TicketCalendarMenu.tsx": {
+      "card": 1
+    },
+    "src/features/registration/forms/components/EventFormFieldsEditor.tsx": {
+      "card": 3
+    },
+    "src/features/saas/components/PlansBoard.tsx": {
+      "card": 1,
+      "eyebrow": 1
+    },
+    "src/features/saas/components/tenants/AdminTenantsBoard.tsx": {
+      "card": 1
+    },
+    "src/features/saas/components/tenants/EmailLimitsPanel.tsx": {
+      "eyebrow": 2
+    },
+    "src/features/saas/components/tenants/TenantCardsGrid.tsx": {
+      "card": 1
+    },
+    "src/features/saas/components/tenants/TenantFilters.tsx": {
+      "eyebrow": 3
+    },
+    "src/features/saas/components/tenants/TenantManageDrawer.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/taxonomy/components/ChecklistTemplateModal.tsx": {
+      "card": 1
+    },
+    "src/features/teams/components/ClubDetailView.tsx": {
+      "heading": 1
+    },
+    "src/features/teams/components/CopyShareLink.tsx": {
+      "card": 1
+    },
+    "src/features/teams/components/DepartmentDashboardView.tsx": {
+      "card": 1,
+      "eyebrow": 3
+    },
+    "src/features/teams/components/OrganizerRecruitmentTab.tsx": {
+      "eyebrow": 4
+    },
+    "src/features/teams/components/OrganizerTeamsBoard.tsx": {
+      "card": 2
+    },
+    "src/features/teams/components/StaffRecruitmentSection.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/teams/components/TeamCreator.tsx": {
+      "card": 2
+    },
+    "src/features/teams/components/TeamRosterView.tsx": {
+      "card": 4
+    },
+    "src/features/vendor_quotes/components/QuotationTemplatesBoard.tsx": {
+      "eyebrow": 1
+    },
+    "src/features/website/blocks/renderers/AudienceTabs.tsx": {
+      "heading": 1
+    },
+    "src/features/website/blocks/renderers/Comparison.tsx": {
+      "heading": 1
+    },
+    "src/features/website/blocks/renderers/ContactHub.tsx": {
+      "heading": 2
+    },
+    "src/features/website/blocks/renderers/Cta.tsx": {
+      "heading": 2
+    },
+    "src/features/website/blocks/renderers/EventShowcase.tsx": {
+      "heading": 2
+    },
+    "src/features/website/blocks/renderers/FeatureGrid.tsx": {
+      "heading": 1
+    },
+    "src/features/website/blocks/renderers/Hero.tsx": {
+      "heading": 1
+    },
+    "src/features/website/blocks/renderers/HeroCommandPanel.tsx": {
+      "heading": 1
+    },
+    "src/features/website/blocks/renderers/Lineage.tsx": {
+      "heading": 2
+    },
+    "src/features/website/blocks/renderers/PricingTeaser.tsx": {
+      "heading": 1
+    },
+    "src/features/website/blocks/renderers/Steps.tsx": {
+      "heading": 2
+    },
+    "src/features/website/blocks/renderers/SupportTiers.tsx": {
+      "heading": 1
+    },
+    "src/features/website/blocks/renderers/Team.tsx": {
+      "heading": 1
+    },
+    "src/features/website/blocks/renderers/Timeline.tsx": {
+      "heading": 1
+    },
+    "src/features/website/components/ContactForm.tsx": {
+      "heading": 2
+    },
+    "src/features/website/components/DataRequestForm.tsx": {
+      "card": 2
+    },
+    "src/features/website/components/LegalDocumentCard.tsx": {
+      "heading": 1
+    },
+    "src/features/website/components/LegalDocumentView.tsx": {
+      "heading": 1,
+      "eyebrow": 1
+    },
+    "src/features/website/components/LegalSuiteView.tsx": {
+      "heading": 3
+    },
+    "src/features/website/components/PartnerApplicationForm.tsx": {
+      "heading": 2
+    },
+    "src/features/website/components/PlansComparison.tsx": {
+      "heading": 4
+    },
+    "src/features/website/components/PlansPricingCards.tsx": {
+      "heading": 1
+    },
+    "src/lib/ui.ts": {
+      "eyebrow": 2
+    },
+    "src/shared_components/AdminRail.tsx": {
+      "eyebrow": 1
+    },
+    "src/shared_components/DashboardNav.tsx": {
+      "eyebrow": 1
+    },
+    "src/shared_components/NotificationBell.tsx": {
+      "card": 1
+    },
+    "src/shared_components/auth/AddSocialsModal.tsx": {
+      "card": 1
+    },
+    "src/shared_components/auth/AuthShell.tsx": {
+      "heading": 1
+    },
+    "src/shared_components/auth/OrganizerProfileStep.tsx": {
+      "eyebrow": 1
+    },
+    "src/shared_components/auth/VendorProfileStep.tsx": {
+      "eyebrow": 1
+    },
+    "src/shared_components/home/AnalyticsCardMockup.tsx": {
+      "eyebrow": 3
+    },
+    "src/shared_components/organizer/ProfileEventsTabs.tsx": {
+      "card": 1
+    }
+  }
+}

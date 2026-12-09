@@ -5,9 +5,9 @@ import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { formatDateMedium } from "@/src/lib/datetime";
-import { resolveDepartment, listClubOverviews } from "@/src/features/department/department.service";
-import { listDepartmentAnnouncements } from "@/src/features/department/announcements.service";
-import { postDepartmentAnnouncement } from "@/src/features/department/actions/announcements.action";
+import { resolveDepartment, listClubOverviews } from "@/src/features/department/server";
+import { listDepartmentAnnouncements } from "@/src/features/department/server";
+import { postDepartmentAnnouncement } from "@/src/features/department/actions";
 
 export const metadata = { title: "Announcements — Department — Avoeline" };
 

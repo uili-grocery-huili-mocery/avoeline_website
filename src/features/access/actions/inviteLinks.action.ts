@@ -4,7 +4,7 @@ import crypto from "crypto";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
+import { assertOwnedEvent, eventPassesModuleGate } from "@/src/features/events/server";
 import { normalizeEmail, looksLikeEmail } from "@/src/features/access/types";
 import { absoluteUrl } from "@/src/lib/appUrl";
 import { sendInviteEmail } from "../guestEmails";
@@ -33,6 +33,8 @@ export async function createInviteLinksAction(
 
   const event = await assertOwnedEvent(eventId);
   if (!event) return { success: false, error: "You cannot manage invites for this event." };
+  if (!(await eventPassesModuleGate(event, "access")))
+    return { success: false, error: "Invites & Access is not included in your plan." };
 
   try {
     const cleanEmails = Array.from(new Set(emails.map(normalizeEmail).filter(looksLikeEmail)));

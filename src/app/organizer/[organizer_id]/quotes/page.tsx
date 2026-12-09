@@ -1,13 +1,11 @@
-import { BookingServices } from "@/src/features/bookings/bookings.service";
-import { BookingData, Quote, VendorQuote } from "@/src/features/bookings/types";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
-import { NotificationServices } from "@/src/services/notification.services";
-import { revalidatePath } from "next/cache";
+import { BookingServices } from "@/src/features/bookings/server";
+import type { BookingData, Quote, VendorQuote } from "@/src/features/bookings";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import Link from "next/link";
-import { AcceptQuoteButton } from "@/src/features/bookings/components/AcceptQuoteButton";
-import { ok, fail, type ActionResult } from "@/src/lib/action";
+import { AcceptQuoteButton } from "@/src/features/bookings/ui";
+import { acceptingParty } from "@/src/features/bookings/server";
 import { VendorData } from "@/src/services/models/vendor.model";
-import { formatDate, timeAgo, toIsoString } from "@/src/lib/datetime";
+import { formatDate, timeAgo } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
 import { ArrowLeftRight, ChevronRight, FileText, Inbox, Store } from "lucide-react";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
@@ -16,63 +14,10 @@ import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { FilterTabs } from "@/src/shared_components/ui/FilterTabs";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
-function sanitizeForClient<T>(obj: T): T {
-  if (!obj) return obj;
-  return JSON.parse(
-    JSON.stringify(obj, (key, value) => {
-      // Convert legacy serialized {_seconds, _nanoseconds} shapes to ISO string
-      if (value && typeof value === "object" && "_seconds" in value) {
-        return toIsoString(value);
-      }
-      return value;
-    }),
-  );
-}
-
-const accept_quote = async (booking: BookingData): Promise<ActionResult> => {
-  "use server";
-  try {
-    const new_status_history = {
-      status: "quote_accepted",
-      timestamp: new Date().toISOString(),
-    };
-
-    booking?.statusHistory.push(new_status_history);
-    booking.status = "quote_accepted";
-    await BookingServices.update_booking(booking);
-
-    // Recipient read back from Postgres, not taken from the `booking` argument:
-    // that argument arrives from a Client Component (see Acceptbutton.tsx), so its
-    // vendorId is caller-controlled and would let anyone address an arbitrary
-    // vendor's inbox.
-    // ponytail: this action still has no ownership check at all — a pre-existing
-    // gap, tracked separately. Whoever adds one should authorize on the re-read
-    // row and drop the client-supplied booking entirely.
-    const fresh = await BookingServices.getBookingById(booking.bookingId);
-    if (fresh) {
-      await NotificationServices.createNotification({
-        userId: fresh.vendorId,
-        type: "booking_confirmation",
-        title: "Quote accepted",
-        message: "The organizer accepted your quote.",
-        deepLink: `/vendor/${fresh.vendorId}/quotes/${fresh.bookingId}`,
-      });
-    }
-
-    // Without these the write lands but nothing on screen changes, so accepting a
-    // quote looks like it did nothing. Refresh the organizer's own list, and the
-    // vendor's views under "layout" scope so their header unread badge picks up
-    // the notification just written above.
-    const target = fresh ?? booking;
-    revalidatePath(`/organizer/${target.organizerId}/quotes`);
-    revalidatePath(`/vendor/${target.vendorId}`, "layout");
-    return ok();
-  } catch (err) {
-    console.error("[accept_quote:organizer]", err);
-    return fail("Could not accept the quote. Please try again.");
-  }
-};
+export const metadata = { title: "Quotes" };
 
 export default async function QuoteManagementPage({
   params,
@@ -96,19 +41,17 @@ export default async function QuoteManagementPage({
   ];
   const pastStatuses = ["completed", "cancelled"];
 
-  const activeQuotes = raw_bookings.filter((b: any) =>
+  const activeQuotes = raw_bookings.filter((b) =>
     activeStatuses.includes(b?.status?.toLowerCase()),
   );
 
-  const pastQuotes = raw_bookings.filter((b: any) =>
-    pastStatuses.includes(b?.status?.toLowerCase()),
-  );
+  const pastQuotes = raw_bookings.filter((b) => pastStatuses.includes(b?.status?.toLowerCase()));
 
   const displayQuotes = activeTab === "active" ? activeQuotes : pastQuotes;
 
   // Get selected quote ID from URL
   const selectedQuoteId = awaitedSearchParams?.quote as string;
-  const selectedQuote = displayQuotes.find((b: any) => b?.bookingId === selectedQuoteId) || null;
+  const selectedQuote = displayQuotes.find((b) => b?.bookingId === selectedQuoteId) || null;
 
   // Fetch vendor data for selected quote
   let selectedVendor: VendorData | null = null;
@@ -122,7 +65,7 @@ export default async function QuoteManagementPage({
 
   // Everything in the list except the one on screen, so the picker still works
   // on the Past tab and when nothing is selected yet.
-  const otherQuotes = displayQuotes.filter((b: any) => b?.bookingId !== selectedQuote?.bookingId);
+  const otherQuotes = displayQuotes.filter((b) => b?.bookingId !== selectedQuote?.bookingId);
 
   const quotesBase = `/organizer/${organizer_id}/quotes`;
   const marketplaceHref = `/organizer/${organizer_id}/vendor-marketplace`;
@@ -157,14 +100,16 @@ export default async function QuoteManagementPage({
     const negotiations = quote?.negotiation || [];
 
     return (
-      <section className="rounded-xl border border-line bg-paper p-6 shadow-xs md:p-8">
+      <Card as="section" className="p-6 shadow-xs md:p-8">
         <div className="mb-8 flex items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-line bg-muted">
               <Store size={20} className="text-ink-soft" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="font-display text-xl text-ink">{businessName}</h2>
+              <Heading level={2} size="xl">
+                {businessName}
+              </Heading>
               <p className="mt-0.5 text-sm text-ink-soft">
                 Submitted {timeAgo(submittedAt)} • Proposal #{booking.bookingId}
               </p>
@@ -195,7 +140,7 @@ export default async function QuoteManagementPage({
               />
             ) : (
               <div className="space-y-1">
-                {breakdown.map((item: any, i: number) => (
+                {breakdown.map((item, i: number) => (
                   <div key={i} className="flex items-center justify-between py-2">
                     <span className="text-sm text-ink-soft">{item?.item || "Item"}</span>
                     <span className="text-sm font-medium text-ink tabular-nums">
@@ -227,7 +172,7 @@ export default async function QuoteManagementPage({
               />
             ) : (
               <ul className="space-y-5">
-                {negotiations.map((n: any, i: number) => {
+                {negotiations.map((n, i: number) => {
                   const isOrganizer = n?.from === "organizer";
                   return (
                     <li key={i} className="flex gap-3">
@@ -270,10 +215,12 @@ export default async function QuoteManagementPage({
             Counter Offer
           </Link>
           <div className="sm:ml-auto">
-            <AcceptQuoteButton quote={sanitizeForClient(booking)} accept_quote={accept_quote} />
+            {acceptingParty(booking) === "organizer" ? (
+              <AcceptQuoteButton bookingId={booking.bookingId} as="organizer" />
+            ) : null}
           </div>
         </div>
-      </section>
+      </Card>
     );
   };
 
@@ -335,8 +282,8 @@ export default async function QuoteManagementPage({
                 <h2 className="border-b border-line pb-2 text-2xs font-medium uppercase text-ink-soft">
                   {selectedQuote ? "Other Quotes" : "Quotes"}
                 </h2>
-                {otherQuotes.map((booking: any, i: number) => {
-                  const bq = booking?.quote?.vendorQuote || {};
+                {otherQuotes.map((booking, i: number) => {
+                  const bq = booking?.quote?.vendorQuote;
                   return (
                     <Link
                       key={booking?.bookingId || i}

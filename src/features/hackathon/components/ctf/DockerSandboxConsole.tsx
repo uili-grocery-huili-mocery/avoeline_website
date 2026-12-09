@@ -4,6 +4,7 @@ import React, { useState, useTransition } from "react";
 import { Box, Server, RotateCcw, Shield, Clock, Terminal, Cpu } from "lucide-react";
 import type { DockerSandboxInstance } from "../../types";
 import { resetSandboxAction } from "../../actions/ctf.action";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export interface DockerSandboxConsoleProps {
   eventId: string;
@@ -45,10 +46,10 @@ export function DockerSandboxConsole({ eventId, sandboxes }: DockerSandboxConsol
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 rounded-xl border border-line bg-paper px-3 py-1.5 text-xs text-ink">
+          <Card className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-ink">
             <Cpu size={14} className="text-series-2" />
             <span className="font-semibold">{activeSandboxes.length} Active Pods</span>
-          </div>
+          </Card>
         </div>
       </div>
 
@@ -67,14 +68,14 @@ export function DockerSandboxConsole({ eventId, sandboxes }: DockerSandboxConsol
             </p>
           </div>
           <div className="flex shrink-0 gap-2 text-2xs font-semibold">
-            <div className="rounded-xl border border-line bg-paper px-3 py-2 text-center">
+            <Card className="px-3 py-2 text-center">
               <span className="block text-ink-soft">Session TTL</span>
               <span className="text-sm font-bold text-ink">60 Mins</span>
-            </div>
-            <div className="rounded-xl border border-line bg-paper px-3 py-2 text-center">
+            </Card>
+            <Card className="px-3 py-2 text-center">
               <span className="block text-ink-soft">Isolation</span>
               <span className="text-sm font-bold text-primary">Per-Team</span>
-            </div>
+            </Card>
           </div>
         </div>
       </div>
@@ -100,14 +101,14 @@ export function DockerSandboxConsole({ eventId, sandboxes }: DockerSandboxConsol
 
       {/* Sandboxes List */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-paper p-8 text-center">
+        <Card radius="2xl" className="p-8 text-center">
           <Server className="mx-auto text-ink-faint mb-2" size={32} />
           <h4 className="font-semibold text-ink">No sandbox containers active</h4>
           <p className="text-xs text-ink-soft mt-1">
             When teams launch challenge machines from their arena, isolated container pods appear
             here.
           </p>
-        </div>
+        </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {filtered.map((sb) => (

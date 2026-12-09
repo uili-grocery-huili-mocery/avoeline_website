@@ -1,13 +1,12 @@
 import { notFound, redirect } from "next/navigation";
-import { AuthService } from "@/src/features/auth/authService";
-import {
-  getCustomFormForOwner,
-  listFormResponses,
-} from "@/src/features/custom_forms/customForms.service";
-import { FormResponsesClient } from "@/src/features/custom_forms/components/FormResponsesClient";
+import { AuthService } from "@/src/features/auth/server";
+import { getCustomFormForOwner, listFormResponses } from "@/src/features/custom_forms/server";
+import { FormResponsesClient } from "@/src/features/custom_forms/ui";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { FilterTabs } from "@/src/shared_components/ui/FilterTabs";
+
+export const metadata = { title: "Form responses" };
 
 export default async function OrganizerFormResponsesPage({
   params,

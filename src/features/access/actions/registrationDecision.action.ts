@@ -3,22 +3,19 @@
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
-import { regStatusToDb } from "@/data/statusMaps";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { AuthService } from "@/src/features/auth/authService";
+import { regStatusToDb, payStatusToDb } from "@/data/statusMaps";
+import { assertEventActor } from "@/src/features/events/server";
+import { AuthService } from "@/src/features/auth/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 import { absoluteUrl } from "@/src/lib/appUrl";
 import { escapeHtml } from "@/src/lib/email";
 import { RegService } from "@/src/services/registeration.service";
 import type { Registration, RegistrationStatus } from "@/src/services/models/reg.type";
 import { sendNotification } from "@/src/lib/notifications";
-import { maybeRevealHackathonAccessCodes } from "@/src/features/hackathon/accessCodes.service";
-import {
-  maybeAutoEventEmail,
-  sendOrganizerEmail,
-} from "@/src/features/event_attendee/eventEmail.service";
+import { maybeRevealHackathonAccessCodes } from "@/src/features/hackathon/server";
+import { maybeAutoEventEmail, sendOrganizerEmail } from "@/src/features/event_attendee/server";
 import { EventService } from "@/src/services/event.service";
-import { sendViaOrganizerConnection } from "@/src/features/email/organizerTransport.service";
+import { sendViaOrganizerConnection } from "@/src/features/email/server";
 
 async function setStatus(
   reg: Registration,
@@ -185,12 +182,13 @@ async function decideRegistrationImpl(formData: FormData): Promise<ActionResult>
 
     const fullEvent = await EventService.getEventByID(eventId);
     const approved = decision === "approve";
+    // What this registration owes (its tier), not the event's own free/paid flag.
+    const owes = (Number(reg.finalPrice) || 0) > 0;
     if (approved && fullEvent) {
-      const { isPaidEvent } = await import("@/src/features/registration/registration.service");
-      const { approveDisabledReason } =
-        await import("@/src/features/event_attendee/approveDisabledReason");
+      const { isPaidEvent } = await import("@/src/features/registration/server");
+      const { approveDisabledReason } = await import("@/src/features/event_attendee");
       const block = approveDisabledReason({
-        isPaid: isPaidEvent(fullEvent),
+        isPaid: owes || isPaidEvent(fullEvent),
         status: reg.status,
         proofPath: reg.payment?.proofPath,
         paymentStatus: reg.payment?.paymentStatus,
@@ -198,7 +196,16 @@ async function decideRegistrationImpl(formData: FormData): Promise<ActionResult>
       if (block) return fail(block);
     }
 
-    await setStatus(reg, approved ? "confirmed" : "rejected");
+    // Approving a paid registration is the organiser accepting its proof (approve is
+    // blocked without one), so the payment is verified too — the mirror of "verifying a
+    // payment confirms the registration". Otherwise lists, exports and revenue show a
+    // confirmed seat as unpaid.
+    const verifiesPayment = approved && owes && reg.payment?.paymentStatus !== "completed";
+    await setStatus(
+      reg,
+      approved ? "confirmed" : "rejected",
+      verifiesPayment ? { paymentStatus: payStatusToDb("completed") } : {},
+    );
     if (approved) {
       await maybeRevealHackathonAccessCodes(registrationId);
     }
@@ -216,8 +223,7 @@ async function decideRegistrationImpl(formData: FormData): Promise<ActionResult>
           skipIfSent: false,
         });
       } else if (!approved && updatedReg) {
-        const { renderRegistrationKindEmail } =
-          await import("@/src/features/email/renderAttendeeEmail");
+        const { renderRegistrationKindEmail } = await import("@/src/features/email/server");
         const subject = `About your registration for ${event.title}`;
         const rendered = await renderRegistrationKindEmail({
           kind: "registration_rejected",
@@ -244,8 +250,7 @@ async function decideRegistrationImpl(formData: FormData): Promise<ActionResult>
 
     if (!approved) await promoteWaitlistTransaction(eventId);
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(eventId, ["attendees", "checkin"]);
 
     revalidatePath(`/organizer/${event.organizerId}/events/${eventId}/attendees`);
@@ -293,8 +298,7 @@ export async function cancelRegistrationAction(formData: FormData): Promise<Acti
 
     await promoteWaitlistTransaction(eventId);
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(eventId, ["attendees", "checkin"]);
 
     const { data: event } = await supabaseAdmin

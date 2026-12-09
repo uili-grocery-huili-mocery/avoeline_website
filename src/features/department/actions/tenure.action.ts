@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { canManageOrg } from "@/src/features/department/orgScope";
 import { startTenureSchema } from "@/src/features/department/schemas";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
+import { TeamEngineService } from "@/src/features/teams/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";

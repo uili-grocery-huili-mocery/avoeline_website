@@ -8,14 +8,14 @@ import {
   PUBLIC_STORAGE_BUCKETS,
   getSignedUrl,
 } from "@/data/supabase";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
+import { AuthService } from "@/src/features/auth/server";
+import { assertOwnedEvent } from "@/src/features/events/server";
 import {
   getUploadKindConfig,
   isUploadKind,
   pathForUploadKind,
   type UploadKind,
-} from "@/src/features/files/uploadKinds";
+} from "@/src/features/files";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { logger } from "@/src/lib/logger";
 import { processPublicDisplayImage } from "./publicMediaProcess";

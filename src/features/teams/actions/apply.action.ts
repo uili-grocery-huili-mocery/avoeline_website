@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { safeAction } from "@/src/lib/safeAction";
 import { rateLimit } from "@/src/lib/rateLimit";
-import { looksLikeEmail, normalizeEmail } from "@/src/features/access/types";
+import { looksLikeEmail, normalizeEmail } from "@/src/features/access";
 import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
 
 const applySchema = z.object({

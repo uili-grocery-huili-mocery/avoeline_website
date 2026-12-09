@@ -1,4 +1,5 @@
-import { applyOrganizerUnsubscribe } from "@/src/features/connections/server/suppressions.service";
+import { applyOrganizerUnsubscribe } from "@/src/features/connections/server";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export default async function OrganizerUnsubscribePage({
   searchParams,
@@ -20,7 +21,9 @@ export default async function OrganizerUnsubscribePage({
 
   return (
     <main className="mx-auto max-w-lg px-4 py-16">
-      <h1 className="font-display text-2xl text-ink">Unsubscribe</h1>
+      <Heading level={1} size="2xl">
+        Unsubscribe
+      </Heading>
       <p className={`mt-4 text-sm ${ok ? "text-ink" : "text-danger"}`}>{message}</p>
       <p className="mt-2 text-xs text-ink-soft">
         Transactional messages (tickets, confirmations, access codes) are not affected.

@@ -2,6 +2,9 @@
 
 | Date | Slug | Status | Summary |
 | --- | --- | --- | --- |
+| 2026-12-06 | [modular-multi-tenant-platform](2026-12-06-modular-multi-tenant-platform.md) | active | Core + installable paid modules, event types, plan limits, tenant storage + Drive backup, import v2, email queue/domains, VPS live infra, certificates v2. Awaiting owner decisions §13. |
+| 2026-12-05 | [qa-bugs-parallel-reads](2026-12-05-qa-bugs-parallel-reads.md) | done | hasModuleAccessMany + attendees AUTH-B; OAuth role/redirect fixes; release still NO-GO for live smoke. |
+| 2026-11-29 | [full-product-qa](2026-11-29-full-product-qa.md) | done | Full QA matrix + AUTH-A/D + perf P0 parallel-reads; release still NO-GO. |
 | 2026-11-23 | [design-parity-stage-9](2026-11-23-design-parity-stage-9.md) | done | Stage 9: parity QA + docs/11 + completeContext; design-parity program closed. |
 | 2026-11-23 | [design-parity-stage-8](2026-11-23-design-parity-stage-8.md) | done | Stage 8: attendee import template/undo/optional email + stepped UX; STOP before Stage 9. |
 | 2026-11-23 | [design-parity-stage-7](2026-11-23-design-parity-stage-7.md) | done | Stage 7: scoreboard review→completions sync + submit policy + movement/tests; STOP before Stage 8. |

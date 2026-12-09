@@ -1,15 +1,19 @@
 import { notFound, redirect } from "next/navigation";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
-import { AuthService } from "@/src/features/auth/authService";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import type { TeamWithMembers } from "@/src/features/teams/teamEngine.types";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
-import { staffMayOpenTab } from "@/src/features/hackathon/staffEventAccess";
-import { LockedModulePanel } from "@/src/features/permissions/components/LockedModulePanel";
+import { assertOwnedEvent } from "@/src/features/events/server";
+import { AuthService } from "@/src/features/auth/server";
+import { TeamEngineService } from "@/src/features/teams/server";
+import type { TeamWithMembers } from "@/src/features/teams";
+import { hasModuleAccessMany } from "@/src/features/permissions/server";
+import { staffMayOpenTab } from "@/src/features/hackathon/server";
+import { LockedModulePanel } from "@/src/features/permissions/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { saveEventStaffAssignmentsAction } from "@/src/features/teams/actions/teamEngine.action";
-import { TeamsManager } from "@/src/features/teams/components/TeamsManager";
-import { can } from "@/src/features/permissions/can";
+import { saveEventStaffAssignmentsAction } from "@/src/features/teams/actions";
+import { TeamsManager } from "@/src/features/teams/ui";
+import { can } from "@/src/features/permissions/server";
+import { memberInSubset } from "@/src/features/teams";
+import { Heading } from "@/src/shared_components/ui/Text";
+
+export const metadata = { title: "Team" };
 
 export default async function EventStaffPage({
   params,
@@ -35,10 +39,12 @@ export default async function EventStaffPage({
     redirect(overview);
   }
 
-  const [basic, advanced] = await Promise.all([
-    hasModuleAccess(event.organizerId, "teams_basic"),
-    hasModuleAccess(event.organizerId, "teams_advanced_roles"),
+  const teamsAccess = await hasModuleAccessMany(event.organizerId, [
+    "teams_basic",
+    "teams_advanced_roles",
   ]);
+  const basic = Boolean(teamsAccess.teams_basic);
+  const advanced = Boolean(teamsAccess.teams_advanced_roles);
   if (!basic && !advanced) {
     return (
       <LockedModulePanel
@@ -60,7 +66,7 @@ export default async function EventStaffPage({
     .map((team) => {
       const subset = assigned.find((a) => a.teamId === team.id)?.memberIds ?? [];
       const members = subset.length
-        ? team.members.filter((m) => subset.includes(m.id))
+        ? team.members.filter((m) => memberInSubset(m, subset))
         : team.members;
       return { ...team, members };
     });
@@ -71,7 +77,9 @@ export default async function EventStaffPage({
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Team assignment
         </p>
-        <h2 className="font-display text-xl text-ink">Event team</h2>
+        <Heading level={2} size="xl">
+          Event team
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Assign library teams and members for this event. Recruitment, grants, and roster edits
           live on Manage in Teams.

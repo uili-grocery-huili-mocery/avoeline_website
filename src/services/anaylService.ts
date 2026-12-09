@@ -1,27 +1,23 @@
+import type { DbRow, DbValue } from "@/src/lib/dbRow";
 import { cache } from "react";
 import {
   AnalyticsEventPerformance,
   AnalyticsMetric,
   DailyAnalyticsRegistration,
 } from "@/src/services/models/feedback.model";
-import {
+import type {
   DashboardEvent,
   RecentRegistration,
   DailyRegistrationTrend,
-} from "@/src/features/dashboard/types";
-import {
-  formatDate,
-  parseScheduleDateTime,
-  toDate as parseDate,
-  toIsoDate,
-} from "@/src/lib/datetime";
+} from "@/src/features/dashboard";
+import { formatDate, parseScheduleDateTime, toDate as parseDate } from "@/src/lib/datetime";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { formatCurrencyCompact } from "@/src/lib/money";
 import { UserService } from "@/src/services/user.service";
 import { fetchOrganizerEventReviewRows } from "@/src/services/feedback.service";
 import { hydrateRegistrationRow, mapToRegistration } from "@/src/services/registeration.service";
-import { mapToTeam } from "@/src/features/hackathon/hackathon.service";
+import { mapToTeam } from "@/src/features/hackathon/server";
 import type { Registration } from "@/src/services/models/reg.type";
 import {
   applyAttendeeNames,
@@ -34,13 +30,13 @@ import {
   type EventTally,
   type GroupLite,
   type TeamLite,
-} from "@/src/features/dashboard/dashboardDerive";
+} from "@/src/features/dashboard";
 import {
   parseAnalyticsFilters,
   resolveAnalyticsDateRange,
   formatRangeLabel,
   type AnalyticsFilters,
-} from "@/src/features/analytics/analytics.filters";
+} from "@/src/features/analytics";
 import {
   deriveAnalyticsTiles,
   deriveDailyRegistrations,
@@ -51,23 +47,23 @@ import {
   type EventDocLite,
   type AnalyticsEventRow,
   type DailySeriesPoint,
-} from "@/src/features/analytics/analyticsDerive";
+} from "@/src/features/analytics";
 
-type QueryDocumentSnapshot = { id: string; data: () => Record<string, any> };
+type QueryDocumentSnapshot = { id: string; data: () => DbRow };
 type QuerySnapshot = { empty: boolean; size: number; docs: QueryDocumentSnapshot[] };
 
-function asSnap(id: string, data: Record<string, any>): QueryDocumentSnapshot {
+function asSnap(id: string, data: DbRow): QueryDocumentSnapshot {
   return { id, data: () => data };
 }
 
-function hydrateEventRow(row: Record<string, any>): Record<string, any> {
+function hydrateEventRow(row: DbRow): DbRow {
   const extra = (row.extra && typeof row.extra === "object" ? row.extra : {}) as Record<
     string,
-    any
+    DbValue
   >;
   const schedule = (
     extra.schedule && typeof extra.schedule === "object" ? extra.schedule : {}
-  ) as Record<string, any>;
+  ) as DbRow;
   return {
     ...extra,
     ...row,
@@ -96,10 +92,10 @@ function hydrateEventRow(row: Record<string, any>): Record<string, any> {
   };
 }
 
-function hydrateBookingRow(row: Record<string, any>): Record<string, any> {
+function hydrateBookingRow(row: DbRow): DbRow {
   const extra = (row.extra && typeof row.extra === "object" ? row.extra : {}) as Record<
     string,
-    any
+    DbValue
   >;
   return {
     ...extra,
@@ -114,19 +110,19 @@ function hydrateBookingRow(row: Record<string, any>): Record<string, any> {
   };
 }
 
-function toDate(val: any): Date {
+function toDate(val: DbValue): Date {
   if (!val) return new Date(0);
   if (typeof val.toDate === "function") return val.toDate();
   return new Date(val);
 }
 
-function eventStart(data: any): Date {
+function eventStart(data: DbValue): Date {
   return (
     parseScheduleDateTime(data.schedule?.startDate, data.schedule?.startTime) ??
     toDate(data.eventStartTime)
   );
 }
-function eventEnd(data: any): Date {
+function eventEnd(data: DbValue): Date {
   return (
     parseScheduleDateTime(data.schedule?.endDate, data.schedule?.endTime) ??
     toDate(data.eventEndTime)
@@ -417,9 +413,7 @@ async function fetchEvents(organizerId: string): Promise<QuerySnapshot> {
     .select("*")
     .eq("organizer_id", organizerId);
   if (error) throw error;
-  const docs = (data ?? []).map((row) =>
-    asSnap(row.id, hydrateEventRow(row as Record<string, any>)),
-  );
+  const docs = (data ?? []).map((row) => asSnap(row.id, hydrateEventRow(row as DbRow)));
   return { empty: docs.length === 0, size: docs.length, docs };
 }
 
@@ -441,9 +435,7 @@ async function fetchOrganizerBookings(organizerId: string): Promise<QuerySnapsho
     .select("*")
     .eq("organizer_id", organizerId);
   if (error) throw error;
-  const docs = (data ?? []).map((row) =>
-    asSnap(row.id, hydrateBookingRow(row as Record<string, any>)),
-  );
+  const docs = (data ?? []).map((row) => asSnap(row.id, hydrateBookingRow(row as DbRow)));
   return { empty: docs.length === 0, size: docs.length, docs };
 }
 

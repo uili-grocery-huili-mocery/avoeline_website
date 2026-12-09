@@ -46,12 +46,28 @@ export function registrationPath(eventId: string): string {
 }
 
 /**
+ * Only ever follow a same-origin path. `//evil.com` and `/\evil.com` are both
+ * treated as absolute URLs by browsers — unchecked `next` would be an open redirect.
+ */
+export function safeNextPath(value: unknown): string | null {
+  const path = typeof value === "string" ? value : "";
+  if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/\\")) return null;
+  return path;
+}
+
+/**
  * Signed-out visitors belong on sign-in, not sign-up. `next` is only attached
  * when it is a same-origin path — the same rule the sign-in page re-checks.
  */
 export function signInPath(next?: string): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) {
-    return "/auth/signin";
-  }
-  return `/auth/signin?next=${encodeURIComponent(next)}`;
+  const safe = safeNextPath(next);
+  if (!safe) return "/auth/signin";
+  return `/auth/signin?next=${encodeURIComponent(safe)}`;
+}
+
+/** Admin panel entry — same `next` hardening as public sign-in. */
+export function adminSignInPath(next?: string): string {
+  const safe = safeNextPath(next);
+  if (!safe) return "/admin/signin";
+  return `/admin/signin?next=${encodeURIComponent(safe)}`;
 }

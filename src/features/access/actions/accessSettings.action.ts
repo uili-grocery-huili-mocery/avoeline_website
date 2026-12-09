@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { EventService } from "@/src/services/event.service";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventActor } from "@/src/features/events/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 import { isAccessType, DEFAULT_ATTENDEE_TIERS } from "../types";
 import { toDbVisibility } from "../lib/accessVisibility";

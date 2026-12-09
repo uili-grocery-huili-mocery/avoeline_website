@@ -5,9 +5,9 @@ import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
-import { AuthService } from "@/src/features/auth/authService";
-import { getAuthenticatedUser } from "@/src/features/auth/rbac.service";
-import { can } from "@/src/features/permissions/can";
+import { AuthService } from "@/src/features/auth/server";
+import { getAuthenticatedUser } from "@/src/features/auth/server";
+import { can } from "@/src/features/permissions/server";
 import { logModeration } from "./moderation";
 
 export async function updateDepartment(formData: FormData): Promise<void> {

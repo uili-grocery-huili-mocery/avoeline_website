@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { leaveCompeteAction } from "@/src/features/hackathon/actions/enterCompete.action";
-import { requireCompeteRegistration } from "@/src/features/hackathon/competeSession";
+import { leaveCompeteAction } from "@/src/features/hackathon/actions";
+import { requireCompeteRegistration } from "@/src/features/hackathon/server";
 import { buttonClass } from "@/src/lib/ui";
 
 export default async function CompeteLayout({

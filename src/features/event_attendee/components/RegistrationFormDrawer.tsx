@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { FileText, X } from "lucide-react";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 /**
  * O2: Registration form builder lives on Attendees (drawer), not Access.
@@ -31,7 +32,9 @@ export function RegistrationFormDrawer({ children }: { children: ReactNode }) {
           <div className="relative flex h-full w-full max-w-xl flex-col border-l border-line bg-paper shadow-xl">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <div>
-                <h2 className="font-display text-lg text-ink">Registration form</h2>
+                <Heading level={2} size="lg">
+                  Registration form
+                </Heading>
                 <p className="text-xs text-ink-soft">
                   Questions attendees answer when they register. Saved to this event.
                 </p>

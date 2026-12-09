@@ -8,7 +8,7 @@ import {
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { formatDateMedium, formatTime } from "@/src/lib/datetime";
-import { sendViaOrganizerConnection } from "@/src/features/email/organizerTransport.service";
+import { sendViaOrganizerConnection } from "@/src/features/email/server";
 import { sendNotification } from "@/src/lib/notifications";
 import { EventService } from "@/src/services/event.service";
 import { EventModel } from "@/src/services/models/event.model";
@@ -18,21 +18,15 @@ import {
   mapToRegistration,
   RegService,
 } from "@/src/services/registeration.service";
-import {
-  eventIsHackathon,
-  listTeamsOfEvent,
-  listTracks,
-} from "@/src/features/hackathon/hackathon.service";
-import { listRegistrationGroups } from "@/src/features/registration_groups/groups.service";
-import { recordCommunication } from "@/src/features/registration/registration.service";
+import { eventIsHackathon, listTeamsOfEvent, listTracks } from "@/src/features/hackathon/server";
+import { listRegistrationGroups } from "@/src/features/registration_groups/server";
+import { recordCommunication } from "@/src/features/registration/server";
 import { formatFormAnswers, isEventFree } from "./emailCompose.logic";
 import { openInMapsHref } from "@/src/lib/mapsUrl";
-import { requireConnectedSender } from "@/src/features/email/organizerTransport.service";
-import {
-  renderRegistrationKindEmail,
-  type TeamRenderContext,
-} from "@/src/features/email/renderAttendeeEmail";
-import { publicSiteUrl } from "@/src/features/email/publicSiteUrl";
+import { requireConnectedSender } from "@/src/features/email/server";
+import { renderRegistrationKindEmail } from "@/src/features/email/server";
+import type { TeamRenderContext } from "@/src/features/email";
+import { publicSiteUrl } from "@/src/features/email";
 
 const TOKEN_KEYS = [
   "attendeeName",

@@ -14,6 +14,7 @@ import {
   updateGroupRegistrationAction,
   upsertFormFieldAction,
 } from "../actions/formFields.action";
+import { Card } from "@/src/shared_components/ui/Card";
 
 const TYPE_LABELS: Record<FormFieldType, string> = {
   text: "Short text",
@@ -235,7 +236,7 @@ export function EventFormFieldsEditor({
   return (
     <div className="space-y-4">
       {!hideGroupToggle ? (
-        <div className="space-y-3 rounded-2xl border border-line bg-paper p-4">
+        <Card radius="2xl" className="space-y-3 p-4">
           <p className="text-sm font-bold text-ink">Registration style</p>
           <div className="flex gap-2">
             {(["single", "group"] as const).map((kind) => (
@@ -280,7 +281,7 @@ export function EventFormFieldsEditor({
               </label>
             </div>
           ) : null}
-        </div>
+        </Card>
       ) : (
         <p className="text-xs text-ink-soft">
           Hackathon teams are sized per competition. Group registration here is unused.

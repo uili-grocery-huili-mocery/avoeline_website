@@ -1,5 +1,5 @@
-import { AuthService } from "@/src/features/auth/authService";
-import { isSupportViewer } from "@/src/features/admin/supportPreview";
+import { AuthService } from "@/src/features/auth/server";
+import { isSupportViewer } from "@/src/features/admin/server";
 
 /** Current user or null. */
 export async function requireSession() {

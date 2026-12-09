@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Users, Plus, Key, Shield, ArrowRight } from "lucide-react";
-import { AuthService } from "@/src/features/auth/authService";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import { TeamRosterView } from "@/src/features/teams/components/TeamRosterView";
+import { Users, Key } from "lucide-react";
+import { AuthService } from "@/src/features/auth/server";
+import { TeamEngineService } from "@/src/features/teams/server";
+import { TeamRosterView } from "@/src/features/teams/ui";
 import { buttonClass } from "@/src/lib/ui";
-import { EmptyState } from "@/src/shared_components/ui/EmptyState";
-import type { TeamWithMembers } from "@/src/features/teams/teamEngine.types";
+import type { TeamWithMembers } from "@/src/features/teams";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export const metadata = {
   title: "My Teams — Avoeline",
@@ -36,7 +37,9 @@ export default async function MyTeamsPage() {
             <Users className="h-4 w-4" />
             <span>Team & Collaboration Workspace</span>
           </div>
-          <h1 className="mt-1 font-display text-3xl font-bold text-ink">My Teams & Rosters</h1>
+          <Heading level={1} size="3xl" className="mt-1 font-bold">
+            My Teams & Rosters
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">
             Teams you lead or participate in across hackathons, committees, and event rosters.
           </p>
@@ -51,11 +54,11 @@ export default async function MyTeamsPage() {
       </div>
 
       {teamsWithMembers.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-paper p-12 text-center">
+        <Card radius="2xl" className="p-12 text-center">
           <Users className="mx-auto h-12 w-12 text-ink-faint" />
-          <h3 className="mt-4 font-display text-base font-semibold text-ink">
+          <Heading level={3} size="base" className="mt-4 font-semibold">
             You have not joined any teams yet
-          </h3>
+          </Heading>
           <p className="mt-1 text-xs text-ink-soft max-w-sm mx-auto">
             Ask your team lead or organizer for a 6-character team join code, or join from an event
             track page.
@@ -64,7 +67,7 @@ export default async function MyTeamsPage() {
             <Key className="h-4 w-4 mr-1.5" />
             Enter Team Join Code
           </Link>
-        </div>
+        </Card>
       ) : (
         <div className="space-y-8">
           {teamsWithMembers.map((team) => {
@@ -79,7 +82,9 @@ export default async function MyTeamsPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/60 pb-4">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="font-display text-xl font-bold text-ink">{team.name}</h2>
+                      <Heading level={2} size="xl" className="font-bold">
+                        {team.name}
+                      </Heading>
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded text-2xs font-semibold uppercase ${isLead ? "bg-warning-soft text-warning dark:bg-warning-soft dark:text-warning-on-ink" : "bg-muted text-ink-soft"}`}
                       >

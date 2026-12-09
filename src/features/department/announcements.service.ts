@@ -1,7 +1,7 @@
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { clampKeysetLimit, decodeKeysetCursor, encodeKeysetCursor } from "@/src/lib/keyset";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
+import { TeamEngineService } from "@/src/features/teams/server";
 import type { AnnouncementAudience, AnnouncementChannel } from "./types";
 
 export type ResolvedRecipient = {

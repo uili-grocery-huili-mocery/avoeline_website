@@ -1,5 +1,6 @@
-import { ORGANIZATION_TYPE_META, sponsorLogoSize } from "@/src/features/organizations/types";
+import { ORGANIZATION_TYPE_META, sponsorLogoSize } from "@/src/features/organizations";
 import type { PublicOrgCredit } from "@/src/features/events/types";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 /**
  * Public credits for sponsors / collaborators / partners.
@@ -66,7 +67,9 @@ export function PublicSponsorsStrip({
 function CreditBlock({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="font-display text-lg text-ink">{title}</h2>
+      <Heading level={2} size="lg">
+        {title}
+      </Heading>
       <ul className="mt-6 flex flex-wrap items-end gap-x-10 gap-y-8">{children}</ul>
     </div>
   );

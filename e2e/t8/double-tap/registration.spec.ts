@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test } from "@playwright/test";
 import { DEMO_SUMMIT_EVENT_ID } from "../../helpers/demo";
 import { assertSingleSubmit } from "../../helpers/assertSingleSubmit";
 import { installConsoleGuard } from "../../helpers/consoleGuard";

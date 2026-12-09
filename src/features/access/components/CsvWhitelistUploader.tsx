@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { Upload, FileText, CheckCircle2, AlertTriangle, Trash2, X } from "lucide-react";
+import { Upload, CheckCircle2, X } from "lucide-react";
 import { buttonClass } from "@/src/lib/ui";
 
 interface CsvWhitelistUploaderProps {

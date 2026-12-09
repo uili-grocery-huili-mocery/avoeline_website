@@ -14,8 +14,11 @@ const LANE_DEFAULTS: Record<Exclude<PlatformEmailLane, "default">, string> = {
   events: "events@aroxes.com",
   billing: "billing@aroxes.com",
   onboarding: "welcome@aroxes.com",
-  support: "support@aroxes.com",
-  security: "security@aroxes.com",
+  // Only 5 sender aliases exist on aroxes.com: welcome, notifications, events,
+  // billing, no-reply. Support replies still land in info@ via Reply-To.
+  support: "notifications@aroxes.com",
+  // Password reset, magic link, email change, staff access — no-reply@.
+  security: "no-reply@aroxes.com",
 };
 
 function formatFrom(raw: string, displayName = "Avoeline"): string {

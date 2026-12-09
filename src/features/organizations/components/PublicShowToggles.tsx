@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { updatePublicShowToggles } from "@/src/features/events/actions/updatePublicShowToggles.action";
+import { updatePublicShowToggles } from "@/src/features/events/actions";
 
 type Props = {
   eventId: string;

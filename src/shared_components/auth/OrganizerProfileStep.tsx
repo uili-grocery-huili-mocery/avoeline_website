@@ -4,10 +4,12 @@ import React, { useState } from "react";
 import AddSocialsModal from "./AddSocialsModal";
 import ProfileLoadingState from "./ProfileLoadingState";
 import { ImagePlus } from "lucide-react";
-import { uploadMedia } from "@/src/features/media/uploadMedia.action";
+import { uploadMedia } from "@/src/features/media/actions";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import type { OrganizerSetupProfileData } from "@/src/features/auth/authService";
+import type { OrganizerSetupProfileData } from "@/src/features/auth";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 type ActionResult = { success: boolean; error?: string };
 
@@ -120,11 +122,11 @@ export default function OrganizerProfileStep({
         />
       )}
 
-      <h1 className="mb-4 text-center font-display text-2xl text-ink">
+      <Heading level={1} size="2xl" className="mb-4 text-center">
         Set up your organizer profile
-      </h1>
+      </Heading>
 
-      <div className="w-full max-w-3xl rounded-2xl border border-line bg-paper p-8 md:max-w-4xl md:p-12">
+      <Card radius="2xl" className="w-full max-w-3xl p-8 md:max-w-4xl md:p-12">
         <form onSubmit={handleSubmit} className="flex w-full flex-col items-center">
           <div className="mb-8 flex flex-col items-center">
             {/* sr-only rather than hidden: a display:none input is unreachable by
@@ -135,6 +137,8 @@ export default function OrganizerProfileStep({
             >
               <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border border-line-loud bg-paper p-1">
                 {profileImage ? (
+                  // Local preview (blob/data URL) before upload — next/image cannot load it.
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={profileImage}
                     alt="Organizer logo preview"
@@ -342,7 +346,7 @@ export default function OrganizerProfileStep({
             </div>
           </div>
         </form>
-      </div>
+      </Card>
 
       <AddSocialsModal
         isOpen={isSocialsOpen}

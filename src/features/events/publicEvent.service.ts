@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 
 import { cache } from "react";
 import { TABLES } from "@/data/collections";
@@ -9,36 +10,29 @@ import { rateLimit } from "@/src/lib/rateLimit";
 import { eventLifecycle } from "@/src/lib/eventState";
 import { publicEventPresentation } from "@/src/lib/publicEventStatus";
 import { getRegistrationState } from "@/src/lib/registrationState";
-import { isSupportViewer } from "@/src/features/admin/supportPreview";
-import { accessTypeOf, resolveEventAccess } from "@/src/features/access/access.service";
+import { isSupportViewer } from "@/src/features/admin/server";
+import { accessTypeOf, resolveEventAccess } from "@/src/features/access/server";
 import {
   getCollaboratingEventIds,
   getEventOrganizations,
-} from "@/src/features/organizations/organizations.service";
-import { publicOrder, type EventOrganization } from "@/src/features/organizations/types";
-import {
-  listActiveFields,
-  seedDefaultsForEvent,
-} from "@/src/features/registration/forms/formFields.service";
-import type { EventFormField } from "@/src/features/registration/forms/formFields.types";
-import {
-  isPaidEvent,
-  occupyingGroupRegs,
-  occupyingHackathonRegs,
-  ticketFor,
-} from "@/src/features/registration/registration.service";
-import { listRegistrationGroups } from "@/src/features/registration_groups/groups.service";
+} from "@/src/features/organizations/server";
+import { publicOrder, type EventOrganization } from "@/src/features/organizations";
+import { listActiveFields, seedDefaultsForEvent } from "@/src/features/registration/server";
+import type { EventFormField } from "@/src/features/registration";
+import { isPaidEvent, ticketFor } from "@/src/features/registration/server";
+import { eventAllowsGroups, occupancyCount } from "@/src/features/events/organizerEvents.occupancy";
+import { listRegistrationGroups } from "@/src/features/registration_groups/server";
 import {
   eventIsHackathon,
   listPrizesForTracks,
   listTeamsOfEvent,
   listTracks,
-  type TrackPrize,
-} from "@/src/features/hackathon/hackathon.service";
-import { trackDueAmount, trackSponsor } from "@/src/features/hackathon/types";
-import { isHackathonKind, type HackathonKind } from "@/src/features/hackathon/kinds";
-import { TicketingService } from "@/src/features/ticketing/ticketing.service";
-import { RegService } from "@/src/services/registeration.service";
+} from "@/src/features/hackathon/server";
+import type { TrackPrize } from "@/src/features/hackathon";
+import { trackDueAmount, trackSponsor } from "@/src/features/hackathon";
+import { isHackathonKind, type HackathonKind } from "@/src/features/hackathon";
+import { TicketingService } from "@/src/features/ticketing/server";
+import { RegService, REG_OCCUPANCY_COLUMNS } from "@/src/services/registeration.service";
 import { EventService } from "@/src/services/event.service";
 import type { EventModel, EventFormat } from "@/src/services/models/event.model";
 import type {
@@ -52,9 +46,10 @@ import type {
   PublicFormField,
   PublicOrgCredit,
 } from "./types";
-import { sortPublicAgendaItems } from "@/src/features/agendas/agendaSort";
-import { AgendaService } from "@/src/features/agendas/agenda.service";
-import { normalizeAgendaType } from "@/src/features/agendas/agendaTypes";
+import { sortPublicAgendaItems } from "@/src/features/agendas";
+import { AgendaService } from "@/src/features/agendas/server";
+import { normalizeAgendaType } from "@/src/features/agendas";
+import { isUserStaffOnEvent } from "@/src/features/teams/server";
 
 export { dtoContainsForbiddenKey, filterPublicOrgCredits } from "./publicEvent.logic";
 
@@ -147,33 +142,9 @@ async function canPreviewUnpublished(
   const collaborating = await getCollaboratingEventIds(viewer.userId).catch(() => [] as string[]);
   if (collaborating.includes(event.id)) return true;
 
-  // Service-role has no auth.uid(); check staff membership by viewer id.
-  const { data: staffRows } = await supabaseAdmin
-    .from(TABLES.EVENT_STAFF_ASSIGNMENTS)
-    .select("id, team_id, member_ids")
-    .eq("event_id", event.id)
-    .limit(20);
-  if (staffRows?.length) {
-    const teamIds = [...new Set(staffRows.map((r) => String(r.team_id)).filter(Boolean))];
-    if (teamIds.length) {
-      const { data: members } = await supabaseAdmin
-        .from(TABLES.TEAM_MEMBERS)
-        .select("id, user_id, team_id")
-        .in("team_id", teamIds)
-        .eq("user_id", viewer.userId);
-      if (members?.length) {
-        const allowed = staffRows.some((row) => {
-          const ids = Array.isArray(row.member_ids) ? row.member_ids.map(String) : [];
-          const onTeam = members.filter((m) => String(m.team_id) === String(row.team_id));
-          if (!onTeam.length) return false;
-          // Empty member_ids = whole roster.
-          if (!ids.length) return true;
-          return onTeam.some((m) => ids.includes(String(m.id)));
-        });
-        if (allowed) return true;
-      }
-    }
-  }
+  // Staff on this event (Phase D: asked of the teams module, which owns the assignment
+  // link table; service-role has no auth.uid(), so it checks by viewer id).
+  if (await isUserStaffOnEvent(event.id, viewer.userId)) return true;
 
   const managed = viewer.managedOrgIds ?? [];
   const presidents = viewer.presidentOfOrgIds ?? [];
@@ -231,13 +202,11 @@ async function buildDto(
     shareUrl,
     publicPromos,
   ] = await Promise.all([
-    RegService.getRegsOfEvent(event.id),
+    RegService.getRegsOfEvent(event.id, { columns: REG_OCCUPANCY_COLUMNS }),
     getEventOrganizations(event.id),
     hackathon ? listTracks(event.id) : Promise.resolve([]),
     hackathon ? listTeamsOfEvent(event.id) : Promise.resolve([]),
-    !hackathon && event.registration?.groupRegistration
-      ? listRegistrationGroups(event.id)
-      : Promise.resolve([]),
+    !hackathon && eventAllowsGroups(event) ? listRegistrationGroups(event.id) : Promise.resolve([]),
     TicketingService.listTiers(event.id).catch(() => []),
     organizerChipFor(event),
     absoluteUrl(`/e/${event.id}`),
@@ -253,11 +222,14 @@ async function buildDto(
 
   const prizesByTrack = hackathon ? await listPrizesForTracks(tracks.map((t) => t.id)) : new Map();
 
-  const taken = hackathon
-    ? occupyingHackathonRegs(regs, teamsOnEvent).length
-    : event.registration?.groupRegistration
-      ? occupyingGroupRegs(regs, groupsOnEvent).length
-      : regs.filter((r) => r.status !== "cancelled" && r.status !== "rejected").length;
+  // Same seat rule as the Overview, My Events and registration enforcement.
+  const taken = occupancyCount({
+    regs,
+    isHackathon: hackathon,
+    allowGroupRegistration: eventAllowsGroups(event),
+    teams: teamsOnEvent,
+    groups: groupsOnEvent,
+  });
   const totalSeats = Number(event.capacity?.totalSeats) || 0;
   const seatsLeft = totalSeats > 0 ? Math.max(0, totalSeats - taken) : null;
 
@@ -340,7 +312,7 @@ async function buildDto(
   const { price } = ticketFor(event);
   const currency = event.pricing?.currency || "PKR";
   const fromPrices = competitions.map((c) => c.due).filter((n) => n > 0);
-  const admissionLabel = competitions.length
+  const baseAdmissionLabel = competitions.length
     ? fromPrices.length === 0
       ? "Free"
       : fromPrices.length === 1
@@ -381,6 +353,19 @@ async function buildDto(
           seatsAvailable: typeof t.seats === "number" ? t.seats : null,
           seatsLeft: typeof t.seats === "number" ? t.seats : null,
         }));
+
+  // Registration charges the chosen tier's price (registration.service), so when tiers
+  // carry prices the headline must say so — not "Free" from the event's own flag.
+  const tierPrices = pricingTiers.map((t) => Number(t.price) || 0);
+  const pricedTiers = tierPrices.filter((n) => n > 0);
+  const admissionLabel =
+    competitions.length || !pricedTiers.length
+      ? baseAdmissionLabel
+      : Math.min(...tierPrices) === Math.max(...tierPrices)
+        ? formatCurrency(pricedTiers[0]!, currency)
+        : Math.min(...tierPrices) === 0
+          ? `Free – ${formatCurrency(Math.max(...pricedTiers), currency)}`
+          : `From ${formatCurrency(Math.min(...pricedTiers), currency)}`;
 
   const discounts: PublicDiscount[] = [];
   if (event.pricing?.studentDiscount?.enabled && event.pricing.studentDiscount.percentage > 0) {
@@ -461,8 +446,7 @@ async function buildDto(
 
   void opts.attempt;
 
-  const { getOrganizerDriveGmailStatus } =
-    await import("@/src/features/connections/server/assertOrganizerDriveAndGmail");
+  const { getOrganizerDriveGmailStatus } = await import("@/src/features/connections/server");
   const connections = await getOrganizerDriveGmailStatus(event.organizerId);
 
   return {
@@ -500,7 +484,7 @@ async function buildDto(
     waitlistEnabled: !!event.access?.waitlistEnabled,
     requiresApproval: !!event.access?.requiresApproval,
     seats: { total: totalSeats, taken, left: seatsLeft },
-    isFree: !paid && fromPrices.length === 0,
+    isFree: !paid && fromPrices.length === 0 && pricedTiers.length === 0,
     currency,
     pricingTiers,
     discounts,
@@ -630,15 +614,34 @@ export const getPublicEventView = cache(
     const lockedTiers: string[] =
       accessType === "hybrid" && access.allowed ? [...access.lockedTiers] : [];
 
-    const dto = await buildDto(event, {
-      preview,
-      lockedTiers,
-      attempt,
-    });
+    // The everyday case — a visitor with no preview, invite or code — gets the same page
+    // as everyone else, so it is cached per event (2026-12-09 load test: rendering it
+    // fresh for every visitor collapsed at ~12 req/s on 2 vCPU). Seat counts may lag up
+    // to PUBLIC_EVENT_TTL seconds; registration still enforces capacity on the server.
+    const shared = !preview && lockedTiers.length === 0 && !attempt.code && !attempt.token;
+    const dto = shared
+      ? await cachedPublicDto(event)
+      : await buildDto(event, { preview, lockedTiers, attempt });
 
     return { kind: "full", dto, preview };
   },
 );
+
+/** Seconds a shared public event page may be served from cache. */
+export const PUBLIC_EVENT_TTL = 30;
+
+/** Tag to revalidate an event's shared public page (edits, publish, capacity changes). */
+export function publicEventTag(eventId: string): string {
+  return `public-event:${eventId}`;
+}
+
+function cachedPublicDto(event: EventModel): Promise<PublicEventDto> {
+  return unstable_cache(
+    () => buildDto(event, { preview: false, lockedTiers: [], attempt: {} }),
+    ["public-event-dto", String(event.id), String(event.updatedAt ?? "")],
+    { revalidate: PUBLIC_EVENT_TTL, tags: [publicEventTag(String(event.id))] },
+  )();
+}
 
 /** Lightweight SEO metadata fetch — title + banner only; no secrets. */
 export const getPublicEventMeta = cache(async (eventId: string) => {

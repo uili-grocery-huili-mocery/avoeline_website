@@ -105,6 +105,11 @@ export async function handleOAuthCallback(opts: {
   origin: string;
 }): Promise<{ redirectTo: string }> {
   const fallback = "/";
+  // Errors before the state row is known go back to the signed-in user's own
+  // Connections page (`/organizer/settings/connections` has no tenant id and does not exist).
+  const ownConnections = opts.userId
+    ? `/organizer/${opts.userId}/settings/connections`
+    : "/auth/signin";
   if (opts.provider !== "google") {
     return { redirectTo: `${fallback}?e=${encodeURIComponent("Unsupported provider")}` };
   }
@@ -112,12 +117,12 @@ export async function handleOAuthCallback(opts: {
   if (opts.oauthError) {
     const mapped = mapGoogleOAuthError(opts.oauthError, opts.oauthErrorDescription);
     return {
-      redirectTo: `/organizer/settings/connections?e=${encodeURIComponent(mapped.message)}`,
+      redirectTo: `${ownConnections}?e=${encodeURIComponent(mapped.message)}`,
     };
   }
   if (!opts.code || !opts.state) {
     return {
-      redirectTo: `/organizer/settings/connections?e=${encodeURIComponent("Missing OAuth code")}`,
+      redirectTo: `${ownConnections}?e=${encodeURIComponent("Missing OAuth code")}`,
     };
   }
 
@@ -132,7 +137,7 @@ export async function handleOAuthCallback(opts: {
 
   if (error || !row) {
     return {
-      redirectTo: `/organizer/settings/connections?e=${encodeURIComponent("Invalid OAuth state")}`,
+      redirectTo: `${ownConnections}?e=${encodeURIComponent("Invalid OAuth state")}`,
     };
   }
 

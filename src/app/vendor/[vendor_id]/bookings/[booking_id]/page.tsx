@@ -1,9 +1,9 @@
-import { BookingServices } from "@/src/features/bookings/bookings.service";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { BookingServices } from "@/src/features/bookings/server";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { EventService } from "@/src/services/event.service";
 import { OrganizerService } from "@/src/services/organizer.service";
-import { AuthService } from "@/src/features/auth/authService";
-import { isSupportViewer } from "@/src/features/admin/supportPreview";
+import { AuthService } from "@/src/features/auth/server";
+import { isSupportViewer } from "@/src/features/admin/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDate, formatDateTime, formatTime } from "@/src/lib/datetime";
@@ -16,7 +16,9 @@ import { CalendarDays, Check, FileText, History, Users, Wallet } from "lucide-re
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
-import { EntityFilesPanel } from "@/src/features/connections/components/EntityFilesPanel";
+import { EntityFilesPanel } from "@/src/features/connections/ui";
+
+export const metadata = { title: "Booking" };
 
 export default async function VendorBookingDetailPage({
   params,
@@ -95,7 +97,12 @@ export default async function VendorBookingDetailPage({
         {/* The four facts a vendor opens this page for. Payout was buried in
                     the right rail and the guest count / time window were dl rows in the
                     middle of a six-item grid — a vendor is planning staffing off those. */}
-        <section className="mb-10 grid grid-cols-1 rounded-2xl border border-line bg-paper shadow-sm sm:grid-cols-4">
+        <Card
+          as="section"
+          radius="2xl"
+          tone="raised"
+          className="mb-10 grid grid-cols-1 sm:grid-cols-4"
+        >
           <MetricTile
             label="You receive"
             value={formatCurrency(
@@ -131,7 +138,7 @@ export default async function VendorBookingDetailPage({
                 : "Not signed yet"
             }
           />
-        </section>
+        </Card>
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* ================= LEFT COLUMN ================= */}
@@ -140,7 +147,7 @@ export default async function VendorBookingDetailPage({
               <CardBody>
                 {raw_booking?.statusHistory?.length ? (
                   <ol className="relative space-y-6 border-l border-line pl-6">
-                    {raw_booking.statusHistory.map((s: any, index: number) => (
+                    {raw_booking.statusHistory.map((s, index: number) => (
                       <li key={index} className="relative">
                         <span
                           className="absolute -left-[31px] flex h-4 w-4 items-center justify-center rounded-full bg-ink text-ink-invert"
@@ -261,7 +268,7 @@ export default async function VendorBookingDetailPage({
 
                 {schedule.length > 0 ? (
                   <ul className="mt-5 divide-y divide-line border-t border-line">
-                    {schedule.map((installment: any, i: number) => (
+                    {schedule.map((installment, i: number) => (
                       <li key={i} className="flex items-center justify-between gap-2 py-3">
                         <span className="text-sm text-ink">
                           {installment?.installment || "Installment"}

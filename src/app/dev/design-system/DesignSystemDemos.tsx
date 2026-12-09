@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/Button";
-import { Modal } from "@/components/ui/Modal";
+import { Button } from "@/src/shared_components/ui/Button";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { ConfirmDialog } from "@/src/shared_components/ui/ConfirmDialog";
 import { buttonClass } from "@/src/lib/ui";
 

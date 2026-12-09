@@ -4,10 +4,10 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
-import { AuthService } from "@/src/features/auth/authService";
-import { isModuleKey } from "@/src/features/permissions/moduleKeys";
+import { AuthService } from "@/src/features/auth/server";
+import { isModuleKey } from "@/src/features/permissions";
 import { finishForm } from "@/src/lib/formRedirect";
-import { SITE_ALL, SITE_PLANS } from "@/src/features/website/cacheTags";
+import { SITE_ALL, SITE_PLANS } from "@/src/features/website";
 
 function toNumberOrNull(v: FormDataEntryValue | null): number | null {
   const s = String(v ?? "").trim();
@@ -117,6 +117,24 @@ async function savePlanImpl(formData: FormData): Promise<ActionResult> {
     monthly_cap: monthlyCap,
     max_per_send: maxSend,
   });
+
+  // P3 plan limits — empty field = unlimited (null).
+  const intOrNull = (name: string) => {
+    const n = toNumberOrNull(formData.get(name));
+    return n == null ? null : Math.floor(n);
+  };
+  const { error: limitsError } = await supabaseAdmin.from(TABLES.PLAN_LIMITS).upsert({
+    plan_key: key,
+    max_active_events: intOrNull("limitActiveEvents"),
+    max_attendees_per_event: intOrNull("limitAttendeesPerEvent"),
+    storage_mb: intOrNull("limitStorageMb"),
+    staff_seats: intOrNull("limitStaffSeats"),
+    updated_at: new Date().toISOString(),
+  });
+  if (limitsError) {
+    console.error("[savePlan] limits", limitsError);
+    return fail("Plan saved, but its limits could not be saved.");
+  }
 
   revalidatePlans();
   return ok();

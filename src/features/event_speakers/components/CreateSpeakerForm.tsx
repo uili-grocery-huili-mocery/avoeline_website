@@ -7,8 +7,10 @@ import { Link2, AtSign, Globe, Mail, Phone, X } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
-import { MediaUpload } from "@/src/features/media/MediaUpload";
+import { MediaUpload } from "@/src/features/media/ui";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 const BIO_LIMIT = 500;
 
@@ -44,9 +46,11 @@ export default function CreateSpeakerForm({
   const prefixedInput = `${fieldClass} rounded-l-none`;
 
   return (
-    <div className="w-full max-w-4xl rounded-xl border border-line bg-paper p-8">
+    <Card className="w-full max-w-4xl p-8">
       <div className="mb-8 flex items-center justify-between">
-        <h2 className="font-display text-xl text-ink">Add New Speaker</h2>
+        <Heading level={2} size="xl">
+          Add New Speaker
+        </Heading>
         {/* Was a bare <button> with no handler sitting where a close control belongs.
                     Wired to the same route pop as Cancel rather than deleted, because the
                     form renders as a modal over the speakers list. */}
@@ -261,6 +265,6 @@ export default function CreateSpeakerForm({
           </SubmitButton>
         </div>
       </form>
-    </div>
+    </Card>
   );
 }

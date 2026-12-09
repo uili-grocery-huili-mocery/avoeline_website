@@ -1,0 +1,32 @@
+{
+  "total": 44,
+  "pairs": {
+    "access -> connections": 2,
+    "agendas -> connections": 1,
+    "analytics -> dashboard": 1,
+    "custom_forms -> events": 2,
+    "dashboard -> registration": 1,
+    "event_attendee -> connections": 4,
+    "event_attendee -> registration": 1,
+    "events -> access": 1,
+    "events -> connections": 3,
+    "events -> registration": 2,
+    "hackathon -> connections": 1,
+    "hackathon -> event_attendee": 1,
+    "media -> files": 2,
+    "onboarding -> website": 1,
+    "organizations -> events": 1,
+    "registration -> events": 2,
+    "registration -> hackathon": 1,
+    "registration -> website": 1,
+    "src/app -> certificates": 2,
+    "src/app -> connections": 2,
+    "src/app -> modules": 1,
+    "src/app -> website": 1,
+    "src/shared_components -> media": 1,
+    "teams -> admin": 1,
+    "teams -> connections": 2,
+    "teams -> events": 3,
+    "teams -> permissions": 3
+  }
+}

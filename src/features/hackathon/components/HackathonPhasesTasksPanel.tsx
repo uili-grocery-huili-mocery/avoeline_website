@@ -6,9 +6,9 @@ import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { Modal } from "@/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/src/shared_components/ui/Input";
 import type { HackathonTrack } from "../types";
 import type { PhaseRow, TaskRow } from "../tasks.service";
 import { HACKATHON_KIND_LABELS, isCtfKind } from "../kinds";
@@ -145,18 +145,15 @@ export function HackathonPhasesTasksPanel({
 
   useEffect(() => {
     firstMatch.current = null;
-    if (!searching && !initialTaskId) {
-      setOpenKeys(new Set());
-      return;
-    }
     const next = new Set<string>();
-    for (const p of phases) {
+    const expand = searching || !!initialTaskId;
+    for (const p of expand ? phases : []) {
       if (matchPhase(p)) {
         next.add(`phase:${p.id}`);
         if (trackFilter === "all") next.add(`track:${p.track_id}`);
       }
     }
-    for (const t of tracks) {
+    for (const t of expand ? tracks : []) {
       const independent = tasks.filter(
         (task) => task.track_id === t.id && !task.phase_id && matchTask(task),
       );
@@ -165,6 +162,9 @@ export function HackathonPhasesTasksPanel({
         if (trackFilter === "all") next.add(`track:${t.id}`);
       }
     }
+    // Stays an effect on purpose: expansion must commit before the scroll-to-first-match
+    // effect below reads the ref set during that commit.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setOpenKeys(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- expand from search / deep-link only
   }, [q, initialTaskId, trackFilter]);
@@ -299,7 +299,8 @@ export function HackathonPhasesTasksPanel({
     );
   }
 
-  function IndependentBody({ track }: { track: HackathonTrack }) {
+  // A render helper, not a component: defining a component inside render remounts it every time.
+  function renderIndependent(track: HackathonTrack) {
     const independent = tasks.filter((t) => t.track_id === track.id && !t.phase_id);
     return (
       <div className="space-y-3 border-t border-line px-4 py-4">
@@ -408,7 +409,7 @@ export function HackathonPhasesTasksPanel({
                 {tasks.filter((t) => t.track_id === track.id && !t.phase_id).length}
               </span>
             </button>
-            {openKeys.has(`indep:${track.id}`) ? <IndependentBody track={track} /> : null}
+            {openKeys.has(`indep:${track.id}`) ? renderIndependent(track) : null}
           </div>
         </div>
       );
@@ -463,7 +464,7 @@ export function HackathonPhasesTasksPanel({
                         {trackTasks.filter((t) => !t.phase_id).length}
                       </span>
                     </button>
-                    {openKeys.has(`indep:${track.id}`) ? <IndependentBody track={track} /> : null}
+                    {openKeys.has(`indep:${track.id}`) ? renderIndependent(track) : null}
                   </div>
                 </div>
               ) : null}

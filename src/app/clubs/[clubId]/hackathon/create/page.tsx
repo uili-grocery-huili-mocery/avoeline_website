@@ -1,10 +1,14 @@
 import { redirect } from "next/navigation";
-import { listClubModules } from "@/src/features/department/department.service";
-import { requireClubPresident } from "@/src/features/clubs/club.service";
+import { listClubModules } from "@/src/features/department/server";
+import { requireClubPresident } from "@/src/features/clubs/server";
 
 export const metadata = { title: "Create hackathon — Club — Avoeline" };
 
-export default async function ClubCreateHackathonPage({ params }: { params: Promise<{ clubId: string }> }) {
+export default async function ClubCreateHackathonPage({
+  params,
+}: {
+  params: Promise<{ clubId: string }>;
+}) {
   const { clubId } = await params;
   const { club, user } = await requireClubPresident(clubId);
   const modules = await listClubModules(club.id);

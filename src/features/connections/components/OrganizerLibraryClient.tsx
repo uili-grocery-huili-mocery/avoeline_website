@@ -64,9 +64,10 @@ export function OrganizerLibraryClient({ organizerId }: { organizerId: string })
     });
   }, []);
 
+  // Filters changed → first page again (loadPage replaces the list and the cursor).
   useEffect(() => {
-    reload();
-  }, [reload]);
+    loadPage(null, false);
+  }, [loadPage]);
 
   const chips: Array<{ id: MimeChip; label: string }> = [
     { id: "", label: "All types" },

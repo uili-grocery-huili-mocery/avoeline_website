@@ -1,21 +1,19 @@
-import { AuthService } from "@/src/features/auth/authService";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { AuthService } from "@/src/features/auth/server";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { DashboardNav } from "@/src/shared_components/DashboardNav";
 import { SupportPreviewBanner } from "@/src/shared_components/SupportPreviewBanner";
 import { NotificationServices } from "@/src/services/notification.services";
 import { AppFooter } from "@/src/shared_components/chrome/AppFooter";
-import { UserService } from "@/src/services/user.service";
-import { accountIsLive } from "@/src/features/admin/types";
+import { accountIsLive } from "@/src/features/admin";
 import { signInPath } from "@/src/lib/appUrl";
 import { redirect } from "next/navigation";
-import {
-  idAfterPrefix,
-  isSupportViewer,
-  requestPathname,
-} from "@/src/features/admin/supportPreview";
-import { hasVendorModuleAccess } from "@/src/features/permissions/permissions.service";
+import { idAfterPrefix, isSupportViewer, requestPathname } from "@/src/features/admin/server";
+import { hasVendorModuleAccess } from "@/src/features/permissions/server";
 
-export const metadata = { robots: { index: false, follow: false } };
+export const metadata = {
+  robots: { index: false, follow: false },
+  title: { default: "Vendor · Avoeline", template: "%s · Avoeline" },
+};
 
 export default async function VendorLayout({ children }: { children: React.ReactNode }) {
   const u = await AuthService.getCurrentUser();
@@ -54,9 +52,11 @@ export default async function VendorLayout({ children }: { children: React.React
     }
   }
 
-  const vendor = await EventVendorService.getVendorById(viewedId);
-  const notifications = await NotificationServices.getAllNotificationsOfUser(viewedId);
-  const unreadCount = previewing ? 0 : notifications.filter((n) => n.status !== "read").length;
+  const [vendor, unread] = await Promise.all([
+    EventVendorService.getVendorById(viewedId),
+    previewing ? 0 : NotificationServices.countUnread(viewedId),
+  ]);
+  const unreadCount = unread;
   const basePath = `/vendor/${viewedId}`;
   const displayName = previewing
     ? vendor?.businessName || "Vendor"
@@ -77,6 +77,7 @@ export default async function VendorLayout({ children }: { children: React.React
     ...(bookings
       ? [{ label: "Bookings", href: `${basePath}/bookings`, icon: "bookings" as const }]
       : []),
+    { label: "Modules", href: `${basePath}/modules`, icon: "services" as const },
     {
       label: "Connections",
       href: `${basePath}/settings/connections`,

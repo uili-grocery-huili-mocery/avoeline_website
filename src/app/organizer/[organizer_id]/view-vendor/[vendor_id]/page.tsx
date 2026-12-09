@@ -1,10 +1,10 @@
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { EventService } from "@/src/services/event.service";
 import { Service } from "@/src/services/models/vendor.model";
 import Link from "next/link";
 import { formatDate } from "@/src/lib/datetime";
 import { FeedbackService } from "@/src/services/feedback.service";
-import { BookingServices } from "@/src/features/bookings/bookings.service";
+import { BookingServices } from "@/src/features/bookings/server";
 import { formatCurrency } from "@/src/lib/money";
 import { StarRating } from "@/src/shared_components/ui/StarRating";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
@@ -21,6 +21,11 @@ import {
   Phone,
   Star,
 } from "lucide-react";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
+import { Card } from "@/src/shared_components/ui/Card";
+
+export const metadata = { title: "Vendor" };
 
 export default async function VendorProfilePage({
   params,
@@ -70,8 +75,8 @@ export default async function VendorProfilePage({
   const completedEventIds: string[] = [
     ...new Set<string>(
       vendorBookings
-        .filter((b: any) => b?.status === "completed" && b?.eventId)
-        .map((b: any) => String(b.eventId)),
+        .filter((b) => b?.status === "completed" && b?.eventId)
+        .map((b) => String(b.eventId)),
     ),
   ];
   const titleRows = await EventService.getEventTitlesByIds(completedEventIds);
@@ -98,7 +103,7 @@ export default async function VendorProfilePage({
   ].filter(Boolean) as { label: string; value: string }[];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell width="7xl">
       <PageHeader
         title={businessName}
         description={[city, country].filter(Boolean).join(", ")}
@@ -282,8 +287,8 @@ export default async function VendorProfilePage({
           <div className="space-y-10">
             {portfolioImages.length > 0 ? (
               <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {portfolioImages.map((img: any, i: number) => (
-                  <li key={i} className="overflow-hidden rounded-2xl border border-line bg-paper">
+                {portfolioImages.map((img, i: number) => (
+                  <Card as="li" radius="2xl" className="overflow-hidden" key={i}>
                     <div className="relative h-56 bg-muted">
                       {img?.url ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -307,7 +312,7 @@ export default async function VendorProfilePage({
                         </span>
                       </div>
                     </div>
-                  </li>
+                  </Card>
                 ))}
               </ul>
             ) : (
@@ -320,9 +325,9 @@ export default async function VendorProfilePage({
 
             {portfolioVideos.length > 0 && (
               <section>
-                <h3 className="mb-4 border-b border-line pb-2 font-display text-lg text-ink">
+                <Heading level={3} size="lg" className="mb-4 border-b border-line pb-2">
                   Videos
-                </h3>
+                </Heading>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {portfolioVideos.map((video: string, i: number) => (
                     <video
@@ -338,9 +343,9 @@ export default async function VendorProfilePage({
 
             {pastEvents.length > 0 && (
               <section>
-                <h3 className="mb-4 border-b border-line pb-2 font-display text-lg text-ink">
+                <Heading level={3} size="lg" className="mb-4 border-b border-line pb-2">
                   Past events
-                </h3>
+                </Heading>
                 <ul className="flex flex-wrap gap-2">
                   {pastEvents.map((evt) => (
                     <li
@@ -395,7 +400,7 @@ export default async function VendorProfilePage({
             {vendorReviews.length > 0 && (
               <ul className="space-y-4">
                 {vendorReviews.map((r) => (
-                  <li key={r.id} className="rounded-2xl border border-line bg-paper p-5">
+                  <Card as="li" radius="2xl" className="p-5" key={r.id}>
                     <div className="mb-3 flex items-center gap-2">
                       <StarRating rating={r.rating} size="sm" />
                       <span className="text-xs text-ink-soft tabular-nums">{r.rating}.0</span>
@@ -418,7 +423,7 @@ export default async function VendorProfilePage({
                         {r.createdAt ? formatDate(r.createdAt) : ""}
                       </span>
                     </div>
-                  </li>
+                  </Card>
                 ))}
               </ul>
             )}
@@ -431,8 +436,8 @@ export default async function VendorProfilePage({
                   Vendor-submitted testimonials
                 </h3>
                 <ul className="space-y-4">
-                  {testimonials.map((t: any, i: number) => (
-                    <li key={i} className="rounded-2xl border border-line bg-paper p-5">
+                  {testimonials.map((t, i: number) => (
+                    <Card as="li" radius="2xl" className="p-5" key={i}>
                       <div className="mb-3 flex items-center gap-2">
                         <StarRating rating={t?.rating || 5} size="sm" />
                         <span className="text-xs text-ink-soft tabular-nums">
@@ -453,7 +458,7 @@ export default async function VendorProfilePage({
                           {t?.eventDate ? formatDate(t.eventDate) : ""}
                         </span>
                       </div>
-                    </li>
+                    </Card>
                   ))}
                 </ul>
               </section>
@@ -471,7 +476,9 @@ export default async function VendorProfilePage({
       </div>
 
       <section className="border-t border-line pt-8">
-        <h3 className="mb-4 font-display text-lg text-ink">Contact</h3>
+        <Heading level={3} size="lg" className="mb-4">
+          Contact
+        </Heading>
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {primaryPhone && (
             <li className="flex items-center gap-3 text-sm text-ink tabular-nums">
@@ -511,6 +518,6 @@ export default async function VendorProfilePage({
           )}
         </ul>
       </section>
-    </div>
+    </PageShell>
   );
 }

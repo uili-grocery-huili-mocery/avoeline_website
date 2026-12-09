@@ -169,15 +169,29 @@ export async function reviewTaskSubmission(input: {
 
   const { data: task } = await supabaseAdmin
     .from(TABLES.HACKATHON_TASKS)
-    .select("id, points")
+    .select("id, points, track_id")
     .eq("id", row.task_id)
     .maybeSingle();
+
+  // Same hint penalty as flag answers (configKeys: "taken off the points when solved").
+  let hintPenalty = 0;
+  if (input.status === "accepted" && input.pointsAwarded == null && task?.track_id) {
+    const { getEffectiveConfig, readTeamTaskState } = await import("./tasks.service");
+    const [cfg, state] = await Promise.all([
+      getEffectiveConfig(String(task.track_id)),
+      readTeamTaskState(String(row.team_id)),
+    ]);
+    if (cfg.on("task_hints") && state.hintsRevealed[String(row.task_id)]) {
+      hintPenalty = Math.max(0, cfg.num("task_hints", "penalty", 0));
+    }
+  }
 
   const now = new Date().toISOString();
   const sync = completionFromReview({
     status: input.status,
     pointsAwarded: input.pointsAwarded,
     taskPoints: task?.points != null ? Number(task.points) : 0,
+    hintPenalty,
   });
 
   const { error } = await supabaseAdmin

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Users, CheckCircle2, Clock, Activity, Search } from "lucide-react";
 import type { TeamAttendanceCheckIn } from "../../types";
 import { formatDateMedium } from "@/src/lib/datetime";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export interface AttendanceActivityTrackerProps {
   eventId: string;
@@ -49,26 +50,26 @@ export function AttendanceActivityTracker({
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-1.5 text-xs text-ink">
+          <Card className="flex items-center gap-2 px-3 py-1.5 text-xs text-ink">
             <Users size={14} className="text-series-2" />
             <span className="font-semibold">
               {uniqueTeamsCheckedIn} of {totalTeamsCount} Teams Active ({attendanceRate}%)
             </span>
-          </div>
+          </Card>
         </div>
       </div>
 
       {/* Metric Tiles */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-line bg-paper p-4">
+        <Card radius="2xl" className="p-4">
           <span className="text-2xs font-bold uppercase tracking-wider text-ink-soft">
             Total Check-in Pulses
           </span>
           <p className="mt-1 font-mono text-2xl font-bold text-ink">{attendanceRecords.length}</p>
           <span className="text-2xs text-ink-soft">Across all time windows</span>
-        </div>
+        </Card>
 
-        <div className="rounded-2xl border border-line bg-paper p-4">
+        <Card radius="2xl" className="p-4">
           <span className="text-2xs font-bold uppercase tracking-wider text-ink-soft">
             Active Participating Teams
           </span>
@@ -77,15 +78,15 @@ export function AttendanceActivityTracker({
             <span className="text-sm font-normal text-ink-soft">/ {totalTeamsCount}</span>
           </p>
           <span className="text-2xs text-ink-soft">Confirmed hourly presence</span>
-        </div>
+        </Card>
 
-        <div className="rounded-2xl border border-line bg-paper p-4">
+        <Card radius="2xl" className="p-4">
           <span className="text-2xs font-bold uppercase tracking-wider text-ink-soft">
             Current Compliance Rate
           </span>
           <p className="mt-1 font-mono text-2xl font-bold text-series-2">{attendanceRate}%</p>
           <span className="text-2xs text-ink-soft">Attendance threshold active</span>
-        </div>
+        </Card>
       </div>
 
       {/* Filter and Search */}
@@ -132,16 +133,16 @@ export function AttendanceActivityTracker({
 
       {/* Check-ins Log */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-paper p-8 text-center">
+        <Card radius="2xl" className="p-8 text-center">
           <Clock className="mx-auto text-ink-faint mb-2" size={32} />
           <h4 className="font-semibold text-ink">No check-in pulses recorded yet</h4>
           <p className="text-xs text-ink-soft mt-1">
             When teams click their hourly presence button in their arena, confirmed pulses appear
             here.
           </p>
-        </div>
+        </Card>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
+        <Card radius="2xl" className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-line bg-muted/40 text-ink-soft">
               <tr>
@@ -172,7 +173,7 @@ export function AttendanceActivityTracker({
               ))}
             </tbody>
           </table>
-        </div>
+        </Card>
       )}
     </div>
   );

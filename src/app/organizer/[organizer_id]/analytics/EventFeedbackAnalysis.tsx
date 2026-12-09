@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { MessageSquareText } from "lucide-react";
-import type { OrganizerFeedbackAnalysis } from "@/src/features/analytics/feedbackAnalysis.service";
+import type { OrganizerFeedbackAnalysis } from "@/src/features/analytics";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { buttonClass, tableCell, tableHead, tableRow } from "@/src/lib/ui";
+import { Eyebrow, Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 function Donut({ distribution }: { distribution: Record<string, number> }) {
   const total = Object.values(distribution).reduce((a, b) => a + b, 0) || 1;
@@ -137,7 +139,9 @@ export default function EventFeedbackAnalysis({
     <section className="space-y-6">
       <div className="flex flex-col gap-2 border-b border-line pb-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="font-display text-xl text-ink">Event feedback analysis</h2>
+          <Heading level={2} size="xl">
+            Event feedback analysis
+          </Heading>
           <p className="text-sm text-ink-soft">{aiLabel}</p>
         </div>
         <button
@@ -162,20 +166,20 @@ export default function EventFeedbackAnalysis({
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-line bg-paper p-5">
-          <p className="mb-4 text-2xs font-medium uppercase tracking-wide text-ink-soft">
+        <Card radius="2xl" className="p-5">
+          <Eyebrow className="mb-4">
             Rating distribution
             {data.averageRating != null ? (
               <span className="ml-2 tabular-nums text-ink">
                 avg {data.averageRating.toFixed(1)}
               </span>
             ) : null}
-          </p>
+          </Eyebrow>
           <Donut distribution={data.ratingDistribution} />
           <div className="mt-4">
             <Bars distribution={data.ratingDistribution} />
           </div>
-        </div>
+        </Card>
 
         <div className="space-y-4">
           <Block title="Summary" body={data.summary} />
@@ -212,10 +216,10 @@ export default function EventFeedbackAnalysis({
 
 function Block({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-paper p-4">
-      <p className="text-2xs font-medium uppercase tracking-wide text-ink-soft">{title}</p>
+    <Card radius="2xl" className="p-4">
+      <Eyebrow>{title}</Eyebrow>
       <p className="mt-2 text-sm text-ink">{body}</p>
-    </div>
+    </Card>
   );
 }
 
@@ -223,7 +227,7 @@ function ChipList({ title, items }: { title: string; items: string[] }) {
   if (!items?.length) return null;
   return (
     <div>
-      <p className="text-2xs font-medium uppercase tracking-wide text-ink-soft">{title}</p>
+      <Eyebrow>{title}</Eyebrow>
       <ul className="mt-2 flex flex-wrap gap-1.5">
         {items.map((item) => (
           <li

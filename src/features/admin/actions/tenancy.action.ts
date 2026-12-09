@@ -5,8 +5,8 @@ import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
-import { AuthService } from "@/src/features/auth/authService";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
+import { AuthService } from "@/src/features/auth/server";
+import { TeamEngineService } from "@/src/features/teams/server";
 import { purgeOrgWithAuth, purgeUserWithAuth } from "../purgeAccount";
 import { getOrganizerRow, listVendors } from "../admin.service";
 

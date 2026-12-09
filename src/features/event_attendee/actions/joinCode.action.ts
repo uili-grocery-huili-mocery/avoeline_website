@@ -4,10 +4,10 @@ import { revalidatePath } from "next/cache";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { ActionResult, fail, ok } from "@/src/lib/action";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { joinCodeTaken, mapToTeam } from "@/src/features/hackathon/hackathon.service";
-import { patchHackathonTeam } from "@/src/features/hackathon/teamWrite";
-import { makeJoinCode } from "@/src/features/hackathon/types";
+import { assertEventActor } from "@/src/features/events/server";
+import { joinCodeTaken, mapToTeam } from "@/src/features/hackathon/server";
+import { patchHackathonTeam } from "@/src/features/hackathon/server";
+import { makeJoinCode } from "@/src/features/hackathon";
 
 async function mintUniqueJoinCode(): Promise<string | null> {
   for (let attempt = 0; attempt < 8; attempt += 1) {
@@ -54,8 +54,7 @@ export async function rotateTeamJoinCode(
       updatedAt: new Date(),
     });
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(event.id, ["hackathon_teams"]);
 
     revalidatePath(`/organizer/${event.organizerId}/events/${event.id}/attendees`);

@@ -2,60 +2,40 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { DEFAULT_MEDIA_QUOTA_BYTES } from "@/src/features/files/uploadKinds";
 import { logger } from "@/src/lib/logger";
-
-type UsageProfile = { plan_type?: string | null; media_bytes_used?: number | null };
+import { assertStorageQuota, recordStorageUsage } from "@/src/features/files/server";
 
 /**
- * Soft per-organizer public media quota (docs/23 A8).
- * `media_bytes_used` from migration 20261109120000.
+ * Public media quota (docs/23 A8) — since P6 this is the tenant's single storage
+ * quota (plan_limits.storage_mb), shared with private files.
  */
 export async function assertMediaQuota(opts: {
   organizerId: string;
   addBytes: number;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
-  const { data: profile, error } = await supabaseAdmin
-    .from(TABLES.ORGANIZER_PROFILES)
-    .select("*")
-    .eq("user_id", opts.organizerId)
-    .maybeSingle();
-
-  if (error) {
-    logger.error("[assertMediaQuota]", { code: error.code });
-    return { ok: true }; // fail open if profile unreadable — upload still gated by auth
-  }
-
-  const row = profile as UsageProfile | null;
-  const planKey = String(row?.plan_type || "free").toLowerCase();
-  const quota =
-    DEFAULT_MEDIA_QUOTA_BYTES[planKey] ?? DEFAULT_MEDIA_QUOTA_BYTES.free ?? 200 * 1024 * 1024;
-  const used = Number(row?.media_bytes_used || 0);
-
-  if (used + opts.addBytes > quota) {
-    return {
-      ok: false,
-      error: "Your plan's media storage is full. Remove unused images or upgrade your plan.",
-    };
-  }
-  return { ok: true };
+  return assertStorageQuota(opts);
 }
 
+/**
+ * Count a public media upload: unified storage counter (atomic) plus the legacy
+ * media_bytes_used column, kept for reporting.
+ */
 export async function recordMediaUsage(opts: {
   organizerId: string;
   addBytes: number;
 }): Promise<void> {
+  await recordStorageUsage(opts.organizerId, opts.addBytes);
   try {
     const { data: profile } = await supabaseAdmin
       .from(TABLES.ORGANIZER_PROFILES)
-      .select("*")
+      .select("media_bytes_used")
       .eq("user_id", opts.organizerId)
       .maybeSingle();
     if (!profile) return;
-    const used = Number((profile as UsageProfile).media_bytes_used || 0);
+    const used = Number(profile.media_bytes_used || 0);
     const { error } = await supabaseAdmin
       .from(TABLES.ORGANIZER_PROFILES)
-      .update({ media_bytes_used: used + opts.addBytes } as never)
+      .update({ media_bytes_used: used + opts.addBytes })
       .eq("user_id", opts.organizerId);
     if (error) logger.error("[recordMediaUsage]", { code: error.code });
   } catch (err) {

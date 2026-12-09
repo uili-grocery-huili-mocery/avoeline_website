@@ -1,9 +1,6 @@
 /** Build a minimal .ics calendar invite for interview scheduling. */
 
-import {
-  buildIcs,
-  googleCalendarTemplateUrl,
-} from "@/src/features/connections/lib/calendarFallbacks";
+import { buildIcs, googleCalendarTemplateUrl } from "@/src/features/connections";
 
 export function buildInterviewIcs(input: {
   title: string;

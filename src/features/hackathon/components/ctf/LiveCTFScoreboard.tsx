@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Trophy, CheckCircle } from "lucide-react";
 import type { CTFScoreboardEntry } from "../../ctf.service";
 import { formatDateMedium } from "@/src/lib/datetime";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export interface LiveCTFScoreboardProps {
   scoreboard: CTFScoreboardEntry[];
@@ -64,16 +65,16 @@ export function LiveCTFScoreboard({ scoreboard, trackName }: LiveCTFScoreboardPr
       </div>
 
       {scoreboard.length === 0 ? (
-        <div className="rounded-2xl border border-line bg-paper p-8 text-center">
+        <Card radius="2xl" className="p-8 text-center">
           <Trophy className="mx-auto text-ink-faint mb-2" size={32} />
           <h4 className="font-semibold text-ink">Scoreboard is empty</h4>
           <p className="text-xs text-ink-soft mt-1">
             As teams submit correct flags and complete challenge milestones, scores will populate
             here.
           </p>
-        </div>
+        </Card>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
+        <Card radius="2xl" className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-line bg-muted/40 text-ink-soft">
               <tr>
@@ -122,7 +123,7 @@ export function LiveCTFScoreboard({ scoreboard, trackName }: LiveCTFScoreboardPr
               ))}
             </tbody>
           </table>
-        </div>
+        </Card>
       )}
 
       {/* Selected Team Solves Modal / Drill-down */}

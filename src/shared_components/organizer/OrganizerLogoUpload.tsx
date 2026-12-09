@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/src/shared_components/ui/Toast";
-import { MediaUpload } from "@/src/features/media/MediaUpload";
+import { MediaUpload } from "@/src/features/media/ui";
 import { updateOrganizerLogo } from "./updateOrganizerLogo.action";
 
 export function OrganizerLogoUpload({

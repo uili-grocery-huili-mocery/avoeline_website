@@ -6,6 +6,7 @@ import { buttonClass } from "@/src/lib/ui";
 import { ArchiveEventForm } from "@/src/features/events/components/ArchiveEventForm";
 import { DeleteEventForm } from "@/src/features/events/components/DeleteEventForm";
 import { DuplicateEventForm } from "@/src/features/events/components/DuplicateEventForm";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function OrganizerEventRowMenu({
   eventId,
@@ -46,7 +47,7 @@ export function OrganizerEventRowMenu({
         <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
       </button>
       {open ? (
-        <div className="absolute right-0 z-20 mt-1 w-44 rounded-xl border border-line bg-paper py-1 shadow-lg">
+        <Card className="absolute right-0 z-20 mt-1 w-44 py-1 shadow-lg">
           <DuplicateEventForm
             eventId={eventId}
             organizerId={organizerId}
@@ -70,7 +71,7 @@ export function OrganizerEventRowMenu({
             registrationCount={registrationCount}
             menuItem
           />
-        </div>
+        </Card>
       ) : null}
     </div>
   );

@@ -10,8 +10,8 @@ import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";
 import { buttonClass, tableCell, tableHead, tableRow } from "@/src/lib/ui";
 import { formatDate } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { getEventOrganizations } from "@/src/features/organizations/organizations.service";
+import { assertEventViewer } from "@/src/features/events/server";
+import { getEventOrganizations } from "@/src/features/organizations/server";
 import {
   getHackathonSettings,
   listPrizesForTracks,
@@ -22,16 +22,16 @@ import { rosterLocked, trackSponsor } from "@/src/features/hackathon/types";
 import { HackathonSettingsForm } from "@/src/features/hackathon/components/LiveForms";
 import { saveHackathonSettings } from "@/src/features/hackathon/actions/live.action";
 import { RegService } from "@/src/services/registeration.service";
-import { occupyingHackathonRegs } from "@/src/features/registration/registration.service";
+import { occupyingHackathonRegs } from "@/src/features/registration";
 import { CompetitionModal } from "@/src/features/hackathon/components/CompetitionModal";
 import { endTrack, removeTrack, saveTrack } from "@/src/features/hackathon/actions/tracks.action";
 import { HACKATHON_KIND_LABELS, hackathonDashPath } from "@/src/features/hackathon/kinds";
 import { HackathonEventConfigPanel } from "@/src/features/hackathon/components/ConfigToggleRow";
 import {
-  getEffectiveConfig,
   getHackathonConfigsForTracks,
   listPhasesForEvent,
   listTasksForEvent,
+  trackConfigFromRows,
   trackTaskScoreboardDetail,
 } from "@/src/features/hackathon/tasks.service";
 import { listTaskSubmissionsForEvent } from "@/src/features/hackathon/taskSubmissions.service";
@@ -64,8 +64,9 @@ export default async function HackathonWorkspace({
   const { edit, e, ok, track: scoreTrack, task: deepTask } = await searchParams;
 
   const tab = view === "tasks" ? "tasks" : view;
-  const event = await assertEventActor(eventId, tab);
+  const event = await assertEventViewer(eventId, tab);
   if (!event) notFound();
+  // grant is request-cached after layout / assertEventActor staff path
   if (!(await staffMayOpenTab(eventId, tab))) notFound();
 
   const [allTracks, teams, orgs, settings, regs] = await Promise.all([
@@ -80,32 +81,37 @@ export default async function HackathonWorkspace({
   const dash = hackathonDashPath(organizer_id, eventId);
   const base = `${dash}/competitions`;
   const eventTimeZone = event.schedule?.timezone || "UTC";
-  const prizesByTrack = await listPrizesForTracks(tracks.map((t) => t.id));
+  const trackIds = tracks.map((t) => t.id);
   const requestedTrack = tracks.some((t) => t.id === scoreTrack) ? scoreTrack : "";
   const scoreTrackId = requestedTrack || tracks[0]?.id || "";
-  const scoreboardCfg = scoreTrackId ? await getEffectiveConfig(scoreTrackId) : null;
-  const liveScoreboardOn = scoreboardCfg?.on("live_scoreboard") ?? false;
-  const [taskPhases, eventTasks, taskScoreboard, taskSubmissionRows] = await Promise.all([
-    listPhasesForEvent(
-      eventId,
-      tracks.map((t) => t.id),
-    ).catch(() => []),
-    listTasksForEvent(
-      eventId,
-      tracks.map((t) => t.id),
-    ).catch(() => []),
-    view === "scoreboard" && scoreTrackId && liveScoreboardOn
-      ? trackTaskScoreboardDetail(scoreTrackId)
-      : Promise.resolve([]),
-    view === "submissions"
-      ? listTaskSubmissionsForEvent(eventId, { limit: 100 })
-          .catch(() => [])
-          .then((rows) => {
-            const allowed = new Set(tracks.map((t) => t.id));
-            return rows.filter((r) => allowed.has(r.trackId));
-          })
-      : Promise.resolve([]),
-  ]);
+
+  const [prizesByTrack, configsByTrack, taskPhases, eventTasks, taskSubmissionRows] =
+    await Promise.all([
+      listPrizesForTracks(trackIds),
+      view === "scoreboard" || view === "settings"
+        ? getHackathonConfigsForTracks(trackIds)
+        : Promise.resolve(new Map<string, Record<string, unknown>[]>()),
+      listPhasesForEvent(eventId, trackIds).catch(() => []),
+      listTasksForEvent(eventId, trackIds).catch(() => []),
+      view === "submissions"
+        ? listTaskSubmissionsForEvent(eventId, { limit: 100 })
+            .catch(() => [])
+            .then((rows) => {
+              const allowed = new Set(trackIds);
+              return rows.filter((r) => allowed.has(r.trackId));
+            })
+        : Promise.resolve([]),
+    ]);
+
+  const scoreboardCfg = scoreTrackId
+    ? trackConfigFromRows(configsByTrack.get(scoreTrackId) ?? [])
+    : trackConfigFromRows([]);
+  // `live_scoreboard` decides whether *participants* see a scoreboard tab
+  // (configKeys.ts). Organizers always see their own scoreboard.
+  const liveScoreboardOn = scoreboardCfg.on("live_scoreboard");
+  const taskScoreboard =
+    view === "scoreboard" && scoreTrackId ? await trackTaskScoreboardDetail(scoreTrackId) : [];
+
   const sponsors = orgs
     .filter((o) => o.type === "sponsor")
     .map((o) => ({ id: o.id, name: o.name, tier: o.tier }));
@@ -146,8 +152,6 @@ export default async function HackathonWorkspace({
       submittedByTrack[t.trackId] = (submittedByTrack[t.trackId] ?? 0) + 1;
   }
 
-  const configsByTrack =
-    view === "settings" ? await getHackathonConfigsForTracks(tracks.map((t) => t.id)) : new Map();
   const settingRows =
     view === "settings"
       ? tracks.map((track) => ({
@@ -265,7 +269,7 @@ export default async function HackathonWorkspace({
       ) : null}
 
       {view === "scoreboard" ? (
-        <Card title="Live scoreboard" action={liveScoreboardOn ? <LiveRefresh /> : undefined}>
+        <Card title="Live scoreboard" action={scoreTrackId ? <LiveRefresh /> : undefined}>
           <CardBody>
             {tracks.length > 1 ? (
               <div className="mb-4 flex flex-wrap gap-2">
@@ -280,13 +284,16 @@ export default async function HackathonWorkspace({
                 ))}
               </div>
             ) : null}
-            {!liveScoreboardOn ? (
-              <p className="text-sm text-ink-soft">
-                Live scoreboard is turned off for this competition. Enable it under Settings → Live
-                scoreboard.
-              </p>
+            {!scoreTrackId ? (
+              <p className="text-sm text-ink-soft">Add a competition to see its scoreboard.</p>
             ) : (
               <>
+                {!liveScoreboardOn ? (
+                  <p className="mb-3 rounded-lg border border-line bg-muted px-3 py-2 text-xs text-ink-soft">
+                    Only you and your staff can see this scoreboard. To show it to participants,
+                    turn on Settings → Live scoreboard for this competition.
+                  </p>
+                ) : null}
                 <p className="mb-3 text-xs text-ink-soft">
                   Task points from completions. ▲▼ shows rank change vs one hour ago. Updates every
                   15 seconds while this tab is open.
@@ -309,7 +316,7 @@ export default async function HackathonWorkspace({
           organizerId={organizer_id}
           tracks={tracks}
           phases={taskPhases}
-          tasks={eventTasks.map(({ flag_hash, ...rest }) => rest)}
+          tasks={eventTasks.map(({ flag_hash: _flagHash, ...rest }) => rest)}
           maxAttachmentMb={settings.maxAttachmentMb}
           initialTrackFilter={requestedTrack || "all"}
           initialTaskId={deepTask || ""}

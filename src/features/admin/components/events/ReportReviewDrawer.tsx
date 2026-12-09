@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { EventThumb } from "@/src/shared_components/ui/EventThumb";
@@ -41,10 +43,15 @@ export function ReportReviewDrawer({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  useEffect(() => {
-    if (!open || !flagged) return;
+  // Fresh form for each opened report (during render); the list loads in the effect.
+  const formChanged = useKeyChange([open, flagged], { onMount: true });
+  if (formChanged && open && flagged) {
     setNote("");
     setError(null);
+  }
+
+  useEffect(() => {
+    if (!open || !flagged) return;
     startTransition(async () => {
       const rows = await listEventReportsForDrawer(flagged.eventId);
       setReports(rows);

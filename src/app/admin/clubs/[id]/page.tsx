@@ -7,12 +7,9 @@ import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { EventThumb } from "@/src/shared_components/ui/EventThumb";
 import { formatDateMedium } from "@/src/lib/datetime";
 import { buttonClass } from "@/src/lib/ui";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import {
-  getAdminOrg,
-  getClubTenureBundle,
-  listEventsForOrg,
-} from "@/src/features/admin/orgDetail.service";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { getAdminOrg, getClubTenureBundle, listEventsForOrg } from "@/src/features/admin/server";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Club — Admin — Avoeline" };
 
@@ -56,7 +53,9 @@ export default async function AdminClubDetailPage({ params }: { params: Promise<
           )}
         </div>
         <div className="min-w-0">
-          <h1 className="font-display text-2xl text-ink">{org.name}</h1>
+          <Heading level={1} size="2xl">
+            {org.name}
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">Club · read-only for platform staff</p>
           {parent ? (
             <Link

@@ -7,6 +7,8 @@ import {
   startGoogleConnectAction,
   testEmailConnectionAction,
 } from "@/src/features/email/actions/organizerEmailConnection.action";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 type Props = {
   organizerId: string;
@@ -40,9 +42,11 @@ export function OrganizerEmailConnectPanel({
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border border-line bg-paper p-5">
+    <Card as="section" radius="2xl" className="space-y-4 p-5">
       <div>
-        <h2 className="font-display text-lg text-ink">Outbound email</h2>
+        <Heading level={2} size="lg">
+          Outbound email
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Attendee, certificate, and bulk event mail must send from your Google account. SMTP is no
           longer supported. Platform mail (invites, billing) still uses Avoeline Resend — not this
@@ -142,6 +146,6 @@ export function OrganizerEmailConnectPanel({
 
       {message ? <p className="text-sm text-ink">{message}</p> : null}
       {error ? <p className="text-sm text-danger">{error}</p> : null}
-    </section>
+    </Card>
   );
 }

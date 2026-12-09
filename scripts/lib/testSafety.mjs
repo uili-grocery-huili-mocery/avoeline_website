@@ -27,6 +27,25 @@ export function checkSafeTestTarget(env = process.env) {
   if (!ok) {
     return { ok: false, reason: `Refusing: host ${host} not on TEST_HOST_ALLOWLIST` };
   }
+  // The data these scripts write or delete lives in Supabase, not at BASE_URL:
+  // a local app pointed at the cloud project (.env.local) must not pass by default.
+  const sb = String(env.NEXT_PUBLIC_SUPABASE_URL || "").trim();
+  if (sb) {
+    let sbHost = "";
+    try {
+      sbHost = new URL(sb).hostname.toLowerCase();
+    } catch {
+      return { ok: false, reason: `Refusing: invalid NEXT_PUBLIC_SUPABASE_URL (${sb})` };
+    }
+    const sbLocal = sbHost === "127.0.0.1" || sbHost === "localhost";
+    if (!sbLocal && String(env.ALLOW_REMOTE_SUPABASE || "") !== "1") {
+      return {
+        ok: false,
+        reason: `Refusing: Supabase is ${sbHost}, not local. Use the local stack (npm run db:local:start, then the :local script), or set ALLOW_REMOTE_SUPABASE=1 if you really mean that project.`,
+      };
+    }
+    if (!sbLocal) console.warn(`⚠ ALLOW_REMOTE_SUPABASE=1 — writing to ${sbHost}`);
+  }
   return { ok: true, baseUrl: url.origin, host, appEnv };
 }
 

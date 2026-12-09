@@ -1,16 +1,17 @@
 import { notFound } from "next/navigation";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { ExportPanel } from "@/src/features/exports/components/ExportPanel";
-import {
-  exportEventSheetAction,
-  type StatusFilter,
-} from "@/src/features/exports/actions/exportEventSheet.action";
-import { isSheetFormat } from "@/src/features/exports/writeSheet";
-import { isSheetKind, type SheetKind } from "@/src/features/exports/eventSheets";
-import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
-import { GoogleSheetsExportPanel } from "@/src/features/connections/components/GoogleSheetsExportPanel";
-import { AttendeeImportPanel } from "@/src/features/event_attendee/import/AttendeeImportPanel";
+import { assertEventActor } from "@/src/features/events/server";
+import { ExportPanel } from "@/src/features/exports/ui";
+import { exportEventSheetAction } from "@/src/features/exports/actions";
+import type { StatusFilter } from "@/src/features/exports";
+import { isSheetFormat } from "@/src/features/exports/server";
+import { isSheetKind, type SheetKind } from "@/src/features/exports";
+import { eventIsHackathon } from "@/src/features/hackathon/server";
+import { GoogleSheetsExportPanel } from "@/src/features/connections/ui";
+import { AttendeeImportPanel } from "@/src/features/event_attendee/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
+
+export const metadata = { title: "Exports" };
 
 /**
  * Spec 6.2 -- every export for one event, in one place.
@@ -51,7 +52,9 @@ export default async function EventExportsPage({
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Exports
         </p>
-        <h2 className="font-display text-xl text-ink">Exports & Sheets sync</h2>
+        <Heading level={2} size="xl">
+          Exports & Sheets sync
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Download workbooks, sync to Google Sheets, and import free-event attendees (import UX:
           Stage 8).

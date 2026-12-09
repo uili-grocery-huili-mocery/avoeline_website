@@ -37,7 +37,7 @@ export async function listEventRegistrationsPage(input: {
 
   let q = supabaseAdmin
     .from(TABLES.REGISTRATIONS)
-    .select("id, event_id, name, email, status, created_at")
+    .select("id, event_id, attendee_name, attendee_email, status, created_at")
     .eq("event_id", input.eventId)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
@@ -55,8 +55,8 @@ export async function listEventRegistrationsPage(input: {
   const rows: RegistrationListRow[] = page.map((r) => ({
     id: String(r.id),
     eventId: String(r.event_id),
-    name: String(r.name || ""),
-    email: String(r.email || ""),
+    name: String(r.attendee_name || ""),
+    email: String(r.attendee_email || ""),
     status: String(r.status || ""),
     createdAt: String(r.created_at),
   }));

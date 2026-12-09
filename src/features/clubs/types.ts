@@ -1,4 +1,4 @@
-import type { ModuleKey } from "@/src/features/permissions/moduleKeys";
+import type { ModuleKey } from "@/src/features/permissions";
 
 export type ClubRequestType = "budget" | "event_approval" | "other";
 export type ClubRequestStatus = "pending" | "approved" | "rejected";

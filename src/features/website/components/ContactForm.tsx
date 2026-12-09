@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import { Send } from "lucide-react";
 import { submitContactAction } from "@/src/features/website/actions/contact.action";
 import {
@@ -63,9 +64,8 @@ export function ContactForm({ turnstileSiteKey, initialTopic }: Props) {
   const widgetHost = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
 
-  useEffect(() => {
-    setTopic(resolveTopic(initialTopic));
-  }, [initialTopic]);
+  const topicChanged = useKeyChange(initialTopic);
+  if (topicChanged) setTopic(resolveTopic(initialTopic));
 
   useEffect(() => {
     if (!siteKey || !widgetHost.current) return;

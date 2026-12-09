@@ -74,13 +74,49 @@ export async function assertOrganizerDriveAndGmail(
   };
 }
 
-/** Public read for registration UI (no secrets). */
+export type OrganizerGmailResult =
+  { ok: true; emailConnectionId: string } | { ok: false; code: "NO_GMAIL"; error: string };
+
+/**
+ * P6: Gmail-only requirement. Files no longer need Drive (tenant storage first), but
+ * organizer-initiated mail (registration confirmations, access codes) still goes only
+ * through the organizer's connected Gmail (CLAUDE.md rule 1).
+ */
+export async function assertOrganizerGmail(organizerId: string): Promise<OrganizerGmailResult> {
+  const fail = {
+    ok: false as const,
+    code: "NO_GMAIL" as const,
+    error: organizerDriveGmailMessage("NO_GMAIL"),
+  };
+  if (!organizerId) return fail;
+  const killed = await assertGoogleNotKilled({
+    ownerType: "user",
+    ownerId: organizerId,
+    actorId: organizerId,
+  });
+  if (!killed.ok) return { ...fail, error: killed.error || fail.error };
+
+  const email = await findActiveEmailConnection({ ownerType: "user", ownerId: organizerId });
+  if (email) return { ok: true, emailConnectionId: email.id };
+  const list = await listConnections({
+    ownerType: "user",
+    ownerId: organizerId,
+    includeQuota: false,
+  });
+  const fromList = list.find((c) => c.status === "active" && hasCap(c.capabilities, "email.send"));
+  return fromList ? { ok: true, emailConnectionId: fromList.id } : fail;
+}
+
+/**
+ * Public read for registration UI (no secrets). P6: Gmail-only — Drive is no longer
+ * needed for registrations that collect files or payment proofs.
+ */
 export async function getOrganizerDriveGmailStatus(organizerId: string): Promise<{
   ready: boolean;
   code: OrganizerDriveGmailCode;
   message: string | null;
 }> {
-  const r = await assertOrganizerDriveAndGmail(organizerId);
+  const r = await assertOrganizerGmail(organizerId);
   if (r.ok) return { ready: true, code: "OK", message: null };
   return { ready: false, code: r.code, message: r.error };
 }

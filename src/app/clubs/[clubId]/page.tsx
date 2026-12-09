@@ -1,23 +1,25 @@
 import Link from "next/link";
 import { CalendarDays, Inbox, Users } from "lucide-react";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { Card, CardBody } from "@/components/ui/Card";
+import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { buttonClass } from "@/src/lib/ui";
-import { PlanStatusBanner } from "@/src/features/department/components/PlanStatusBanner";
-import { getClubWorkspacePlan } from "@/src/features/department/department.service";
+import { PlanStatusBanner } from "@/src/features/department/ui";
+import { getClubWorkspacePlan } from "@/src/features/department/server";
 import {
   countClubEvents,
   isClubPresident,
   listClubRequests,
   listClubTeams,
   resolveClub,
-} from "@/src/features/clubs/club.service";
-import { EntityFilesPanel } from "@/src/features/connections/components/EntityFilesPanel";
+} from "@/src/features/clubs/server";
+import { EntityFilesPanel } from "@/src/features/connections/ui";
+
+export const metadata = { title: "Club — Avoeline" };
 
 export default async function ClubHomePage({
   params,
@@ -46,10 +48,10 @@ export default async function ClubHomePage({
         ) : (
           <ul className="space-y-3">
             {(announcements ?? []).map((a) => (
-              <li key={a.id} className="rounded-xl border border-line bg-paper p-4">
+              <Card as="li" className="p-4" key={a.id}>
                 <p className="font-medium text-ink">{a.title}</p>
                 <p className="mt-1 text-sm text-ink-soft">{a.body}</p>
-              </li>
+              </Card>
             ))}
           </ul>
         )}

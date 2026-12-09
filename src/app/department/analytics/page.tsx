@@ -8,7 +8,7 @@ import {
   listScopedEvents,
   listTenuresForOrg,
   resolveDepartment,
-} from "@/src/features/department/department.service";
+} from "@/src/features/department/server";
 
 export const metadata = { title: "Department analytics — Avoeline" };
 

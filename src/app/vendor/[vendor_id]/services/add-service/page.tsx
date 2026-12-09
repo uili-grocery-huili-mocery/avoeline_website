@@ -1,21 +1,22 @@
+import type { DbValue } from "@/src/lib/dbRow";
 // app/vendor/[vendor_id]/services/add-service/page.tsx
 // Fully Server Component - Add New Service
 
-import {
-  EventVendorService,
-  patchVendorProfile,
-} from "@/src/features/event_vendors/event_venders.services";
-import { AuthService } from "@/src/features/auth/authService";
-import { hasVendorModuleAccess } from "@/src/features/permissions/permissions.service";
+import { EventVendorService, patchVendorProfile } from "@/src/features/event_vendors/server";
+import { AuthService } from "@/src/features/auth/server";
+import { hasVendorModuleAccess } from "@/src/features/permissions/server";
 import { Service, VendorData } from "@/src/services/models/vendor.model";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
-import { MediaUploadField } from "@/src/features/media/MediaUploadField";
-import { isVideoUrl } from "@/src/features/media/media.utils";
+import { MediaUploadField } from "@/src/features/media/ui";
+import { isVideoUrl } from "@/src/features/media";
 import AddCategoryButton from "./AddCategorybutton";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
+
+export const metadata = { title: "Add service" };
 
 /** Free / non-portfolio plans are capped at this many services. */
 const FREE_VENDOR_SERVICE_CAP = 5;
@@ -70,7 +71,7 @@ export default async function AddNewServicePage({
   const addCategory = resolvedSearchParams?.addCategory === "true" || categoryOptions.length === 0;
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-2xl">
         <PageHeader
           title="Add service"
@@ -219,7 +220,7 @@ export default async function AddNewServicePage({
           </div>
         </form>
       </div>
-    </div>
+    </PageShell>
   );
 }
 
@@ -288,7 +289,7 @@ async function createServiceAction(formData: FormData) {
     // galleries still show everything. NOTE: per-service cards read the
     // service's own images/videos (above) — the portfolio array is only an
     // aggregate view, never used for per-service association.
-    const portfolio: any = vendor.portfolio || {};
+    const portfolio: DbValue = vendor.portfolio || {};
     if (serviceMedia.length) {
       portfolio.images = Array.isArray(portfolio.images) ? portfolio.images : [];
       portfolio.videos = Array.isArray(portfolio.videos) ? portfolio.videos : [];

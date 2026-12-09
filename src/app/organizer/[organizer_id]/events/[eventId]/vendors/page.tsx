@@ -13,12 +13,18 @@ import {
   LayoutDashboard,
   BadgeCheck,
 } from "lucide-react";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { PricingPackage } from "@/src/services/models/vendor.model";
-import { listExternalVendors } from "@/src/features/event_external_vendors/externalVendors.service";
-import { AddOwnVendorModal } from "@/src/features/event_external_vendors/components/AddOwnVendorModal";
-import { deleteExternalVendorAction } from "@/src/features/event_external_vendors/actions/externalVendors.action";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
+import { listExternalVendors } from "@/src/features/event_external_vendors/server";
+import { AddOwnVendorModal } from "@/src/features/event_external_vendors/ui";
+import { deleteExternalVendorAction } from "@/src/features/event_external_vendors/actions";
+import { getModuleAccessLevel } from "@/src/features/permissions/server";
+import { assertEventViewer } from "@/src/features/events/server";
+import { ReadOnlyModuleBanner } from "@/src/features/permissions/ui";
+import { notFound } from "next/navigation";
+import { Heading } from "@/src/shared_components/ui/Text";
+
+export const metadata = { title: "Vendors" };
 
 export default async function Vendors({
   params,
@@ -29,9 +35,12 @@ export default async function Vendors({
   const event_id = resolvedParams.eventId;
   const organizer_id = resolvedParams.organizer_id;
 
-  if (!(await hasModuleAccess(organizer_id, "vendor_store"))) {
-    const { LockedModulePanel } =
-      await import("@/src/features/permissions/components/LockedModulePanel");
+  // S9: a lapsed Vendor Store stays readable; vendor actions still need full access.
+  if (!(await assertEventViewer(event_id, "vendors"))) notFound();
+
+  const vendorLevel = await getModuleAccessLevel(organizer_id, "vendor_store");
+  if (vendorLevel === "none") {
+    const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return <LockedModulePanel moduleKey="vendor_store" />;
   }
 
@@ -62,15 +71,22 @@ export default async function Vendors({
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
+      {vendorLevel === "read" ? (
+        <ReadOnlyModuleBanner
+          moduleName="Vendor Store"
+          modulesHref={`/organizer/${organizer_id}/modules`}
+          what="this event's vendors and bookings"
+        />
+      ) : null}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
             Event · Vendors
           </p>
-          <h2 className="font-display text-xl text-ink">
+          <Heading level={2} size="xl">
             Vendors
             <span className="ml-2 text-sm font-normal text-ink-soft tabular-nums">{total}</span>
-          </h2>
+          </Heading>
           <p className="mt-1 text-sm text-ink-soft">
             Marketplace bookings and your own vendors for this event.
           </p>

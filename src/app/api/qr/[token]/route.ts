@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { generateQrPng } from "@/src/features/registration/qr";
-import { verifyCheckInToken } from "@/src/features/registration/checkInToken";
+import { generateQrPng } from "@/src/features/registration";
+import { verifyCheckInToken } from "@/src/features/registration";
 import { logger } from "@/src/lib/logger";
 
 export const runtime = "nodejs";

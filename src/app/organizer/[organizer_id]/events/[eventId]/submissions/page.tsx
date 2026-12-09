@@ -1,6 +1,9 @@
-import HackathonWorkspace from "@/src/features/hackathon/components/HackathonWorkspace";
-import { HackathonTabGate } from "@/src/features/hackathon/components/HackathonTabGate";
-import { DriveHealthBanner } from "@/src/features/files/components/DriveHealthBanner";
+import { HackathonWorkspace } from "@/src/features/hackathon/server";
+import { HackathonTabGate } from "@/src/features/hackathon/server";
+import { StorageUsageBanner } from "@/src/features/files/server";
+import { Heading } from "@/src/shared_components/ui/Text";
+
+export const metadata = { title: "Submissions" };
 
 export default async function EventSubmissionsPage(props: {
   params: Promise<{ organizer_id: string; eventId: string }>;
@@ -13,17 +16,15 @@ export default async function EventSubmissionsPage(props: {
         <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
           Event · Submissions
         </p>
-        <h2 className="font-display text-xl text-ink">Submissions</h2>
+        <Heading level={2} size="xl">
+          Submissions
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">
           Review task and final project submissions from competing teams.
         </p>
       </div>
       <HackathonTabGate organizerId={organizer_id} eventId={eventId}>
-        <DriveHealthBanner
-          organizerId={organizer_id}
-          eventId={eventId}
-          connectionsHref={`/organizer/${organizer_id}/connections`}
-        />
+        <StorageUsageBanner organizerId={organizer_id} />
         <HackathonWorkspace {...props} view="submissions" />
       </HackathonTabGate>
     </div>

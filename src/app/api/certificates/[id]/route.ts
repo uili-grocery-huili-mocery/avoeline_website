@@ -1,9 +1,6 @@
 import { createHash } from "crypto";
 import { NextResponse } from "next/server";
-import {
-  getCertificateById,
-  loadRenderBundle,
-} from "@/src/features/certificates/certificates.service";
+import { getCertificateById, loadRenderBundle } from "@/src/features/certificates/server";
 import { rateLimit } from "@/src/lib/rateLimit";
 
 export const runtime = "nodejs";

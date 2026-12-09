@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
@@ -15,13 +15,34 @@ const MARKETING_LINKS = [
   { label: "Contact", href: "/contact" },
 ];
 
+type Session = { signedIn: false } | { signedIn: true; name: string; href: string };
+
+/** Signed-in state for static public pages: asked once on mount, never cached. */
+function useSession(): Session | null {
+  const [session, setSession] = useState<Session | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then((r) => (r.ok ? (r.json() as Promise<Session>) : { signedIn: false as const }))
+      .then((s) => live && setSession(s))
+      .catch(() => live && setSession({ signedIn: false }));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return session;
+}
+
 /**
- * Sticky chrome for unauthenticated surfaces — Stitch dual-theme header.
+ * Sticky chrome for public surfaces — Stitch dual-theme header.
  * `public` aliases marketing so /events and marketing pages share the same 6 links.
+ * Signed-in visitors get a link back to their dashboard instead of Sign in / Get started.
  */
 export function SiteHeader(_props?: { variant?: "marketing" | "public" }) {
   const [open, setOpen] = useState(false);
   const links = MARKETING_LINKS;
+  const session = useSession();
+  const account = session?.signedIn ? session : null;
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--mkt-line)] bg-[color-mix(in_srgb,var(--mkt-canvas)_88%,transparent)] backdrop-blur-xl">
@@ -47,18 +68,30 @@ export function SiteHeader(_props?: { variant?: "marketing" | "public" }) {
 
         <div className="flex items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
-          <Link
-            href="/auth/signin"
-            className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-[var(--mkt-muted)] transition hover:text-[var(--mkt-ink)] sm:inline-flex"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/auth/signup"
-            className="mkt-btn inline-flex h-9 items-center rounded-xl px-3.5 text-sm font-semibold shadow-xs transition sm:h-10 sm:px-4"
-          >
-            Get started free
-          </Link>
+          {account ? (
+            <Link
+              href={account.href}
+              className="mkt-btn inline-flex h-9 items-center rounded-xl px-3.5 text-sm font-semibold shadow-xs transition sm:h-10 sm:px-4"
+              title={account.name}
+            >
+              Go to dashboard
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/auth/signin"
+                className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-[var(--mkt-muted)] transition hover:text-[var(--mkt-ink)] sm:inline-flex"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/auth/signup"
+                className="mkt-btn inline-flex h-9 items-center rounded-xl px-3.5 text-sm font-semibold shadow-xs transition sm:h-10 sm:px-4"
+              >
+                Get started free
+              </Link>
+            </>
+          )}
           <button
             type="button"
             className="rounded-lg p-2 text-[var(--mkt-muted)] hover:bg-[var(--mkt-accent-tint)] hover:text-[var(--mkt-ink)] lg:hidden"
@@ -90,15 +123,17 @@ export function SiteHeader(_props?: { variant?: "marketing" | "public" }) {
                 </Link>
               </li>
             ))}
-            <li>
-              <Link
-                href="/auth/signin"
-                onClick={() => setOpen(false)}
-                className="block rounded-lg px-2 py-3 text-sm font-semibold text-[var(--mkt-muted)] hover:text-[var(--mkt-ink)] sm:hidden"
-              >
-                Sign in
-              </Link>
-            </li>
+            {account ? null : (
+              <li>
+                <Link
+                  href="/auth/signin"
+                  onClick={() => setOpen(false)}
+                  className="block rounded-lg px-2 py-3 text-sm font-semibold text-[var(--mkt-muted)] hover:text-[var(--mkt-ink)] sm:hidden"
+                >
+                  Sign in
+                </Link>
+              </li>
+            )}
           </ul>
         </nav>
       ) : null}

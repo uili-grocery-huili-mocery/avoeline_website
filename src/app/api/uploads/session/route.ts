@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertEventActor, assertParticipant } from "@/src/features/events/ownership";
-import { assertOrganizerDriveAndGmail } from "@/src/features/connections/server/assertOrganizerDriveAndGmail";
-import { createResumableSession } from "@/src/features/files/DriveStore";
-import { isBlockedExecutable } from "@/src/features/files/validateUpload";
+import { AuthService } from "@/src/features/auth/server";
+import { assertEventActor, assertParticipant } from "@/src/features/events/server";
+import { assertOrganizerDriveAndGmail } from "@/src/features/connections/server";
+import { createResumableSession } from "@/src/features/files/server";
+import { isBlockedExecutable } from "@/src/features/files";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { logger } from "@/src/lib/logger";
-import type { EventFolderKind, FileCategory } from "@/src/features/files/types";
+import type { EventFolderKind, FileCategory } from "@/src/features/files";
 
 export const runtime = "nodejs";
 

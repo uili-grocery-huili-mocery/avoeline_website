@@ -7,8 +7,8 @@ import { eventLifecycle, isActiveLifecycle } from "@/src/lib/eventState";
 import { matchesQuery, normalizeQuery } from "@/src/lib/search";
 import { parseScheduleDateTime } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
-import { isListedPublicly } from "@/src/features/access/access.service";
-import { isPaidEvent, ticketFor } from "@/src/features/registration/registration.service";
+import { isListedPublicly } from "@/src/features/access/server";
+import { isPaidEvent, ticketFor } from "@/src/features/registration/server";
 
 export type BrowseWhen = "upcoming" | "weekend" | "month" | "all";
 export type BrowsePrice = "all" | "free" | "paid";

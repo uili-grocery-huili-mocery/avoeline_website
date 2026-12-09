@@ -3,6 +3,7 @@ import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { saveHackathonConfigRow } from "../actions/tasks.action";
 import { HACKATHON_CONFIG_KEYS, type HackathonConfigKey } from "../configKeys";
 import { CTF_CONFIG_KEYS, isCtfKind, type HackathonKind } from "../kinds";
+import { Card } from "@/src/shared_components/ui/Card";
 
 function toLocalInput(iso: unknown): string {
   const t = Date.parse(String(iso ?? ""));
@@ -37,7 +38,7 @@ export function ConfigToggleRow({
   const choices = tracks.filter((t) => !ctfOnly || isCtfKind(t.kind));
   const notActiveYet = meta.key === "docker_sandboxing" || meta.key === "daily_shifts";
   return (
-    <div className="rounded-xl border border-line bg-paper p-4">
+    <Card className="p-4">
       <form action={saveHackathonConfigRow} className="space-y-3">
         <input type="hidden" name="eventId" value={eventId} />
         <input type="hidden" name="organizerId" value={organizerId} />
@@ -118,7 +119,7 @@ export function ConfigToggleRow({
         )}
         <SubmitButton className={buttonClass("secondary", "sm")}>Save</SubmitButton>
       </form>
-    </div>
+    </Card>
   );
 }
 

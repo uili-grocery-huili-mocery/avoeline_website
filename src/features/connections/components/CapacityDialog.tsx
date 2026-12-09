@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import type { PreviewSendResult } from "../types";
 import { confirmSendAction } from "../actions/send.action";
+import { Card } from "@/src/shared_components/ui/Card";
 
 type Mode = "send_and_schedule" | "selection_cap" | "spread_days" | "cancel";
 
@@ -66,7 +67,7 @@ export function CapacityDialog({
       aria-modal="true"
       aria-labelledby="capacity-dialog-title"
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-paper p-5 shadow-lg">
+      <Card radius="2xl" className="max-h-[90vh] w-full max-w-lg overflow-y-auto p-5 shadow-lg">
         <h2 id="capacity-dialog-title" className="font-display text-lg text-ink">
           Send capacity
         </h2>
@@ -219,7 +220,7 @@ export function CapacityDialog({
             {mode === "cancel" ? "Dismiss" : "Confirm"}
           </button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

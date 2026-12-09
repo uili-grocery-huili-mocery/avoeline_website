@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventActor } from "@/src/features/events/server";
 import { staffCanAct } from "@/src/features/hackathon/staffEventAccess";
 import { organizerHackathonCachePaths } from "../kinds";
 import {

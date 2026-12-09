@@ -1,7 +1,7 @@
 import "server-only";
 
 import { logger } from "@/src/lib/logger";
-import { resolveSender, sendAsOrganizer } from "@/src/features/connections/server/sender.service";
+import { resolveSender, sendAsOrganizer } from "@/src/features/connections/server";
 
 export type OrganizerSendAttachment = {
   filename: string;

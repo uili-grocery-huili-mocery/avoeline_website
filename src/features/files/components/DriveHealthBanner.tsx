@@ -17,7 +17,7 @@ export async function DriveHealthBanner({
   const copy = driveHealthBannerCopy(health);
   if (!copy) return null;
 
-  const href = connectionsHref || `/organizer/${organizerId}/connections`;
+  const href = connectionsHref || `/organizer/${organizerId}/settings/connections`;
   const tone =
     health.status === "active"
       ? "border-warning-line bg-warning-soft text-warning"

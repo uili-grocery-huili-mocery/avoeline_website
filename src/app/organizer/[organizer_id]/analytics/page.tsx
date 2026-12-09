@@ -1,6 +1,6 @@
 import { AnalyticsService } from "@/src/services/anaylService";
-import { analyzeOrganizerFeedback } from "@/src/features/analytics/feedbackAnalysis.service";
-import { parseAnalyticsFilters } from "@/src/features/analytics/analytics.filters";
+import { analyzeOrganizerFeedback } from "@/src/features/analytics/server";
+import { parseAnalyticsFilters } from "@/src/features/analytics";
 import { CalendarDays, ClipboardCheck, Smile, TrendingUp, Users, Wallet } from "lucide-react";
 import EventFeedbackAnalysis from "./EventFeedbackAnalysis";
 import AnalyticsFiltersBar from "./AnalyticsFiltersBar";
@@ -11,6 +11,8 @@ import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
+
+export const metadata = { title: "Analytics" };
 
 function deltaLabel(deltaPct: number | null): string | undefined {
   if (deltaPct == null) return undefined;

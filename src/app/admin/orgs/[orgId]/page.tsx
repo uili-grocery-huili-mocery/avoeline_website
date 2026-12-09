@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { getAdminOrg } from "@/src/features/admin/orgDetail.service";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { getAdminOrg } from "@/src/features/admin/server";
+
+export const metadata = { title: "Organization — Admin — Avoeline" };
 
 /**
  * Legacy `/admin/orgs/[orgId]` — redirect to department or club detail.

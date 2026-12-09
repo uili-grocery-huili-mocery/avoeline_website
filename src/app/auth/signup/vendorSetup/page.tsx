@@ -1,18 +1,13 @@
-import { AuthService, VendorSetupProfileData } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
+import type { VendorSetupProfileData } from "@/src/features/auth";
 import { redirect } from "next/navigation";
 import VendorSetupClient from "./VendorSetupClient";
-import {
-  listPlansForAudience,
-  getUserOnboarding,
-} from "@/src/features/onboarding/onboarding.service";
-import { getPlatformBillingSettings } from "@/src/features/billing/billing.service";
-import {
-  selectFreePlanAction,
-  submitPaidPlanAction,
-} from "@/src/features/onboarding/actions/onboarding.action";
+import { listPlansForAudience, getUserOnboarding } from "@/src/features/onboarding/server";
+import { getPlatformBillingSettings } from "@/src/features/billing/server";
+import { selectFreePlanAction, submitPaidPlanAction } from "@/src/features/onboarding/actions";
 import { logger } from "@/src/lib/logger";
-import { ConsentFlushClient } from "@/src/features/website/components/ConsentFlushClient";
-import { readSignupIntent } from "@/src/features/auth/signupIntent";
+import { ConsentFlushClient } from "@/src/features/website/ui";
+import { readSignupIntent } from "@/src/features/auth/server";
 
 export default async function SignUpVendorPage() {
   const user = await AuthService.getCurrentUser();
@@ -21,7 +16,9 @@ export default async function SignUpVendorPage() {
   }
   const userType = String(user.userType).toLowerCase();
   if (userType !== "vendor") {
-    redirect(userType === "organizer" ? "/auth/signup/organizerSetup" : "/auth/signin");
+    if (userType === "organizer") redirect("/auth/signup/organizerSetup");
+    const { UserService, landingPathFor } = await import("@/src/services/user.service");
+    redirect(landingPathFor(await UserService.getUserById(user.userId)));
   }
 
   const onboarding = await getUserOnboarding(user.userId);

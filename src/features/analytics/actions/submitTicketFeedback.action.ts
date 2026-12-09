@@ -1,5 +1,7 @@
 "use server";
 
+import type { DbRow } from "@/src/lib/dbRow";
+
 import { z } from "zod";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
@@ -64,7 +66,7 @@ export const submitTicketFeedbackAction = safeAction({
       endDate: (schedule.endDate as string) || event.end_date,
       endTime: (schedule.endTime as string) || event.end_time,
       timezone: (schedule.timezone as string) || event.timezone,
-    } as any);
+    } as DbRow);
     if (life !== "completed" && life !== "ongoing") {
       return safeFail("TOO_EARLY", "Feedback opens once the event is underway or finished.");
     }

@@ -3,7 +3,7 @@ import { Session, AgendaDay, AgendaStats, Speaker } from "@/src/services/models/
 import { EventService } from "@/src/services/event.service";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { formatDate, formatTime, toIsoDate } from "@/src/lib/datetime";
+import { formatDate, toIsoDate } from "@/src/lib/datetime";
 import { compareAgendaDayKeys, sortSessionsBySchedule } from "@/src/features/agendas/agendaSort";
 import { normalizeAgendaType, type AgendaSessionType } from "@/src/features/agendas/agendaTypes";
 import { speakersByAgendaItem } from "@/src/features/agendas/agendaSpeakers.service";

@@ -28,13 +28,13 @@ import {
   checkInRows,
   hackathonTeamSummaryColumns,
   type AttendeeRow,
-} from "@/src/features/exports/eventSheets";
-import { listTeamsOfEvent, listTracks } from "@/src/features/hackathon/hackathon.service";
+} from "@/src/features/exports";
+import { listTeamsOfEvent, listTracks } from "@/src/features/hackathon/server";
 import { RegService } from "@/src/services/registeration.service";
 import { UserService } from "@/src/services/user.service";
 import { EventService } from "@/src/services/event.service";
 import { OrganizerService } from "@/src/services/organizer.service";
-import { getEventOrganizations } from "@/src/features/organizations/organizations.service";
+import { getEventOrganizations } from "@/src/features/organizations/server";
 import type { ConnectionOwnerType } from "../types";
 
 export type SheetSyncKind = "attendees" | "checkin" | "hackathon_teams";
@@ -44,7 +44,7 @@ async function buildAttendeeMatrix(eventId: string): Promise<unknown[][]> {
   const usersById = regs.length
     ? await UserService.getUsersByIds(regs.map((r) => r.userId).filter(Boolean))
     : new Map();
-  const { registrantIdentity } = await import("@/src/features/event_attendee/registrantIdentity");
+  const { registrantIdentity } = await import("@/src/features/event_attendee");
   const rows: AttendeeRow[] = regs.map((reg) => {
     const user = usersById.get(String(reg.userId));
     const id = registrantIdentity(reg, user);
@@ -54,8 +54,7 @@ async function buildAttendeeMatrix(eventId: string): Promise<unknown[][]> {
       email: id.email,
     };
   });
-  const { listAllFields, fieldsToCustomForm } =
-    await import("@/src/features/registration/forms/formFields.service");
+  const { listAllFields, fieldsToCustomForm } = await import("@/src/features/registration/server");
   const allFields = await listAllFields(eventId).catch(() => []);
   const questions = fieldsToCustomForm(
     allFields
@@ -72,7 +71,7 @@ async function buildCheckinMatrix(eventId: string): Promise<unknown[][]> {
   const usersById = regs.length
     ? await UserService.getUsersByIds(regs.map((r) => r.userId).filter(Boolean))
     : new Map();
-  const { registrantIdentity } = await import("@/src/features/event_attendee/registrantIdentity");
+  const { registrantIdentity } = await import("@/src/features/event_attendee");
   const rows: AttendeeRow[] = regs.map((reg) => {
     const user = usersById.get(String(reg.userId));
     const id = registrantIdentity(reg, user);
@@ -682,7 +681,7 @@ export async function createEventTemplateDoc(opts: {
         organizerName: organizer?.organization?.name || "",
       });
     } else {
-      const { AgendaService } = await import("@/src/features/agendas/agenda.service");
+      const { AgendaService } = await import("@/src/features/agendas/server");
       const sessions = await AgendaService.getSessionsByEventId(opts.eventId).catch(() => []);
       const agendaLines = sessions
         .slice()

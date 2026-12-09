@@ -8,6 +8,8 @@ import {
 } from "../actions/listEventDriveFolders.action";
 import type { SafeActionResult } from "@/src/lib/safeAction";
 import { buttonClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 type FolderRow = {
   kind: string;
@@ -51,10 +53,12 @@ export function EventDriveFoldersPanel({
   }, [reload]);
 
   return (
-    <section className="space-y-3 rounded-xl border border-line bg-paper p-4">
+    <Card as="section" className="space-y-3 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="font-display text-lg text-ink">Event folders</h2>
+          <Heading level={2} size="lg">
+            Event folders
+          </Heading>
           <p className="text-sm text-ink-soft">
             Standard Drive layout for proofs, certificates, media, exports, and submissions.
           </p>
@@ -117,6 +121,6 @@ export function EventDriveFoldersPanel({
       {connected && !folders.length && !pending && !error ? (
         <p className="text-sm text-ink-soft">No folders yet. Refresh to ensure the event tree.</p>
       ) : null}
-    </section>
+    </Card>
   );
 }

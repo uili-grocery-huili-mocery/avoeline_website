@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { ConfirmDialog } from "@/src/shared_components/ui/ConfirmDialog";
 import { EventThumb } from "@/src/shared_components/ui/EventThumb";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
@@ -44,16 +44,21 @@ export function ModerateEventModal({
   const [pending, startTransition] = useTransition();
   const reasonId = useId();
 
-  useEffect(() => {
-    if (!open || !row) return;
-    setReason("");
-    setNotify(true);
-    setConfirmTitle("");
-    setError(null);
-    setConfirmRemove(false);
-    if (row.moderationUnpublished) setIntent("restore");
-    else setIntent("unpublish");
-  }, [open, row]);
+  // Reset the form whenever the modal opens for a (new) row — adjusted during render
+  // rather than in an effect, so there is no extra render with stale values.
+  const openKey = open && row ? row : null;
+  const [lastOpenKey, setLastOpenKey] = useState<typeof openKey>(null);
+  if (openKey !== lastOpenKey) {
+    setLastOpenKey(openKey);
+    if (openKey) {
+      setReason("");
+      setNotify(true);
+      setConfirmTitle("");
+      setError(null);
+      setConfirmRemove(false);
+      setIntent(openKey.moderationUnpublished ? "restore" : "unpublish");
+    }
+  }
 
   if (!row) return null;
 
@@ -122,6 +127,7 @@ export function ModerateEventModal({
               src={row.bannerImage}
               size="wide"
               category={row.categoryLabel}
+              showTitle={false}
             />
             <div className="min-w-0">
               <p className="font-medium text-ink">{row.title}</p>
@@ -268,9 +274,15 @@ export function UnpublishUndoToast({
   const [left, setLeft] = useState(10);
   const [pending, startTransition] = useTransition();
 
+  // New event id → restart the 10-second countdown (adjusted during render).
+  const [countFor, setCountFor] = useState(eventId);
+  if (eventId !== countFor) {
+    setCountFor(eventId);
+    setLeft(10);
+  }
+
   useEffect(() => {
     if (!eventId) return;
-    setLeft(10);
     const tick = window.setInterval(() => setLeft((n) => n - 1), 1000);
     const end = window.setTimeout(() => onDone(), 10_000);
     return () => {

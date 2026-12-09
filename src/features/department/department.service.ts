@@ -2,15 +2,15 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { getAuthenticatedUser } from "@/src/features/auth/rbac.service";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
+import { getAuthenticatedUser } from "@/src/features/auth/server";
+import { TeamEngineService } from "@/src/features/teams/server";
 import {
   ALL_MODULE_KEYS,
   isModuleKey,
   MODULE_LABELS,
   type ModuleKey,
-} from "@/src/features/permissions/moduleKeys";
-import type { OrgDoc } from "@/src/features/teams/teamEngine.types";
+} from "@/src/features/permissions";
+import type { OrgDoc } from "@/src/features/teams";
 import type { User } from "@/src/services/models/user.type";
 import type { NavItem } from "@/src/shared_components/DashboardNav";
 
@@ -66,7 +66,7 @@ export async function getClubWorkspacePlan(clubId: string): Promise<DepartmentPl
 
 export async function getPlanForOrganizer(userId: string): Promise<DepartmentPlan | null> {
   if (!userId) return null;
-  const { clubsLedByUser } = await import("@/src/features/permissions/permissions.service");
+  const { clubsLedByUser } = await import("@/src/features/permissions/server");
   const [{ data: profile }, ledClubs] = await Promise.all([
     supabaseAdmin
       .from(TABLES.ORGANIZER_PROFILES)
@@ -89,8 +89,8 @@ export async function getPlanForOrganizer(userId: string): Promise<DepartmentPla
   if (clubIds.length) {
     const granted = new Set<ModuleKey>();
     let workspace: DepartmentPlan | null = null;
-    for (const id of clubIds) {
-      const clubPlan = await getClubWorkspacePlan(id);
+    const clubPlans = await Promise.all(clubIds.map((id) => getClubWorkspacePlan(id)));
+    for (const clubPlan of clubPlans) {
       if (!clubPlan) continue;
       for (const m of clubPlan.modules) granted.add(m);
       if (!workspace || clubPlan.modules.length >= workspace.modules.length) workspace = clubPlan;
@@ -422,6 +422,7 @@ export function departmentNavItems(modules?: readonly ModuleKey[] | null): NavIt
     { label: "Tenures", href: "/department/tenures", icon: "clubs" },
     { label: "Announcements", href: "/department/announcements", icon: "announce" },
     { label: "Requests", href: "/department/requests", icon: "requests" },
+    { label: "Modules", href: "/department/modules", icon: "services" },
     { label: "Connections", href: "/department/settings/connections", icon: "requests" },
   ];
 }

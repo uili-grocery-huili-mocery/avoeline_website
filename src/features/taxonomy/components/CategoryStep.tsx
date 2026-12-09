@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
-import { Layers, Calendar, CheckSquare, Sparkles } from "lucide-react";
+import type { DbRow, DbValue } from "@/src/lib/dbRow";
+
+import React from "react";
+import { Layers, Calendar } from "lucide-react";
 import type { EventFormData } from "@/src/services/models/event.model";
 import type {
   SuperCategoryDoc,
@@ -12,6 +14,7 @@ import { DynamicFieldRenderer } from "./DynamicFieldRenderer";
 import { RequestCategoryModal } from "./RequestCategoryModal";
 import { fieldClass, labelClass } from "@/src/lib/ui";
 import type { TaxonomyEntry } from "../types";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export type CategoryStepProps = {
   superCategories?: SuperCategoryDoc[];
@@ -21,8 +24,8 @@ export type CategoryStepProps = {
   entries?: TaxonomyEntry[];
   superCategoryId: string;
   eventFormatId: string;
-  categoryFields?: Record<string, any>;
-  customFieldValues?: Record<string, any>;
+  categoryFields?: DbRow;
+  customFieldValues?: DbRow;
   onChange: (patch: Partial<EventFormData>) => void;
   hideHackathonFormats?: boolean;
 };
@@ -30,7 +33,12 @@ export type CategoryStepProps = {
 function isHackathonFormat(f: { id?: string; name?: string }) {
   const id = String(f.id || "").toLowerCase();
   const name = String(f.name || "").toLowerCase();
-  return id === "hackathon" || name === "hackathon" || id.includes("hackathon") || name.includes("hackathon");
+  return (
+    id === "hackathon" ||
+    name === "hackathon" ||
+    id.includes("hackathon") ||
+    name.includes("hackathon")
+  );
 }
 
 export function CategoryStep({
@@ -62,14 +70,14 @@ export function CategoryStep({
 
   // Find matching fieldSet for the chosen superCategory
   const matchingFieldSet = fieldSets.find(
-    (fs) => fs.superCategoryId === superCategoryId || fs.id === superCategoryId
+    (fs) => fs.superCategoryId === superCategoryId || fs.id === superCategoryId,
   );
 
   // Fallback to legacy fields on the entry if no fieldSet doc
   const activeFields =
     matchingFieldSet?.fields ||
-    (chosenSuper && "fields" in chosenSuper && Array.isArray((chosenSuper as any).fields)
-      ? (chosenSuper as any).fields.map((f: any) => ({
+    (chosenSuper && "fields" in chosenSuper && Array.isArray((chosenSuper as DbRow).fields)
+      ? (chosenSuper as DbRow).fields.map((f: DbValue) => ({
           key: f.fieldId || f.key || "",
           label: f.label || "",
           type: f.type === "dropdown" ? "select" : f.type || "text",
@@ -98,7 +106,7 @@ export function CategoryStep({
     });
   };
 
-  const handleCustomFieldChange = (key: string, value: any) => {
+  const handleCustomFieldChange = (key: string, value: DbValue) => {
     const mergedValues = {
       ...(customFieldValues || {}),
       ...(categoryFields || {}),
@@ -115,9 +123,7 @@ export function CategoryStep({
       {/* Header & Organizer Request Category Action */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
         <div>
-          <h3 className="text-base font-semibold text-ink">
-            Category & Event Format
-          </h3>
+          <h3 className="text-base font-semibold text-ink">Category & Event Format</h3>
           <p className="text-xs text-ink-soft">
             Select the primary domain and format for your event.
           </p>
@@ -151,13 +157,9 @@ export function CategoryStep({
             ))}
           </select>
           {chosenSuper?.description ? (
-            <p className="text-xs text-ink-soft">
-              {chosenSuper.description}
-            </p>
+            <p className="text-xs text-ink-soft">{chosenSuper.description}</p>
           ) : (
-            <p className="text-[11px] text-ink-soft">
-              Primary topic or industry theme.
-            </p>
+            <p className="text-[11px] text-ink-soft">Primary topic or industry theme.</p>
           )}
         </div>
 
@@ -183,9 +185,7 @@ export function CategoryStep({
             ))}
           </select>
           {chosenFormat?.description ? (
-            <p className="text-xs text-ink-soft">
-              {chosenFormat.description}
-            </p>
+            <p className="text-xs text-ink-soft">{chosenFormat.description}</p>
           ) : (
             <p className="text-[11px] text-ink-soft">
               Delivery mechanism (e.g. Conference, Hackathon, Workshop).
@@ -196,13 +196,13 @@ export function CategoryStep({
 
       {/* Step 2: Dynamic Category Custom Fields */}
       {superCategoryId && activeFields.length > 0 && (
-        <div className="p-5 rounded-2xl border border-line bg-paper shadow-sm animate-fadeIn">
+        <Card radius="2xl" tone="raised" className="p-5 animate-fadeIn">
           <DynamicFieldRenderer
             fields={activeFields}
             values={{ ...(customFieldValues || {}), ...(categoryFields || {}) }}
             onChange={handleCustomFieldChange}
           />
-        </div>
+        </Card>
       )}
     </div>
   );

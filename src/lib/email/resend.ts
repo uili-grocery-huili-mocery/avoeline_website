@@ -102,6 +102,39 @@ export async function sendEmail({
     return { ok: false, error: "Missing email body" };
   }
 
+  // Non-production guard (CLAUDE.md "Testing and safety"; same rule as organizer mail in
+  // sender.service): only EMAIL_TEST_ALLOWLIST addresses get real mail, with a [TEST]
+  // subject and a per-run cap; everything else goes to Mailpit (or the log). This path
+  // used to send platform mail to any address whenever a Resend key was configured.
+  let sendSubject = subject;
+  {
+    const { decideEmailRoute, sendViaMailpit } = await import("./emailTestGuard");
+    const decision = decideEmailRoute({ to: list, subject });
+    if (decision.route === "blocked") return { ok: false, error: decision.reason };
+    if (decision.route === "sink") {
+      if (decision.sink === "log") {
+        logger.info("[sendEmail] sunk (no Mailpit configured)", { subject: decision.subject });
+        return { ok: true, id: "sink:log" };
+      }
+      const { render } = await import("@react-email/render");
+      const body = html ?? (react ? await render(react) : "");
+      const sunk = await sendViaMailpit({
+        to: decision.recipients,
+        subject: decision.subject,
+        html: body,
+        text,
+        replyTo,
+        attachments: attachments?.map((a) => ({
+          filename: a.filename,
+          content: a.content,
+          contentType: a.contentType,
+        })),
+      });
+      return sunk.ok ? { ok: true, id: "sink:mailpit" } : { ok: false, error: sunk.error };
+    }
+    sendSubject = decision.subject;
+  }
+
   if (!apiKey || !from) {
     logger.warn(
       `[sendEmail] RESEND_API_KEY missing — not sending. ` +
@@ -125,7 +158,7 @@ export async function sendEmail({
     const base = {
       from,
       to: toField,
-      subject,
+      subject: sendSubject,
       ...(replyTo ? { replyTo } : {}),
       ...(bccList.length ? { bcc: bccList.length === 1 ? bccList[0] : bccList } : {}),
       ...(text ? { text } : {}),
@@ -158,18 +191,24 @@ export type PlatformEmailInput = Omit<ResendSendInput, "from" | "replyTo" | "bcc
   extraBcc?: string | string[];
   /** Override Reply-To (defaults to RESEND_REPLY_TO / info@). */
   replyTo?: string;
+  /**
+   * Bcc the archive inbox (default true). Set false for auth mail — sign-in,
+   * verify and reset links must never sit in a shared inbox.
+   */
+  archive?: boolean;
 };
 
 /**
- * Platform / SaaS mail: lane From alias + always Reply-To and archive Bcc.
+ * Platform / SaaS mail: lane From alias + Reply-To, and archive Bcc unless opted out.
  */
 export async function sendPlatformEmail({
   lane = "default",
   replyTo,
   extraBcc,
+  archive: withArchive = true,
   ...rest
 }: PlatformEmailInput): Promise<ResendSendResult> {
-  const archive = platformArchiveBcc();
+  const archive = withArchive ? platformArchiveBcc() : undefined;
   const bcc = [...normalizeList(extraBcc), ...(archive ? [archive] : [])];
   return sendEmail({
     ...rest,

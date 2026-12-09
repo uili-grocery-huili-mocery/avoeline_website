@@ -140,3 +140,41 @@ describe("resolveModuleAccessFromRows — overrides", () => {
     );
   });
 });
+
+describe("resolveModuleAccessFromRows — P2 installed modules (tenant_modules)", () => {
+  it("an active install grants a module the plan does not include", () => {
+    assert.equal(resolve({ moduleKey: "hackathon_ops", planIncludedModules: FREE }), false);
+    assert.equal(
+      resolve({ moduleKey: "hackathon_ops", planIncludedModules: FREE, tenantModuleActive: true }),
+      true,
+    );
+  });
+
+  it("an install keeps working while the base plan is inactive", () => {
+    assert.equal(
+      resolve({ moduleKey: "certificates", planIsActive: false, tenantModuleActive: true }),
+      true,
+    );
+    assert.equal(resolve({ moduleKey: "certificates", planIsActive: false }), false);
+  });
+
+  it("a live personal deny still beats an install", () => {
+    assert.equal(
+      resolve({
+        moduleKey: "certificates",
+        tenantModuleActive: true,
+        personalOverrides: [{ denied: true, expires_at: null }],
+      }),
+      false,
+    );
+  });
+
+  it("no install leaves existing plan behaviour unchanged", () => {
+    for (const key of FULL) {
+      assert.equal(
+        resolve({ moduleKey: key, planIncludedModules: FULL, tenantModuleActive: false }),
+        true,
+      );
+    }
+  });
+});

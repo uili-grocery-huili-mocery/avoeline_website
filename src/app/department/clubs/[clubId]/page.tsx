@@ -8,10 +8,12 @@ import { EventThumb } from "@/src/shared_components/ui/EventThumb";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { formatCurrency } from "@/src/lib/money";
 import { formatDate } from "@/src/lib/datetime";
-import { MODULE_LABELS } from "@/src/features/permissions/moduleKeys";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import { resolveDepartment } from "@/src/features/department/department.service";
-import { getClubDetailBundle, parseClubTab } from "@/src/features/department/clubDetail.service";
+import { moduleDisplayLabel } from "@/src/features/permissions";
+import { TeamEngineService } from "@/src/features/teams/server";
+import { resolveDepartment } from "@/src/features/department/server";
+import { getClubDetailBundle, parseClubTab } from "@/src/features/department/server";
+
+export const metadata = { title: "Club — Department — Avoeline" };
 
 export default async function DepartmentClubInspectPage({
   params,
@@ -102,7 +104,7 @@ export default async function DepartmentClubInspectPage({
             <p>
               <span className="text-ink-soft">Modules:</span>{" "}
               {detail.modules.length
-                ? detail.modules.map((k) => MODULE_LABELS[k]).join(", ")
+                ? detail.modules.map((k) => moduleDisplayLabel(k)).join(", ")
                 : "none granted"}
             </p>
             <p className="text-ink-soft">
@@ -124,7 +126,7 @@ export default async function DepartmentClubInspectPage({
                 href={`/events/${ev.id}`}
                 className="flex gap-3 rounded-xl border border-line bg-paper p-3 hover:border-ink/20"
               >
-                <EventThumb title={ev.title} src={ev.bannerUrl} size="md" />
+                <EventThumb title={ev.title} src={ev.bannerUrl} size="md" showTitle={false} />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-medium text-ink">{ev.title}</h3>

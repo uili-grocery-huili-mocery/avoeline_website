@@ -19,55 +19,58 @@ import type { ActionResult } from "@/src/lib/action";
  * choice and the confirmation are a single click.
  */
 export function DesignPicker({
-    apply,
-    current,
+  apply,
+  current,
 }: {
-    apply: (prev: ActionResult | null, formData: FormData) => Promise<ActionResult>;
-    /**
-     * Body colour of the saved template, used only to show which design it
-     * currently resembles. Not authoritative -- an edited template may match
-     * none of them, and then nothing is marked.
-     */
-    current: string;
+  apply: (prev: ActionResult | null, formData: FormData) => Promise<ActionResult>;
+  /**
+   * Body colour of the saved template, used only to show which design it
+   * currently resembles. Not authoritative -- an edited template may match
+   * none of them, and then nothing is marked.
+   */
+  current: string;
 }) {
-    const [state, formAction] = useActionState<ActionResult | null, FormData>(apply, null);
+  const [state, formAction] = useActionState<ActionResult | null, FormData>(apply, null);
 
-    return (
-        <form action={formAction} className="flex flex-col gap-3">
-            {state?.error ? <FormFeedback error={state.error} /> : null}
-            {state?.success ? <FormFeedback success="Design applied. Everything below is still editable." /> : null}
+  return (
+    <form action={formAction} className="flex flex-col gap-3">
+      {state?.error ? <FormFeedback error={state.error} /> : null}
+      {state?.success ? (
+        <FormFeedback success="Design applied. Everything below is still editable." />
+      ) : null}
 
-            <div className="grid gap-3 sm:grid-cols-3">
-                {CERTIFICATE_DESIGNS.map((design) => {
-                    const looksActive = design.swatch[0].toLowerCase() === String(current ?? "").toLowerCase();
-                    return (
-                        <SubmitButton
-                            key={design.id}
-                            name="design"
-                            value={design.id}
-                            pendingText="Applying…"
-                            className={`flex flex-col items-start gap-2 rounded-lg border p-3 text-left transition hover:border-ink disabled:opacity-50 ${
-                                looksActive ? "border-ink bg-muted" : "border-line-loud bg-paper"
-                            }`}
-                        >
-                            <span className="flex gap-1" aria-hidden="true">
-                                {design.swatch.map((c) => (
-                                    <span
-                                        key={c}
-                                        className="size-4 rounded-full border border-line-loud"
-                                        style={{ backgroundColor: c }}
-                                    />
-                                ))}
-                            </span>
-                            <span className="text-sm font-semibold text-ink">
-                                {design.name}
-                                {looksActive ? <span className="font-normal text-ink-soft"> — in use</span> : null}
-                            </span>
-                            <span className="text-xs font-normal text-ink-soft">{design.description}</span>
-                        </SubmitButton>
-                    );
-                })}
-            </div>
-        </form>
-    );
+      <div className="grid gap-3 sm:grid-cols-3">
+        {CERTIFICATE_DESIGNS.map((design) => {
+          const looksActive =
+            design.swatch[0].toLowerCase() === String(current ?? "").toLowerCase();
+          return (
+            <SubmitButton
+              key={design.id}
+              name="design"
+              value={design.id}
+              pendingText="Applying…"
+              className={`flex flex-col items-start gap-2 rounded-lg border p-3 text-left transition hover:border-ink disabled:opacity-50 ${
+                looksActive ? "border-ink bg-muted" : "border-line-loud bg-paper"
+              }`}
+            >
+              <span className="flex gap-1" aria-hidden="true">
+                {design.swatch.map((c) => (
+                  <span
+                    key={c}
+                    className="size-4 rounded-full border border-line-loud"
+                    style={{ backgroundColor: c }}
+                  />
+                ))}
+              </span>
+              <span className="text-sm font-semibold text-ink">
+                {design.name}
+                {looksActive ? <span className="font-normal text-ink-soft"> — in use</span> : null}
+              </span>
+              <span className="text-xs font-normal text-ink-soft">{design.description}</span>
+            </SubmitButton>
+          );
+        })}
+      </div>
+    </form>
+  );
 }

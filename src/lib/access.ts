@@ -1,7 +1,8 @@
+import type { DbRow } from "@/src/lib/dbRow";
 import type { EventModel } from "@/src/services/models/event.model";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
-import type { InviteLinkDoc, InviteLinkStatus } from "@/src/features/access/accessEngine.types";
+import type { InviteLinkDoc, InviteLinkStatus } from "@/src/features/access";
 
 export interface AccessUser {
   email?: string | null;
@@ -36,7 +37,7 @@ export interface AccessResult {
  * - hybrid: returns true for view (tier gating deferred to registration)
  */
 export async function checkAccessGate(
-  event: EventModel | any | null,
+  event: EventModel | DbRow | null,
   user?: AccessUser | null,
   options?: AccessOptions | string | null,
 ): Promise<AccessResult> {
@@ -183,7 +184,7 @@ export async function checkAccessGate(
  * returns true/false based on accessType.
  */
 export async function canAccessEvent(
-  event: EventModel | any | null,
+  event: EventModel | DbRow | null,
   user?: AccessUser | null,
   token?: string | null,
 ): Promise<boolean> {

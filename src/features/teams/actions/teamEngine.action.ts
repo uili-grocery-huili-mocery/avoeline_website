@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { ActionResult } from "@/src/lib/action";
 import { TeamEngineService } from "../teamEngine.service";
 import type { TeamContextType, TeamMemberRole, OrgType } from "../teamEngine.types";
@@ -37,7 +37,7 @@ export async function createTeamAction(
     }
 
     if (contextType === "event_staff") {
-      const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
+      const { hasModuleAccess } = await import("@/src/features/permissions/server");
       const basic = await hasModuleAccess(organizerId, "teams_basic");
       const advanced = await hasModuleAccess(organizerId, "teams_advanced_roles");
       if (!basic && !advanced) return teamFail("Teams is not on this plan.");
@@ -46,7 +46,7 @@ export async function createTeamAction(
     // Map parentRef to the respective field if not explicitly supplied
     let resolvedTrackId = trackId;
     let resolvedOrgId = orgId;
-    let resolvedEventId = eventId;
+    const resolvedEventId = eventId;
 
     if (contextType === "hackathon_track" && !resolvedTrackId) {
       resolvedTrackId = parentRef;
@@ -110,7 +110,7 @@ export async function createTeamAction(
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
-      if (msg.includes("lead")) return teamFail(msg);
+      if (msg.includes("lead") || msg.startsWith("Your plan allows")) return teamFail(msg);
       throw err;
     }
 
@@ -162,7 +162,8 @@ export async function createTeamAction(
         await TeamEngineService.addDirectMembers(team.id, extra);
       } catch (err) {
         const msg = err instanceof Error ? err.message : "";
-        if (msg.includes("already on this team")) return teamFail(msg);
+        if (msg.includes("already on this team") || msg.startsWith("Your plan allows"))
+          return teamFail(msg);
         throw err;
       }
     }
@@ -236,7 +237,7 @@ export async function updateMemberRoleAction(formData: FormData): Promise<Action
       const ownerId = team.organizerId || team.createdBy || "";
       const advanced = ownerId
         ? await (
-            await import("@/src/features/permissions/permissions.service")
+            await import("@/src/features/permissions/server")
           ).hasModuleAccess(ownerId, "teams_advanced_roles")
         : false;
       if (!advanced)
@@ -275,7 +276,7 @@ export async function removeTeamMemberAction(formData: FormData): Promise<Action
       const ownerId = team.organizerId || team.createdBy || "";
       const advanced = ownerId
         ? await (
-            await import("@/src/features/permissions/permissions.service")
+            await import("@/src/features/permissions/server")
           ).hasModuleAccess(ownerId, "teams_advanced_roles")
         : false;
       if (!advanced)
@@ -333,7 +334,8 @@ export async function addDirectMemberAction(formData: FormData): Promise<ActionR
       ]);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
-      if (msg.includes("already on this team")) return { success: false, error: msg };
+      if (msg.includes("already on this team") || msg.startsWith("Your plan allows"))
+        return { success: false, error: msg };
       throw err;
     }
     const ownerId = team?.organizerId || team?.createdBy || "";
@@ -357,7 +359,7 @@ export async function renameTeamAction(formData: FormData): Promise<ActionResult
     const ownerId = team.organizerId || team.createdBy || "";
     const advanced = ownerId
       ? await (
-          await import("@/src/features/permissions/permissions.service")
+          await import("@/src/features/permissions/server")
         ).hasModuleAccess(ownerId, "teams_advanced_roles")
       : false;
     if (!advanced)
@@ -395,7 +397,7 @@ export async function deleteTeamAction(formData: FormData): Promise<ActionResult
     const ownerId = team.organizerId || team.createdBy || "";
     const advanced = ownerId
       ? await (
-          await import("@/src/features/permissions/permissions.service")
+          await import("@/src/features/permissions/server")
         ).hasModuleAccess(ownerId, "teams_advanced_roles")
       : false;
     if (!advanced)
@@ -448,7 +450,8 @@ export async function updateDirectMemberAction(formData: FormData): Promise<Acti
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
-      if (msg.includes("already on this team")) return { success: false, error: msg };
+      if (msg.includes("already on this team") || msg.startsWith("Your plan allows"))
+        return { success: false, error: msg };
       throw err;
     }
     if (ownerId) revalidatePath(`/organizer/${ownerId}/teams`);
@@ -461,7 +464,7 @@ export async function updateDirectMemberAction(formData: FormData): Promise<Acti
 
 export async function saveEventStaffAssignmentsAction(formData: FormData): Promise<void> {
   const { finishForm } = await import("@/src/lib/formRedirect");
-  const { assertOwnedEvent } = await import("@/src/features/events/ownership");
+  const { assertOwnedEvent } = await import("@/src/features/events/server");
   const eventId = String(formData.get("eventId") ?? "").trim();
   const organizerId = String(formData.get("organizerId") ?? "").trim();
   const fallback = `/organizer/${organizerId}/events/${eventId}/staff`;
@@ -471,7 +474,8 @@ export async function saveEventStaffAssignmentsAction(formData: FormData): Promi
     finishForm(formData, fallback, fail("You cannot change staff for that event."));
     return;
   }
-  const teamIds = formData.getAll("teamIds").map(String).filter(Boolean);
+  // Unique: a repeated id would hit unique(event_id, team_id) after the delete-all.
+  const teamIds = [...new Set(formData.getAll("teamIds").map(String).filter(Boolean))];
   const library = await TeamEngineService.listOrganizerStaffTeams(event.organizerId);
   const allowed = new Set(library.map((t) => t.id));
   const rows = await Promise.all(
@@ -499,7 +503,7 @@ export async function saveEventStaffAssignmentsAction(formData: FormData): Promi
 
 export async function removeEventStaffAssignmentAction(formData: FormData): Promise<void> {
   const { finishForm } = await import("@/src/lib/formRedirect");
-  const { assertOwnedEvent } = await import("@/src/features/events/ownership");
+  const { assertOwnedEvent } = await import("@/src/features/events/server");
   const eventId = String(formData.get("eventId") ?? "").trim();
   const organizerId = String(formData.get("organizerId") ?? "").trim();
   const teamId = String(formData.get("teamId") ?? "").trim();

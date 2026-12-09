@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Users, LogIn, CheckCircle2, AlertCircle, ArrowLeft } from "lucide-react";
 import { useToast } from "@/src/shared_components/ui/Toast";
-import { joinTeamByCodeAction } from "@/src/features/teams/actions/teamEngine.action";
+import { joinTeamByCodeAction } from "@/src/features/teams/actions";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 function JoinTeamContent() {
   const searchParams = useSearchParams();
@@ -60,13 +62,15 @@ function JoinTeamContent() {
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-line bg-paper p-8 shadow-xs">
+      <Card radius="2xl" className="p-8 shadow-xs">
         {joinedTeam ? (
           <div className="text-center">
             <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary-soft0/10 text-primary dark:text-primary">
               <CheckCircle2 className="h-7 w-7" />
             </div>
-            <h1 className="mt-4 font-display text-2xl font-bold text-ink">Welcome to the team!</h1>
+            <Heading level={1} size="2xl" className="mt-4 font-bold">
+              Welcome to the team!
+            </Heading>
             <p className="mt-2 text-sm text-ink-soft">
               You are now a confirmed member of{" "}
               <span className="font-semibold text-ink">{joinedTeam.teamName}</span>.
@@ -98,7 +102,9 @@ function JoinTeamContent() {
                 <Users className="h-6 w-6" />
               </div>
               <div>
-                <h1 className="font-display text-xl font-bold text-ink">Join a Team</h1>
+                <Heading level={1} size="xl" className="font-bold">
+                  Join a Team
+                </Heading>
                 <p className="text-xs text-ink-soft">Enter your team join code</p>
               </div>
             </div>
@@ -125,7 +131,7 @@ function JoinTeamContent() {
                   className="mt-2 w-full rounded-xl border border-line bg-canvas px-4 py-3 text-center font-mono text-xl font-bold tracking-widest text-ink placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-faint focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
                 <p className="mt-2 text-center text-2xs text-ink-faint">
-                  Ask your team lead or organizer for the team's join code.
+                  Ask your team lead or organizer for the team&apos;s join code.
                 </p>
               </div>
 
@@ -144,7 +150,7 @@ function JoinTeamContent() {
             </form>
           </div>
         )}
-      </div>
+      </Card>
     </main>
   );
 }

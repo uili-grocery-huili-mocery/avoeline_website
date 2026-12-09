@@ -1,13 +1,14 @@
 "use client";
 
 import { ConfirmButton } from "@/src/shared_components/ui/ConfirmDialog";
+import type { ModuleGuide } from "@/src/features/modules";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import type { TaxonomyEntry } from "@/src/features/taxonomy/types";
+import type { TaxonomyEntry } from "@/src/features/taxonomy";
 import type {
   SuperCategoryDoc,
   EventFormatDoc,
   CategoryFieldSetDoc,
-} from "@/src/features/taxonomy/categoryEngine.types";
+} from "@/src/features/taxonomy";
 import { useMemo, useState, useTransition } from "react";
 import { EventFormData } from "@/src/services/models/event.model";
 import { BasicStep } from "./steps/BasicStep";
@@ -167,6 +168,7 @@ export default function CreateEventPage({
   fieldSets = [],
   initialIsHackathon = false,
   canHackathon = false,
+  moduleGuide,
 }: {
   handle_submission: (data: EventFormData) => Promise<{ success?: boolean; error?: string } | void>;
   entries?: TaxonomyEntry[];
@@ -175,6 +177,7 @@ export default function CreateEventPage({
   fieldSets?: CategoryFieldSetDoc[];
   initialIsHackathon?: boolean;
   canHackathon?: boolean;
+  moduleGuide?: ModuleGuide;
 }) {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<EventFormData>(() =>
@@ -338,6 +341,7 @@ export default function CreateEventPage({
             hideHackathonFormats
             skipCategory={formData.isHackathon}
             canHackathon={canHackathon}
+            moduleGuide={moduleGuide}
           />
         ) : null}
         {currentKey === "schedule" ? (

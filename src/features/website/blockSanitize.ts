@@ -17,7 +17,7 @@ function hasAlt(value: unknown): boolean {
 export function sanitizeDraftPayload(
   type: string,
   draft: unknown,
-): { ok: true; draft: Json } | { ok: false; error: string } {
+): { ok: true; draft: NonNullable<Json> } | { ok: false; error: string } {
   if (!isBlockType(type)) return { ok: false, error: "Unknown block type" };
   const parsed = parseBlockDraft(type, draft);
   if (!parsed.ok) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid draft" };
@@ -64,5 +64,5 @@ export function sanitizeDraftPayload(
     }
   }
 
-  return { ok: true, draft: data as Json };
+  return { ok: true, draft: data as NonNullable<Json> };
 }

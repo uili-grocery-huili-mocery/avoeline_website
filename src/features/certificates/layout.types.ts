@@ -75,6 +75,8 @@ export type CertificateData = {
   issuer_title?: string;
   certificate_number?: string;
   verify_url?: string;
+  /** Human verification code AVO-XXXXXX (P10). */
+  verify_code?: string;
   custom_fields?: Record<string, string>;
 };
 
@@ -87,6 +89,10 @@ export const CERT_TOKENS = [
   { token: "{{issuerName}}", label: "Issuer name" },
   { token: "{{issuerTitle}}", label: "Issuer title" },
   { token: "{{verifyUrl}}", label: "Verify URL" },
+  { token: "{{verifyCode}}", label: "Verification code (AVO-…)" },
+  { token: "{{teamName}}", label: "Team name" },
+  { token: "{{competitionName}}", label: "Competition" },
+  { token: "{{rank}}", label: "Rank" },
 ] as const;
 
 export const CURATED_FONTS = [

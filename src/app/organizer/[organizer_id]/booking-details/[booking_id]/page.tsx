@@ -1,12 +1,12 @@
-import { BookingServices } from "@/src/features/bookings/bookings.service";
-import { BookingData } from "@/src/features/bookings/types";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { getBookingForParty } from "@/src/features/bookings/server";
+import type { BookingData } from "@/src/features/bookings";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { EventService } from "@/src/services/event.service";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatDate, formatTime } from "@/src/lib/datetime";
 import { FeedbackService } from "@/src/services/feedback.service";
-import { OrganizerReviewForm } from "@/src/features/bookings/components/OrganizerReviewForm";
+import { OrganizerReviewForm } from "@/src/features/bookings/ui";
 import { formatCurrency } from "@/src/lib/money";
 import { StarRating } from "@/src/shared_components/ui/StarRating";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
@@ -17,7 +17,9 @@ import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { buttonClass } from "@/src/lib/ui";
 import { Check, CalendarDays, FileText, Files, Users, Wallet } from "lucide-react";
-import { EntityFilesPanel } from "@/src/features/connections/components/EntityFilesPanel";
+import { EntityFilesPanel } from "@/src/features/connections/ui";
+
+export const metadata = { title: "Booking" };
 
 export default async function BookingDetailsPage({
   params,
@@ -26,10 +28,12 @@ export default async function BookingDetailsPage({
 }) {
   const { organizer_id, booking_id } = await params;
 
-  const raw_booking: BookingData | null = await BookingServices.getBookingById(booking_id);
-  if (!raw_booking) {
+  // Only this booking's organizer (or platform support, read-only) may open it.
+  const access = await getBookingForParty(booking_id, "organizer", { allowSupport: true });
+  if (!access || (!access.asSupport && access.booking.organizerId !== organizer_id)) {
     notFound();
   }
+  const raw_booking: BookingData = access.booking;
 
   const [vendor, event, existingReview] = await Promise.all([
     EventVendorService.getVendorById(raw_booking?.vendorId || ""),
@@ -64,7 +68,12 @@ export default async function BookingDetailsPage({
                 right rail below the fold, and guest count and service date were
                 Fields in the middle of a six-item grid — all three are decisions,
                 not details. */}
-      <section className="mb-10 grid grid-cols-1 rounded-2xl border border-line bg-paper shadow-sm sm:grid-cols-4">
+      <Card
+        as="section"
+        radius="2xl"
+        tone="raised"
+        className="mb-10 grid grid-cols-1 sm:grid-cols-4"
+      >
         <MetricTile
           label="Agreed budget"
           value={formatCurrency(raw_booking?.payment?.totalAmount || 0, currency)}
@@ -101,7 +110,7 @@ export default async function BookingDetailsPage({
           icon={<Users size={14} />}
           sublabel={raw_booking?.requirements?.location || "Location not specified"}
         />
-      </section>
+      </Card>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7 xl:col-span-8">
@@ -109,7 +118,7 @@ export default async function BookingDetailsPage({
             <CardBody>
               {raw_booking?.statusHistory?.length ? (
                 <ol className="mb-6 space-y-6 border-l border-line pl-6">
-                  {raw_booking.statusHistory.map((s: any, index: number) => (
+                  {raw_booking.statusHistory.map((s, index: number) => (
                     <li key={index} className="relative">
                       {/* Every entry in the history has already happened, so every
                                             dot is filled. The old code computed `isCompleted = true`
@@ -216,7 +225,7 @@ export default async function BookingDetailsPage({
           <Card title="Your review">
             <CardBody>
               {existingReview ? (
-                <div className="rounded-2xl border border-line bg-paper p-5">
+                <Card radius="2xl" className="p-5">
                   <div className="mb-2 flex items-center gap-2">
                     <StarRating rating={existingReview.rating} size="sm" />
                     <span className="text-sm font-medium text-ink tabular-nums">
@@ -235,7 +244,7 @@ export default async function BookingDetailsPage({
                   <p className="mt-3 text-2xs font-medium uppercase text-ink-soft">
                     Published on {vendor?.businessName || "the vendor"}&apos;s profile
                   </p>
-                </div>
+                </Card>
               ) : isCompleted ? (
                 <OrganizerReviewForm
                   bookingId={booking_id}
@@ -260,7 +269,7 @@ export default async function BookingDetailsPage({
                             tells an organizer nothing about what is owed or when. */}
               <ul className="space-y-3">
                 {raw_booking?.payment?.paymentSchedule?.length ? (
-                  raw_booking.payment.paymentSchedule.map((installment: any, i: number) => (
+                  raw_booking.payment.paymentSchedule.map((installment, i: number) => (
                     <li
                       key={i}
                       className="flex items-start justify-between gap-3 border-b border-line pb-3 last:border-b-0 last:pb-0"

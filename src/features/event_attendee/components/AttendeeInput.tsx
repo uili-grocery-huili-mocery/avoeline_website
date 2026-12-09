@@ -1,5 +1,7 @@
 "use client";
 import { useRef, useEffect, useState } from "react";
+
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { fieldClass } from "@/src/lib/ui";
@@ -36,9 +38,8 @@ export function AttendeeInput({
   const query = searchParams.get("value") ?? "";
   const [draft, setDraft] = useState(query);
 
-  useEffect(() => {
-    setDraft(query);
-  }, [query]);
+  const queryChanged = useKeyChange(query);
+  if (queryChanged) setDraft(query);
 
   useEffect(
     () => () => {

@@ -2,8 +2,8 @@
 
 import { useTransition } from "react";
 import { buttonClass } from "@/src/lib/ui";
-import { exportAnalyticsAction } from "@/src/features/analytics/actions/exportAnalytics.action";
-import type { AnalyticsFilters } from "@/src/features/analytics/analytics.filters";
+import { exportAnalyticsAction } from "@/src/features/analytics/actions";
+import type { AnalyticsFilters } from "@/src/features/analytics";
 
 export default function AnalyticsExportButton({
   organizerId,

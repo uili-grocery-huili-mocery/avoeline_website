@@ -3,10 +3,16 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/src/shared_components/ui/Toast";
-import { MediaUpload } from "@/src/features/media/MediaUpload";
+import { MediaUpload } from "@/src/features/media/ui";
 import { updateVendorCover } from "@/src/features/event_vendors/actions/updateVendorCover.action";
 
-export function VendorCoverUpload({ vendorId, currentCover }: { vendorId: string; currentCover?: string }) {
+export function VendorCoverUpload({
+  vendorId,
+  currentCover,
+}: {
+  vendorId: string;
+  currentCover?: string;
+}) {
   const router = useRouter();
   const toast = useToast();
   const [cover, setCover] = useState<string>(currentCover ?? "");

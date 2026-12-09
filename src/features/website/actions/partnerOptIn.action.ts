@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { OrganizerService } from "@/src/services/organizer.service";
 import { safeAction, safeFail, safeOk, type SafeActionResult } from "@/src/lib/safeAction";
 import {

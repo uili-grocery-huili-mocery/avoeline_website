@@ -1,4 +1,5 @@
-import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import { PDFDocument, rgb, StandardFonts, type PDFImage } from "pdf-lib";
+import QRCode from "qrcode";
 import type {
   CertificateData,
   CertificateLayout,
@@ -22,6 +23,45 @@ function sortedElements(layout: CertificateLayout): LayoutElement[] {
 function resolveAsset(assets: ResolvedAssets | TemplateAssets, key?: string): string {
   if (!key) return "";
   return String((assets as Record<string, string | undefined>)[key] || "");
+}
+
+/** QR modules for a payload (sync, works in browser and Node). Null when it cannot encode. */
+export function qrMatrix(
+  text: string,
+): { size: number; dark: (r: number, c: number) => boolean } | null {
+  if (!text) return null;
+  try {
+    const qr = QRCode.create(text, { errorCorrectionLevel: "M" });
+    const size = qr.modules.size;
+    const data = qr.modules.data;
+    return { size, dark: (r, c) => Boolean(data[r * size + c]) };
+  } catch {
+    return null;
+  }
+}
+
+/** Square QR drawn inside the element box with a 1-module white margin. */
+function svgQr(el: LayoutElement, payload: string, rot: string, opacity: string): string {
+  const side = Math.min(el.w, el.h);
+  const ox = el.x + (el.w - side) / 2;
+  const oy = el.y + (el.h - side) / 2;
+  const m = qrMatrix(payload);
+  const bg = `<rect x="${ox}" y="${oy}" width="${side}" height="${side}" fill="#ffffff"/>`;
+  if (!m) {
+    return `<g${rot}${opacity}>${bg}<title>${escapeXml(payload)}</title></g>`;
+  }
+  const cell = side / (m.size + 2);
+  const cells: string[] = [];
+  for (let r = 0; r < m.size; r++) {
+    for (let c = 0; c < m.size; c++) {
+      if (!m.dark(r, c)) continue;
+      const x = +(ox + (c + 1) * cell).toFixed(2);
+      const y = +(oy + (r + 1) * cell).toFixed(2);
+      const s = +(cell + 0.01).toFixed(2);
+      cells.push(`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#111111"/>`);
+    }
+  }
+  return `<g${rot}${opacity}>${bg}${cells.join("")}<title>${escapeXml(payload)}</title></g>`;
 }
 
 function renderSvgElement(
@@ -99,8 +139,7 @@ function renderSvgElement(
 
   if (el.type === "qr") {
     const payload = interpolateTokens(el.content || "{{verifyUrl}}", data);
-    // Placeholder QR as labeled box (real QR encoded in PDF path via simple modules if needed)
-    return `<g${rot}${opacity}><rect x="${el.x}" y="${el.y}" width="${el.w}" height="${el.h}" fill="#fff" stroke="#111" stroke-width="1"/><text x="${el.x + el.w / 2}" y="${el.y + el.h / 2}" text-anchor="middle" font-size="9" fill="#111">QR</text><title>${escapeXml(payload)}</title></g>`;
+    return svgQr(el, payload, rot, opacity);
   }
 
   return "";
@@ -138,11 +177,59 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } {
   };
 }
 
-/** Server PDF — streamed, never stored. Uses pdf-lib standard fonts (embedded). */
+const PNG_URI = /^data:image\/png;base64,/i;
+const JPEG_URI = /^data:image\/jpe?g;base64,/i;
+
+/** Text the standard fonts cannot encode, drawn by the server instead (textRaster.server.ts). */
+export type RasterTextRequest = {
+  text: string;
+  /** Point size. */
+  fontSize: number;
+  bold: boolean;
+  color: string;
+  align: "left" | "center" | "right";
+  /** Set for wrapped text: the box width in points. */
+  wrapWidth?: number;
+};
+
+/** PNG plus its size in points. */
+export type RasterTextResult = { png: Uint8Array; width: number; height: number };
+
+export type RenderPdfOptions = {
+  rasterText?: (req: RasterTextRequest) => Promise<RasterTextResult | null>;
+};
+
+/** Whether a standard (WinAnsi) font can draw this text. */
+function canEncode(font: { encodeText: (t: string) => unknown }, text: string): boolean {
+  try {
+    font.encodeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Keep only what WinAnsi can draw, so a certificate never fails to render. */
+function winAnsiSafe(font: { encodeText: (t: string) => unknown }, text: string): string {
+  if (canEncode(font, text)) return text;
+  const folded = text.normalize("NFKD").replace(/[̀-ͯ]/g, "");
+  return Array.from(folded)
+    .map((ch) => (canEncode(font, ch) ? ch : "?"))
+    .join("");
+}
+
+/**
+ * Server PDF — streamed, never stored. Uses pdf-lib standard fonts (embedded).
+ * Text they cannot encode (Urdu, Arabic, Ł…) goes through `opts.rasterText`
+ * when the server provides it; otherwise it is folded to safe characters.
+ * Images must be PNG/JPEG data URIs (the server converts stored assets first);
+ * anything else is skipped so a bad asset never breaks a certificate.
+ */
 export async function renderCertificatePdf(
   layout: CertificateLayout,
   data: CertificateData,
-  _assets: ResolvedAssets = {},
+  assets: ResolvedAssets = {},
+  opts: RenderPdfOptions = {},
 ): Promise<Uint8Array> {
   const w = layout.page?.width || 842;
   const h = layout.page?.height || 595;
@@ -150,6 +237,33 @@ export async function renderCertificatePdf(
   const page = doc.addPage([w, h]);
   const bg = hexToRgb(layout.page?.background?.color || "#ffffff");
   page.drawRectangle({ x: 0, y: 0, width: w, height: h, color: rgb(bg.r, bg.g, bg.b) });
+
+  const embedded = new Map<string, PDFImage | null>();
+  const embed = async (href: string): Promise<PDFImage | null> => {
+    if (!href) return null;
+    if (embedded.has(href)) return embedded.get(href)!;
+    let img: PDFImage | null = null;
+    try {
+      if (PNG_URI.test(href)) img = await doc.embedPng(href);
+      else if (JPEG_URI.test(href)) img = await doc.embedJpg(href);
+    } catch {
+      img = null;
+    }
+    embedded.set(href, img);
+    return img;
+  };
+
+  // Background image covers the page (centered, overflow clipped by the page box).
+  const bgHref = layout.page?.background?.imageAsset
+    ? resolveAsset(assets, layout.page.background.imageAsset)
+    : resolveAsset(assets, "background");
+  const bgImg = await embed(bgHref);
+  if (bgImg) {
+    const s = Math.max(w / bgImg.width, h / bgImg.height);
+    const iw = bgImg.width * s;
+    const ih = bgImg.height * s;
+    page.drawImage(bgImg, { x: (w - iw) / 2, y: (h - ih) / 2, width: iw, height: ih });
+  }
 
   const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
   const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -165,13 +279,40 @@ export async function renderCertificatePdf(
 
   for (const el of sortedElements(layout)) {
     if (el.type === "text") {
-      const raw = interpolateTokens(el.content || "", data);
+      const original = interpolateTokens(el.content || "", data);
       const base = el.style?.fontSize ?? 16;
       const fit = el.fit || "shrink";
-      let size = fit === "shrink" ? shrinkFontSize(raw, el.w, base) : base;
       const font = pickFont(el.style?.fontFamily, el.style?.fontWeight);
-      const color = hexToRgb(el.style?.color || "#111111");
       const align = el.style?.align || "left";
+
+      if (!canEncode(font, original) && opts.rasterText) {
+        const shot = await opts
+          .rasterText({
+            text: original,
+            fontSize: base,
+            bold: Number(el.style?.fontWeight) >= 600 || el.style?.fontWeight === "bold",
+            color: el.style?.color || "#111111",
+            align,
+            wrapWidth: fit === "wrap" ? el.w : undefined,
+          })
+          .catch(() => null);
+        const img = shot ? await doc.embedPng(shot.png).catch(() => null) : null;
+        if (shot && img) {
+          // Shrink to the box like the font path does; never enlarge.
+          const s = Math.min(1, el.w / shot.width, el.h > 0 ? el.h / shot.height : 1);
+          const iw = shot.width * s;
+          const ih = shot.height * s;
+          let ix = el.x;
+          if (align === "center") ix = el.x + (el.w - iw) / 2;
+          if (align === "right") ix = el.x + el.w - iw;
+          page.drawImage(img, { x: Math.max(0, ix), y: h - el.y - ih, width: iw, height: ih });
+          continue;
+        }
+      }
+
+      const raw = winAnsiSafe(font, original);
+      const size = fit === "shrink" ? shrinkFontSize(raw, el.w, base) : base;
+      const color = hexToRgb(el.style?.color || "#111111");
       // PDF y is bottom-up
       const textWidth = font.widthOfTextAtSize(raw, size);
       let x = el.x;
@@ -233,15 +374,48 @@ export async function renderCertificatePdf(
           borderWidth: el.style?.strokeWidth ?? 0,
         });
       }
+    } else if (el.type === "image") {
+      const img = await embed(resolveAsset(assets, el.assetKey));
+      if (img) {
+        // "meet": fit inside the box, centered.
+        const s = Math.min(el.w / img.width, el.h / img.height);
+        const iw = img.width * s;
+        const ih = img.height * s;
+        page.drawImage(img, {
+          x: el.x + (el.w - iw) / 2,
+          y: h - el.y - el.h + (el.h - ih) / 2,
+          width: iw,
+          height: ih,
+          opacity: el.style?.opacity ?? 1,
+        });
+      }
     } else if (el.type === "qr") {
+      const side = Math.min(el.w, el.h);
+      const ox = el.x + (el.w - side) / 2;
+      const oyTop = el.y + (el.h - side) / 2;
       page.drawRectangle({
-        x: el.x,
-        y: h - el.y - el.h,
-        width: el.w,
-        height: el.h,
-        borderColor: rgb(0.07, 0.07, 0.07),
-        borderWidth: 1,
+        x: ox,
+        y: h - oyTop - side,
+        width: side,
+        height: side,
+        color: rgb(1, 1, 1),
       });
+      const m = qrMatrix(interpolateTokens(el.content || "{{verifyUrl}}", data));
+      if (m) {
+        const cell = side / (m.size + 2);
+        for (let r = 0; r < m.size; r++) {
+          for (let c = 0; c < m.size; c++) {
+            if (!m.dark(r, c)) continue;
+            page.drawRectangle({
+              x: ox + (c + 1) * cell,
+              y: h - (oyTop + (r + 2) * cell),
+              width: cell + 0.01,
+              height: cell + 0.01,
+              color: rgb(0.07, 0.07, 0.07),
+            });
+          }
+        }
+      }
     }
   }
 

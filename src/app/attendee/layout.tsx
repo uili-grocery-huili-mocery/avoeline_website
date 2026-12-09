@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
-import { signOutAction } from "@/src/features/auth/actions/signOut.action";
+import { signOutAction } from "@/src/features/auth/actions";
 import { buttonClass } from "@/src/lib/ui";
 
 export const metadata = {
@@ -45,7 +45,7 @@ export default async function AttendeeLayout({ children }: { children: React.Rea
           >
             <BrandMark className="h-7 w-auto" />
             <span className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-              My events
+              Attendee
             </span>
           </Link>
           {/* The shell had exactly one link, to the page you are already

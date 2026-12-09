@@ -10,7 +10,7 @@ import { safeAction, safeFail, safeOk, toLegacyResult } from "@/src/lib/safeActi
 import { rateLimit } from "@/src/lib/rateLimit";
 import { escapeHtml } from "@/src/lib/email";
 import { sendPlatformEmail } from "@/src/lib/email/resend";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { NotificationServices } from "@/src/services/notification.services";
 import { REPORT_REASONS } from "../types";
 import { canManageArea } from "../types";

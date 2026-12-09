@@ -1,20 +1,21 @@
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { UserService } from "@/src/services/user.service";
-import { accountIsLive } from "@/src/features/admin/types";
+import { accountIsLive } from "@/src/features/admin";
 import { EventService } from "@/src/services/event.service";
 import type { EventModel } from "@/src/services/models/event.model";
-import { getCollaboratingEventIds } from "@/src/features/organizations/organizations.service";
-import { staffCanAct } from "@/src/features/hackathon/staffEventAccess";
-import { getRegistrationById } from "@/src/features/registration/registration.service";
+import { getCollaboratingEventIds } from "@/src/features/organizations/server";
+import { staffCanAct, staffMayCheckIn } from "@/src/features/hackathon/server";
+import { getRegistrationById } from "@/src/features/registration/server";
 import type { Registration } from "@/src/services/models/reg.type";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { canManageOrg } from "@/src/features/department/orgScope";
+import { EVENT_TAB_GATES } from "@/src/lib/eventTabGates.generated";
+import { canManageOrg } from "@/src/features/department/server";
 import {
   isServerActionRequest,
   isSupportPreviewPath,
   isSupportViewer,
-} from "@/src/features/admin/supportPreview";
+} from "@/src/features/admin/server";
 
 /**
  * "May the signed-in user act on this event as owner/manager?" — organizer,
@@ -106,45 +107,79 @@ export async function assertOwnedEvent(eventId: string): Promise<EventModel | nu
  * Pass a tab for staff-capable mutations (e.g. "attendees", "competitions").
  * Omit `tab` only when the call should stay owner-only (same as assertOwnedEvent).
  */
-const HACKATHON_MODULE_TABS = new Set([
-  "competitions",
-  "tasks",
-  "submissions",
-  "scoreboard",
-  "settings",
-]);
-
-async function eventPassesModuleGate(event: EventModel, tab?: string): Promise<boolean> {
+/**
+ * Plan gate behind an event tab (Phase E): which tabs need which plan module comes
+ * from the module manifests (`eventTabs[].gated`), generated into EVENT_TAB_GATES.
+ *
+ * write: the module must be fully on. read (S4): a module that lapsed within the
+ * read-only window still opens, so organizers can see their data.
+ */
+export async function eventPassesModuleGate(
+  event: Pick<EventModel, "organizerId">,
+  tab?: string,
+  mode: "write" | "read" = "write",
+): Promise<boolean> {
   if (!tab) return true;
-  const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
-  if (HACKATHON_MODULE_TABS.has(tab)) {
-    return hasModuleAccess(event.organizerId, "hackathon_ops");
+  const keys = EVENT_TAB_GATES[tab];
+  if (!keys?.length) return true;
+  const { hasModuleAccess, getModuleAccessLevel } =
+    await import("@/src/features/permissions/server");
+  for (const key of keys) {
+    if (mode === "read") {
+      if ((await getModuleAccessLevel(event.organizerId, key)) !== "none") return true;
+    } else if (await hasModuleAccess(event.organizerId, key)) return true;
   }
-  if (tab === "vendors") {
-    return hasModuleAccess(event.organizerId, "vendor_store");
-  }
-  if (tab === "certificates") {
-    return hasModuleAccess(event.organizerId, "certificates");
-  }
-  return true;
+  return false;
 }
 
-export async function assertEventActor(
+async function eventActor(
   eventId: string,
-  tab?: string,
-  trackId?: string | null,
+  tab: string | undefined,
+  trackId: string | null | undefined,
+  mode: "write" | "read",
 ): Promise<EventModel | null> {
   const owned = await assertOwnedEvent(eventId);
   if (owned) {
-    if (!(await eventPassesModuleGate(owned, tab))) return null;
+    if (!(await eventPassesModuleGate(owned, tab, mode))) return null;
     return owned;
   }
   if (!tab || !eventId) return null;
   if (!(await staffCanAct(eventId, tab, trackId))) return null;
   const event = await EventService.getEventByID(eventId);
   if (!event) return null;
-  if (!(await eventPassesModuleGate(event, tab))) return null;
+  if (!(await eventPassesModuleGate(event, tab, mode))) return null;
   return event;
+}
+
+/** For mutations: the module behind `tab` must be fully on. */
+export async function assertEventActor(
+  eventId: string,
+  tab?: string,
+  trackId?: string | null,
+): Promise<EventModel | null> {
+  return eventActor(eventId, tab, trackId, "write");
+}
+
+/**
+ * Check-in desk (web lookup, attendee toggle, mobile/API check-ins): event owners and
+ * managers, staff with Attendees access, or staff/grantees holding `check_in`.
+ */
+export async function assertEventCheckInActor(eventId: string): Promise<EventModel | null> {
+  const full = await assertEventActor(eventId, "attendees");
+  if (full) return full;
+  if (!eventId || !(await staffMayCheckIn(eventId))) return null;
+  const event = await EventService.getEventByID(eventId);
+  if (!event || !(await eventPassesModuleGate(event, "attendees", "write"))) return null;
+  return event;
+}
+
+/** For pages that only read: also allowed while the module is read-only (S4). */
+export async function assertEventViewer(
+  eventId: string,
+  tab?: string,
+  trackId?: string | null,
+): Promise<EventModel | null> {
+  return eventActor(eventId, tab, trackId, "read");
 }
 
 /**

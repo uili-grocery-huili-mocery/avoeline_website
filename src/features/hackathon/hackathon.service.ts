@@ -1,12 +1,16 @@
+import type { DbRow } from "@/src/lib/dbRow";
 import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+import { getEventModuleRows } from "@/src/features/modules/server";
+import { resolveHackathonFlag } from "./hackathonFlag.logic";
 import { toIsoString } from "@/src/lib/datetime";
 import type { HackathonJudge, JudgeInviteStatus } from "./judging";
 import { normalizeJudgeInviteStatus } from "./judgeInvite.logic";
 import { EMPTY_SETTINGS, type HackathonSettings } from "./live";
 import { parseHackathonKind } from "./kinds";
 import { hydrateDoc, pickExtra } from "./teamWrite";
+import { teamIdsForRegistration } from "./teamMemberLinks";
 import {
   normalizeJoinCode,
   type FeeStatus,
@@ -34,13 +38,13 @@ const HACKATHON_SETTINGS_COLS = "event_id, extra, max_attachment_mb, updated_at"
 
 const FEE_STATUSES: FeeStatus[] = ["not_required", "fee_pending", "fee_paid"];
 
-function mapFeeStatus(raw: any): FeeStatus {
+function mapFeeStatus(raw: DbRow | null | undefined): FeeStatus {
   // Prefer app-facing value in extra (not_required | fee_pending | fee_paid).
   // Postgres column only allows unpaid | fee_paid — map unpaid → fee_pending so
   // UI never shows "No fee" next to a real track/registration amount.
   const fromExtra =
     raw?.feeStatus ??
-    (typeof raw?.extra === "object" && raw?.extra ? (raw.extra as any).feeStatus : undefined);
+    (typeof raw?.extra === "object" && raw?.extra ? (raw.extra as DbRow).feeStatus : undefined);
   if (FEE_STATUSES.includes(fromExtra)) return fromExtra as FeeStatus;
   const col = raw?.fee_status ?? raw?.feeStatus;
   if (col === "fee_paid") return "fee_paid";
@@ -49,7 +53,7 @@ function mapFeeStatus(raw: any): FeeStatus {
   return "not_required";
 }
 
-export function mapToTrack(raw: any, fallbackId?: string): HackathonTrack {
+export function mapToTrack(raw: DbRow, fallbackId?: string): HackathonTrack {
   const h = hydrateDoc(raw as Record<string, unknown>);
   return {
     id: String(h?.id || fallbackId || ""),
@@ -109,11 +113,11 @@ export function mapToTrack(raw: any, fallbackId?: string): HackathonTrack {
   };
 }
 
-function mapToMembers(raw: any): HackathonTeamMember[] {
+function mapToMembers(raw: DbRow): HackathonTeamMember[] {
   if (!Array.isArray(raw)) return [];
   return raw
-    .filter((m: any) => m && (m.registrationId || m.registration_id))
-    .map((m: any) => ({
+    .filter((m: DbRow) => m && (m.registrationId || m.registration_id))
+    .map((m: DbRow) => ({
       registrationId: String(m.registrationId || m.registration_id),
       name: String(m.name || ""),
       email: String(m.email || ""),
@@ -123,7 +127,7 @@ function mapToMembers(raw: any): HackathonTeamMember[] {
     }));
 }
 
-function mapToSubmission(raw: any): TeamSubmission {
+function mapToSubmission(raw: DbRow | null | undefined): TeamSubmission {
   return {
     repoUrl: String(raw?.repoUrl || raw?.repo_url || ""),
     demoVideoUrl: String(raw?.demoVideoUrl || raw?.demo_video_url || ""),
@@ -134,13 +138,13 @@ function mapToSubmission(raw: any): TeamSubmission {
   };
 }
 
-function mapToScores(raw: any): TeamScores {
+function mapToScores(raw: DbRow | null | undefined): TeamScores {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const out: TeamScores = {};
   for (const [judgeId, byRound] of Object.entries(raw)) {
     if (!byRound || typeof byRound !== "object") continue;
     const rounds: Record<string, JudgeScore> = {};
-    for (const [round, card] of Object.entries(byRound as Record<string, any>)) {
+    for (const [round, card] of Object.entries(byRound as Record<string, DbRow>)) {
       if (!card || typeof card !== "object") continue;
       rounds[round] = {
         byCategory:
@@ -159,9 +163,9 @@ function mapToScores(raw: any): TeamScores {
   return out;
 }
 
-export function mapToTeam(raw: any, fallbackId?: string): HackathonTeam {
+export function mapToTeam(raw: DbRow, fallbackId?: string): HackathonTeam {
   const h = hydrateDoc(raw as Record<string, unknown>);
-  let members = mapToMembers(h?.members);
+  let members = mapToMembers(h?.members as DbRow);
   const memberIds = Array.isArray(h?.memberRegistrationIds)
     ? h.memberRegistrationIds.map(String)
     : Array.isArray(h?.member_registration_ids)
@@ -193,7 +197,7 @@ export function mapToTeam(raw: any, fallbackId?: string): HackathonTeam {
     maxTeamSize: Number(h?.maxTeamSize ?? h?.max_team_size ?? 4) || 4,
     lookingForMembers: !!(h?.lookingForMembers ?? h?.looking_for_members),
     unlockedByOrganizer: !!(h?.unlockedByOrganizer ?? h?.unlocked_by_organizer),
-    submission: mapToSubmission(h?.submission),
+    submission: mapToSubmission(h?.submission as DbRow | undefined),
     feeStatus: mapFeeStatus(h),
     feeProofPath: String(h?.feeProofPath || h?.fee_proof_path || ""),
     round: Number(h?.round ?? 1) || 1,
@@ -204,7 +208,7 @@ export function mapToTeam(raw: any, fallbackId?: string): HackathonTeam {
       h?.eliminated_at_round === undefined
         ? null
         : Number(h.eliminatedAtRound ?? h.eliminated_at_round) || null,
-    scores: mapToScores(h?.scores),
+    scores: mapToScores(h?.scores as DbRow | undefined),
     rulesAcknowledgedAt: toIsoString(h?.rulesAcknowledgedAt || h?.rules_acknowledged_at) || "",
     createdAt: toIsoString(h?.createdAt || h?.created_at) || "",
     updatedAt: toIsoString(h?.updatedAt || h?.updated_at) || "",
@@ -285,6 +289,18 @@ export const listTeamsOfEvent = cache(async (eventId: string): Promise<Hackathon
   return (data ?? []).map((d) => mapToTeam(d, d.id)).sort((a, b) => a.name.localeCompare(b.name));
 });
 
+/** Teams of several events at once (dashboards / occupancy). */
+export async function listTeamsOfEvents(eventIds: string[]): Promise<HackathonTeam[]> {
+  const ids = [...new Set(eventIds.filter(Boolean))];
+  if (!ids.length) return [];
+  const { data, error } = await supabaseAdmin
+    .from(TABLES.HACKATHON_TEAMS)
+    .select(HACKATHON_TEAM_COLS)
+    .in("event_id", ids);
+  if (error) throw error;
+  return (data ?? []).map((d) => mapToTeam(d, d.id));
+}
+
 export const listTeams = cache(async (trackId: string): Promise<HackathonTeam[]> => {
   if (!trackId) return [];
   const { data, error } = await supabaseAdmin
@@ -301,9 +317,16 @@ export const listTeams = cache(async (trackId: string): Promise<HackathonTeam[]>
 export const teamsForRegistration = cache(
   async (registrationId: string): Promise<HackathonTeam[]> => {
     if (!registrationId) return [];
-    const { data, error } = await (supabaseAdmin.from(TABLES.HACKATHON_TEAMS) as any)
-      .select(HACKATHON_TEAM_COLS)
-      .contains("member_registration_ids", [registrationId]);
+    // Phase D: membership from the hackathon_team_members link table; the team-row array
+    // is only the fallback while the migration is not applied.
+    const ids = await teamIdsForRegistration(registrationId);
+    if (ids && !ids.length) return [];
+    const query = (supabaseAdmin.from(TABLES.HACKATHON_TEAMS) as unknown as DbRow).select(
+      HACKATHON_TEAM_COLS,
+    );
+    const { data, error } = await (ids
+      ? query.in("id", ids)
+      : query.contains("member_registration_ids", [registrationId]));
     if (error) throw error;
     return ((data ?? []) as Record<string, unknown>[]).map((d) => mapToTeam(d, String(d.id)));
   },
@@ -350,33 +373,29 @@ export async function joinCodeTaken(code: string): Promise<boolean> {
   return (data?.length ?? 0) > 0;
 }
 
-function hackathonNeedle(value: unknown): boolean {
-  const s = String(value || "").toLowerCase();
-  return s === "hackathon" || s.includes("hackathon");
-}
+type HackathonFlagEvent = {
+  id?: string;
+  title?: string;
+  name?: string;
+  eventFormatId?: string;
+  eventType?: string;
+  categoryFormatId?: string;
+  hackathonEnabled?: boolean;
+};
 
-/** True when this event runs on the hackathon format (spec 3.1). */
-export function isHackathon(
-  event:
-    | {
-        id?: string;
-        title?: string;
-        name?: string;
-        eventFormatId?: string;
-        eventType?: string;
-        categoryFormatId?: string;
-      }
-    | null
-    | undefined,
-): boolean {
+/**
+ * True when this event runs the Hackathon module (P11). Sync: uses the
+ * events.hackathon_enabled mirror when the row carried it, else the legacy
+ * format/type guess. Never the title. Prefer eventIsHackathon on the server.
+ */
+export function isHackathon(event: HackathonFlagEvent | null | undefined): boolean {
   if (!event) return false;
-  return (
-    hackathonNeedle(event.eventFormatId) ||
-    hackathonNeedle(event.categoryFormatId) ||
-    hackathonNeedle(event.eventType) ||
-    hackathonNeedle(event.title) ||
-    hackathonNeedle(event.name)
-  );
+  return resolveHackathonFlag({
+    mirror: event.hackathonEnabled,
+    eventFormatId: event.eventFormatId,
+    categoryFormatId: event.categoryFormatId,
+    eventType: event.eventType,
+  });
 }
 
 export const listHackathonEventIdsForOrganizer = cache(
@@ -391,24 +410,19 @@ export const listHackathonEventIdsForOrganizer = cache(
   },
 );
 
+/** Authoritative server check: the event_modules switch, then mirror, then legacy guess. */
 export async function eventIsHackathon(
-  event:
-    | {
-        id?: string;
-        title?: string;
-        name?: string;
-        eventFormatId?: string;
-        eventType?: string;
-        categoryFormatId?: string;
-      }
-    | null
-    | undefined,
+  event: HackathonFlagEvent | null | undefined,
 ): Promise<boolean> {
   if (!event) return false;
+  if (event.id) {
+    const rows = await getEventModuleRows(event.id);
+    const row = rows.find((r) => r.module_key === "hackathon_ops") ?? null;
+    if (row) return resolveHackathonFlag({ moduleRow: row });
+  }
+  if (typeof event.hackathonEnabled === "boolean") return event.hackathonEnabled;
   if (isHackathon(event)) return true;
   if (!event.id) return false;
-  const tracks = await listTracks(event.id);
-  if (tracks.length > 0) return true;
   const { data } = await supabaseAdmin
     .from(TABLES.HACKATHON_TRACKS)
     .select("id")
@@ -423,7 +437,7 @@ function mapJudgeInviteStatus(raw: unknown): JudgeInviteStatus {
   return normalizeJudgeInviteStatus(raw);
 }
 
-export function mapToJudge(raw: any, fallbackId?: string): HackathonJudge {
+export function mapToJudge(raw: DbRow, fallbackId?: string): HackathonJudge {
   const h = hydrateDoc(raw as Record<string, unknown>);
   const ex = pickExtra(raw as Record<string, unknown> | null);
   const inviteStatus = mapJudgeInviteStatus(h?.inviteStatus ?? h?.invite_status ?? ex.inviteStatus);
@@ -502,7 +516,7 @@ export const getHackathonSettings = cache(async (eventId: string): Promise<Hacka
       eventId,
       maxAttachmentMb: Math.min(
         50,
-        Math.max(1, Number((raw as any)?.max_attachment_mb ?? extra.maxAttachmentMb ?? 10) || 10),
+        Math.max(1, Number((raw as DbRow)?.max_attachment_mb ?? extra.maxAttachmentMb ?? 10) || 10),
       ),
       judgingWindowStart: String(extra.judgingWindowStart || ""),
       judgingWindowEnd: String(extra.judgingWindowEnd || ""),

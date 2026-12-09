@@ -1,10 +1,12 @@
 import { notFound, redirect } from "next/navigation";
-import { AuthService } from "@/src/features/auth/authService";
-import { getCustomFormForOwner } from "@/src/features/custom_forms/customForms.service";
-import { FormEditorClient } from "@/src/features/custom_forms/components/FormEditorClient";
+import { AuthService } from "@/src/features/auth/server";
+import { getCustomFormForOwner } from "@/src/features/custom_forms/server";
+import { FormEditorClient } from "@/src/features/custom_forms/ui";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { headers } from "next/headers";
+
+export const metadata = { title: "Form" };
 
 export default async function OrganizerFormEditorPage({
   params,

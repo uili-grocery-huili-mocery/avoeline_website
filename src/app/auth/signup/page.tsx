@@ -1,12 +1,13 @@
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 
 import { redirect } from "next/navigation";
 import SignupPageClient from "./SignupPageClient";
 import { CurrentUserData } from "@/src/services/models/user.type";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { logger } from "@/src/lib/logger";
-import { recordConsentsAfterAuth } from "@/src/features/website/actions/consent.action";
-import { mergeSignupIntent, type SignupBillingPeriod } from "@/src/features/auth/signupIntent";
+import { recordConsentsAfterAuth } from "@/src/features/website/actions";
+import { mergeSignupIntent } from "@/src/features/auth/server";
+import type { SignupBillingPeriod } from "@/src/features/auth";
 
 function parseBilling(value?: string): SignupBillingPeriod {
   return value === "year" ? "year" : "month";

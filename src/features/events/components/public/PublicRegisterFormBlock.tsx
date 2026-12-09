@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { formatDateMedium } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
-import {
-  RegistrationForm,
-  type CompetitionChoice,
-  type RegistrationFormProps,
-} from "@/src/features/registration/components/RegistrationForm";
+import { RegistrationForm } from "@/src/features/registration/ui";
+import type { CompetitionChoice, RegistrationFormProps } from "@/src/features/registration";
 import type { PublicPricingTier } from "@/src/features/events/types";
 
 type Props = Omit<
@@ -38,16 +35,15 @@ export function PublicRegisterFormBlock({
 
   const [ticketTierId, setTicketTierId] = useState(() => selectableTiers[0]?.id ?? "");
 
-  useEffect(() => {
-    if (!showSkuTierPicker) return;
-    if (!selectableTiers.some((t) => t.id === ticketTierId)) {
-      setTicketTierId(selectableTiers[0]?.id ?? "");
-    }
-  }, [selectableTiers, showSkuTierPicker, ticketTierId]);
+  // A pick that is no longer offered falls back to the first offered tier (derived, no effect).
+  const effectiveTierId =
+    showSkuTierPicker && !selectableTiers.some((t) => t.id === ticketTierId)
+      ? (selectableTiers[0]?.id ?? "")
+      : ticketTierId;
 
   const selectedTier =
-    showSkuTierPicker && ticketTierId
-      ? (pricingTiers.find((t) => t.id === ticketTierId) ?? selectableTiers[0] ?? null)
+    showSkuTierPicker && effectiveTierId
+      ? (pricingTiers.find((t) => t.id === effectiveTierId) ?? selectableTiers[0] ?? null)
       : null;
 
   const priceLabel =
@@ -61,7 +57,7 @@ export function PublicRegisterFormBlock({
         <TicketSkuTierPicker
           tiers={pricingTiers}
           currency={currency}
-          selectedId={ticketTierId}
+          selectedId={effectiveTierId}
           onSelect={setTicketTierId}
         />
       ) : null}

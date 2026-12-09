@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import {
   disconnectConnectionAction,
   startConnectAction,
   testConnectionAction,
-} from "@/src/features/connections/actions/connections.action";
-import { findActiveEmailConnection } from "@/src/features/connections/server/connections.service";
+} from "@/src/features/connections/actions";
+import { findActiveEmailConnection } from "@/src/features/connections/server";
 import { googleOAuthConfigured } from "@/src/features/email/organizerEmailConnection.service";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";

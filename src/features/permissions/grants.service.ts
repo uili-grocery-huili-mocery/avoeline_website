@@ -2,7 +2,7 @@ import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { normalizePermissionList, type AccessGrantScopeType } from "@/src/lib/permissions";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
+import { TeamEngineService } from "@/src/features/teams/server";
 
 export type ActiveGrant = {
   id: string;

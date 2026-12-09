@@ -1,7 +1,8 @@
-import { Card, CardContent } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Card, CardContent } from "@/src/shared_components/ui/Card";
+import { Badge } from "@/src/shared_components/ui/Badge";
+import { Button } from "@/src/shared_components/ui/Button";
 import { MODULE_LABELS, type ModuleKey } from "../moduleKeys";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export function LockedModulePanel({
   moduleKey,
@@ -21,7 +22,9 @@ export function LockedModulePanel({
     <Card>
       <CardContent className="space-y-4 p-8">
         <Badge>{name}</Badge>
-        <h2 className="font-display text-2xl text-ink">{title ?? `Activate ${name}`}</h2>
+        <Heading level={2} size="2xl">
+          {title ?? `Activate ${name}`}
+        </Heading>
         <p className="max-w-lg text-sm text-ink-soft">
           {description ??
             "This module is included on a paid plan, or can be unlocked for your account from the plan / module selection screen. Your existing events and data stay intact until then."}

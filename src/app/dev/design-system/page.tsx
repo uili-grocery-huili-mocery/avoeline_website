@@ -1,10 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { Calendar, Users } from "lucide-react";
-import { AuthService } from "@/src/features/auth/authService";
-import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
-import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
+import { AuthService } from "@/src/features/auth/server";
+import { Button } from "@/src/shared_components/ui/Button";
+import { Badge } from "@/src/shared_components/ui/Badge";
+import { Input } from "@/src/shared_components/ui/Input";
+import { Select } from "@/src/shared_components/ui/Select";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
@@ -182,7 +182,7 @@ export default async function DesignSystemPage() {
             action={<Button size="sm">Create event</Button>}
             size="sm"
           />
-          <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-paper">
+          <Card className="grid grid-cols-2 overflow-hidden">
             <MetricTile
               label="Registrations"
               value="2"
@@ -191,7 +191,7 @@ export default async function DesignSystemPage() {
               iconTone="success"
             />
             <MetricTile label="Active events" value="2" sublabel="Nothing on today" />
-          </div>
+          </Card>
         </div>
       </section>
 

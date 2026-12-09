@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
+import { assertOwnedEvent } from "@/src/features/events/server";
 import { AgendaService } from "@/src/features/agendas/agenda.service";
 import { setAgendaSpeakers } from "@/src/features/agendas/agendaSpeakers.service";
-import { SpeakerService } from "@/src/features/event_speakers/types/speakers.service";
+import { SpeakerService } from "@/src/features/event_speakers/server";
 import { normalizeAgendaType, isAgendaSessionType } from "@/src/features/agendas/agendaTypes";
 import type { AgendaItem } from "@/src/services/models/event.model";
 

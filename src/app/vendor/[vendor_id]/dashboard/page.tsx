@@ -1,6 +1,7 @@
-import { BookingServices } from "@/src/features/bookings/bookings.service";
-import { BookingData } from "@/src/features/bookings/types";
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import type { DbRow } from "@/src/lib/dbRow";
+import { BookingServices } from "@/src/features/bookings/server";
+import type { BookingData } from "@/src/features/bookings";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { EventService } from "@/src/services/event.service";
 import { VendorData } from "@/src/services/models/vendor.model";
 import Link from "next/link";
@@ -13,15 +14,14 @@ import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { DataTable, CellStack, type Column } from "@/src/shared_components/ui/DataTable";
 import { MiniBars } from "@/src/shared_components/ui/charts/MiniBars";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
+import { StorageUsageBanner } from "@/src/features/files/server";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { buttonClass } from "@/src/lib/ui";
-import {
-  isBooked,
-  bookedAt,
-  vendorNetValue,
-  grossValue,
-} from "@/src/features/bookings/bookingValue";
+import { isBooked, bookedAt, vendorNetValue, grossValue } from "@/src/features/bookings";
 import { CalendarDays, FileText, Inbox, MapPin, Star, Users } from "lucide-react";
+import { Heading } from "@/src/shared_components/ui/Text";
+
+export const metadata = { title: "Dashboard" };
 
 export default async function VendorDashboardPage({
   params,
@@ -55,9 +55,7 @@ export default async function VendorDashboardPage({
   // screen already computed these live; the dashboard was reading the dead copy.
   // Everything below comes from raw_bookings, which is already loaded.
 
-  const eventIds = [
-    ...new Set(raw_bookings.map((b: any) => b?.eventId).filter(Boolean)),
-  ] as string[];
+  const eventIds = [...new Set(raw_bookings.map((b) => b?.eventId).filter(Boolean))] as string[];
   const eventsMap = await EventService.getEventTitlesByIds(eventIds);
 
   const getEventTitle = (eventId: string) => eventsMap.get(eventId)?.title || eventId;
@@ -68,14 +66,14 @@ export default async function VendorDashboardPage({
     return event.category || event.eventType || "Event";
   };
 
-  const activeQuotes = raw_bookings.filter((b: any) =>
+  const activeQuotes = raw_bookings.filter((b) =>
     ["quote_requested", "quote_sent", "negotiating"].includes(b?.status?.toLowerCase()),
   );
 
   // quote_accepted counts as won. It is the furthest state the app can actually
   // reach — nothing anywhere writes 'confirmed' — so excluding it meant a vendor
   // whose quotes had all been accepted still saw "Confirmed 0".
-  const confirmedBookings = raw_bookings.filter((b: any) =>
+  const confirmedBookings = raw_bookings.filter((b) =>
     ["quote_accepted", "confirmed", "in_progress"].includes(b?.status?.toLowerCase()),
   );
 
@@ -94,19 +92,16 @@ export default async function VendorDashboardPage({
   // confirmedAt.
   const bookedBookings = raw_bookings.filter(isBooked);
 
-  const bookedThisMonth = bookedBookings.filter((b: any) => {
+  const bookedThisMonth = bookedBookings.filter((b) => {
     const at = bookedAt(b);
     return at && at.getMonth() === currentMonth && at.getFullYear() === currentYear;
   });
-  const thisMonthBooked = bookedThisMonth.reduce(
-    (sum: number, b: any) => sum + vendorNetValue(b),
-    0,
-  );
-  const thisMonthGross = bookedThisMonth.reduce((sum: number, b: any) => sum + grossValue(b), 0);
+  const thisMonthBooked = bookedThisMonth.reduce((sum: number, b) => sum + vendorNetValue(b), 0);
+  const thisMonthGross = bookedThisMonth.reduce((sum: number, b) => sum + grossValue(b), 0);
 
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   const recentQuoteRequests = raw_bookings
-    .filter((b: any) => {
+    .filter((b) => {
       const created = toDate(b?.createdAt);
       return (
         created &&
@@ -115,16 +110,15 @@ export default async function VendorDashboardPage({
       );
     })
     .sort(
-      (a: any, b: any) =>
-        (toDate(b?.createdAt)?.getTime() ?? 0) - (toDate(a?.createdAt)?.getTime() ?? 0),
+      (a, b) => (toDate(b?.createdAt)?.getTime() ?? 0) - (toDate(a?.createdAt)?.getTime() ?? 0),
     );
 
   const upcomingBookings = confirmedBookings
-    .filter((b: any) => {
+    .filter((b) => {
       const serviceDate = parseScheduleDateTime(b?.requirements?.serviceDate, "");
       return serviceDate && serviceDate >= now;
     })
-    .sort((a: any, b: any) => {
+    .sort((a, b) => {
       const dateA = parseScheduleDateTime(a?.requirements?.serviceDate, "")?.getTime() ?? 0;
       const dateB = parseScheduleDateTime(b?.requirements?.serviceDate, "")?.getTime() ?? 0;
       return dateA - dateB;
@@ -134,12 +128,10 @@ export default async function VendorDashboardPage({
   const weeklyRevenue = computeWeeklyRevenue(bookedBookings);
 
   // Live equivalents of the dead vendor.stats fields, from raw_bookings.
-  const cancelledBookings = raw_bookings.filter(
-    (b: any) => b?.status?.toLowerCase() === "cancelled",
-  );
-  const lifetimeBooked = bookedBookings.reduce((sum: number, b: any) => sum + vendorNetValue(b), 0);
+  const cancelledBookings = raw_bookings.filter((b) => b?.status?.toLowerCase() === "cancelled");
+  const lifetimeBooked = bookedBookings.reduce((sum: number, b) => sum + vendorNetValue(b), 0);
   const bookingsPerOrganizer: Record<string, number> = {};
-  raw_bookings.forEach((b: any) => {
+  raw_bookings.forEach((b) => {
     if (b?.organizerId)
       bookingsPerOrganizer[b.organizerId] = (bookingsPerOrganizer[b.organizerId] ?? 0) + 1;
   });
@@ -152,10 +144,10 @@ export default async function VendorDashboardPage({
   // the tiles previously had no slot for, which is why three tiles said only
   // "Active Quotes 4" and answered nothing.
   const awaitingResponse = activeQuotes.filter(
-    (b: any) => b?.status?.toLowerCase() === "quote_requested",
+    (b) => b?.status?.toLowerCase() === "quote_requested",
   ).length;
   const negotiatingCount = activeQuotes.filter(
-    (b: any) => b?.status?.toLowerCase() === "negotiating",
+    (b) => b?.status?.toLowerCase() === "negotiating",
   ).length;
   const nextServiceDate = upcomingBookings[0]
     ? formatDate(upcomingBookings[0]?.requirements?.serviceDate)
@@ -164,7 +156,7 @@ export default async function VendorDashboardPage({
   // Age of request is the most useful column in a quotes queue and it was the one
   // thing the old list buried at the end of a bullet-separated sentence. Guest
   // count and service date were loaded on every booking and rendered on none.
-  const quoteColumns: Column<any>[] = [
+  const quoteColumns: Column<DbRow>[] = [
     {
       key: "event",
       header: "Event",
@@ -250,6 +242,7 @@ export default async function VendorDashboardPage({
             </>
           }
         />
+        <StorageUsageBanner organizerId={vendor_id} audience="vendor" />
 
         <div className="space-y-10">
           {/* Same shape as the organizer dashboard: one figure carries the
@@ -285,7 +278,7 @@ export default async function VendorDashboardPage({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 rounded-2xl border border-line bg-paper shadow-sm sm:grid-cols-3">
+            <Card radius="2xl" tone="raised" className="grid grid-cols-1 sm:grid-cols-3">
               <MetricTile
                 label="Active quotes"
                 value={String(activeQuotes.length)}
@@ -329,7 +322,7 @@ export default async function VendorDashboardPage({
                   { label: "Cancelled", value: `${cancellationRate}%` },
                 ]}
               />
-            </div>
+            </Card>
           </section>
 
           <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,2fr)_minmax(300px,0.95fr)]">
@@ -351,7 +344,7 @@ export default async function VendorDashboardPage({
                     caption="Quote requests received in the last seven days"
                     rows={recentQuoteRequests}
                     columns={quoteColumns}
-                    getKey={(b: any, i) => b?.bookingId || String(i)}
+                    getKey={(b, i) => b?.bookingId || String(i)}
                     empty={
                       <EmptyState
                         size="sm"
@@ -373,13 +366,13 @@ export default async function VendorDashboardPage({
               </Card>
 
               <section>
-                <h2 className="mb-4 border-b border-line pb-3 font-display text-xl text-ink">
+                <Heading level={2} size="xl" className="mb-4 border-b border-line pb-3">
                   Upcoming bookings
-                </h2>
+                </Heading>
 
                 {upcomingBookings.length > 0 ? (
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {upcomingBookings.map((booking: any, index: number) => (
+                    {upcomingBookings.map((booking, index: number) => (
                       <Link
                         key={booking?.bookingId || index}
                         href={`/vendor/${vendor_id}/bookings/${booking?.bookingId}`}
@@ -540,7 +533,7 @@ export default async function VendorDashboardPage({
 }
 
 // --- Weekly booked value, seven rolling weeks ---
-function computeWeeklyRevenue(bookedBookings: any[]): number[] {
+function computeWeeklyRevenue(bookedBookings: BookingData[]): number[] {
   const now = new Date();
   const weeks: number[] = [];
 
@@ -549,13 +542,13 @@ function computeWeeklyRevenue(bookedBookings: any[]): number[] {
     const weekEnd = new Date(weekStart.getTime() + 7 * 24 * 60 * 60 * 1000);
 
     const weekRevenue = bookedBookings
-      .filter((b: any) => {
+      .filter((b) => {
         // bookedAt, not completedAt: nothing writes completedAt, so keying on
         // it made every bar zero.
         const at = bookedAt(b);
         return at && at >= weekStart && at < weekEnd;
       })
-      .reduce((sum: number, b: any) => sum + vendorNetValue(b), 0);
+      .reduce((sum: number, b) => sum + vendorNetValue(b), 0);
 
     weeks.push(weekRevenue);
   }

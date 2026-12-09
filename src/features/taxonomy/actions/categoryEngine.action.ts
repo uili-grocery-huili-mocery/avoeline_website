@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "crypto";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { slugifyId } from "../types";
 import type {
   CategoryFieldDefinition,
@@ -60,9 +60,14 @@ export async function addCategoryItemAction(
 
     revalidatePath("/admin/categories");
     return { success: true, id };
-  } catch (err: any) {
+  } catch (err) {
     console.error("[addCategoryItemAction] error:", err);
-    return { success: false, error: err?.message || "Failed to add category item." };
+    return {
+      success: false,
+      error:
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+        "Failed to add category item.",
+    };
   }
 }
 
@@ -100,9 +105,14 @@ export async function renameCategoryItemAction(
 
     revalidatePath("/admin/categories");
     return { success: true };
-  } catch (err: any) {
+  } catch (err) {
     console.error("[renameCategoryItemAction] error:", err);
-    return { success: false, error: err?.message || "Failed to rename category item." };
+    return {
+      success: false,
+      error:
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+        "Failed to rename category item.",
+    };
   }
 }
 
@@ -132,9 +142,14 @@ export async function toggleCategoryActiveAction(
 
     revalidatePath("/admin/categories");
     return { success: true };
-  } catch (err: any) {
+  } catch (err) {
     console.error("[toggleCategoryActiveAction] error:", err);
-    return { success: false, error: err?.message || "Failed to toggle active status." };
+    return {
+      success: false,
+      error:
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+        "Failed to toggle active status.",
+    };
   }
 }
 
@@ -176,9 +191,14 @@ export async function saveCategoryFieldSetAction(
 
     revalidatePath("/admin/categories");
     return { success: true };
-  } catch (err: any) {
+  } catch (err) {
     console.error("[saveCategoryFieldSetAction] error:", err);
-    return { success: false, error: err?.message || "Failed to save category fields." };
+    return {
+      success: false,
+      error:
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+        "Failed to save category fields.",
+    };
   }
 }
 
@@ -215,9 +235,14 @@ export async function requestCategoryAction(
     revalidatePath("/admin/category-requests");
     revalidatePath("/admin/categories");
     return { success: true, requestId: id };
-  } catch (err: any) {
+  } catch (err) {
     console.error("[requestCategoryAction] error:", err);
-    return { success: false, error: err?.message || "Failed to submit category request." };
+    return {
+      success: false,
+      error:
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+        "Failed to submit category request.",
+    };
   }
 }
 
@@ -304,9 +329,14 @@ export async function decideCategoryRequestAction(
     revalidatePath("/admin/category-requests");
     revalidatePath("/admin/categories");
     return { success: true };
-  } catch (err: any) {
+  } catch (err) {
     console.error("[decideCategoryRequestAction] error:", err);
-    return { success: false, error: err?.message || "Failed to process category request." };
+    return {
+      success: false,
+      error:
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+        "Failed to process category request.",
+    };
   }
 }
 
@@ -340,9 +370,14 @@ export async function saveChecklistTemplateAction(
 
     revalidatePath("/admin/categories");
     return { success: true };
-  } catch (err: any) {
+  } catch (err) {
     console.error("[saveChecklistTemplateAction] error:", err);
-    return { success: false, error: err?.message || "Failed to save checklist template." };
+    return {
+      success: false,
+      error:
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : "") ||
+        "Failed to save checklist template.",
+    };
   }
 }
 

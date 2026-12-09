@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LayoutGrid, List, Plus } from "lucide-react";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { ConfirmDialog } from "@/src/shared_components/ui/ConfirmDialog";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
@@ -23,8 +23,8 @@ import {
   type TeamPositionDoc,
   type TeamWithMembers,
 } from "../teamEngine.types";
-import { listCustomFormsAction } from "@/src/features/custom_forms/actions/customForms.action";
-import type { CustomFormPublic } from "@/src/features/custom_forms/types";
+import { listCustomFormsAction } from "@/src/features/custom_forms/actions";
+import type { CustomFormPublic } from "@/src/features/custom_forms";
 import Link from "next/link";
 import {
   deleteOrganizerRecruitmentFormAction,
@@ -35,6 +35,8 @@ import {
   setOrganizerRecruitmentFormOpenAction,
 } from "../actions/organizerRecruitment.action";
 import { CalendarSyncControls } from "@/src/features/connections/components/CalendarSyncControls";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 function applicantName(a: StaffApplicant): string {
   return String(a.responses.name || a.email || "Applicant");
@@ -138,7 +140,9 @@ export function OrganizerRecruitmentTab({
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg text-ink">Recruitment</h2>
+          <Heading level={2} size="lg">
+            Recruitment
+          </Heading>
           <p className="text-sm text-ink-soft">
             Apply → Shortlist → Interview → Onboard (or Reject). Forms target a library team; you
             can clone questions from{" "}
@@ -196,7 +200,7 @@ export function OrganizerRecruitmentTab({
           }
         />
       ) : (
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-paper">
+        <Card as="ul" radius="2xl" className="divide-y divide-line">
           {forms.map((f) => {
             const applyUrl = f.publicToken
               ? `${applyOrigin.replace(/\/$/, "")}/apply/${f.publicToken}`
@@ -288,7 +292,7 @@ export function OrganizerRecruitmentTab({
               </li>
             );
           })}
-        </ul>
+        </Card>
       )}
 
       <div className="space-y-4">
@@ -321,7 +325,7 @@ export function OrganizerRecruitmentTab({
             description="Share a form link to start receiving applications."
           />
         ) : view === "table" ? (
-          <div className="overflow-hidden rounded-2xl border border-line bg-paper">
+          <Card radius="2xl" className="overflow-hidden">
             <ClientDataTable
               rows={applicants}
               getKey={(r) => r.id}
@@ -357,13 +361,13 @@ export function OrganizerRecruitmentTab({
                 },
               ]}
             />
-          </div>
+          </Card>
         ) : (
           <div className="grid gap-3 lg:grid-cols-3 xl:grid-cols-6">
             {APPLICANT_STATUSES.map((status) => {
               const rows = applicants.filter((a) => a.status === status);
               return (
-                <div key={status} className="space-y-2 rounded-xl border border-line bg-paper p-3">
+                <Card className="space-y-2 p-3" key={status}>
                   <p className="text-2xs font-medium uppercase text-ink-soft">
                     {APPLICANT_STATUS_LABEL[status]} · {rows.length}
                   </p>
@@ -378,7 +382,7 @@ export function OrganizerRecruitmentTab({
                       <span className="mt-0.5 block truncate text-xs text-ink-soft">{a.email}</span>
                     </button>
                   ))}
-                </div>
+                </Card>
               );
             })}
           </div>
@@ -756,7 +760,9 @@ function ApplicantDrawer({
       <aside className="flex h-full w-full max-w-md flex-col overflow-y-auto bg-paper p-6 shadow-xl">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-xl text-ink">{applicantName(applicant)}</h2>
+            <Heading level={2} size="xl">
+              {applicantName(applicant)}
+            </Heading>
             <p className="mt-1 text-sm text-ink-soft">
               {applicant.email}
               {teamLabel ? ` · ${teamLabel}` : ""}

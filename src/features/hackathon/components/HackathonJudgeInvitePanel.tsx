@@ -6,7 +6,7 @@ import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { buttonClass, fieldClass, labelClass, tableCell, tableHead, tableRow } from "@/src/lib/ui";
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/src/shared_components/ui/Input";
 import type { ActionResult } from "@/src/lib/action";
 import { inviteJudge, removeJudge, resendJudgeInviteAction } from "../actions/judging.action";
 import type { JudgeInviteStatus } from "../judging";

@@ -10,9 +10,9 @@ import {
   listClubOverviews,
   listTenuresForOrg,
   resolveDepartment,
-} from "@/src/features/department/department.service";
+} from "@/src/features/department/server";
 import { eventLifecycle } from "@/src/lib/eventState";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
+import { TeamEngineService } from "@/src/features/teams/server";
 
 export const metadata = { title: "Tenures — Department — Avoeline" };
 
@@ -156,7 +156,12 @@ export default async function DepartmentTenuresPage({
                   href={`/events/${ev.id}`}
                   className="flex gap-3 rounded-lg border border-line p-2 hover:bg-muted/40"
                 >
-                  <EventThumb title={ev.title || ""} src={ev.banner_image} size="sm" />
+                  <EventThumb
+                    title={ev.title || ""}
+                    src={ev.banner_image}
+                    size="sm"
+                    showTitle={false}
+                  />
                   <div>
                     <p className="text-sm font-medium text-ink">{ev.title}</p>
                     <StatusBadge

@@ -12,7 +12,9 @@ function quote(file) {
   return `"${file.replaceAll('"', '\\"')}"`;
 }
 
-export default {
+const config = {
   "*.{ts,tsx,js,jsx,mjs,json,css,md}": (files) =>
     chunk(files, 40).map((group) => `prettier --write ${group.map(quote).join(" ")}`),
 };
+
+export default config;

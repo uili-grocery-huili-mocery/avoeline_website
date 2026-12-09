@@ -1,16 +1,15 @@
-import { AuthService, OrganizerSetupProfileData } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
+import type { OrganizerSetupProfileData } from "@/src/features/auth";
 import { redirect } from "next/navigation";
 import OrganizerSetupClient from "./OrganizerSetupClient";
-import { listPlansForAudience } from "@/src/features/onboarding/onboarding.service";
-import { getPlatformBillingSettings } from "@/src/features/billing/billing.service";
-import {
-  selectFreePlanAction,
-  submitPaidPlanAction,
-} from "@/src/features/onboarding/actions/onboarding.action";
-import { getUserOnboarding } from "@/src/features/onboarding/onboarding.service";
+import { listPlansForAudience } from "@/src/features/onboarding/server";
+import { getPlatformBillingSettings } from "@/src/features/billing/server";
+import { selectFreePlanAction, submitPaidPlanAction } from "@/src/features/onboarding/actions";
+import { getUserOnboarding } from "@/src/features/onboarding/server";
 import { logger } from "@/src/lib/logger";
-import { ConsentFlushClient } from "@/src/features/website/components/ConsentFlushClient";
-import { readSignupIntent } from "@/src/features/auth/signupIntent";
+import { ConsentFlushClient } from "@/src/features/website/ui";
+import { readSignupIntent } from "@/src/features/auth/server";
+import { listEventTypeOptions, saveOrganizerEventTypes } from "@/src/features/modules/server";
 
 export default async function SignUpOrganizerPage() {
   const user = await AuthService.getCurrentUser();
@@ -19,7 +18,9 @@ export default async function SignUpOrganizerPage() {
   }
   const userType = String(user.userType).toLowerCase();
   if (userType !== "organizer") {
-    redirect(userType === "vendor" ? "/auth/signup/vendorSetup" : "/auth/signin");
+    if (userType === "vendor") redirect("/auth/signup/vendorSetup");
+    const { UserService, landingPathFor } = await import("@/src/services/user.service");
+    redirect(landingPathFor(await UserService.getUserById(user.userId)));
   }
 
   const onboarding = await getUserOnboarding(user.userId);
@@ -41,10 +42,11 @@ export default async function SignUpOrganizerPage() {
   }
 
   const { verified: initialVerified } = await AuthService.getEmailVerificationStatus();
-  const [plans, billing, signupIntent] = await Promise.all([
+  const [plans, billing, signupIntent, eventTypes] = await Promise.all([
     listPlansForAudience("organizer"),
     getPlatformBillingSettings(),
     readSignupIntent(),
+    listEventTypeOptions(),
   ]);
   const initialPlanKey =
     signupIntent?.plan && plans.some((p) => p.key === signupIntent.plan)
@@ -99,6 +101,15 @@ export default async function SignUpOrganizerPage() {
     }
   };
 
+  const handleSaveEventTypes = async (typeIds: string[]) => {
+    "use server";
+    const current = await AuthService.getCurrentUser();
+    if (!current?.userId) return { success: false, error: "Please sign in again." };
+    const ids = Array.isArray(typeIds) ? typeIds.map(String).slice(0, 20) : [];
+    const saved = await saveOrganizerEventTypes(current.userId, ids);
+    return saved ? { success: true } : { success: false, error: "Could not save. Try again." };
+  };
+
   const handleSelectFree = async (planKey: string) => {
     "use server";
     return selectFreePlanAction("organizer", planKey);
@@ -124,6 +135,8 @@ export default async function SignUpOrganizerPage() {
         onSubmitPaidPlan={handleSubmitPaid}
         initialPlanKey={initialPlanKey}
         billingPeriod={billingPeriod}
+        eventTypes={eventTypes}
+        onSaveEventTypes={handleSaveEventTypes}
       />
     </>
   );

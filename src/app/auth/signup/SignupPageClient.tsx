@@ -9,18 +9,21 @@ import {
 import { AuthModeToggle } from "@/src/shared_components/auth/AuthModeToggle";
 import { AuthEmailDivider } from "@/src/shared_components/auth/AuthEmailDivider";
 import { PasswordField } from "@/src/shared_components/ui/PasswordField";
-import { Button, Input, Select } from "@/components/ui";
-import { GoogleAuthButton } from "@/src/features/auth/components/GoogleAuthButton";
+import { Button } from "@/src/shared_components/ui/Button";
+import { Input } from "@/src/shared_components/ui/Input";
+import { Select } from "@/src/shared_components/ui/Select";
+import { GoogleAuthButton } from "@/src/features/auth/ui";
 import {
   ConsentCheckboxes,
   defaultConsentState,
 } from "@/src/features/website/components/ConsentCheckboxes";
-import { persistSignupIntentAction } from "@/src/features/auth/actions/persistSignupIntent.action";
+import { persistSignupIntentAction } from "@/src/features/auth/actions";
 import { Check, ChevronLeft } from "lucide-react";
 
 type SignupResult = { success: boolean; error?: string } | void;
 
-const ROLES = ["Organizer", "Vendor", "Attendee"] as const;
+/** Self-serve signup is organizer/vendor only; attendees register per-event. */
+const ROLES = ["Organizer", "Vendor"] as const;
 const PENDING_CONSENT_KEY = "avoeline_pending_consent";
 
 function initialRole(role?: string) {
@@ -146,7 +149,7 @@ export default function SignupPageClient({
     <AuthShell
       eyebrow="Create an account"
       headline="One platform. The role you actually need."
-      copy="Organizers run the event. Vendors bid on the work. Attendees find what is open."
+      copy="Organizers run the event. Vendors bid on the work. Attendees join through event links."
       stats={[...AUTH_LEFT_STATS]}
       testimonial={AUTH_TESTIMONIAL}
     >
@@ -176,7 +179,6 @@ export default function SignupPageClient({
               [
                 ["Organizer", "Create and run events", "Publishing, registrations, certificates"],
                 ["Vendor", "Win bookings", "Services, quotes, and marketplace visibility"],
-                ["Attendee", "Discover events", "Register, tickets, and verify passes"],
               ] as const
             ).map(([title, subtitle, detail]) => (
               <button

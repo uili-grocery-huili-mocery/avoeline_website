@@ -1,11 +1,11 @@
-import { AuthService } from "@/src/features/auth/authService";
-import { UserService, landingPathFor } from "@/src/services/user.service";
+import { AuthService } from "@/src/features/auth/server";
+import { UserService } from "@/src/services/user.service";
 import { redirect } from "next/navigation";
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/src/shared_components/ui/Input";
 import {
   completeForcedPasswordChange,
   completeOptionalPasswordChange,
-} from "@/src/features/auth/actions/changePassword.action";
+} from "@/src/features/auth/actions";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { buttonClass } from "@/src/lib/ui";
@@ -14,6 +14,7 @@ import {
   AUTH_LEFT_STATS,
   AUTH_TESTIMONIAL,
 } from "@/src/shared_components/auth/authMarketingDefaults";
+import { resolvePostAuthDestination } from "@/src/features/auth/server";
 
 export default async function ChangePasswordPage({
   searchParams,
@@ -27,7 +28,14 @@ export default async function ChangePasswordPage({
   const optionalMode = optional === "1";
 
   if (!user.mustResetPassword && !optionalMode) {
-    redirect(landingPathFor(user));
+    redirect(
+      await resolvePostAuthDestination({
+        userId: user.userId,
+        userType: user.userType,
+        role: user.role,
+        presidentOfOrgIds: user.presidentOfOrgIds,
+      }),
+    );
   }
 
   const action = user.mustResetPassword

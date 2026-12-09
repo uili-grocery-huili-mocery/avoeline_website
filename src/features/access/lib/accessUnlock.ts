@@ -1,15 +1,12 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import { requireRegistrationQrSecret } from "@/src/env";
 
 const COOKIE_PREFIX = "avo_access_";
 const TTL_MS = 12 * 60 * 60 * 1000; // 12h session unlock
 
+/** Same HMAC material as door QR — never service-role or `"dev-access-unlock"`. */
 function secret(): string {
-  return (
-    process.env.REGISTRATION_QR_SECRET?.trim() ||
-    process.env.CRON_SECRET?.trim() ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    "dev-access-unlock"
-  );
+  return requireRegistrationQrSecret();
 }
 
 export function accessUnlockCookieName(eventId: string): string {
@@ -37,7 +34,12 @@ export function verifyAccessUnlockToken(
   const exp = Number(expStr);
   if (!Number.isFinite(exp) || now > exp) return false;
   const body = `${id}.${expStr}`;
-  const expected = createHmac("sha256", secret()).update(body).digest("hex");
+  let expected: string;
+  try {
+    expected = createHmac("sha256", secret()).update(body).digest("hex");
+  } catch {
+    return false;
+  }
   try {
     const a = Buffer.from(sig, "utf8");
     const b = Buffer.from(expected, "utf8");

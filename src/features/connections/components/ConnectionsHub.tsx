@@ -16,6 +16,7 @@ import {
 } from "./CapabilityIntegrationCards";
 import { EmailBatchesClient } from "./EmailBatchesClient";
 import { formatConnectionUserError } from "../lib/connectionUserErrors";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export function ConnectionsHub({
   ownerType,
@@ -168,7 +169,9 @@ export function ConnectionsHub({
 
       {personalOwnerId && personalConnections ? (
         <section className="space-y-3 border-t border-line pt-6">
-          <h2 className="font-display text-lg text-ink">Your personal connections</h2>
+          <Heading level={2} size="lg">
+            Your personal connections
+          </Heading>
           <p className="text-sm text-ink-soft">
             Optional. In the sender picker you can choose “Me” or the organization.
           </p>

@@ -2,8 +2,8 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { GoogleDriveClient } from "@/src/features/connections/providers/google/drive";
-import { ensureAvoelineFolder } from "@/src/features/connections/server/linkedFiles.service";
+import { GoogleDriveClient } from "@/src/features/connections/server";
+import { ensureAvoelineFolder } from "@/src/features/connections/server";
 import type { EventFolderKind } from "./types";
 
 const FOLDER_LABEL: Record<EventFolderKind, string> = {

@@ -26,6 +26,30 @@ describe("completionFromReview", () => {
     }
   });
 
+  it("takes the hint penalty off task points when the reviewer sets none", () => {
+    assert.deepEqual(
+      completionFromReview({
+        status: "accepted",
+        pointsAwarded: null,
+        taskPoints: 100,
+        hintPenalty: 25,
+      }),
+      { is_correct: true, points_awarded: 75 },
+    );
+  });
+
+  it("reviewer's explicit points win over the hint penalty", () => {
+    assert.deepEqual(
+      completionFromReview({
+        status: "accepted",
+        pointsAwarded: 90,
+        taskPoints: 100,
+        hintPenalty: 25,
+      }),
+      { is_correct: true, points_awarded: 90 },
+    );
+  });
+
   it("clamps negative review points to zero on accept", () => {
     assert.deepEqual(
       completionFromReview({ status: "accepted", pointsAwarded: -5, taskPoints: 50 }),

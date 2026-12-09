@@ -7,11 +7,23 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   eslintConfigPrettier,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "src/lib/database.types.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "coverage/**",
+    "next-env.d.ts",
+    "src/lib/database.types.ts",
+  ]),
   {
     files: ["**/*.{ts,tsx,js,jsx,mjs}"],
     rules: {
       "no-console": ["warn", { allow: ["warn", "error", "info"] }],
+      // A leading underscore marks an intentionally unused parameter/binding.
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" },
+      ],
       "no-restricted-imports": [
         "error",
         {
@@ -32,6 +44,18 @@ const eslintConfig = defineConfig([
         },
       ],
     },
+  },
+  {
+    // CLI scripts, load/security runners, tests and e2e setup report to the terminal.
+    files: [
+      "scripts/**",
+      "tests/**",
+      "e2e/**",
+      "tmp/**",
+      "**/*.test.{ts,tsx,mjs}",
+      "**/__tests__/**",
+    ],
+    rules: { "no-console": "off" },
   },
 ]);
 

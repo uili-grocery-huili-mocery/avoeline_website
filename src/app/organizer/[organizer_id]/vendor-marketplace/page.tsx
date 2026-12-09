@@ -1,4 +1,4 @@
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { VendorData } from "@/src/services/models/vendor.model";
 import Link from "next/link";
 import { formatCurrency } from "@/src/lib/money";
@@ -20,6 +20,9 @@ import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
 import { buttonClass } from "@/src/lib/ui";
 import { SearchField } from "@/src/shared_components/ui/SearchField";
 import { matchesQuery, normalizeQuery } from "@/src/lib/search";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
+
+export const metadata = { title: "Marketplace" };
 
 // Icons are components, not emoji, and this module renders them itself -- nothing
 // crosses the RSC boundary. Decor was labelled with a microphone before.
@@ -43,14 +46,13 @@ export default async function Vendor_Marketplace({
   listingPath?: string;
 }) {
   const { organizer_id } = await params;
-  const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
+  const { hasModuleAccess } = await import("@/src/features/permissions/server");
   if (!(await hasModuleAccess(organizer_id, "vendor_store"))) {
-    const { LockedModulePanel } =
-      await import("@/src/features/permissions/components/LockedModulePanel");
+    const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return (
-      <div className="px-4 py-8 sm:px-6 lg:px-8">
+      <PageShell>
         <LockedModulePanel moduleKey="vendor_store" />
-      </div>
+      </PageShell>
     );
   }
   const awaited_search_params = await searchParams;
@@ -64,7 +66,7 @@ export default async function Vendor_Marketplace({
 
   // Category and search compose: a term narrows within the chosen category
   // rather than replacing it.
-  const filteredVendors = (vendors ?? []).filter((v: any) => {
+  const filteredVendors = (vendors ?? []).filter((v) => {
     const inCategory =
       !category ||
       category === "all" ||
@@ -78,7 +80,7 @@ export default async function Vendor_Marketplace({
         v?.serviceCategories,
         v?.contact?.address?.city,
         v?.contact?.address?.country,
-        v?.services?.map((s: any) => s?.name),
+        v?.services?.map((s) => s?.name),
       ])
     );
   });
@@ -162,7 +164,7 @@ export default async function Vendor_Marketplace({
           />
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredVendors.map((vendor: any, index: number) => {
+            {filteredVendors.map((vendor, index: number) => {
               const primaryCategory = vendor?.serviceCategories?.[0] || "service";
               const secondaryCategory = vendor?.serviceCategories?.[1] || "";
               // Deliberate cover first, then any portfolio image.

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { DEFAULT_COMMUNITY_OPT_IN } from "../consent.logic";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export type ConsentCheckboxesProps = {
   legalAccepted: boolean;
@@ -25,7 +26,7 @@ export function ConsentCheckboxes({
   disabled = false,
 }: ConsentCheckboxesProps) {
   return (
-    <div className="space-y-3 rounded-xl border border-line bg-paper p-3 text-sm text-ink">
+    <Card className="space-y-3 p-3 text-sm text-ink">
       <label className="flex items-start gap-2">
         <input
           id={`${idPrefix}-legal`}
@@ -59,7 +60,7 @@ export function ConsentCheckboxes({
         />
         <span>Send me updates and connect me with the Avoeline community</span>
       </label>
-    </div>
+    </Card>
   );
 }
 

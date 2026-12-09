@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { VideoPreview } from "@/src/shared_components/ui/VideoPreview";
-import { isVideoUrl } from "@/src/features/media/media.utils";
+import { isVideoUrl } from "@/src/features/media";
 import type { PublicEventDto } from "@/src/features/events/types";
 import { buildPublicMediaItems } from "./publicPage.logic";
 

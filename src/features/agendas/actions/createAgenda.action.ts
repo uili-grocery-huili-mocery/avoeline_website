@@ -3,9 +3,9 @@
 import { AgendaService } from "@/src/features/agendas/agenda.service";
 import { AgendaItem } from "@/src/services/models/event.model";
 import { revalidatePath } from "next/cache";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
+import { assertOwnedEvent } from "@/src/features/events/server";
 import { setAgendaSpeakers } from "@/src/features/agendas/agendaSpeakers.service";
-import { SpeakerService } from "@/src/features/event_speakers/types/speakers.service";
+import { SpeakerService } from "@/src/features/event_speakers/server";
 
 export async function createAgendaAction(
   eventId: string,
@@ -63,8 +63,13 @@ export async function createAgendaAction(
     revalidatePath(`/organizer/${organizerId}/events/${eventId}/agenda`);
     revalidatePath(`/organizer/${organizerId}/events/${eventId}/speakers`);
     return { success: true, itemId: itemId || undefined };
-  } catch (err: any) {
+  } catch (err) {
     console.error("[createAgendaAction]", err);
-    return { success: false, error: err?.message ?? "Something went wrong." };
+    return {
+      success: false,
+      error:
+        (err instanceof Error ? (err instanceof Error ? err.message : String(err)) : undefined) ??
+        "Something went wrong.",
+    };
   }
 }

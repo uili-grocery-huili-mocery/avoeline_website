@@ -2,9 +2,9 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { isClubPresident, resolveClub } from "@/src/features/clubs/club.service";
+import { AuthService } from "@/src/features/auth/server";
+import { assertEventActor } from "@/src/features/events/server";
+import { isClubPresident, resolveClub } from "@/src/features/clubs/server";
 import type { LinkedFileEntityType } from "../types";
 
 /**

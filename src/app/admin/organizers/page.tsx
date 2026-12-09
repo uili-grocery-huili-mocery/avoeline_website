@@ -11,12 +11,14 @@ import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { formatDateMedium } from "@/src/lib/datetime";
 import { buttonClass } from "@/src/lib/ui";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { listOrganizers } from "@/src/features/admin/admin.service";
-import { canManageArea } from "@/src/features/admin/types";
-import { setOrganizerReview } from "@/src/features/admin/actions/organizers.action";
-import { AdminDeleteForm } from "@/src/features/admin/components/AdminCrudForms";
-import { deleteOrganizerAccount } from "@/src/features/admin/actions/tenancy.action";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { listOrganizers } from "@/src/features/admin/server";
+import { canManageArea } from "@/src/features/admin";
+import { setOrganizerReview } from "@/src/features/admin/actions";
+import { AdminDeleteForm } from "@/src/features/admin/ui";
+import { deleteOrganizerAccount } from "@/src/features/admin/actions";
+
+export const metadata = { title: "Organizers — Admin — Avoeline" };
 
 /**
  * Spec 9.3: every organizer, with signup date, plan and account status.

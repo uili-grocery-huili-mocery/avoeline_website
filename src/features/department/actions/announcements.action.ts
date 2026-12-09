@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { canManageOrg } from "@/src/features/department/orgScope";
 import { postAnnouncementSchema } from "@/src/features/department/schemas";
 import { resolveAnnouncementRecipients } from "@/src/features/department/announcements.service";

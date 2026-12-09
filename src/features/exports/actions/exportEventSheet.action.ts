@@ -25,21 +25,22 @@ import {
   type AttendeeRow,
   type SheetKind,
 } from "@/src/features/exports/eventSheets";
-import { listTeamsOfEvent, listTracks } from "@/src/features/hackathon/hackathon.service";
-import { listRegistrationGroups } from "@/src/features/registration_groups/groups.service";
+import { listTeamsOfEvent, listTracks } from "@/src/features/hackathon/server";
+import { listRegistrationGroups } from "@/src/features/registration_groups/server";
 import { absoluteUrl } from "@/src/lib/appUrl";
 import { answerText } from "@/src/lib/customFields";
-import { isCheckedIn } from "@/src/features/event_attendee/roster";
+import { isCheckedIn } from "@/src/features/event_attendee";
 import type { CsvColumn } from "@/src/lib/csv";
-import { assertEventActor } from "@/src/features/events/ownership";
-import { hasModuleAccess } from "@/src/features/permissions/permissions.service";
-import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
-import { APPLICANT_STATUS_LABEL } from "@/src/features/teams/teamEngine.types";
-import { getEventOrganizations } from "@/src/features/organizations/organizations.service";
+import { assertEventActor } from "@/src/features/events/server";
+import { hasModuleAccess } from "@/src/features/permissions/server";
+import { TeamEngineService } from "@/src/features/teams/server";
+import { APPLICANT_STATUS_LABEL } from "@/src/features/teams";
+import { getEventOrganizations } from "@/src/features/organizations/server";
 import { RegService } from "@/src/services/registeration.service";
 import { UserService } from "@/src/services/user.service";
 import type { RegistrationStatus } from "@/src/services/models/reg.type";
 import type { ExportResult } from "@/src/features/exports/types";
+import { DB_PARALLEL, mapWithConcurrency } from "@/src/lib/concurrency";
 
 /** `"all"` rather than an empty string, so an unset filter cannot read as a status. */
 export type StatusFilter = RegistrationStatus | "all";
@@ -87,13 +88,17 @@ export async function exportEventSheetAction(request: SheetRequest): Promise<Exp
         contextType: "event_staff",
         eventId,
       });
-      const rows = [];
-      for (const team of teams) {
-        const [members, positions, applicants] = await Promise.all([
+      // Teams load in parallel (bounded); rows keep roster order.
+      const perTeam = await mapWithConcurrency(teams, DB_PARALLEL, (team) =>
+        Promise.all([
           TeamEngineService.getTeamMembers(team.id),
           advanced ? TeamEngineService.listPositions(team.id) : Promise.resolve([]),
           advanced ? TeamEngineService.listApplicants(team.id) : Promise.resolve([]),
-        ]);
+        ]),
+      );
+      const rows = [];
+      for (const [i, team] of teams.entries()) {
+        const [members, positions, applicants] = perTeam[i];
         const titleById = new Map(positions.map((p) => [p.id, p.title]));
         for (const m of members) {
           rows.push({
@@ -179,7 +184,7 @@ export async function exportEventSheetAction(request: SheetRequest): Promise<Exp
       ? await UserService.getUsersByIds(regs.map((r) => r.userId).filter(Boolean))
       : new Map();
 
-    const { registrantIdentity } = await import("@/src/features/event_attendee/registrantIdentity");
+    const { registrantIdentity } = await import("@/src/features/event_attendee");
     const rows: AttendeeRow[] = regs.map((reg) => {
       const user = usersById.get(String(reg.userId));
       const id = registrantIdentity(reg, user);
@@ -214,7 +219,7 @@ export async function exportEventSheetAction(request: SheetRequest): Promise<Exp
     const filtered = status === "all" ? rows : rows.filter((r) => r.reg.status === status);
     const name = status === "all" ? base : `${SHEET_META[kind].basename}-${status}-${title}`;
     const { listAllFields, fieldsToCustomForm } =
-      await import("@/src/features/registration/forms/formFields.service");
+      await import("@/src/features/registration/server");
     const allFields = await listAllFields(eventId).catch(() => []);
     const ticketUrlFor = async (registrationId: string) =>
       absoluteUrl(`/events/${eventId}/ticket/${registrationId}`);
@@ -381,8 +386,8 @@ export async function exportEventSheetAction(request: SheetRequest): Promise<Exp
     }
 
     const { paymentProofPlatformUrl, storedFileIdFromProofPath } =
-      await import("@/src/features/event_attendee/approveDisabledReason");
-    const { getStoredFileById } = await import("@/src/features/files/storedFiles.repo");
+      await import("@/src/features/event_attendee");
+    const { getStoredFileById } = await import("@/src/features/files/server");
     const driveByReg = new Map<string, string>();
     const fileIds = [
       ...new Set(

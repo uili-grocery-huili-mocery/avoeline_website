@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
-import { regStatusToDb, regStatusFromDb } from "@/data/statusMaps";
-import { AuthService } from "@/src/features/auth/authService";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { writeCheckIn } from "@/src/features/event_attendee/checkInWrite";
+import { AuthService } from "@/src/features/auth/server";
+import { assertEventCheckInActor } from "@/src/features/events/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 
 /**
@@ -42,7 +42,7 @@ async function setCheckInImpl(formData: FormData): Promise<ActionResult> {
 
     const { data: row, error } = await supabaseAdmin
       .from(TABLES.REGISTRATIONS)
-      .select("id, event_id, status, status_history")
+      .select("id, event_id")
       .eq("id", registrationId)
       .maybeSingle();
     if (error) throw error;
@@ -51,57 +51,21 @@ async function setCheckInImpl(formData: FormData): Promise<ActionResult> {
     // The registration names its event; the event names its owner. Checking
     // someone in is an organizer action on their own event, so authorization
     // is resolved from stored data rather than anything the caller sent.
-    const event = await assertEventActor(String(row.event_id ?? ""), "attendees");
+    const event = await assertEventCheckInActor(String(row.event_id ?? ""));
     if (!event) return fail("You cannot check in attendees for that event.");
 
     const actor = await AuthService.getCurrentUser().catch(() => null);
-    const checkedInBy = actor?.userId || event.organizerId;
+    const result = await writeCheckIn({
+      registrationId,
+      checkedIn,
+      actorId: actor?.userId || event.organizerId,
+    });
+    if (result.kind === "missing") return fail("That registration no longer exists.");
+    if (result.kind === "cancelled") return fail("That registration was cancelled.");
+    // "already": a concurrent scan won (double-tap safe) — same outcome for the user.
+    if (result.kind === "already") return ok();
 
-    const appStatus = regStatusFromDb(row.status);
-    if (appStatus === "cancelled") return fail("That registration was cancelled.");
-
-    const now = new Date().toISOString();
-    const history = Array.isArray(row.status_history) ? [...(row.status_history as unknown[])] : [];
-
-    // Undoing restores whatever they were before, not a hardcoded
-    // "confirmed": someone checked in while still awaiting payment would
-    // otherwise come back marked paid-up, which is a worse lie than the
-    // mistaken check-in it is meant to correct.
-    const previousStatus = [...history]
-      .reverse()
-      .map((entry) => {
-        const e = entry as { status?: string } | null;
-        return String(e?.status ?? "");
-      })
-      .find((status) => status && status !== "checked_in");
-
-    const nextStatus = checkedIn ? "checked_in" : previousStatus || "confirmed";
-    history.push({ status: nextStatus, timestamp: now });
-
-    let updateQuery = supabaseAdmin
-      .from(TABLES.REGISTRATIONS)
-      .update({
-        status: regStatusToDb(nextStatus),
-        status_history: history,
-        checked_in: checkedIn,
-        check_in_time: checkedIn ? now : null,
-        check_in_method: checkedIn ? "manual" : null,
-        checked_in_by: checkedIn ? checkedInBy : null,
-        updated_at: now,
-      })
-      .eq("id", registrationId);
-    // Check-in: only win if not already checked in (concurrent double-tap safe).
-    if (checkedIn) {
-      updateQuery = updateQuery.eq("checked_in", false);
-    }
-    const { data: updated, error: updateError } = await updateQuery.select("id").maybeSingle();
-    if (updateError) throw updateError;
-    if (checkedIn && !updated) {
-      return ok(); // already checked in by a concurrent request
-    }
-
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(String(event.id), ["checkin", "attendees"]);
 
     revalidatePath(`/organizer/${event.organizerId}/events/${event.id}/attendees`);

@@ -5,7 +5,7 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { NotificationServices } from "@/src/services/notification.services";
 import { canManageArea } from "../types";
 import { getAdminOrg, listClubsForDepartment } from "../orgDetail.service";

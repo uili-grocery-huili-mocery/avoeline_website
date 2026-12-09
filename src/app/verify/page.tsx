@@ -24,7 +24,7 @@ export default async function VerifyIndexPage({
         </h1>
       </div>
       <p className="mt-2 text-sm text-[var(--mkt-muted)]">
-        Enter the unique verification code printed on the credential.
+        Enter the code printed on the certificate (like AVO-K7Q4M2) or the code from its link.
       </p>
       <form action="/verify" method="get" className="mt-6 flex flex-col gap-3 sm:flex-row">
         <label className="sr-only" htmlFor="code">
@@ -34,7 +34,7 @@ export default async function VerifyIndexPage({
           id="code"
           name="code"
           required
-          placeholder="Verification code"
+          placeholder="AVO-XXXXXX"
           className="h-11 flex-1 rounded-xl border border-[var(--mkt-line)] bg-[var(--mkt-panel)] px-3 text-sm"
         />
         <button type="submit" className="mkt-btn h-11 rounded-xl px-5 text-sm font-semibold">

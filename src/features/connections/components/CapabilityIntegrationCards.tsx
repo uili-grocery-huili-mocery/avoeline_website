@@ -29,6 +29,7 @@ import { PermissionList } from "./PermissionList";
 import { buttonClass } from "@/src/lib/ui";
 import type { OwnerCalendarLinkRow } from "../server/calendarSync.service";
 import type { OwnerSheetSyncRow } from "../server/sheetSync.service";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 function cardShell({
   id,
@@ -44,7 +45,9 @@ function cardShell({
   return (
     <section id={id} className="scroll-mt-24 space-y-4 rounded-2xl border border-line bg-paper p-5">
       <div>
-        <h2 className="font-display text-lg text-ink">{title}</h2>
+        <Heading level={2} size="lg">
+          {title}
+        </Heading>
         <p className="mt-1 text-sm text-ink-soft">{benefit}</p>
       </div>
       {children}

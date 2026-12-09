@@ -8,8 +8,7 @@
 | --- | --- |
 | `src/app/**` | Thin routes: fetch, compose feature UI, `loading.tsx` / `error.tsx` |
 | `src/features/<domain>/` | Domain: `types.ts`, `*.service.ts`, `actions/*.action.ts`, `components/` |
-| `src/shared_components/` | Preferred dashboard UI kit (Card, Modal, EventCard/Thumb, FileUploadField, …) |
-| `src/components/ui/` | Legacy form kit — prefer shared for new UI |
+| `src/shared_components/` | The one UI kit (`ui/`: Card, Button, Input, Select, Badge, Modal, DetailCard, PageHeader, …) and chrome |
 | `data/` | `TABLES`, typed `supabaseAdmin` / `createSupabaseServer` (`server-only`) |
 | `src/lib/` | `safeAction`, `rateLimit`, `logger`, datetime, money, keyset, `database.types.ts` |
 | `src/env.ts` | Zod-validated public/server env |

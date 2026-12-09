@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { sendCommunityUpdateAction, withdrawConsentByIdAction } from "../../actions/consent.action";
 

@@ -9,6 +9,7 @@ import { PAGE_SIZE, type TenantBoardCard } from "@/src/features/saas/tenantBoard
 import { adminTenantsHref, hasActiveTenantFilters } from "@/src/features/saas/tenantBoard.filters";
 import type { TenantBoardFilters } from "@/src/features/saas/tenantBoard.types";
 import { useRouter } from "next/navigation";
+import { Card } from "@/src/shared_components/ui/Card";
 
 function avatarInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -82,7 +83,7 @@ export function TenantCardsGrid({
                 <summary className="list-none rounded-md p-1.5 text-ink-soft hover:bg-muted hover:text-ink [&::-webkit-details-marker]:hidden">
                   <MoreHorizontal className="h-4 w-4" />
                 </summary>
-                <div className="absolute right-0 z-10 mt-1 w-40 rounded-lg border border-line bg-paper py-1 shadow-md">
+                <Card className="absolute right-0 z-10 mt-1 w-40 py-1 shadow-md">
                   <Link
                     href={card.detailHref}
                     className="block px-3 py-1.5 text-sm text-ink hover:bg-muted"
@@ -96,7 +97,7 @@ export function TenantCardsGrid({
                   >
                     Manage
                   </button>
-                </div>
+                </Card>
               </details>
             </div>
 

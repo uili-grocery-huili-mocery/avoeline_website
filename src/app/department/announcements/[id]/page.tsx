@@ -4,8 +4,10 @@ import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { formatDateMedium } from "@/src/lib/datetime";
-import { resolveDepartment } from "@/src/features/department/department.service";
-import { getAnnouncementWithDeliveries } from "@/src/features/department/announcements.service";
+import { resolveDepartment } from "@/src/features/department/server";
+import { getAnnouncementWithDeliveries } from "@/src/features/department/server";
+
+export const metadata = { title: "Announcement — Department — Avoeline" };
 
 export default async function AnnouncementDetailPage({
   params,

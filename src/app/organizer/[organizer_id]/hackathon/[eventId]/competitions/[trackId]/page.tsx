@@ -1,4 +1,4 @@
-import { redirectHackathonToEvent } from "@/src/features/hackathon/redirectToEventDash";
+import { redirectHackathonToEvent } from "@/src/features/hackathon";
 
 export default async function Page({
   params,

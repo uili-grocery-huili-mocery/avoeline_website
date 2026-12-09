@@ -30,6 +30,8 @@ import { EditTeamModal } from "./EditTeamModal";
 import { ExportTeamsModal } from "./ExportTeamsModal";
 import { GrantInviteModal } from "./GrantInviteModal";
 import { EntityFilesPanel } from "@/src/features/connections/components/EntityFilesPanel";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export function TeamDetailDrawer({
   team,
@@ -116,7 +118,9 @@ export function TeamDetailDrawer({
         <aside className="flex h-full w-full max-w-lg flex-col bg-paper shadow-xl">
           <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
             <div className="min-w-0">
-              <h2 className="font-display text-xl text-ink">{team.name}</h2>
+              <Heading level={2} size="xl">
+                {team.name}
+              </Heading>
               <p className="mt-1 text-xs text-ink-soft">
                 {team.members.length} member{team.members.length === 1 ? "" : "s"} ·{" "}
                 {assignmentCount} event
@@ -183,7 +187,7 @@ export function TeamDetailDrawer({
               const busy = busyId === m.id || pending;
 
               return (
-                <li key={m.id} className="rounded-xl border border-line bg-paper px-3 py-3">
+                <Card as="li" className="px-3 py-3" key={m.id}>
                   <div className="flex items-start gap-3">
                     <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted font-display text-sm font-semibold text-ink">
                       {initialFromName(name)}
@@ -248,7 +252,7 @@ export function TeamDetailDrawer({
                       </div>
                     </div>
                   </div>
-                </li>
+                </Card>
               );
             })}
             {!team.members.length ? (

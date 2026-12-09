@@ -4,17 +4,17 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { AuthService } from "@/src/features/auth/authService";
-import { canTenantCap } from "@/src/features/admin/types";
-import { isModuleKey, MODULE_LABELS } from "@/src/features/permissions/moduleKeys";
+import { AuthService } from "@/src/features/auth/server";
+import { canTenantCap } from "@/src/features/admin";
+import { isModuleKey, MODULE_LABELS } from "@/src/features/permissions";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 import { rateLimit } from "@/src/lib/rateLimit";
 import {
   mailAccessUpdated,
   mailPlanChanged,
   mailPricingUpdated,
-} from "@/src/features/email/tenantMail.service";
-import { createPlatformAlert } from "@/src/features/admin/platformAlerts.service";
+} from "@/src/features/email/server";
+import { createPlatformAlert } from "@/src/features/admin/server";
 import { logger } from "@/src/lib/logger";
 import { overrideConflictKey } from "@/src/features/saas/tenantBoard.filters";
 
@@ -481,8 +481,7 @@ export const resendFailedEmailAction = safeAction({
     }
 
     const { sendPlatformEmail } = await import("@/src/lib/email/resend");
-    const { insertEmailLog, updateEmailLogStatus } =
-      await import("@/src/features/email/emailLog.service");
+    const { insertEmailLog, updateEmailLogStatus } = await import("@/src/features/email/server");
     const result = await sendPlatformEmail({
       lane: "notifications",
       to: String(row.recipient),

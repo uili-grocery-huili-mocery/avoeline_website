@@ -19,6 +19,8 @@ import { GrantInviteModal } from "./GrantInviteModal";
 import { removeEventStaffAssignmentAction } from "../actions/teamEngine.action";
 import { buttonClass } from "@/src/lib/ui";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export type TeamsScope =
   | { kind: "organizer"; organizerId: string }
@@ -218,7 +220,7 @@ export function TeamsManager({
       ) : null}
 
       {showAddTeam ? (
-        <div className="space-y-4 rounded-xl border border-line bg-paper p-4">
+        <Card className="space-y-4 p-4">
           {scope.kind === "event" && library && assignAction && !hideChrome ? (
             <EventStaffAssignForm
               eventId={scope.eventId}
@@ -243,7 +245,7 @@ export function TeamsManager({
               extraMembers
             />
           ) : null}
-        </div>
+        </Card>
       ) : null}
 
       {!teams.length ? (
@@ -256,7 +258,7 @@ export function TeamsManager({
           }
         />
       ) : (
-        <ul className="divide-y divide-line rounded-xl border border-line bg-paper">
+        <Card as="ul" className="divide-y divide-line">
           {teams.map((team) => {
             const open = !!expanded[team.id];
             const eventLeadId = leadByTeam.get(team.id);
@@ -326,7 +328,7 @@ export function TeamsManager({
               </li>
             );
           })}
-        </ul>
+        </Card>
       )}
 
       {advanced && !hideRecruitment && showRecruit && eventId && organizerId && advancedDetails ? (
@@ -358,7 +360,9 @@ export function TeamsManager({
             onClick={() => setDrawer(null)}
           />
           <aside className="h-full w-full max-w-md overflow-y-auto bg-paper p-6 shadow-xl">
-            <h2 className="font-display text-2xl text-ink">{memberLabel(drawer.member)}</h2>
+            <Heading level={2} size="2xl">
+              {memberLabel(drawer.member)}
+            </Heading>
             <dl className="mt-4 space-y-3 text-sm">
               <div>
                 <dt className="text-ink-soft">Team</dt>

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { assertEventActor } from "@/src/features/events/ownership";
+import { assertEventActor } from "@/src/features/events/server";
 import { staffCanAct } from "@/src/features/hackathon/staffEventAccess";
 import { mapToTeam } from "../hackathon.service";
 import { hackathonTrackManagePath, hackathonDashPath } from "../kinds";
@@ -143,8 +143,7 @@ export async function removeTeam(eventId: string, formData: FormData): Promise<v
       .eq("id", loaded.team.id);
     if (error) throw error;
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(eventId, ["hackathon_teams"]);
 
     done(loaded.backTo, eventId);

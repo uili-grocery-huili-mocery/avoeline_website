@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { AnalyticsService } from "@/src/services/anaylService";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
@@ -8,16 +8,20 @@ import { Calendar, Plus, Star, Users, Wallet, Bot } from "lucide-react";
 import Link from "next/link";
 import { buttonClass } from "@/src/lib/ui";
 
-import TodaysSchedule from "@/src/features/dashboard/components/TodaysSchedule";
-import RecentRegistrations from "@/src/features/dashboard/components/RecentRegistrations";
-import RegistrationTrendChart from "@/src/features/dashboard/components/RegistrationTrendChart.lazy";
+import { TodaysSchedule } from "@/src/features/dashboard/ui";
+import { RecentRegistrations } from "@/src/features/dashboard/ui";
+import { RegistrationTrendChartLazy as RegistrationTrendChart } from "@/src/features/dashboard/ui";
 import { CurrentUserData } from "@/src/services/models/user.type";
 import { redirect } from "next/navigation";
-import UpcomingEvents from "@/src/features/dashboard/components/UpcomingEvents";
-import { ConnectionsChecklistCard } from "@/src/features/connections/components/ConnectionsChecklistCard";
-import { hasActiveOrganizerEmailConnection } from "@/src/features/email/organizerEmailConnection.service";
+import { UpcomingEvents } from "@/src/features/dashboard/ui";
+import { GettingStartedCard } from "@/src/features/dashboard/ui";
+import { gettingStartedComplete, gettingStartedSteps } from "@/src/features/dashboard";
+import { hasActiveOrganizerEmailConnection } from "@/src/features/email/server";
+import { hasModuleAccess } from "@/src/features/permissions/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+
+export const metadata = { title: "Dashboard" };
 
 export default async function Dashboard({ params }: { params: Promise<{ organizer_id: string }> }) {
   const { organizer_id } = await params;
@@ -39,6 +43,8 @@ export default async function Dashboard({ params }: { params: Promise<{ organize
   }
 
   const displayName = u.name?.trim() || u.email?.split("@")[0]?.trim() || "";
+  // Phase E: the AI Planner follows the plan like every other module.
+  const plannerOn = await hasModuleAccess(organizer_id, "ai_planner").catch(() => false);
 
   return (
     <div className="px-4 py-8 font-sans text-ink sm:px-6 lg:px-8">
@@ -49,13 +55,15 @@ export default async function Dashboard({ params }: { params: Promise<{ organize
           description="Manage your events, registrations, and analytics."
           actions={
             <>
-              <Link
-                href={`/organizer/${organizer_id}/chatbot`}
-                className={buttonClass("secondary", "md")}
-              >
-                <Bot size={16} aria-hidden="true" />
-                Chat with AI
-              </Link>
+              {plannerOn ? (
+                <Link
+                  href={`/organizer/${organizer_id}/chatbot`}
+                  className={buttonClass("secondary", "md")}
+                >
+                  <Bot size={16} aria-hidden="true" />
+                  Chat with AI
+                </Link>
+              ) : null}
               <Link
                 href={`/organizer/${organizer_id}/events/create`}
                 className={buttonClass("primary", "md")}
@@ -117,7 +125,7 @@ async function DashboardStats({ organizerId }: { organizerId: string }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 rounded-xl border border-line bg-paper shadow-xs sm:grid-cols-3">
+      <Card className="grid grid-cols-1 shadow-xs sm:grid-cols-3">
         <MetricTile
           label="Active events"
           value={String(stats.activeEvents)}
@@ -138,7 +146,7 @@ async function DashboardStats({ organizerId }: { organizerId: string }) {
           icon={<Star size={14} />}
           sublabel={ratingSublabel}
         />
-      </div>
+      </Card>
     </section>
   );
 }
@@ -205,14 +213,14 @@ function StatsSkeleton() {
       className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2fr)]"
     >
       <div className="h-44 animate-pulse rounded-xl bg-muted-strong" />
-      <div className="grid grid-cols-2 rounded-xl border border-line bg-paper sm:grid-cols-3">
+      <Card className="grid grid-cols-2 sm:grid-cols-3">
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="border-line p-5 not-last:border-r sm:p-6">
             <div className="h-3 w-20 animate-pulse rounded-md bg-muted-strong" />
             <div className="mt-3 h-9 w-24 animate-pulse rounded-md bg-muted-strong" />
           </div>
         ))}
-      </div>
+      </Card>
     </section>
   );
 }
@@ -227,12 +235,58 @@ function WidgetSkeleton({ height }: { height: string }) {
   );
 }
 
+/**
+ * S8 · Getting-started checklist (Gmail → first event → publish → first sign-up →
+ * check-in → certificates). Hidden once every step is done or the organizer hides it.
+ */
 async function DashboardConnectionsChecklist({ organizerId }: { organizerId: string }) {
-  const [{ data: user }, emailConnected] = await Promise.all([
-    supabaseAdmin.from(TABLES.USERS).select("extra").eq("id", organizerId).maybeSingle(),
-    hasActiveOrganizerEmailConnection(organizerId),
-  ]);
+  const { data: user } = await supabaseAdmin
+    .from(TABLES.USERS)
+    .select("extra")
+    .eq("id", organizerId)
+    .maybeSingle();
   const extra = (user?.extra || {}) as { connections_checklist_dismissed_at?: string };
   if (extra.connections_checklist_dismissed_at) return null;
-  return <ConnectionsChecklistCard organizerId={organizerId} emailConnected={emailConnected} />;
+
+  const head = { count: "exact" as const, head: true };
+  const [emailConnected, { data: events }, regs, checkedIn, certs] = await Promise.all([
+    hasActiveOrganizerEmailConnection(organizerId),
+    supabaseAdmin
+      .from(TABLES.EVENTS)
+      .select("id, title, status, created_at")
+      .eq("organizer_id", organizerId)
+      .order("created_at", { ascending: false })
+      .limit(50),
+    supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .select("id", head)
+      .eq("organizer_id", organizerId)
+      .limit(1),
+    supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .select("id", head)
+      .eq("organizer_id", organizerId)
+      .eq("checked_in", true)
+      .limit(1),
+    supabaseAdmin
+      .from(TABLES.CERTIFICATES)
+      .select("id", head)
+      .eq("organizer_id", organizerId)
+      .limit(1),
+  ]);
+
+  const steps = gettingStartedSteps(organizerId, {
+    gmailConnected: emailConnected,
+    events: (events ?? []).map((e) => ({
+      id: String(e.id),
+      title: String(e.title || ""),
+      status: String(e.status || ""),
+      createdAt: e.created_at ? String(e.created_at) : null,
+    })),
+    hasRegistration: (regs.count ?? 0) > 0,
+    hasCheckIn: (checkedIn.count ?? 0) > 0,
+    hasCertificate: (certs.count ?? 0) > 0,
+  });
+  if (gettingStartedComplete(steps)) return null;
+  return <GettingStartedCard organizerId={organizerId} steps={steps} />;
 }

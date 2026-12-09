@@ -3,10 +3,16 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/src/shared_components/ui/Toast";
-import { MediaUpload } from "@/src/features/media/MediaUpload";
+import { MediaUpload } from "@/src/features/media/ui";
 import { updateVendorLogo } from "@/src/features/event_vendors/actions/updateVendorLogo.action";
 
-export function VendorLogoUpload({ vendorId, currentLogo }: { vendorId: string; currentLogo?: string }) {
+export function VendorLogoUpload({
+  vendorId,
+  currentLogo,
+}: {
+  vendorId: string;
+  currentLogo?: string;
+}) {
   const router = useRouter();
   const toast = useToast();
   const [logo, setLogo] = useState<string>(currentLogo ?? "");

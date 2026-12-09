@@ -11,9 +11,9 @@ import {
   isServerActionRequest,
   isSupportPreviewPath,
   isSupportViewer,
-} from "@/src/features/admin/supportPreview";
-import { AuthService } from "@/src/features/auth/authService";
-import { hasVendorModuleAccess } from "@/src/features/permissions/permissions.service";
+} from "@/src/features/admin/server";
+import { AuthService } from "@/src/features/auth/server";
+import { hasVendorModuleAccess } from "@/src/features/permissions/server";
 import { revalidatePath } from "next/cache";
 
 type ActionResult = { success: boolean; error?: string };

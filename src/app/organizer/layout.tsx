@@ -1,26 +1,27 @@
 import { DashboardNav } from "@/src/shared_components/DashboardNav";
 import { SupportPreviewBanner } from "@/src/shared_components/SupportPreviewBanner";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import { OrganizerService } from "@/src/services/organizer.service";
 import { AppFooter } from "@/src/shared_components/chrome/AppFooter";
 import { signInPath } from "@/src/lib/appUrl";
 import { NotificationServices } from "@/src/services/notification.services";
 import { redirect } from "next/navigation";
-import { UserService } from "@/src/services/user.service";
-import { accountIsLive } from "@/src/features/admin/types";
-import { RequireRole } from "@/src/features/auth/components/RequireRole";
-import {
-  idAfterPrefix,
-  isSupportViewer,
-  requestPathname,
-} from "@/src/features/admin/supportPreview";
+import { MODULE_MANIFESTS } from "@/src/app/_shell/moduleRegistry.generated";
+import { buildOrganizerNav, organizerNavGateKeys } from "@/src/lib/moduleShell";
+import { accountIsLive } from "@/src/features/admin";
+import { RequireRole } from "@/src/features/auth/server";
+import { idAfterPrefix, isSupportViewer, requestPathname } from "@/src/features/admin/server";
 import {
   departmentChrome,
   departmentRedirectFromOrganizer,
-} from "@/src/features/department/department.service";
-import { clubChrome, clubRedirectFromOrganizer } from "@/src/features/clubs/club.service";
+} from "@/src/features/department/server";
+import { clubChrome, clubRedirectFromOrganizer } from "@/src/features/clubs/server";
 
-export const metadata = { robots: { index: false, follow: false } };
+export const metadata = {
+  robots: { index: false, follow: false },
+  // S10: every console page names itself in the browser tab ("Attendees · Tech Summit").
+  title: { default: "Console · Avoeline", template: "%s · Avoeline" },
+};
 
 export default async function OrganizerLayout({ children }: { children: React.ReactNode }) {
   const u = await AuthService.getCurrentUser();
@@ -98,8 +99,7 @@ export default async function OrganizerLayout({ children }: { children: React.Re
     const chrome = await clubChrome(clubId, u.userId);
     const bounce = clubRedirectFromOrganizer(pathname, viewedId, clubId, chrome.modules);
     if (bounce) redirect(bounce);
-    const notifications = await NotificationServices.getAllNotificationsOfUser(u.userId);
-    const unreadCount = notifications.filter((n) => n.status !== "read").length;
+    const unreadCount = await NotificationServices.countUnread(u.userId);
     return (
       <RequireRole allow={["platform_admin", "department_admin", "organizer"]}>
         <DashboardNav
@@ -120,25 +120,25 @@ export default async function OrganizerLayout({ children }: { children: React.Re
     );
   }
 
-  const organizer = await OrganizerService.getOrganizerById(viewedId);
-  const notifications = await NotificationServices.getAllNotificationsOfUser(viewedId);
-  const unreadCount = previewing ? 0 : notifications.filter((n) => n.status !== "read").length;
+  const [organizer, unread] = await Promise.all([
+    OrganizerService.getOrganizerById(viewedId),
+    previewing ? 0 : NotificationServices.countUnread(viewedId),
+  ]);
+  const unreadCount = unread;
   const basePath = `/organizer/${viewedId}`;
   const displayName = previewing
     ? organizer.organization.name || "Organizer"
     : u.name?.trim() || u.email?.split("@")[0] || "";
 
-  const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
-  const [eventsOk, analyticsOk, storeOk, designerOk, ushersOk, teamsOk] = await Promise.all([
-    hasModuleAccess(viewedId, "events_dashboard"),
-    hasModuleAccess(viewedId, "analytics_basic"),
-    hasModuleAccess(viewedId, "vendor_store"),
-    hasModuleAccess(viewedId, "ai_designer"),
-    hasModuleAccess(viewedId, "ushers_ops"),
-    hasModuleAccess(viewedId, "teams_basic").then(
-      async (basic) => basic || hasModuleAccess(viewedId, "teams_advanced_roles"),
-    ),
-  ]);
+  const { hasModuleAccessMany } = await import("@/src/features/permissions/server");
+  // Phase B: sidebar items come from module manifests (organizerNav). Designer and
+  // Ushers are not built yet (Phase E, COMING_SOON_MODULE_KEYS), so they have no item.
+  const moduleAccess = await hasModuleAccessMany(viewedId, organizerNavGateKeys(MODULE_MANIFESTS));
+  const navItems = buildOrganizerNav(MODULE_MANIFESTS, {
+    basePath,
+    access: moduleAccess,
+    previewing,
+  });
 
   return (
     <RequireRole allow={["platform_admin", "department_admin", "organizer"]}>
@@ -148,43 +148,7 @@ export default async function OrganizerLayout({ children }: { children: React.Re
         name={displayName}
         logoUrl={organizer.organization.logo || undefined}
         unreadCount={unreadCount}
-        items={[
-          { label: "Dashboard", href: `${basePath}/dashboard`, icon: "dashboard" },
-          ...(eventsOk
-            ? [{ label: "My Events", href: `${basePath}/events`, icon: "events" as const }]
-            : []),
-          ...(analyticsOk
-            ? [{ label: "Analytics", href: `${basePath}/analytics`, icon: "analytics" as const }]
-            : []),
-          ...(storeOk
-            ? [
-                {
-                  label: "Marketplace",
-                  href: `${basePath}/vendor-marketplace`,
-                  icon: "vendors" as const,
-                },
-              ]
-            : []),
-          ...(designerOk
-            ? [{ label: "Designer", href: `${basePath}/designer`, icon: "analytics" as const }]
-            : []),
-          ...(ushersOk
-            ? [{ label: "Ushers", href: `${basePath}/ushers`, icon: "bookings" as const }]
-            : []),
-          ...(teamsOk
-            ? [{ label: "Teams", href: `${basePath}/teams`, icon: "teams" as const }]
-            : []),
-          { label: "Forms", href: `${basePath}/forms`, icon: "forms" as const },
-          {
-            label: "Connections",
-            href: `${basePath}/settings/connections`,
-            icon: "connections" as const,
-            activePrefix: `${basePath}/settings`,
-          },
-          ...(storeOk
-            ? [{ label: "Quotes", href: `${basePath}/quotes`, icon: "quotes" as const }]
-            : []),
-        ]}
+        items={navItems}
       />
       <div className="flex min-h-screen flex-1 flex-col bg-canvas md:pl-52">
         <main className="flex-1 pb-12">{children}</main>

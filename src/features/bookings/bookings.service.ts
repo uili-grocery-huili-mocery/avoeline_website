@@ -1,11 +1,12 @@
+import type { DbRow, DbValue } from "@/src/lib/dbRow";
 import { randomUUID } from "crypto";
 import { BookingData } from "./types";
-import { EventVendorService } from "../event_vendors/event_venders.services";
+import { EventVendorService } from "@/src/features/event_vendors/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { NotificationServices } from "@/src/services/notification.services";
 import { formatDate, formatTime, toDate } from "@/src/lib/datetime";
-import { recordPayment } from "@/src/features/payments/payments.service";
+import { recordPayment } from "@/src/features/payments/server";
 import type { Database, Json } from "@/src/lib/database.types";
 
 type BookingRow = Database["public"]["Tables"]["bookings"]["Row"];
@@ -13,12 +14,12 @@ type BookingUpdate = Database["public"]["Tables"]["bookings"]["Update"];
 
 // Normalize a stored timestamp to a Date, so system-timestamp fields round-trip
 // cleanly on the whole-object update_booking write instead of degrading to strings.
-function toDt(v: any): Date | null {
+function toDt(v: DbValue): Date | null {
   return toDate(v);
 }
 
-function asRecord(v: unknown): Record<string, any> {
-  return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, any>) : {};
+function asRecord(v: unknown): DbRow {
+  return v && typeof v === "object" && !Array.isArray(v) ? (v as DbRow) : {};
 }
 
 function toIso(v: unknown): string | null {
@@ -33,7 +34,7 @@ function asJson(value: unknown): Json {
 }
 
 /** Row → camelCase shape for mapToBooking (columns win over extra). */
-function bookingRowToItem(row: BookingRow): Record<string, any> {
+function bookingRowToItem(row: BookingRow): DbRow {
   const extra = asRecord(row.extra);
   const quoteCol = asRecord(row.quote);
   const quoteExtra = asRecord(extra.quote);
@@ -128,7 +129,7 @@ function bookingRowToItem(row: BookingRow): Record<string, any> {
   };
 }
 
-function mapToBooking(item: any): BookingData {
+function mapToBooking(item: DbValue): BookingData {
   if (!item) {
     throw new Error("Cannot map an empty or null object to BookingData.");
   }
@@ -158,7 +159,7 @@ function mapToBooking(item: any): BookingData {
         ? {
             basePrice: Number(item.quote.vendorQuote.basePrice) || 0,
             additionalCharges: Array.isArray(item.quote.vendorQuote.additionalCharges)
-              ? item.quote.vendorQuote.additionalCharges.map((ac: any) => ({
+              ? item.quote.vendorQuote.additionalCharges.map((ac: DbValue) => ({
                   description: ac.description || "",
                   amount: Number(ac.amount) || 0,
                 }))
@@ -166,7 +167,7 @@ function mapToBooking(item: any): BookingData {
             discount: Number(item.quote.vendorQuote.discount) || 0,
             totalAmount: Number(item.quote.vendorQuote.totalAmount) || 0,
             breakdown: Array.isArray(item.quote.vendorQuote.breakdown)
-              ? item.quote.vendorQuote.breakdown.map((b: any) => ({
+              ? item.quote.vendorQuote.breakdown.map((b: DbValue) => ({
                   item: b.item || "",
                   quantity: Number(b.quantity) || 0,
                   unitPrice: Number(b.unitPrice) || 0,
@@ -178,7 +179,7 @@ function mapToBooking(item: any): BookingData {
           }
         : null,
       negotiation: Array.isArray(item.quote?.negotiation)
-        ? item.quote.negotiation.map((msg: any) => ({
+        ? item.quote.negotiation.map((msg: DbValue) => ({
             from: msg.from === "vendor" ? "vendor" : "organizer",
             message: msg.message || "",
             timestamp: toDt(msg.timestamp) ?? new Date(),
@@ -188,7 +189,7 @@ function mapToBooking(item: any): BookingData {
 
     status: item.status || "quote_requested",
     statusHistory: Array.isArray(item.statusHistory)
-      ? item.statusHistory.map((history: any) => ({
+      ? item.statusHistory.map((history: DbValue) => ({
           status: history.status || "quote_requested",
           timestamp: toDt(history.timestamp) ?? new Date(),
         }))
@@ -210,7 +211,7 @@ function mapToBooking(item: any): BookingData {
       totalAmount: Number(item.payment?.totalAmount) || 0,
       currency: item.payment?.currency || "USD",
       paymentSchedule: Array.isArray(item.payment?.paymentSchedule)
-        ? item.payment.paymentSchedule.map((p: any) => ({
+        ? item.payment.paymentSchedule.map((p: DbValue) => ({
             installment: p.installment || "",
             amount: Number(p.amount) || 0,
             dueDate: p.dueDate || "",
@@ -258,7 +259,7 @@ function mapToBooking(item: any): BookingData {
     },
 
     communications: Array.isArray(item.communications)
-      ? item.communications.map((comm: any) => ({
+      ? item.communications.map((comm: DbValue) => ({
           type: comm.type || "chat",
           from: ["organizer", "vendor", "system"].includes(comm.from) ? comm.from : "system",
           to: ["organizer", "vendor", "system"].includes(comm.to) ? comm.to : "system",
@@ -290,7 +291,7 @@ function mapToBooking(item: any): BookingData {
 
 function bookingToRow(
   booking: BookingData,
-  existingExtra: Record<string, any> = {},
+  existingExtra: DbRow = {},
 ): BookingUpdate & { id: string; event_id: string; organizer_id: string; vendor_id: string } {
   let status = String(booking.status || "quote_requested");
   // Match admin_db: in_progress is not a DB check value.
@@ -475,7 +476,7 @@ export const BookingServices = {
     return mapToBooking(bookingRowToItem(data));
   },
 
-  async getAllBookingsOfOrganizer(organizerId: String) {
+  async getAllBookingsOfOrganizer(organizerId: string) {
     const { data, error } = await supabaseAdmin
       .from(TABLES.BOOKINGS)
       .select("*")
@@ -485,7 +486,7 @@ export const BookingServices = {
     return data.map((row) => mapToBooking(bookingRowToItem(row)));
   },
 
-  async getAllBookingsOfVendor(vendorId: String) {
+  async getAllBookingsOfVendor(vendorId: string) {
     const { data, error } = await supabaseAdmin
       .from(TABLES.BOOKINGS)
       .select("*")
@@ -501,7 +502,7 @@ export const BookingServices = {
     eventId: string = "",
     vendorId: string = "",
   ) {
-    const { hasModuleAccess } = await import("@/src/features/permissions/permissions.service");
+    const { hasModuleAccess } = await import("@/src/features/permissions/server");
     const allowed = await hasModuleAccess(organizerId, "vendor_store");
     if (!allowed) {
       throw new Error("MODULE: Vendor Store is not enabled for this organizer.");

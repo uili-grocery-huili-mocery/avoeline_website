@@ -10,8 +10,8 @@ import {
   RegService,
 } from "@/src/services/registeration.service";
 import type { Registration, RegistrationStatus } from "@/src/services/models/reg.type";
-import { sendAccessCodeEmail } from "@/src/features/registration/registrationEmail";
-import { recordCommunication } from "@/src/features/registration/registration.service";
+import { sendAccessCodeEmail } from "@/src/features/registration/server";
+import { recordCommunication } from "@/src/features/registration/server";
 import { mapToTeam } from "./hackathon.service";
 import { patchHackathonTeam, patchRegistration } from "./teamWrite";
 import type { HackathonTeam } from "./types";

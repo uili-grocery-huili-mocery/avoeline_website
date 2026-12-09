@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { AuthService } from "@/src/features/auth/authService";
+import { AuthService } from "@/src/features/auth/server";
 import {
   getPlatformBillingSettings,
   savePlatformBillingSettings,
@@ -10,7 +10,7 @@ import {
 import {
   approveSubscriptionPayment,
   rejectSubscriptionPayment,
-} from "@/src/features/onboarding/onboarding.service";
+} from "@/src/features/onboarding/server";
 import { finishForm } from "@/src/lib/formRedirect";
 import { type ActionResult, fail, ok } from "@/src/lib/action";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";

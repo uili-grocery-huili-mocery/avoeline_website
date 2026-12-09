@@ -3,10 +3,10 @@ import { redirect } from "next/navigation";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
 import { ThemeToggle } from "@/src/shared_components/ui/ThemeToggle";
 import { AdminRail, type AdminRailItem } from "@/src/shared_components/AdminRail";
-import { AuthService } from "@/src/features/auth/authService";
-import { areasFor, type AdminArea } from "@/src/features/admin/types";
-import { signOutAction } from "@/src/features/auth/actions/signOut.action";
-import { RequireRole } from "@/src/features/auth/components/RequireRole";
+import { AuthService } from "@/src/features/auth/server";
+import { areasFor, type AdminArea } from "@/src/features/admin";
+import { signOutAction } from "@/src/features/auth/actions";
+import { RequireRole } from "@/src/features/auth/server";
 
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -34,11 +34,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const areas = areasFor(admin);
   const items: AdminRailItem[] = [
     { label: "Dashboard", href: "/admin", icon: "dashboard" },
-    ...areas.map((area) => ({
-      label: AREA_NAV[area].label,
-      href: area === "orgs" ? "/admin/orgs" : `/admin/${area}`,
-      icon: AREA_NAV[area].icon,
-    })),
+    ...areas.flatMap((area) => {
+      const item = {
+        label: AREA_NAV[area].label,
+        href: area === "orgs" ? "/admin/orgs" : `/admin/${area}`,
+        icon: AREA_NAV[area].icon,
+      };
+      // P4: module catalog + prices sit next to Plans (same admin area).
+      return area === "plans"
+        ? [item, { label: "Modules", href: "/admin/modules", icon: "plans" as const }]
+        : [item];
+    }),
     ...(admin.isOwner
       ? [
           { label: "Billing pending", href: "/admin/billing/pending", icon: "plans" as const },

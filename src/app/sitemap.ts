@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { getSiteOrigin } from "@/src/features/website/pageMetadata";
-import { MARKETING_SITEMAP_PATHS } from "@/src/features/website/seo.logic";
+import { getSiteOrigin } from "@/src/features/website";
+import { MARKETING_SITEMAP_PATHS } from "@/src/features/website";
 
 /** Public marketing + events index. App prefixes stay out of the sitemap. */
 const SITEMAP_PATHS = [...MARKETING_SITEMAP_PATHS, "/events"] as const;

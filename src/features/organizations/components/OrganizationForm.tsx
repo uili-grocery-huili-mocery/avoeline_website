@@ -6,7 +6,7 @@ import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import type { ActionResult } from "@/src/lib/action";
-import { MediaUploadField } from "@/src/features/media/MediaUploadField";
+import { MediaUploadField } from "@/src/features/media/ui";
 import { saveOrganization } from "../actions/organizations.action";
 import { BenefitChips } from "./BenefitChips";
 import {

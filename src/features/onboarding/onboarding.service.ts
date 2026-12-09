@@ -3,27 +3,26 @@ import "server-only";
 import { randomUUID } from "crypto";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { listPlans, type PlanRow } from "@/src/features/saas/saas.service";
-import { recordPayment } from "@/src/features/payments/payments.service";
-import {
-  sendPlanChangedEmail,
-  sendTenantInviteEmail,
-} from "@/src/features/email/platformMail.service";
+import { listPlans } from "@/src/features/saas/server";
+import type { PlanRow } from "@/src/features/saas";
+import { recordPayment } from "@/src/features/payments/server";
+import { sendPlanChangedEmail, sendTenantInviteEmail } from "@/src/features/email/server";
 import { sendPlatformEmail } from "@/src/lib/email/resend";
 import { createElement } from "react";
 import { PlatformPlanChangedEmail } from "@/emails/platform-plan-changed";
 import { GenericNotificationEmail } from "@/emails/generic-notification";
 import { logger } from "@/src/lib/logger";
-import { logModeration } from "@/src/features/admin/actions/moderation";
-import type { AdminIdentity } from "@/src/features/admin/types";
+import { logModeration } from "@/src/features/admin/server";
+import type { AdminIdentity } from "@/src/features/admin";
 import { planIsFree } from "@/src/features/onboarding/planHelpers";
-import { planAmountForBilling, type SignupBillingPeriod } from "@/src/features/auth/signupIntent";
+import { planAmountForBilling } from "@/src/features/auth/server";
+import type { SignupBillingPeriod } from "@/src/features/auth";
 
 export type PlanAudience = "organizer" | "vendor";
 export { planIsFree };
 
 const PAYMENT_COLS =
-  "id, payer_id, purpose, reference_type, reference_id, total_amount, currency, status, screenshot_url, created_at";
+  "id, payer_id, purpose, reference_type, reference_id, total_amount, currency, status, screenshot_url, created_at, payment_method_details";
 
 export async function listPlansForAudience(audience: PlanAudience): Promise<PlanRow[]> {
   const plans = await listPlans({ activeOnly: true });
@@ -97,7 +96,7 @@ export async function selectFreePlan(opts: {
       tenantLabel: opts.audience,
     }).catch((err) => logger.warn("[selectFreePlan] welcome email", { err: String(err) }));
   }
-  const { clearSignupIntent } = await import("@/src/features/auth/signupIntent");
+  const { clearSignupIntent } = await import("@/src/features/auth/server");
   await clearSignupIntent().catch(() => undefined);
   return { ok: true };
 }
@@ -173,7 +172,7 @@ export async function submitPaidPlanScreenshot(opts: {
     }).catch(() => undefined);
   }
 
-  const { clearSignupIntent } = await import("@/src/features/auth/signupIntent");
+  const { clearSignupIntent } = await import("@/src/features/auth/server");
   await clearSignupIntent().catch(() => undefined);
   return { ok: true };
 }
@@ -201,6 +200,22 @@ export async function approveSubscriptionPayment(opts: {
   if (!payment || payment.purpose !== "subscription")
     return { ok: false, error: "Payment not found." };
   if (payment.status !== "pending") return { ok: false, error: "Already processed." };
+
+  // P4: module purchase → activate the install; never touches plan or onboarding.
+  if (payment.reference_type === "module") {
+    const { activateModuleFromPayment } = await import("@/src/features/modules/server");
+    const r = await activateModuleFromPayment(payment);
+    if (!r.ok) return r;
+    await logModeration({
+      admin: opts.admin,
+      targetType: "organizer",
+      targetId: String(payment.payer_id || ""),
+      targetLabel: String(payment.payer_id || ""),
+      action: "approved",
+      reason: `Module payment ${opts.paymentId}: ${r.message}`,
+    });
+    return { ok: true };
+  }
 
   const payerId = String(payment.payer_id || "");
   const { data: user } = await supabaseAdmin
@@ -327,6 +342,21 @@ export async function rejectSubscriptionPayment(opts: {
   if (!payment || payment.purpose !== "subscription")
     return { ok: false, error: "Payment not found." };
   if (payment.status !== "pending") return { ok: false, error: "Already processed." };
+
+  // P4: module purchase rejection must not reset onboarding (would lock the tenant out).
+  if (payment.reference_type === "module") {
+    const { rejectModulePayment } = await import("@/src/features/modules/server");
+    await rejectModulePayment(payment, opts.reason);
+    await logModeration({
+      admin: opts.admin,
+      targetType: "organizer",
+      targetId: String(payment.payer_id || ""),
+      targetLabel: String(payment.payer_id || ""),
+      action: "rejected",
+      reason: opts.reason || `Module payment ${opts.paymentId} rejected`,
+    });
+    return { ok: true };
+  }
 
   const payerId = String(payment.payer_id || "");
   const now = new Date().toISOString();

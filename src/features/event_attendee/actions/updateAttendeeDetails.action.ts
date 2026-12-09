@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { assertOwnedEvent } from "@/src/features/events/ownership";
+import { assertOwnedEvent } from "@/src/features/events/server";
 import { EventService } from "@/src/services/event.service";
 import { hydrateRegistrationRow, mapToRegistration } from "@/src/services/registeration.service";
 import { sendOrganizerEmail } from "@/src/features/event_attendee/eventEmail.service";
@@ -107,8 +107,7 @@ export const updateAttendeeDetailsAction = safeAction({
       }
     }
 
-    const { scheduleSheetRefresh } =
-      await import("@/src/features/connections/server/sheetSync.service");
+    const { scheduleSheetRefresh } = await import("@/src/features/connections/server");
     scheduleSheetRefresh(input.eventId, ["attendees"]);
 
     revalidatePath(`/organizer/${event.organizerId}/events/${event.id}/attendees`);

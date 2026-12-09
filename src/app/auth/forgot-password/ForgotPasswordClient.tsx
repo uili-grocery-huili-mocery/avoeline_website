@@ -9,8 +9,9 @@ import {
 } from "@/src/shared_components/auth/authMarketingDefaults";
 import { AuthModeToggle } from "@/src/shared_components/auth/AuthModeToggle";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
-import { Input, Button } from "@/components/ui";
-import { requestPasswordResetAction } from "@/src/features/auth/actions/forgotPassword.action";
+import { Input } from "@/src/shared_components/ui/Input";
+import { Button } from "@/src/shared_components/ui/Button";
+import { requestPasswordResetAction } from "@/src/features/auth/actions";
 
 export function ForgotPasswordClient() {
   const [email, setEmail] = useState("");

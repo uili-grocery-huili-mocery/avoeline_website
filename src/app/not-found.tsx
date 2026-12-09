@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SearchX } from "lucide-react";
 import { buttonClass } from "@/src/lib/ui";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
+import { Eyebrow, Heading } from "@/src/shared_components/ui/Text";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -28,9 +29,9 @@ export default function RootNotFound() {
         <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-ink text-ink-invert">
           <SearchX className="h-6 w-6" aria-hidden="true" />
         </div>
-        <h1 className="font-display text-3xl tracking-tight text-ink sm:text-4xl">
+        <Heading level={1} size="3xl" className="tracking-tight sm:text-4xl">
           Page not found
-        </h1>
+        </Heading>
         <p className="mt-3 max-w-md text-base leading-relaxed text-ink-soft">
           That link does not lead anywhere. It may have been moved, or the address may have a typo.
         </p>
@@ -43,7 +44,7 @@ export default function RootNotFound() {
           </Link>
         </div>
         <nav aria-label="Marketing pages" className="mt-10">
-          <p className="mb-3 text-2xs font-medium uppercase tracking-wide text-ink-soft">Explore</p>
+          <Eyebrow className="mb-3">Explore</Eyebrow>
           <ul className="flex flex-wrap gap-x-4 gap-y-2">
             {LINKS.map((link) => (
               <li key={link.href}>

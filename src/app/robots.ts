@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getSiteOrigin } from "@/src/features/website/pageMetadata";
+import { getSiteOrigin } from "@/src/features/website";
 
 export default function robots(): MetadataRoute.Robots {
   const origin = getSiteOrigin();

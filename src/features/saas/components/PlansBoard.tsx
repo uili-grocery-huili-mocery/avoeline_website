@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Badge } from "@/components/ui/Badge";
-import { Card, CardBody } from "@/components/ui/Card";
-import { Input } from "@/components/ui/Input";
-import { Modal } from "@/components/ui/Modal";
+import { Badge } from "@/src/shared_components/ui/Badge";
+import { Card, CardBody } from "@/src/shared_components/ui/Card";
+import { Input } from "@/src/shared_components/ui/Input";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { formatCurrency } from "@/src/lib/money";
@@ -13,14 +13,20 @@ import {
   isFreeModule,
   isOrganizerModule,
   isVendorModule,
-  MODULE_LABELS,
   ORGANIZER_MODULE_KEYS,
   VENDOR_MODULE_KEYS,
-} from "@/src/features/permissions/moduleKeys";
+  moduleDisplayLabel,
+} from "@/src/features/permissions";
 import { deletePlan, savePlan, togglePlanActive } from "@/src/features/saas/actions/plans.action";
 import type { PlanRow } from "@/src/features/saas/saas.service";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 const PLAN_CURRENCIES = ["PKR", "USD", "EUR", "GBP", "AED", "SAR"] as const;
+
+/** Empty input = unlimited. */
+function limitValue(v: number | null | undefined): string {
+  return v == null ? "" : String(v);
+}
 
 function PlanForm({
   plan,
@@ -166,7 +172,48 @@ function PlanForm({
           min={1}
           max={5000}
           label="Max recipients per send"
-          defaultValue={plan?.key === "free" ? "100" : "500"}
+          defaultValue={
+            plan?.email_max_per_send != null
+              ? String(plan.email_max_per_send)
+              : plan?.key === "free"
+                ? "100"
+                : "500"
+          }
+        />
+        <p className="text-xs text-ink-soft sm:col-span-2">
+          Limits — leave a field empty for unlimited.
+        </p>
+        <Input
+          id={`${p}-limit-events`}
+          name="limitActiveEvents"
+          type="number"
+          min={0}
+          label="Active events"
+          defaultValue={limitValue(plan?.limits?.max_active_events)}
+        />
+        <Input
+          id={`${p}-limit-attendees`}
+          name="limitAttendeesPerEvent"
+          type="number"
+          min={0}
+          label="Attendees per event"
+          defaultValue={limitValue(plan?.limits?.max_attendees_per_event)}
+        />
+        <Input
+          id={`${p}-limit-storage`}
+          name="limitStorageMb"
+          type="number"
+          min={0}
+          label="Storage (MB)"
+          defaultValue={limitValue(plan?.limits?.storage_mb)}
+        />
+        <Input
+          id={`${p}-limit-staff`}
+          name="limitStaffSeats"
+          type="number"
+          min={0}
+          label="Staff seats"
+          defaultValue={limitValue(plan?.limits?.staff_seats)}
         />
       </div>
       <fieldset className="space-y-2">
@@ -194,7 +241,7 @@ function PlanForm({
                       (isVendorModule(k) && !k.includes("analytics") && !k.includes("portfolio"))
                 }
               />
-              {MODULE_LABELS[k]}
+              {moduleDisplayLabel(k)}
               {isOrganizerModule(k) && audience === "both" ? (
                 <span className="text-2xs text-ink-soft">org</span>
               ) : null}
@@ -252,7 +299,9 @@ export function PlansBoard({
               <CardBody className="space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h2 className="font-display text-lg text-ink">{plan.name}</h2>
+                    <Heading level={2} size="lg">
+                      {plan.name}
+                    </Heading>
                     <p className="mt-1 text-xs text-ink-soft">
                       {plan.description || "No description."}
                     </p>
@@ -280,7 +329,7 @@ export function PlansBoard({
                   ) : (
                     included.map((k) => (
                       <Badge key={k} size="sm" variant="success">
-                        {MODULE_LABELS[k as keyof typeof MODULE_LABELS] ?? k}
+                        {moduleDisplayLabel(k)}
                       </Badge>
                     ))
                   )}

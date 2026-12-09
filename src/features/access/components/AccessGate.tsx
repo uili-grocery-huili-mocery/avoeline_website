@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Lock, ShieldAlert, KeyRound, ArrowLeft } from "lucide-react";
+import { ShieldAlert, KeyRound, ArrowLeft } from "lucide-react";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { unlockAccessAction } from "../actions/unlockAccess.action";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { Card } from "@/src/shared_components/ui/Card";
 
 export interface AccessGateProps {
   eventId: string;
@@ -36,25 +38,29 @@ export function AccessGate({
 }: AccessGateProps) {
   if (rateLimited || reason === "rate_limited") {
     return (
-      <div className="rounded-2xl border border-line bg-paper p-8 text-center shadow-sm">
-        <h1 className="mb-2 font-display text-xl font-bold text-ink">Too many attempts</h1>
+      <Card radius="2xl" tone="raised" className="p-8 text-center">
+        <Heading level={1} size="xl" className="mb-2 font-bold">
+          Too many attempts
+        </Heading>
         <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-ink-soft">
           Wait a minute, then try the access code again.
         </p>
-      </div>
+      </Card>
     );
   }
 
   if (reason === "closed") {
     return (
-      <div className="rounded-2xl border border-line bg-paper p-8 text-center shadow-sm">
-        <h1 className="mb-2 font-display text-xl font-bold text-ink">Registration is closed</h1>
+      <Card radius="2xl" tone="raised" className="p-8 text-center">
+        <Heading level={1} size="xl" className="mb-2 font-bold">
+          Registration is closed
+        </Heading>
         <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-ink-soft">
           {organizerName
             ? `${organizerName} is not taking new registrations.`
             : "This event is not taking new registrations."}
         </p>
-      </div>
+      </Card>
     );
   }
 
@@ -85,11 +91,13 @@ export function AccessGate({
     }
 
     return (
-      <div className="rounded-2xl border border-line bg-paper p-8 text-center shadow-sm">
+      <Card radius="2xl" tone="raised" className="p-8 text-center">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-danger-soft text-danger">
           <ShieldAlert className="h-6 w-6" />
         </div>
-        <h1 className="mb-2 font-display text-xl font-bold text-ink">{title}</h1>
+        <Heading level={1} size="xl" className="mb-2 font-bold">
+          {title}
+        </Heading>
         <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-ink-soft">{desc}</p>
 
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -101,18 +109,20 @@ export function AccessGate({
             <span>Browse Public Events</span>
           </Link>
         </div>
-      </div>
+      </Card>
     );
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-paper p-6 shadow-sm">
+    <Card radius="2xl" tone="raised" className="p-6">
       <div className="mb-4 flex items-center gap-2.5">
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-canvas text-ink-soft">
           <KeyRound className="h-5 w-5" />
         </div>
         <div>
-          <h1 className="font-display text-base font-bold text-ink">This event is private</h1>
+          <Heading level={1} size="base" className="font-bold">
+            This event is private
+          </Heading>
           <p className="text-xs text-ink-soft">
             Enter the access code provided by the organizer to continue.
           </p>
@@ -149,6 +159,6 @@ export function AccessGate({
           Unlock Event
         </button>
       </form>
-    </div>
+    </Card>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Plus, Eye } from "lucide-react";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { buttonClass } from "@/src/lib/ui";
 import { formatCurrency } from "@/src/lib/money";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
@@ -18,7 +18,8 @@ import {
   sponsorTierTone,
   type EventOrganization,
 } from "../types";
-import type { PublicOrgCredit } from "@/src/features/events/types";
+import type { PublicOrgCredit } from "@/src/features/events";
+import { Card } from "@/src/shared_components/ui/Card";
 
 function toPublicCredit(o: EventOrganization): PublicOrgCredit {
   return {
@@ -40,7 +41,7 @@ function toPublicCredit(o: EventOrganization): PublicOrgCredit {
 
 export function SponsorsBoard({
   eventId,
-  organizerId,
+  organizerId: _organizerId,
   orgs,
   sponsorTiers,
   tracks,
@@ -114,14 +115,14 @@ export function SponsorsBoard({
         </div>
       </div>
 
-      <div className="rounded-xl border border-line bg-paper p-4">
+      <Card className="p-4">
         <PublicShowToggles
           eventId={eventId}
           showSponsors={showSponsors}
           showCollaborators={showCollaborators}
           showPartners={showPartners}
         />
-      </div>
+      </Card>
 
       {!orgs.length ? (
         <EmptyState
@@ -129,7 +130,7 @@ export function SponsorsBoard({
           description="Add a sponsor, collaborator or partner. Nothing appears publicly until you turn on the switches above."
         />
       ) : (
-        <ul className="divide-y divide-line rounded-xl border border-line bg-paper">
+        <Card as="ul" className="divide-y divide-line">
           {orgs.map((o) => {
             const progress = o.type === "sponsor" ? benefitProgress(o.benefits) : null;
             return (
@@ -225,7 +226,7 @@ export function SponsorsBoard({
               </li>
             );
           })}
-        </ul>
+        </Card>
       )}
 
       <Modal

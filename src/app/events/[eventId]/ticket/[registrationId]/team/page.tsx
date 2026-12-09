@@ -8,14 +8,14 @@ import { buttonClass } from "@/src/lib/ui";
 import { formatDate } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
 import { CERTIFICATES_BUCKET, getSignedUrl } from "@/data/supabase";
-import { assertParticipant } from "@/src/features/events/ownership";
-import { getEventOrganizations } from "@/src/features/organizations/organizations.service";
+import { assertParticipant } from "@/src/features/events/server";
+import { getEventOrganizations } from "@/src/features/organizations/server";
 import {
   eventIsHackathon,
   listTeams,
   listTracks,
   teamsForRegistration,
-} from "@/src/features/hackathon/hackathon.service";
+} from "@/src/features/hackathon/server";
 import {
   complementaryTo,
   deadlinePassed,
@@ -26,15 +26,15 @@ import {
   trackSponsor,
   type HackathonTeam,
   type HackathonTrack,
-} from "@/src/features/hackathon/types";
-import { SubmissionForm } from "@/src/features/hackathon/components/SubmissionForm";
-import { TeamFeePanel, TeamPanel } from "@/src/features/hackathon/components/TeamPanel";
+} from "@/src/features/hackathon";
+import { SubmissionForm } from "@/src/features/hackathon/ui";
+import { TeamFeePanel, TeamPanel } from "@/src/features/hackathon/ui";
 import {
   leaveTeam,
   submitProject,
   updateTeamPrefs,
   uploadFeeProof,
-} from "@/src/features/hackathon/actions/teams.action";
+} from "@/src/features/hackathon/actions";
 import {
   listPublicChallenges,
   listPhases,
@@ -42,9 +42,10 @@ import {
   listSandboxesForEvent,
   listDailySchedules,
   listFlagSubmissions,
-} from "@/src/features/hackathon/ctf.service";
-import { ParticipantArena } from "@/src/features/hackathon/components/ctf/ParticipantArena";
-import { teamCompletions } from "@/src/features/hackathon/tasks.service";
+} from "@/src/features/hackathon/server";
+import { ParticipantArena } from "@/src/features/hackathon/ui";
+import { teamCompletions } from "@/src/features/hackathon/server";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Your teams — Avoeline" };
 
@@ -76,7 +77,9 @@ export default async function ParticipantTeamPage({
         Back to your ticket
       </Link>
 
-      <h1 className="mt-3 font-display text-2xl text-ink">{who.event.title}</h1>
+      <Heading level={1} size="2xl" className="mt-3">
+        {who.event.title}
+      </Heading>
       <p className="mt-1 text-sm text-ink-soft">
         Tracks you can enter as {who.registration.attendee?.name || "a participant"}. Team up, then
         submit your project before the track&apos;s deadline.

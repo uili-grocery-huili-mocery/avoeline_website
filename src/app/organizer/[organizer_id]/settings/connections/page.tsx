@@ -1,20 +1,19 @@
 import { redirect } from "next/navigation";
-import { AuthService } from "@/src/features/auth/authService";
-import { ConnectionsPage } from "@/src/features/connections/components/ConnectionsPage";
-import { DelayedConfirmationsBanner } from "@/src/features/connections/components/DelayedConfirmationsBanner";
-import { ScrollToConnectionSection } from "@/src/features/connections/components/ScrollToConnectionSection";
-import {
-  googleConnectionsConfigured,
-  listConnections,
-} from "@/src/features/connections/server/connections.service";
-import { listCalendarLinksForOwner } from "@/src/features/connections/server/calendarSync.service";
-import { listSheetSyncsForOwner } from "@/src/features/connections/server/sheetSync.service";
-import { listBatches } from "@/src/features/connections/server/batch.service";
-import { consumeReconnectToken } from "@/src/features/connections/server/reconnectTokens.service";
-import { buildBlockedByAdminNote } from "@/src/features/connections/lib/blockedByAdminCopy";
+import { AuthService } from "@/src/features/auth/server";
+import { ConnectionsPage } from "@/src/features/connections/ui";
+import { DelayedConfirmationsBanner } from "@/src/features/connections/server";
+import { ScrollToConnectionSection } from "@/src/features/connections/ui";
+import { googleConnectionsConfigured, listConnections } from "@/src/features/connections/server";
+import { listCalendarLinksForOwner } from "@/src/features/connections/server";
+import { listSheetSyncsForOwner } from "@/src/features/connections/server";
+import { listBatches } from "@/src/features/connections/server";
+import { consumeReconnectToken } from "@/src/features/connections/server";
+import { buildBlockedByAdminNote } from "@/src/features/connections";
 import { diagnoseGoogleConnectionsEnv, getGoogleOAuthConfig } from "@/src/env";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
 import { Breadcrumbs } from "@/src/shared_components/ui/Breadcrumbs";
+
+export const metadata = { title: "Connections" };
 
 const TAB_TO_SECTION: Record<string, string> = {
   library: "drive",

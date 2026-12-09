@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin, HACKATHON_SUBMISSIONS_BUCKET } from "@/data/supabase";
-import { assertEventActor, assertParticipant } from "@/src/features/events/ownership";
+import { assertEventActor, assertParticipant } from "@/src/features/events/server";
 import { staffCanAct } from "@/src/features/hackathon/staffEventAccess";
 import {
   getHackathonSettings,
@@ -24,6 +24,7 @@ import { finishForm } from "@/src/lib/formRedirect";
 import { fail, ok } from "@/src/lib/action";
 import { fromEventLocalInput } from "@/src/lib/datetime";
 import { validatePhaseWindow } from "../competitionDates";
+import { HACKATHON_READ_ONLY_MESSAGE, hackathonWritable } from "../hackathonWritable";
 import {
   flagsMatch,
   hashFlag,
@@ -91,8 +92,7 @@ export async function saveHackathonTask(formData: FormData): Promise<void> {
   const maxBytes = Math.max(1, settings.maxAttachmentMb || 10) * 1024 * 1024;
   const newId = taskId || crypto.randomUUID();
 
-  const { uploadEventAssetToOrganizerDrive } =
-    await import("@/src/features/connections/server/eventDriveUpload.service");
+  const { uploadEventAssetToOrganizerDrive } = await import("@/src/features/connections/server");
 
   const uploadTaskFile = async (file: File, category: "hackathon_task", entityId: string) => {
     if (file.size > maxBytes) {
@@ -405,8 +405,7 @@ export async function saveHackathonPhase(formData: FormData): Promise<void> {
       );
     }
     const bytes = Buffer.from(await attachmentFile.arrayBuffer());
-    const { uploadEventAssetToOrganizerDrive } =
-      await import("@/src/features/connections/server/eventDriveUpload.service");
+    const { uploadEventAssetToOrganizerDrive } = await import("@/src/features/connections/server");
     try {
       const uploaded = await uploadEventAssetToOrganizerDrive({
         organizerId: uploadOrganizerId,
@@ -563,18 +562,32 @@ export async function assignTasksToPhase(formData: FormData): Promise<void> {
     .from(TABLES.HACKATHON_TASKS)
     .select("id, phase_id")
     .eq("track_id", phase.track_id);
+  // Two set-based updates instead of one query per task. Detach only rows still in this
+  // phase, so a task moved elsewhere meanwhile is not cleared.
+  const attach: string[] = [];
+  const detach: string[] = [];
   for (const task of tasks ?? []) {
     const should = selected.has(String(task.id));
     const currently = String(task.phase_id || "") === phaseId;
-    if (should && !currently) {
-      await supabaseAdmin
-        .from(TABLES.HACKATHON_TASKS)
-        .update({ phase_id: phaseId })
-        .eq("id", task.id);
-    } else if (!should && currently) {
-      await supabaseAdmin.from(TABLES.HACKATHON_TASKS).update({ phase_id: null }).eq("id", task.id);
-    }
+    if (should && !currently) attach.push(String(task.id));
+    else if (!should && currently) detach.push(String(task.id));
   }
+  await Promise.all([
+    attach.length
+      ? supabaseAdmin
+          .from(TABLES.HACKATHON_TASKS)
+          .update({ phase_id: phaseId })
+          .eq("track_id", phase.track_id)
+          .in("id", attach)
+      : null,
+    detach.length
+      ? supabaseAdmin
+          .from(TABLES.HACKATHON_TASKS)
+          .update({ phase_id: null })
+          .eq("phase_id", phaseId)
+          .in("id", detach)
+      : null,
+  ]);
   for (const path of organizerHackathonCachePaths(organizerId, event.id)) revalidatePath(path);
   finishForm(formData, fallback, ok(), "Phase tasks updated.");
 }
@@ -646,6 +659,10 @@ export async function startTask(
 ): Promise<void> {
   const taskId = String(formData.get("taskId") ?? "");
   const trackId = String(formData.get("trackId") ?? "");
+  if (!(await hackathonWritable(eventId)))
+    bounceParticipant(eventId, registrationId, trackId, formData, {
+      e: HACKATHON_READ_ONLY_MESSAGE,
+    });
   const ctx = await participantTask(eventId, registrationId, taskId);
   if (!ctx)
     bounceParticipant(eventId, registrationId, trackId, formData, {
@@ -675,13 +692,20 @@ export async function revealHint(
 ): Promise<void> {
   const taskId = String(formData.get("taskId") ?? "");
   const trackId = String(formData.get("trackId") ?? "");
+  if (!(await hackathonWritable(eventId)))
+    bounceParticipant(eventId, registrationId, trackId, formData, {
+      e: HACKATHON_READ_ONLY_MESSAGE,
+    });
   const ctx = await participantTask(eventId, registrationId, taskId);
   if (!ctx || !ctx.cfg.on("task_hints") || !taskHints(ctx.task).length) {
     bounceParticipant(eventId, registrationId, trackId, formData, {
       e: "No hint is available for that task.",
     });
   }
-  await patchTeamTaskState(ctx.team.id, { hintsRevealed: { [taskId]: true } });
+  await patchTeamTaskState(ctx.team.id, {
+    hintsRevealed: { [taskId]: true },
+    hintsRevealedAt: { [taskId]: { at: new Date().toISOString(), by: registrationId } },
+  });
   bounceParticipant(eventId, registrationId, ctx.track.id, formData);
 }
 
@@ -693,6 +717,10 @@ export async function submitTaskFlag(
   const taskId = String(formData.get("taskId") ?? "");
   const trackId = String(formData.get("trackId") ?? "");
   const submitted = String(formData.get("flag") ?? "").trim();
+  if (!(await hackathonWritable(eventId)))
+    bounceParticipant(eventId, registrationId, trackId, formData, {
+      e: HACKATHON_READ_ONLY_MESSAGE,
+    });
   const ctx = await participantTask(eventId, registrationId, taskId);
   if (!ctx)
     bounceParticipant(eventId, registrationId, trackId, formData, {
@@ -830,6 +858,10 @@ export async function submitTaskWork(
   const uploadedPath = String(formData.get("filePath") ?? "").trim();
   const storedFileIdField = String(formData.get("storedFileId") ?? "").trim();
   const file = formData.get("artifact");
+  if (!(await hackathonWritable(eventId)))
+    bounceParticipant(eventId, registrationId, trackId, formData, {
+      e: HACKATHON_READ_ONLY_MESSAGE,
+    });
   const ctx = await participantTask(eventId, registrationId, taskId);
   if (!ctx)
     bounceParticipant(eventId, registrationId, trackId, formData, {
@@ -938,8 +970,7 @@ export async function submitTaskWork(
       });
     }
     const bytes = Buffer.from(await file.arrayBuffer());
-    const { uploadEventAssetToOrganizerDrive } =
-      await import("@/src/features/connections/server/eventDriveUpload.service");
+    const { uploadEventAssetToOrganizerDrive } = await import("@/src/features/connections/server");
     try {
       const uploaded = await uploadEventAssetToOrganizerDrive({
         organizerId,
@@ -969,7 +1000,7 @@ export async function submitTaskWork(
       });
     }
   } else if (storedFileId && /^[0-9a-f-]{36}$/i.test(storedFileId)) {
-    const { fileStore } = await import("@/src/features/files/fileStore");
+    const { fileStore } = await import("@/src/features/files/server");
     const meta = await fileStore.get(storedFileId);
     if (!meta || meta.eventId !== eventId || meta.category !== "hackathon_submission") {
       bounceParticipant(eventId, registrationId, track.id, formData, {

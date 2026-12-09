@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AuthService } from "@/src/features/auth/authService";
-import { startOAuthConnect } from "@/src/features/connections/server/oauth.service";
-import type { ConnectionCapability, ConnectionOwnerType } from "@/src/features/connections/types";
+import { AuthService } from "@/src/features/auth/server";
+import { startOAuthConnect } from "@/src/features/connections/server";
+import type { ConnectionCapability, ConnectionOwnerType } from "@/src/features/connections";
 
 export const runtime = "nodejs";
 

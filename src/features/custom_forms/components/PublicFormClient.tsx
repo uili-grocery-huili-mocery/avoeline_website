@@ -5,6 +5,7 @@ import { CustomFieldsRenderer } from "@/src/features/events/components/CustomFie
 import type { CustomField } from "@/src/services/models/event.model";
 import { submitPublicCustomFormAction } from "../actions/customForms.action";
 import { buttonClass, fieldClass } from "@/src/lib/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
 
 export function PublicFormClient({
   token,
@@ -66,7 +67,9 @@ export function PublicFormClient({
       }}
     >
       <div>
-        <h1 className="font-display text-2xl text-ink">{title}</h1>
+        <Heading level={1} size="2xl">
+          {title}
+        </Heading>
         {description ? <p className="mt-2 text-sm text-ink-soft">{description}</p> : null}
       </div>
       <label className="block text-xs text-ink">

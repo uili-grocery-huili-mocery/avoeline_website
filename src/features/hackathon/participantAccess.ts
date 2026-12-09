@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getRegistrationById } from "@/src/features/registration/registration.service";
+import { getRegistrationById } from "@/src/features/registration/server";
 import { EventService } from "@/src/services/event.service";
 import { getTrack, listTeamsOfEvent, teamsForRegistration } from "./hackathon.service";
 import { deadlinePassed, rosterLocked } from "./types";

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import { ExternalLink, Wallet } from "lucide-react";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
@@ -264,7 +264,7 @@ export function ExpensesClient({
           </CardBody>
         </Card>
       ) : (
-        <ul className="divide-y divide-line rounded-xl border border-line bg-paper">
+        <Card as="ul" className="divide-y divide-line">
           {filtered.map((line) => {
             const href = resolveLedgerSourcePath(line.sourcePath, organizerId);
             const isManual = line.source === "manual" && !!line.manualExpenseId;
@@ -313,11 +313,11 @@ export function ExpensesClient({
               </li>
             );
           })}
-        </ul>
+        </Card>
       )}
 
       {totals.byCategory.length ? (
-        <div className="rounded-xl border border-line bg-paper p-4">
+        <Card className="p-4">
           <p className={labelClass}>Expenses by category</p>
           <ul className="mt-2 space-y-1 text-sm text-ink">
             {totals.byCategory.map((c) => (
@@ -330,7 +330,7 @@ export function ExpensesClient({
               </li>
             ))}
           </ul>
-        </div>
+        </Card>
       ) : null}
 
       <Modal

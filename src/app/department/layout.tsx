@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import { DashboardNav } from "@/src/shared_components/DashboardNav";
 import { AppFooter } from "@/src/shared_components/chrome/AppFooter";
-import { RequireRole } from "@/src/features/auth/components/RequireRole";
-import { AuthService } from "@/src/features/auth/authService";
-import { isSupportViewer } from "@/src/features/admin/supportPreview";
-import { departmentChrome } from "@/src/features/department/department.service";
+import { RequireRole } from "@/src/features/auth/server";
+import { AuthService } from "@/src/features/auth/server";
+import { isSupportViewer } from "@/src/features/admin/server";
+import { departmentChrome } from "@/src/features/department/server";
 
 export default async function DepartmentLayout({ children }: { children: React.ReactNode }) {
   const user = await AuthService.getCurrentUser();

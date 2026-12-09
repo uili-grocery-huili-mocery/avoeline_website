@@ -15,6 +15,7 @@ import {
   type FilteredStatItem,
 } from "./marketingData.logic";
 import { getPublicStats } from "./siteContent.service";
+import { isComingSoonModule } from "@/src/features/permissions";
 
 type PlanRow = Database["public"]["Tables"]["subscription_plans"]["Row"];
 type PartnerRow = Database["public"]["Tables"]["site_partners"]["Row"];
@@ -142,6 +143,8 @@ export type ModuleComparisonRow = {
   description: string;
   category: string;
   sort: number;
+  /** Phase E: not built yet — shown as "Coming soon", never as included. */
+  comingSoon: boolean;
   includedByPlanKey: Record<string, boolean>;
 };
 
@@ -184,6 +187,7 @@ async function fetchModuleComparison(): Promise<ModuleComparison> {
           description: mod.description ?? "",
           category: mod.category,
           sort: mod.sort,
+          comingSoon: isComingSoonModule(mod.key),
           includedByPlanKey,
         };
       },

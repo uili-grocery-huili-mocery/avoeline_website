@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import { Modal } from "@/src/components/ui/Modal";
+import { useState, useTransition } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { useToast } from "@/src/shared_components/ui/Toast";
 import { renameTeamAction } from "../actions/teamEngine.action";
@@ -34,14 +35,15 @@ export function EditTeamModal({
   const [description, setDescription] = useState("");
   const [teamType, setTeamType] = useState("");
 
-  useEffect(() => {
-    if (!open || !team) return;
-    const extra = parseTeamExtra(team.extra);
-    setName(team.name);
+  const formFor = open && team ? team : null;
+  const formForChanged = useKeyChange(formFor, { onMount: true });
+  if (formForChanged && formFor) {
+    const extra = parseTeamExtra(formFor.extra);
+    setName(formFor.name);
     setDescription(extra.description);
     setTeamType(extra.teamType);
     setError(null);
-  }, [open, team]);
+  }
 
   function submit() {
     if (!team) return;

@@ -1,21 +1,22 @@
+import type { DbRow } from "@/src/lib/dbRow";
 // app/vendor/[vendor_id]/profile/page.tsx
 // Fully Server Component
 
-import { EventVendorService } from "@/src/features/event_vendors/event_venders.services";
-import { BookingServices } from "@/src/features/bookings/bookings.service";
+import { EventVendorService } from "@/src/features/event_vendors/server";
+import { BookingServices } from "@/src/features/bookings/server";
 import { EventService } from "@/src/services/event.service";
-import { AuthService } from "@/src/features/auth/authService";
-import { VendorLogoUpload } from "@/src/features/event_vendors/components/VendorLogoUpload";
-import { VendorCoverUpload } from "@/src/features/event_vendors/components/VendorCoverUpload";
-import { PortfolioImageManager } from "@/src/features/event_vendors/components/PortfolioImageManager";
-import { PortfolioVideoManager } from "@/src/features/event_vendors/components/PortfolioVideoManager";
+import { AuthService } from "@/src/features/auth/server";
+import { VendorLogoUpload } from "@/src/features/event_vendors/ui";
+import { VendorCoverUpload } from "@/src/features/event_vendors/ui";
+import { PortfolioImageManager } from "@/src/features/event_vendors/ui";
+import { PortfolioVideoManager } from "@/src/features/event_vendors/ui";
 import { FeedbackService } from "@/src/services/feedback.service";
-import { hasVendorModuleAccess } from "@/src/features/permissions/permissions.service";
+import { hasVendorModuleAccess } from "@/src/features/permissions/server";
 import { formatDate } from "@/src/lib/datetime";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { patchVendorProfile } from "@/src/features/event_vendors/event_venders.services";
+import { patchVendorProfile } from "@/src/features/event_vendors/server";
 import { formatCurrency } from "@/src/lib/money";
 import { StarRating } from "@/src/shared_components/ui/StarRating";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
@@ -33,6 +34,11 @@ import {
   Package,
   Repeat,
 } from "lucide-react";
+import { Heading } from "@/src/shared_components/ui/Text";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
+import { Card } from "@/src/shared_components/ui/Card";
+
+export const metadata = { title: "Profile" };
 
 const getCategoryLabel = (category: string) => {
   const labels: Record<string, string> = {
@@ -102,7 +108,7 @@ export default async function VendorProfilePage({
   const bookings = (await BookingServices.getAllBookingsOfVendor(vendor_id)) ?? [];
   const totalBookings = bookings.length;
   const bookingsByOrganizer: Record<string, number> = {};
-  bookings.forEach((b: any) => {
+  bookings.forEach((b) => {
     const orgId = b?.organizerId;
     if (orgId) bookingsByOrganizer[orgId] = (bookingsByOrganizer[orgId] ?? 0) + 1;
   });
@@ -110,7 +116,7 @@ export default async function VendorProfilePage({
     .filter((c) => c > 1)
     .reduce((s, c) => s + c, 0);
   const repeatPct = totalBookings > 0 ? Math.round((repeatBookings / totalBookings) * 100) : 0;
-  const avgResponseTime = (stats as any)?.avgResponseTime || "—";
+  const avgResponseTime = (stats as DbRow)?.avgResponseTime || "—";
 
   // Portfolio sections (normalized by mapToPortfolio, so always arrays).
   const portfolioVideos: string[] = v?.portfolio?.videos || [];
@@ -118,9 +124,7 @@ export default async function VendorProfilePage({
 
   // Resolve the vendor's booked events (id → title) so past events read as
   // titles rather than raw IDs.
-  const bookedEventIds = [
-    ...new Set(bookings.map((b: any) => b?.eventId).filter(Boolean)),
-  ] as string[];
+  const bookedEventIds = [...new Set(bookings.map((b) => b?.eventId).filter(Boolean))] as string[];
   const titles = await EventService.getEventTitlesByIds(bookedEventIds);
   const eventTitleById = new Map(
     bookedEventIds.map((id) => [id, titles.get(id)?.title || id] as const),
@@ -132,8 +136,8 @@ export default async function VendorProfilePage({
   const completedEvents = [
     ...new Map(
       bookings
-        .filter((b: any) => b?.status === "completed" && b?.eventId)
-        .map((b: any) => [
+        .filter((b) => b?.status === "completed" && b?.eventId)
+        .map((b) => [
           b.eventId,
           { id: b.eventId, title: eventTitleById.get(b.eventId) || b.eventId },
         ]),
@@ -149,7 +153,7 @@ export default async function VendorProfilePage({
   const activeTab = (awaitedSearchParams?.tab as string) || "services";
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell>
       <div className="mx-auto max-w-6xl">
         <PageHeader
           title="Profile"
@@ -178,7 +182,7 @@ export default async function VendorProfilePage({
         />
 
         {/* Hero */}
-        <section className="overflow-hidden rounded-2xl border border-line bg-paper">
+        <Card as="section" radius="2xl" className="overflow-hidden">
           <div className="relative h-48 bg-muted">
             {coverImage ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -218,7 +222,9 @@ export default async function VendorProfilePage({
               )}
 
               <div>
-                <h2 className="font-display text-2xl text-ink">{businessName}</h2>
+                <Heading level={2} size="2xl">
+                  {businessName}
+                </Heading>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   {/* No stars until someone has actually rated: averageRating is
                                         seeded at 5.0 and only reviewVendor recomputes it. */}
@@ -266,17 +272,17 @@ export default async function VendorProfilePage({
               </a>
             )}
           </div>
-        </section>
+        </Card>
 
         {/* The rest of vendor.stats was sitting one property away the whole
                     time — completed count, cancellation rate, lifetime revenue — and
                     "Bookings 41" on its own says nothing about whether they went well. */}
-        <section className="grid grid-cols-1 rounded-2xl border border-line bg-paper shadow-sm sm:grid-cols-4">
+        <Card as="section" radius="2xl" tone="raised" className="grid grid-cols-1 sm:grid-cols-4">
           <MetricTile
             label="Bookings"
             value={String(totalBookings)}
             icon={<CalendarCheck size={14} />}
-            sublabel={`${bookings.filter((b: any) => b?.status?.toLowerCase() === "completed").length} completed`}
+            sublabel={`${bookings.filter((b) => b?.status?.toLowerCase() === "completed").length} completed`}
           />
           <MetricTile
             label="Years active"
@@ -288,7 +294,7 @@ export default async function VendorProfilePage({
             label="Avg response"
             value={String(avgResponseTime)}
             icon={<MessageSquare size={14} />}
-            sublabel={`${totalBookings ? Math.round((bookings.filter((b: any) => b?.status?.toLowerCase() === "cancelled").length / totalBookings) * 100) : 0}% cancellation rate`}
+            sublabel={`${totalBookings ? Math.round((bookings.filter((b) => b?.status?.toLowerCase() === "cancelled").length / totalBookings) * 100) : 0}% cancellation rate`}
           />
           <MetricTile
             label="Repeat clients"
@@ -300,13 +306,13 @@ export default async function VendorProfilePage({
                 : "No reviews yet"
             }
           />
-        </section>
+        </Card>
 
         {!isPreview && (
           <section className="mt-10">
-            <h2 className="mb-4 border-b border-line pb-3 font-display text-xl text-ink">
+            <Heading level={2} size="xl" className="mb-4 border-b border-line pb-3">
               Branding
-            </h2>
+            </Heading>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div>
                 <p className={labelClass}>Business logo</p>
@@ -429,7 +435,7 @@ export default async function VendorProfilePage({
               <div className="space-y-8">
                 {portfolioImages.length > 0 ? (
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {portfolioImages.map((img: any, i: number) => (
+                    {portfolioImages.map((img, i: number) => (
                       <div key={i} className="aspect-square overflow-hidden rounded-xl bg-muted">
                         {img?.url ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -516,7 +522,7 @@ export default async function VendorProfilePage({
                 <div>
                   <p className={labelClass}>Your older testimonials</p>
                   <ul className="mt-2 divide-y divide-line">
-                    {clientTestimonials.map((t: any, i: number) => (
+                    {clientTestimonials.map((t, i: number) => (
                       <li key={i} className="py-4">
                         <StarRating rating={t?.rating || 5} />
                         <p className="mt-2 text-sm italic text-ink-soft">
@@ -549,9 +555,9 @@ export default async function VendorProfilePage({
                     named fields, and a write that lands. */}
         {!isPreview && (
           <form action={saveProfileAction} className="mt-12">
-            <h2 className="mb-4 border-b border-line pb-3 font-display text-xl text-ink">
+            <Heading level={2} size="xl" className="mb-4 border-b border-line pb-3">
               Account details
-            </h2>
+            </Heading>
             <input type="hidden" name="vendorId" value={vendor_id} />
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -620,7 +626,7 @@ export default async function VendorProfilePage({
           </form>
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }
 

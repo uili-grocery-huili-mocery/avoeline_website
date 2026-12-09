@@ -21,7 +21,9 @@ import type {
   OrganizerAccessGrantSummary,
 } from "./teamEngine.types";
 import { findMemberWithEmail, normalizeTeamEmail } from "./organizerTeams.helpers";
-import { mapAssignmentFromRow } from "./eventStaffAssignment.logic";
+import { loadStaffAssignments } from "./staffAssignments.service";
+import { dedupeTeamMembers } from "./teamMemberDedupe.logic";
+import { seatDelta } from "./staffSeats.logic";
 
 const TEAM_COLS =
   "id, name, context_type, event_id, org_id, organizer_id, join_code, created_at, created_by, extra";
@@ -159,6 +161,18 @@ export const TeamEngineService = {
       joinCode = generateJoinCode();
     }
 
+    // S5: a new staff team's lead takes a staff seat (the organizer themself never does).
+    if (params.contextType === "event_staff") {
+      await this.assertOrganizerStaffSeats(
+        String(params.organizerId || params.creatorUserId || ""),
+        [
+          params.lead
+            ? { userId: params.lead.userId, email: leadEmail }
+            : { userId: params.creatorUserId },
+        ],
+      );
+    }
+
     const teamExtra: TeamExtra = {};
     const description = String(params.description ?? "").trim();
     const teamType = String(params.teamType ?? "").trim();
@@ -268,6 +282,10 @@ export const TeamEngineService = {
         extra: Object.keys(memberExtra).length ? memberExtra : {},
       });
     }
+    await this.assertStaffSeats(
+      teamId,
+      rows.map((r) => ({ userId: r.user_id as string | null, email: r.email as string | null })),
+    );
     if (!rows.length) return;
 
     // One-lead invariant when inserting a lead row.
@@ -337,6 +355,8 @@ export const TeamEngineService = {
       list.push(enriched);
       out.set(m.teamId, list);
     }
+    // Same person as an account row and an email invite → one row (aliasIds keeps both ids).
+    for (const [teamId, list] of out) out.set(teamId, dedupeTeamMembers(list));
     return out;
   },
 
@@ -367,6 +387,42 @@ export const TeamEngineService = {
       .eq("user_id", userId)
       .maybeSingle();
     if (existing) return { success: false, error: "You are already a member of this team.", team };
+    // Invited by email earlier (no account linked yet) → claim that row, don't add a second one.
+    const { data: account } = await supabaseAdmin
+      .from(TABLES.USERS)
+      .select("email")
+      .eq("id", userId)
+      .maybeSingle();
+    const accountEmail = String(account?.email || "")
+      .trim()
+      .toLowerCase();
+    if (accountEmail) {
+      const { data: invite } = await supabaseAdmin
+        .from(TABLES.TEAM_MEMBERS)
+        .select("id")
+        .eq("team_id", team.id)
+        .is("user_id", null)
+        .ilike(
+          "email",
+          accountEmail.replace(/[\\%_]/g, (c) => `\\${c}`),
+        )
+        .maybeSingle();
+      if (invite) {
+        const { data: claimed, error: claimErr } = await supabaseAdmin
+          .from(TABLES.TEAM_MEMBERS)
+          .update({ user_id: userId })
+          .eq("id", invite.id)
+          .select(TEAM_MEMBER_COLS)
+          .single();
+        if (claimErr) return { success: false, error: claimErr.message };
+        return { success: true, team, member: mapMember(claimed) };
+      }
+    }
+    try {
+      await this.assertStaffSeats(team.id, [{ userId, email: accountEmail || null }]);
+    } catch (err) {
+      return { success: false, error: err instanceof Error ? err.message : "No staff seat left." };
+    }
     const { data, error } = await supabaseAdmin
       .from(TABLES.TEAM_MEMBERS)
       .insert({
@@ -445,7 +501,17 @@ export const TeamEngineService = {
     if (!isSelf && !isLead && !isOwner) {
       return { success: false, error: "You don't have permission to remove this member." };
     }
-    await supabaseAdmin.from(TABLES.TEAM_MEMBERS).delete().eq("id", params.memberId);
+    // Also clear merged duplicates of the same person, or they reappear after removal.
+    const roster = await this.getTeamMembers(params.teamId);
+    const merged = roster.find(
+      (m) => m.id === params.memberId || (m.aliasIds ?? []).includes(params.memberId),
+    );
+    const ids = merged ? [merged.id, ...(merged.aliasIds ?? [])] : [params.memberId];
+    await supabaseAdmin
+      .from(TABLES.TEAM_MEMBERS)
+      .delete()
+      .eq("team_id", params.teamId)
+      .in("id", ids);
     return { success: true };
   },
 
@@ -530,6 +596,41 @@ export const TeamEngineService = {
       byId.set(team.id, team);
     }
     return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
+  },
+
+  /**
+   * S5 · Refuse adding people to an organizer's staff teams beyond plan_limits.staff_seats
+   * (enforce mode; warn mode only logs). Non-staff teams are never limited.
+   */
+  async assertStaffSeats(
+    teamId: string,
+    incoming: { userId?: string | null; email?: string | null }[],
+  ): Promise<void> {
+    const team = await this.getTeam(teamId);
+    if (!team || team.contextType !== "event_staff") return;
+    const organizerId = String(team.organizerId || team.createdBy || "");
+    await this.assertOrganizerStaffSeats(organizerId, incoming);
+  },
+
+  async assertOrganizerStaffSeats(
+    organizerId: string,
+    incoming: { userId?: string | null; email?: string | null }[],
+  ): Promise<void> {
+    if (!organizerId || !incoming.length) return;
+    const [teams, { data: owner }] = await Promise.all([
+      this.listOrganizerStaffTeams(organizerId),
+      supabaseAdmin.from(TABLES.USERS).select("id, email").eq("id", organizerId).maybeSingle(),
+    ]);
+    const byTeam = await this.getTeamMembersForTeams(teams.map((t) => t.id));
+    const existing = [...byTeam.values()].flat();
+    const { current, adding } = seatDelta(existing, incoming, {
+      userId: organizerId,
+      email: owner?.email ?? null,
+    });
+    if (!adding) return;
+    const { checkPlanLimit } = await import("@/src/features/plans/server");
+    const check = await checkPlanLimit({ organizerId, kind: "staff", current, adding });
+    if (!check.allowed) throw new Error(check.message);
   },
 
   /** Stats RPC for organizer Teams home (service_role only). */
@@ -732,11 +833,9 @@ export const TeamEngineService = {
   async listEventStaffAssignments(
     eventId: string,
   ): Promise<{ teamId: string; memberIds: string[]; leadMemberId: string | null }[]> {
-    const { data } = await supabaseAdmin
-      .from(TABLES.EVENT_STAFF_ASSIGNMENTS)
-      .select("team_id, member_ids, lead_member_id")
-      .eq("event_id", eventId);
-    return (data ?? []).map((r) => mapAssignmentFromRow(r));
+    // Phase D: members come from the event_staff_assignment_members link table.
+    const rows = await loadStaffAssignments({ eventId });
+    return rows.map(({ teamId, memberIds, leadMemberId }) => ({ teamId, memberIds, leadMemberId }));
   },
 
   async setEventStaffAssignments(
@@ -826,17 +925,21 @@ export const TeamEngineService = {
         }
       }
       const now = new Date().toISOString();
-      for (const m of members) {
-        if (!m.userId || otherUserIds.has(m.userId)) continue;
-        for (const g of grants) {
-          if (g.granteeUserId !== m.userId || g.revokedAt) continue;
-          const { error } = await supabaseAdmin
-            .from(TABLES.ACCESS_GRANTS)
-            .update({ revoked_at: now })
-            .eq("id", g.id)
-            .is("revoked_at", null);
-          if (!error) revokedGrantIds.push(g.id);
-        }
+      const leaving = new Set(
+        members.filter((m) => m.userId && !otherUserIds.has(m.userId)).map((m) => m.userId),
+      );
+      const toRevoke = grants
+        .filter((g) => !g.revokedAt && leaving.has(g.granteeUserId))
+        .map((g) => g.id);
+      // One set-based update; returns the rows actually revoked.
+      if (toRevoke.length) {
+        const { data: revoked, error } = await supabaseAdmin
+          .from(TABLES.ACCESS_GRANTS)
+          .update({ revoked_at: now })
+          .in("id", toRevoke)
+          .is("revoked_at", null)
+          .select("id");
+        if (!error) for (const r of revoked ?? []) revokedGrantIds.push(String(r.id));
       }
     }
 
@@ -1493,6 +1596,10 @@ export const TeamEngineService = {
       patch.interview_at = params.interviewAt;
       patch.interview_notes = params.interviewNotes?.trim() || "";
     }
+    // S5: hiring takes a staff seat — refuse before the applicant is marked accepted.
+    if (params.status === "accepted" && applicant.email) {
+      await this.assertStaffSeats(String(applicant.team_id), [{ email: String(applicant.email) }]);
+    }
     const { error } = await supabaseAdmin
       .from(TABLES.APPLICANTS)
       .update(patch)
@@ -1557,6 +1664,7 @@ export const TeamEngineService = {
     const responses = (
       applicant.responses && typeof applicant.responses === "object" ? applicant.responses : {}
     ) as Record<string, unknown>;
+    await this.assertStaffSeats(String(applicant.team_id), [{ email }]);
     const displayName = String(responses.name || email);
     const { data: member, error: memberError } = await supabaseAdmin
       .from(TABLES.TEAM_MEMBERS)

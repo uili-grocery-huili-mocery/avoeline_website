@@ -192,6 +192,7 @@ Patterns used throughout Connections (aligned with project rules):
 | `/api/cron/sheet-syncs` | Hourly / daily | Refresh keep-in-sync sheets |
 | `/api/cron/connections-health` | Daily | Status + 24h metrics + reconnect notifies |
 | `/api/cron/plan-expiry` | Daily | Plan expiry reminders (related ops) |
+| `/api/cron/module-renewals` | Daily | Module renewal emails: 7 days and 1 day before term end, term ended (7-day leeway), now read-only (S4) — Bearer only |
 
 Auth: `Authorization: Bearer $CRON_SECRET` or `?secret=`.
 

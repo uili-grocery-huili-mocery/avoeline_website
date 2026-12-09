@@ -8,10 +8,13 @@ import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { EmptyState } from "@/src/shared_components/ui/EmptyState";
 import { formatDateMedium } from "@/src/lib/datetime";
 import { buttonClass } from "@/src/lib/ui";
-import { requireAdminArea } from "@/src/features/admin/guard";
-import { listSupportTickets } from "@/src/features/admin/admin.service";
-import { queueOrder, queueSummary, TICKET_STATUSES } from "@/src/features/admin/types";
-import { TicketStatusHelp } from "@/src/features/admin/components/SupportThread";
+import { requireAdminArea } from "@/src/features/admin/server";
+import { listSupportTickets } from "@/src/features/admin/server";
+import { queueOrder, queueSummary, TICKET_STATUSES } from "@/src/features/admin";
+import { TicketStatusHelp } from "@/src/features/admin/ui";
+import { Heading } from "@/src/shared_components/ui/Text";
+
+export const metadata = { title: "Support — Admin — Avoeline" };
 
 /**
  * Spec 9.7's support queue.
@@ -66,7 +69,9 @@ export default async function AdminSupportPage({
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-display text-base text-ink">{ticket.subject}</h2>
+                      <Heading level={2} size="base">
+                        {ticket.subject}
+                      </Heading>
                       <StatusBadge status={ticket.status} size="sm" />
                     </div>
                     <p className="mt-1 text-2xs uppercase text-ink-faint">

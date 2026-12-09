@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+
+import { useKeyChange } from "@/src/lib/useKeyChange";
 import type { CapacitySnapshot } from "../types";
 import { getCapacityAction } from "../actions/send.action";
 
@@ -33,11 +35,11 @@ export function CapacityStrip({
   const [capacity, setCapacity] = useState<CapacitySnapshot | null>(initial || null);
   const [pending, start] = useTransition();
 
+  const initialChanged = useKeyChange(initial);
+  if (initialChanged && initial) setCapacity(initial);
+
   useEffect(() => {
-    if (initial) {
-      setCapacity(initial);
-      return;
-    }
+    if (initial) return;
     start(async () => {
       const r = await getCapacityAction({ ownerId, kind, eventId });
       if (r.ok) setCapacity(r.data);

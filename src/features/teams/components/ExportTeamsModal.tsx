@@ -5,7 +5,7 @@ import type { RecruitmentFormDoc, TeamWithMembers, TeamPositionDoc } from "../te
 import type { TeamsScope } from "./TeamsManager";
 import { exportTeamsAction } from "../actions/exportTeams.action";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 
 const MEMBER_COLUMNS: { key: string; label: string }[] = [
   { key: "teamName", label: "Team" },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState, useTransition } from "react";
-import { Modal } from "@/src/components/ui/Modal";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
@@ -27,7 +27,7 @@ import { useSearchParams } from "next/navigation";
 import { CapacityStrip } from "@/src/features/connections/components/CapacityStrip";
 import { CapacityDialog } from "@/src/features/connections/components/CapacityDialog";
 import { SenderPicker } from "@/src/features/connections/components/SenderPicker";
-import type { PreviewSendResult } from "@/src/features/connections/types";
+import type { PreviewSendResult } from "@/src/features/connections";
 import { useEffect } from "react";
 
 function TokenInsertMenu({
@@ -708,7 +708,7 @@ export function MemberEmailForm({
   registrationId,
   organizerId,
   startOpen = false,
-  hidePayment,
+  hidePayment: _hidePayment,
 }: {
   eventId: string;
   registrationId: string;

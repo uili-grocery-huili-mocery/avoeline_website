@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { EventService } from "@/src/services/event.service";
-import { eventIsHackathon } from "@/src/features/hackathon/hackathon.service";
+import { eventIsHackathon } from "@/src/features/hackathon/server";
+
+export const metadata = { title: "Tickets" };
 /** Tickets tab removed; tiers live on Access (and the create wizard). */
 export default async function EventTicketsRedirect({
   params,

@@ -6,6 +6,7 @@ import { regStatusToDb, payStatusToDb } from "@/data/statusMaps";
 import { EventService } from "@/src/services/event.service";
 import {
   RegService,
+  REG_OCCUPANCY_COLUMNS,
   mapToRegistration,
   hydrateRegistrationRow,
 } from "@/src/services/registeration.service";
@@ -16,16 +17,18 @@ import { PublicRegistrationInput, RegistrationRefusal } from "./types";
 import { generateAndHostQr } from "./qr";
 import { generateShortCode } from "@/src/features/registration/shortCode";
 import { isShortCodeUniqueViolation } from "@/src/features/registration/allocateShortCode";
-import { resolveEventAccess, type AccessAttempt } from "@/src/features/access/access.service";
-import type { AccessDenial } from "@/src/features/access/types";
+import { resolveEventAccess } from "@/src/features/access/server";
+import type { AccessAttempt } from "@/src/features/access";
+import type { AccessDenial } from "@/src/features/access";
 import type { RegistrationStatus } from "@/src/services/models/reg.type";
 import { sanitizeAnswers } from "@/src/lib/customFields";
-import { TicketingService } from "@/src/features/ticketing/ticketing.service";
-import { recordPayment } from "@/src/features/payments/payments.service";
-import { markInviteRegistered } from "@/src/features/access/access.service";
-import { listTracks } from "@/src/features/hackathon/hackathon.service";
-import { trackDueAmount } from "@/src/features/hackathon/types";
-import { listRegistrationGroups } from "@/src/features/registration_groups/groups.service";
+import { TicketingService } from "@/src/features/ticketing/server";
+import { recordPayment } from "@/src/features/payments/server";
+import { markInviteRegistered } from "@/src/features/access/server";
+import { listTracks } from "@/src/features/hackathon/server";
+import { trackDueAmount } from "@/src/features/hackathon";
+import { listRegistrationGroups } from "@/src/features/registration_groups/server";
+import { checkPlanLimit } from "@/src/features/plans/server";
 
 /**
  * One refusal code per access denial, so the form explains what is missing
@@ -249,12 +252,23 @@ export async function createPublicRegistration(
   const { getRegistrationState } = await import("@/src/lib/registrationState");
 
   // One read serves the guards below.
-  const existing = await RegService.getRegsOfEvent(eventId);
+  const existing = await RegService.getRegsOfEvent(eventId, { columns: REG_OCCUPANCY_COLUMNS });
 
   const alreadyHere = existing.some(
     (r) => occupiesASeat(r) && (r.attendee?.email || "").trim().toLowerCase() === email,
   );
   if (alreadyHere) return { ok: false, refusal: "already_registered" };
+
+  // P3: plan limit on people per event (every non-cancelled/rejected registration,
+  // team members included). Reuses `existing` — no extra read.
+  const people = existing.filter((r) => r.status !== "cancelled" && r.status !== "rejected");
+  const attendeeLimit = await checkPlanLimit({
+    organizerId: event.organizerId,
+    kind: "attendees",
+    eventId,
+    current: people.length,
+  });
+  if (!attendeeLimit.allowed) return { ok: false, refusal: "plan_limit" };
 
   const tier = resolveTier(event, access.tier, input.tier);
   if (access.lockedTiers.includes(tier)) return { ok: false, refusal: "tier_locked" };

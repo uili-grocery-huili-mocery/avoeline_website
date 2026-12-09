@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import { Modal } from "@/src/components/ui/Modal";
+import { useState, useTransition } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
+import { Modal } from "@/src/shared_components/ui/Modal";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { useToast } from "@/src/shared_components/ui/Toast";
 import { updateDirectMemberAction } from "../actions/teamEngine.action";
@@ -42,18 +43,19 @@ export function EditMemberModal({
   const [role, setRole] = useState<"member" | "lead">("member");
   const [positionId, setPositionId] = useState("");
 
-  useEffect(() => {
-    if (!open || !member) return;
-    const extra = parseMemberExtra(member.extra);
-    setName(memberDisplayName(member));
-    setEmail(memberEmail(member));
-    setPhone(member.phone || "");
+  const formFor = open && member ? member : null;
+  const formForChanged = useKeyChange(formFor, { onMount: true });
+  if (formForChanged && formFor) {
+    const extra = parseMemberExtra(formFor.extra);
+    setName(memberDisplayName(formFor));
+    setEmail(memberEmail(formFor));
+    setPhone(formFor.phone || "");
     setDesignation(extra.designation);
     setNotes(extra.notes);
-    setRole(member.role === "lead" ? "lead" : "member");
-    setPositionId(member.positionId || "");
+    setRole(formFor.role === "lead" ? "lead" : "member");
+    setPositionId(formFor.positionId || "");
     setError(null);
-  }, [open, member]);
+  }
 
   function submit() {
     if (!team || !member) return;
