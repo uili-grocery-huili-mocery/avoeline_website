@@ -29,7 +29,7 @@ export default async function ClubLayout({
         name={chrome.name}
         items={chrome.items}
       />
-      <div className="flex flex-1 flex-col md:pl-52">
+      <div className="flex flex-1 flex-col md:pl-60">
         <main className="flex-1 px-4 py-8 sm:px-6 lg:px-8">{children}</main>
         <AppFooter compact />
       </div>

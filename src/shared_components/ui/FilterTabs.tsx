@@ -49,10 +49,10 @@ export function FilterTabs({
             key={tab.value}
             href={tab.href}
             aria-current={isActive ? "page" : undefined}
-            className={`flex shrink-0 items-center gap-2 border-b-2 px-3 pb-3 pt-1 text-sm transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${
+            className={`flex shrink-0 items-center gap-2 border-b-2 px-1 py-3 mr-4 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${
               isActive
-                ? "border-accent font-semibold text-ink"
-                : "border-transparent font-medium text-ink-soft hover:border-line-loud hover:text-ink"
+                ? "border-primary text-accent"
+                : "border-transparent text-ink-soft hover:border-line-loud hover:text-ink"
             }`}
           >
             {tab.label}
@@ -62,7 +62,7 @@ export function FilterTabs({
                   tab.warnWhenPositive && tab.count > 0
                     ? "bg-warning-soft text-warning ring-1 ring-warning-line"
                     : isActive
-                      ? "bg-ink text-ink-invert"
+                      ? "bg-primary-soft text-accent"
                       : "bg-muted text-ink-soft"
                 }`}
               >

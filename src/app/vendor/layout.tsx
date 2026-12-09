@@ -97,7 +97,7 @@ export default async function VendorLayout({ children }: { children: React.React
         unreadCount={unreadCount}
         items={items}
       />
-      <div className="flex flex-1 flex-col md:pl-52">
+      <div className="flex flex-1 flex-col md:pl-60">
         <main className="flex-1 pb-12">{children}</main>
         <AppFooter compact />
       </div>

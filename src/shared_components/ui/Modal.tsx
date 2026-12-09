@@ -93,7 +93,7 @@ export function Modal({
         aria-labelledby={title ? titleId : undefined}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={`relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border border-line bg-paper opacity-100 shadow-lg transition-all ${MAX_WIDTH_CLASSES[maxWidth]} ${className}`.trim()}
+        className={`relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-line bg-paper opacity-100 shadow-overlay transition-all ${MAX_WIDTH_CLASSES[maxWidth]} ${className}`.trim()}
         data-modal-panel="true"
       >
         {(title || description) && (

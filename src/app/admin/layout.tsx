@@ -58,7 +58,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <RequireRole allow={["platform_admin"]}>
       <div className="min-h-screen bg-canvas">
         <header className="border-b border-line bg-paper">
-          <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 md:pl-52 sm:px-6">
+          <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 md:pl-60 sm:px-6">
             <Link
               href="/admin"
               className="flex items-center gap-2 rounded-xs md:hidden focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -85,7 +85,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
         <AdminRail items={items} />
 
-        <main className="w-full px-4 py-8 md:pl-52 sm:px-6">{children}</main>
+        <main className="w-full px-4 py-8 md:pl-60 sm:px-6">{children}</main>
       </div>
     </RequireRole>
   );
