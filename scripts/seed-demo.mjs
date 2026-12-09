@@ -833,6 +833,28 @@ async function main() {
         })),
       );
     }
+    // Priced tiers → the payment-proof field, as syncPaymentField does in the app.
+    const { data: proofField } = await admin
+      .from("event_form_fields")
+      .select("id")
+      .eq("event_id", paid.id)
+      .eq("key", "payment_screenshot")
+      .maybeSingle();
+    if (!proofField) {
+      const { error: pfErr } = await admin.from("event_form_fields").insert({
+        event_id: paid.id,
+        key: "payment_screenshot",
+        label: "Payment screenshot",
+        type: "file",
+        required: true,
+        options: [],
+        order_index: 100,
+        scope: "per_group",
+        is_system: true,
+        validation: { accept: ["image/*"], maxBytes: 5_242_880 },
+      });
+      await throwIf(pfErr, "payment_screenshot field");
+    }
     await seedSponsors(paid.id);
   }
 

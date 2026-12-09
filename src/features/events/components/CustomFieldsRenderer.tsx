@@ -133,6 +133,9 @@ function RegistrationFileInput({
       {path ? (
         <input type="hidden" name={name} value={JSON.stringify({ path, bucket: "filestore" })} />
       ) : null}
+      {/* The file input is disabled while uploading, and browsers skip `required` on
+          disabled inputs — this marker lets the form refuse to submit until it's done. */}
+      {pending ? <input type="hidden" data-upload-pending="true" /> : null}
       {pending ? <p className="text-xs text-ink-soft">Uploading…</p> : null}
       {error ? <p className="text-xs text-danger">{error}</p> : null}
     </div>
@@ -149,6 +152,7 @@ export function CustomFieldsRenderer({
   eventId,
   useKeyAsName = false,
   previewOnly = false,
+  defaults,
 }: {
   fields: Array<CustomField | EventFormField | FormFieldDraft | RenderableField>;
   namePrefix?: string;
@@ -157,6 +161,8 @@ export function CustomFieldsRenderer({
   useKeyAsName?: boolean;
   /** Admin preview: disable file uploads and inputs. */
   previewOnly?: boolean;
+  /** Prefill for text-like inputs by field key (e.g. the signed-in attendee's name/email). */
+  defaults?: Record<string, string | undefined>;
 }) {
   return (
     <div className="space-y-4">
@@ -309,6 +315,7 @@ export function CustomFieldsRenderer({
               name={name}
               type={inputType}
               required={field.required}
+              defaultValue={defaults?.[key] || undefined}
               placeholder={field.placeholder || undefined}
               className={fieldClass}
               autoComplete={

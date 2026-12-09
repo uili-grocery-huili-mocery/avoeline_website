@@ -192,9 +192,11 @@ function RegisterBody({
       openCompetitions.length > 0;
     if (needsConnections && !dto.organizerConnectionsReady) {
       return (
+        // Visitors get a visitor sentence; the organiser's "connect Gmail" instruction
+        // lives in their console (publish gate + Connections), not on the public page.
         <p className="rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-sm text-ink">
-          {dto.organizerConnectionsMessage ||
-            "Registration uploads and confirmation email are not available until the organiser connects Google Drive and Gmail."}
+          Registration is paused while the organiser finishes setting up confirmation email. Please
+          check back soon.
         </p>
       );
     }

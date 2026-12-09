@@ -26,7 +26,7 @@ export default async function EventFilesPage({
   const mayStaff = await staffMayOpenTab(eventId, "files");
   if (!owned && !mayStaff) notFound();
 
-  const connectionsHref = `/organizer/${organizer_id}/connections`;
+  const connectionsHref = `/organizer/${organizer_id}/settings/connections`;
   const selfHref = `/organizer/${organizer_id}/events/${eventId}/files`;
   const storageOwnerId = owned?.organizerId || organizer_id;
 

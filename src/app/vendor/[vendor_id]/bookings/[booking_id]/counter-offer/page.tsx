@@ -1,4 +1,4 @@
-import { BookingServices } from "@/src/features/bookings/server";
+import { BookingServices, getBookingForParty } from "@/src/features/bookings/server";
 import { NotificationServices } from "@/src/services/notification.services";
 import type { BookingData } from "@/src/features/bookings";
 import type { NegotiationMessage } from "@/src/features/bookings";
@@ -19,11 +19,11 @@ export default async function CounterOfferFormOrganizer({
   params: Promise<{ vendor_id: string; booking_id: string }>;
 }) {
   const { vendor_id, booking_id } = await params;
-  const booking: BookingData | null = await BookingServices.getBookingById(booking_id);
-
-  if (!booking) {
+  const access = await getBookingForParty(booking_id, "vendor");
+  if (!access || access.booking.vendorId !== vendor_id) {
     notFound();
   }
+  const booking: BookingData = access.booking;
 
   async function onSubmitCounter(targetBudget: number, message: string) {
     "use server";

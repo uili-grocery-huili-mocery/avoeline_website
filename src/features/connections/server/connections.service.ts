@@ -296,10 +296,11 @@ export async function notifyConnectionNeedsReconnect(connectionId: string): Prom
         : "";
   if (!notifyUserId) return;
 
+  // Org-owned connections: the notified person reconnects from their own Connections page.
   const reconnectPath =
     row.owner_type === "user"
       ? `/organizer/${row.owner_id}/settings/connections`
-      : `/organizer/settings/connections`;
+      : `/organizer/${notifyUserId}/settings/connections`;
 
   try {
     const { absoluteUrl } = await import("@/src/lib/appUrl");

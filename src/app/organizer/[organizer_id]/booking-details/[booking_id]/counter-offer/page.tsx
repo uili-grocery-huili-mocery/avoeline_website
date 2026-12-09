@@ -1,4 +1,4 @@
-import { BookingServices } from "@/src/features/bookings/server";
+import { BookingServices, getBookingForParty } from "@/src/features/bookings/server";
 import { NotificationServices } from "@/src/services/notification.services";
 import type { BookingData } from "@/src/features/bookings";
 import type { NegotiationMessage } from "@/src/features/bookings";
@@ -16,11 +16,11 @@ export default async function CounterOfferFormOrganizer({
   params: Promise<{ organizer_id: string; booking_id: string }>;
 }) {
   const { organizer_id, booking_id } = await params;
-  const booking: BookingData | null = await BookingServices.getBookingById(booking_id);
-
-  if (!booking) {
+  const access = await getBookingForParty(booking_id, "organizer");
+  if (!access || access.booking.organizerId !== organizer_id) {
     notFound();
   }
+  const booking: BookingData = access.booking;
 
   async function onSubmitCounter(targetBudget: number, message: string) {
     "use server";
@@ -37,8 +37,10 @@ export default async function CounterOfferFormOrganizer({
     // copy from render time silently discards anything changed since — and the
     // vendor's quote screen writes to the same document. prep-quote already
     // re-fetches for this reason; this action did not.
-    const fresh: BookingData | null = await BookingServices.getBookingById(booking_id);
-    if (!fresh) return;
+    // Re-checked on every call: a Server Action is a public endpoint.
+    const freshAccess = await getBookingForParty(booking_id, "organizer");
+    if (!freshAccess) throw new Error("That booking is not yours.");
+    const fresh: BookingData = freshAccess.booking;
 
     const negotiation: NegotiationMessage = {
       from: "organizer",

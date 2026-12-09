@@ -55,6 +55,9 @@ const childEnv = {
   NEXT_PUBLIC_APP_URL: "http://127.0.0.1:3000",
   // Platform mail stays local: no Resend key, so sends go to the dev sink/log.
   RESEND_API_KEY: "",
+  // Every non-allowlisted send lands in the stack's Mailpit (UI: http://127.0.0.1:54324).
+  MAILPIT_SMTP_URL: "smtp://127.0.0.1:54325",
+  EMAIL_TEST_ALLOWLIST: "",
 };
 
 console.info(`→ local Supabase ${url} (Studio: ${s.STUDIO_URL || "http://127.0.0.1:54323"})`);

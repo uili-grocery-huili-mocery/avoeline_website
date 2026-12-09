@@ -2,7 +2,7 @@
 // Server Component - handles data fetching
 
 import type { DbRow } from "@/src/lib/dbRow";
-import { BookingServices } from "@/src/features/bookings/server";
+import { BookingServices, getBookingForParty } from "@/src/features/bookings/server";
 import { EventService } from "@/src/services/event.service";
 import { EventVendorService } from "@/src/features/event_vendors/server";
 import { NotificationServices } from "@/src/services/notification.services";
@@ -11,7 +11,7 @@ import { applyQuotationTemplate } from "@/src/features/vendor_quotes";
 import { getTemplateById, listTemplates } from "@/src/features/vendor_quotes/server";
 import { formatDate } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { VendorPrepBookingClient as PrepareQuoteClient } from "@/src/features/bookings/ui";
 
@@ -130,8 +130,10 @@ export default async function PrepareQuotePage({ params }: { params: Promise<Pag
     return <LockedModulePanel moduleKey="vendor_quotes" />;
   }
 
-  // Fetch booking data on server using the prep_quote_id (which IS the bookingId)
-  const booking: BookingData | null = await BookingServices.getBookingById(prep_quote_id);
+  // prep_quote_id IS the bookingId. Only this booking's own vendor may open it.
+  const access = await getBookingForParty(prep_quote_id, "vendor");
+  if (!access || access.booking.vendorId !== vendor_id) notFound();
+  const booking: BookingData | null = access.booking;
 
   // Fetch vendor details and services regardless of booking existence
   let vendor: VendorData | null = null;
@@ -264,12 +266,14 @@ export default async function PrepareQuotePage({ params }: { params: Promise<Pag
     } = payload;
     let { terms } = payload;
 
-    // Fetch the booking fresh — don't rely on outer closure scope
-    const freshBooking: BookingData | null = await BookingServices.getBookingById(bookingId);
-
-    if (!freshBooking) {
-      throw new Error(`Booking not found for id: ${bookingId}`);
+    // Re-read and re-authorize on every call (a Server Action is a public endpoint):
+    // only the booking this page was opened for, and only for its own vendor.
+    if (bookingId !== prep_quote_id) throw new Error("Not allowed.");
+    const freshAccess = await getBookingForParty(bookingId, "vendor");
+    if (!freshAccess || freshAccess.booking.vendorId !== vendor_id) {
+      throw new Error("That booking is not yours.");
     }
+    const freshBooking: BookingData = freshAccess.booking;
 
     if (templateId) {
       const tpl = await getTemplateById(templateId);

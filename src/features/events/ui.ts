@@ -23,7 +23,6 @@ export { PublicEventFacts } from "./components/public/PublicEventFacts";
 export { PublicEventHero } from "./components/public/PublicEventHero";
 export { PublicEventQuickBar } from "./components/public/PublicEventQuickBar";
 export { PublicMedia } from "./components/public/PublicMedia";
-export { PublicMediaGuidelineStrip } from "./components/public/PublicMediaGuidelineStrip";
 export { PublicOrganizerCard } from "./components/public/PublicOrganizerCard";
 export { PublicRegisterCard } from "./components/public/PublicRegisterCard";
 export { PublicShareMenu } from "./components/public/PublicShareMenu";

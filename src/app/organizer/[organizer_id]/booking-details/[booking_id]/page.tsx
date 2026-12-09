@@ -1,4 +1,4 @@
-import { BookingServices } from "@/src/features/bookings/server";
+import { getBookingForParty } from "@/src/features/bookings/server";
 import type { BookingData } from "@/src/features/bookings";
 import { EventVendorService } from "@/src/features/event_vendors/server";
 import { EventService } from "@/src/services/event.service";
@@ -28,10 +28,12 @@ export default async function BookingDetailsPage({
 }) {
   const { organizer_id, booking_id } = await params;
 
-  const raw_booking: BookingData | null = await BookingServices.getBookingById(booking_id);
-  if (!raw_booking) {
+  // Only this booking's organizer (or platform support, read-only) may open it.
+  const access = await getBookingForParty(booking_id, "organizer", { allowSupport: true });
+  if (!access || (!access.asSupport && access.booking.organizerId !== organizer_id)) {
     notFound();
   }
+  const raw_booking: BookingData = access.booking;
 
   const [vendor, event, existingReview] = await Promise.all([
     EventVendorService.getVendorById(raw_booking?.vendorId || ""),

@@ -1,4 +1,5 @@
 import { SpeakerService } from "@/src/features/event_speakers/server";
+import { assertEventActor } from "@/src/features/events/server";
 import { CreateSpeakerForm } from "@/src/features/event_speakers/ui";
 import { listAgendaItemOptions } from "@/src/features/agendas/server";
 import { redirect } from "next/navigation";
@@ -14,6 +15,8 @@ export default async function Create_speaker({
 
   const handle_speaker_submission = async (formData: FormData) => {
     "use server";
+    // Public endpoint: owner/manager, or staff allowed on the Speakers tab.
+    if (!(await assertEventActor(eventId, "speakers"))) throw new Error("Not allowed.");
     await SpeakerService.createNewSpeaker(formData, eventId);
     redirect(`/organizer/${organizer_id}/events/${eventId}/speakers`);
   };

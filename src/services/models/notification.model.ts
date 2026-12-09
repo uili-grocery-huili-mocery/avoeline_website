@@ -9,7 +9,8 @@ export type NotificationType =
   | "category_request"
   | "org_announcement"
   | "org_request"
-  | "plan_change";
+  | "plan_change"
+  | "account_review";
 
 export type NotificationPriority = "high" | "medium" | "low";
 

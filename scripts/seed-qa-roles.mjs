@@ -140,33 +140,29 @@ async function ensureUser(local, { name, userType, profile = "auto", extra = {},
   }
   if (userType === "organizer" && profile !== "none") {
     await must(
-      admin
-        .from("organizer_profiles")
-        .upsert(
-          {
-            user_id: id,
-            org_name: name,
-            plan_type: "free",
-            review_status: profile === "pending" ? "pending" : "approved",
-          },
-          { onConflict: "user_id" },
-        ),
+      admin.from("organizer_profiles").upsert(
+        {
+          user_id: id,
+          org_name: name,
+          plan_type: "free",
+          review_status: profile === "pending" ? "pending" : "approved",
+        },
+        { onConflict: "user_id" },
+      ),
       `organizer_profiles ${email}`,
     );
   }
   if (userType === "vendor" && profile !== "none") {
     await must(
-      admin
-        .from("vendor_profiles")
-        .upsert(
-          {
-            user_id: id,
-            business_name: name,
-            business_email: email,
-            status: profile === "pending" ? "pending" : "approved",
-          },
-          { onConflict: "user_id" },
-        ),
+      admin.from("vendor_profiles").upsert(
+        {
+          user_id: id,
+          business_name: name,
+          business_email: email,
+          status: profile === "pending" ? "pending" : "approved",
+        },
+        { onConflict: "user_id" },
+      ),
       `vendor_profiles ${email}`,
     );
   }
@@ -454,6 +450,52 @@ async function main() {
   await grant(revoked.id, "event", summit.id, ["registrations:manage"], enterprise.id, {
     revoked_at: new Date().toISOString(),
   });
+
+  // Local-only placeholder Gmail connection for the enterprise organizer, so flows that
+  // require "organizer Gmail connected" (paid registration, confirmations) can run.
+  // No token is stored: outside production every send is sunk to Mailpit before the
+  // connection's credentials are used (emailTestGuard).
+  const { data: existingConn } = await admin
+    .from("integration_connections")
+    .select("id")
+    .eq("owner_type", "user")
+    .eq("owner_id", enterprise.id)
+    .eq("provider_account_id", "qa-local")
+    .maybeSingle();
+  let connId = existingConn?.id;
+  if (!connId) {
+    const conn = await must(
+      admin
+        .from("integration_connections")
+        .insert({
+          owner_type: "user",
+          owner_id: enterprise.id,
+          provider: "google",
+          provider_account_id: "qa-local",
+          provider_email: "org.enterprise@avoeline.demo",
+          display_name: "QA local mail (Mailpit)",
+          status: "active",
+          granted_scopes: [
+            "openid",
+            "email",
+            "profile",
+            "https://www.googleapis.com/auth/gmail.send",
+          ],
+          connected_by: enterprise.id,
+        })
+        .select("id")
+        .single(),
+      "qa connection",
+    );
+    connId = conn.id;
+  }
+  await admin.from("integration_capabilities").delete().eq("connection_id", connId);
+  await must(
+    admin
+      .from("integration_capabilities")
+      .insert({ connection_id: connId, capability: "email.send", enabled: true }),
+    "qa connection capability",
+  );
 
   console.log(
     `Done. ${support.email} … ${revoked.email}. Ids for QA: summit=${summit.id} hackathon=${hack.id}`,

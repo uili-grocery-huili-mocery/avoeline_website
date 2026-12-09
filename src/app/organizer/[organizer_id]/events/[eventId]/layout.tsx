@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { assertOwnedEvent } from "@/src/features/events/server";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -66,6 +67,12 @@ export default async function EventLayout({
     moduleLevels(organizer_id, eventShellGateKeys(MODULE_MANIFESTS)),
     eventIsHackathon(event),
   ]);
+
+  // Every event tab passes through here. Owners, managers (department / club) and
+  // collaborators pass assertOwnedEvent; staff and grantees get a StaffEventGrant. Anyone
+  // else — e.g. another organizer opening this event under their own URL — gets a 404
+  // (the proxy only guarantees the URL's organizer is the viewer, not who owns the event).
+  if (!grant.isOwner && !grant.isStaff && !(await assertOwnedEvent(eventId))) notFound();
 
   const eventsListHref =
     current?.role === "department_admin"

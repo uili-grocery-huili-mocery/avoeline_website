@@ -1,13 +1,11 @@
 import type { DbValue } from "@/src/lib/dbRow";
 import { AcceptQuoteButton } from "@/src/features/bookings/ui";
-import { ok, fail, type ActionResult } from "@/src/lib/action";
-import { revalidatePath } from "next/cache";
+import { acceptingParty } from "@/src/features/bookings/server";
 import { BookingServices } from "@/src/features/bookings/server";
-import type { BookingData } from "@/src/features/bookings";
 import { hasVendorModuleAccess } from "@/src/features/permissions/server";
 import { EventService } from "@/src/services/event.service";
 import Link from "next/link";
-import { formatDate, timeAgo, toIsoString } from "@/src/lib/datetime";
+import { formatDate, timeAgo } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
 import { statusMeta } from "@/src/lib/status";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
@@ -19,45 +17,6 @@ import { Heading } from "@/src/shared_components/ui/Text";
 import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 export const metadata = { title: "Quotes" };
-
-function sanitizeForClient<T>(obj: T): T {
-  if (!obj) return obj;
-  return JSON.parse(
-    JSON.stringify(obj, (key, value) => {
-      // Convert legacy serialized {_seconds, _nanoseconds} shapes to ISO string
-      if (value && typeof value === "object" && "_seconds" in value) {
-        return toIsoString(value);
-      }
-      return value;
-    }),
-  );
-}
-const accept_quote = async (booking: BookingData): Promise<ActionResult> => {
-  "use server";
-  try {
-    const new_status_history = {
-      status: "quote_accepted",
-      timestamp: new Date().toISOString(),
-    };
-
-    booking?.statusHistory.push(new_status_history);
-    booking.status = "quote_accepted";
-    await BookingServices.update_booking(booking);
-
-    // This had no revalidation at all, so the write landed and the page
-    // never changed -- indistinguishable from a failure. Re-read rather
-    // than trusting the client-supplied booking for the ids, and refresh
-    // the organizer under "layout" scope so their side updates too.
-    const fresh = await BookingServices.getBookingById(booking.bookingId);
-    const target = fresh ?? booking;
-    revalidatePath(`/vendor/${target.vendorId}/quotes`);
-    revalidatePath(`/organizer/${target.organizerId}`, "layout");
-    return ok();
-  } catch (err) {
-    console.error("[accept_quote:vendor]", err);
-    return fail("Could not accept the quote. Please try again.");
-  }
-};
 
 export default async function VendorQuoteManagementPage({
   params,
@@ -316,10 +275,9 @@ export default async function VendorQuoteManagementPage({
                   View details
                 </Link>
 
-                <AcceptQuoteButton
-                  quote={sanitizeForClient(selectedQuote)}
-                  accept_quote={accept_quote}
-                />
+                {acceptingParty(selectedQuote) === "vendor" ? (
+                  <AcceptQuoteButton bookingId={selectedQuote.bookingId} as="vendor" />
+                ) : null}
               </div>
             </article>
 

@@ -1,4 +1,5 @@
 import { BookingServices } from "@/src/features/bookings/server";
+import { AuthService } from "@/src/features/auth/server";
 import { EventVendorService } from "@/src/features/event_vendors/server";
 import { EventService } from "@/src/services/event.service";
 import { EventModel } from "@/src/services/models/event.model";
@@ -28,16 +29,23 @@ export default async function ReqQuotePage({
     return <LockedModulePanel moduleKey="vendor_store" />;
   }
 
-  const handle_submission = async (
-    organizerId: string,
-    vendorId: string = "",
-    form_data: FormData,
-  ) => {
+  const handle_submission = async (form_data: FormData) => {
     "use server";
-    const eventId = form_data.get("selectedEventId") as string;
+    // Server Actions are public endpoints: the organizer is the session user, the event
+    // must be one of theirs, and the vendor must exist — nothing is taken on trust.
+    const me = await AuthService.getCurrentUser().catch(() => null);
+    if (!me?.userId || me.userId !== organizer_id) throw new Error("Not allowed.");
+    const eventId = String(form_data.get("selectedEventId") || "");
+    const [event, vendor] = await Promise.all([
+      EventService.getEventCore(eventId).catch(() => null),
+      EventVendorService.getVendorById(vendor_id).catch(() => null),
+    ]);
+    if (!event || String(event.organizerId) !== me.userId)
+      throw new Error("Choose one of your events.");
+    if (!vendor) throw new Error("That vendor does not exist.");
 
     try {
-      await BookingServices.createBookingFromForm(form_data, organizerId, eventId, vendorId);
+      await BookingServices.createBookingFromForm(form_data, me.userId, eventId, vendor_id);
       redirect(`/organizer/${organizer_id}/quotes`);
     } catch (error) {
       if (isRedirectError(error)) {
@@ -80,7 +88,7 @@ export default async function ReqQuotePage({
           }
         />
       ) : (
-        <form className="space-y-5" action={handle_submission.bind(null, organizer_id, vendor_id)}>
+        <form className="space-y-5" action={handle_submission}>
           <div>
             <label className={labelClass} htmlFor="selectedEventId">
               Event

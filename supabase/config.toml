@@ -23,6 +23,8 @@ port = 54323
 [local_smtp]
 enabled = true
 port = 54324
+# SMTP published so the app's local mail sink (emailTestGuard → Mailpit) can deliver.
+smtp_port = 54325
 
 [storage]
 enabled = true
@@ -34,5 +36,5 @@ additional_redirect_urls = ["http://127.0.0.1:3000/auth/callback", "http://local
 enable_signup = true
 
 [auth.email]
-enable_signup = true
+enabled = true
 enable_confirmations = false

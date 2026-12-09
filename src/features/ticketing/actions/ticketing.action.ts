@@ -5,11 +5,18 @@ import { ok, fail, type ActionResult } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
 import { assertOwnedEvent } from "@/src/features/events/server";
 import { TicketingService } from "../ticketing.service";
+import { FormFieldsService, isPaidEvent } from "@/src/features/registration/server";
+import type { EventModel } from "@/src/services/models/event.model";
 
 async function owned(eventId: string) {
   const event = await assertOwnedEvent(eventId);
   if (!event) return null;
   return event;
+}
+
+/** Tiers decide whether registering costs money → keep the payment-proof field in step. */
+async function resyncPaymentField(event: EventModel): Promise<void> {
+  await FormFieldsService.syncPaymentField(String(event.id), !isPaidEvent(event));
 }
 
 export async function createTicketTierAction(
@@ -33,6 +40,7 @@ export async function createTicketTierAction(
       isEarlyBird: formData.get("isEarlyBird") === "on",
       active: formData.get("active") === "on",
     });
+    await resyncPaymentField(event);
     revalidatePath(`/organizer/${event.organizerId}/events/${eventId}/access`);
     return ok();
   } catch (e) {
@@ -108,6 +116,7 @@ export async function toggleTicketTier(formData: FormData): Promise<void> {
   const result = !event
     ? fail("Not allowed.")
     : await TicketingService.updateTier(eventId, id, { active })
+        .then(() => resyncPaymentField(event))
         .then(() => ok())
         .catch(() => fail("Could not update the tier."));
   finishForm(
@@ -126,6 +135,7 @@ export async function deleteTicketTier(formData: FormData): Promise<void> {
   const result = !event
     ? fail("Not allowed.")
     : await TicketingService.deleteTier(eventId, id)
+        .then(() => resyncPaymentField(event))
         .then(() => ok())
         .catch(() => fail("Could not delete the tier."));
   finishForm(

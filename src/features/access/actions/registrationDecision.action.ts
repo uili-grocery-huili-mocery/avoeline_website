@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
-import { regStatusToDb } from "@/data/statusMaps";
+import { regStatusToDb, payStatusToDb } from "@/data/statusMaps";
 import { assertEventActor } from "@/src/features/events/server";
 import { AuthService } from "@/src/features/auth/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
@@ -182,11 +182,13 @@ async function decideRegistrationImpl(formData: FormData): Promise<ActionResult>
 
     const fullEvent = await EventService.getEventByID(eventId);
     const approved = decision === "approve";
+    // What this registration owes (its tier), not the event's own free/paid flag.
+    const owes = (Number(reg.finalPrice) || 0) > 0;
     if (approved && fullEvent) {
       const { isPaidEvent } = await import("@/src/features/registration/server");
       const { approveDisabledReason } = await import("@/src/features/event_attendee");
       const block = approveDisabledReason({
-        isPaid: isPaidEvent(fullEvent),
+        isPaid: owes || isPaidEvent(fullEvent),
         status: reg.status,
         proofPath: reg.payment?.proofPath,
         paymentStatus: reg.payment?.paymentStatus,
@@ -194,7 +196,16 @@ async function decideRegistrationImpl(formData: FormData): Promise<ActionResult>
       if (block) return fail(block);
     }
 
-    await setStatus(reg, approved ? "confirmed" : "rejected");
+    // Approving a paid registration is the organiser accepting its proof (approve is
+    // blocked without one), so the payment is verified too — the mirror of "verifying a
+    // payment confirms the registration". Otherwise lists, exports and revenue show a
+    // confirmed seat as unpaid.
+    const verifiesPayment = approved && owes && reg.payment?.paymentStatus !== "completed";
+    await setStatus(
+      reg,
+      approved ? "confirmed" : "rejected",
+      verifiesPayment ? { paymentStatus: payStatusToDb("completed") } : {},
+    );
     if (approved) {
       await maybeRevealHackathonAccessCodes(registrationId);
     }

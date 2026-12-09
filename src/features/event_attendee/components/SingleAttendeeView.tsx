@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
+import { useKeyChange } from "@/src/lib/useKeyChange";
 // clientRequestId: one UUID per form mount (T8)
 import { useRouter } from "next/navigation";
 import { MemberEmailForm } from "./EventEmailPanels";
@@ -122,6 +123,18 @@ export function SingleAttendeeView({
 
   // State for local registration updates
   const [registration, setRegistration] = useState<Registration>(r);
+  // The server copy changes after a decision / payment / check-in + router.refresh();
+  // without re-syncing, the panel kept showing the old status (e.g. still "Waiting on
+  // your approval" after Approve). Optimistic edits stay until the server catches up.
+  const serverVersion = [
+    r?.registrationId,
+    r?.updatedAt,
+    r?.status,
+    r?.payment?.paymentStatus,
+    r?.checkIn?.checkedIn,
+    (r?.statusHistory ?? []).length,
+  ].join("|");
+  if (useKeyChange(serverVersion)) setRegistration(r);
   const [isUpdating, setIsUpdating] = useState(false);
   // A change waiting on the confirmation dialog. The selects stay controlled
   // by `registration`, so cancelling snaps them back on its own.
@@ -232,6 +245,11 @@ export function SingleAttendeeView({
     async (_prev: ActionResult | null, fd: FormData) => decideRegistration(fd),
     null,
   );
+  // Like check-in: re-read the registration after a decision, or the panel keeps
+  // showing "Waiting on your approval" for a registration that is already decided.
+  useEffect(() => {
+    if (decisionState?.success) router.refresh();
+  }, [decisionState, router]);
 
   const isCheckedIn =
     Boolean(registration?.checkIn?.checkedIn) || registration?.status === "checked_in";

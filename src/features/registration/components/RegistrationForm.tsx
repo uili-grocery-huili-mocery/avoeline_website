@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useKeyChange } from "@/src/lib/useKeyChange";
 import type { PublicPricingTier } from "@/src/features/events";
 import { newClientRequestId } from "@/src/lib/clientRequestId";
@@ -98,8 +98,26 @@ export function RegistrationForm({
   currency = "PKR",
   promoTicketTierId = null,
 }: RegistrationFormProps) {
+  // Signed-in attendee: their own name/email prefill the visible required fields.
+  const attendeeDefaults = { name: attendee?.name, email: attendee?.email };
   const boundAction = registerAttendeeAction.bind(null, eventId);
   const [state, formAction] = useActionState<ActionResult | null, FormData>(boundAction, null);
+  const formRef = useRef<HTMLFormElement>(null);
+  // React resets an uncontrolled form after its action runs; on an error that wiped what
+  // the attendee typed. Snapshot text-like values on submit and put them back on error.
+  const typedRef = useRef<Record<string, string>>({});
+  const [uploadWait, setUploadWait] = useState(false);
+  useEffect(() => {
+    if (!state?.error || !formRef.current) return;
+    for (const [name, value] of Object.entries(typedRef.current)) {
+      const el = formRef.current.elements.namedItem(name);
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+        if (!el.value) el.value = value;
+      } else if (el instanceof HTMLSelectElement) {
+        el.value = value;
+      }
+    }
+  }, [state]);
   const [trackId, setTrackId] = useState(() => {
     if (initialTrackId && competitions.some((c) => c.id === initialTrackId)) return initialTrackId;
     return competitions[0]?.id ?? "";
@@ -175,8 +193,33 @@ export function RegistrationForm({
 
   return (
     <form
+      ref={formRef}
       action={previewOnly ? undefined : formAction}
-      onSubmit={previewOnly ? (e) => e.preventDefault() : undefined}
+      onSubmit={(e) => {
+        if (previewOnly) {
+          e.preventDefault();
+          return;
+        }
+        // A file still uploading has no answer yet (React skips the action when prevented).
+        if (e.currentTarget.querySelector("[data-upload-pending]")) {
+          e.preventDefault();
+          setUploadWait(true);
+          return;
+        }
+        setUploadWait(false);
+        const typed: Record<string, string> = {};
+        for (const el of Array.from(e.currentTarget.elements)) {
+          if (
+            (el instanceof HTMLInputElement &&
+              ["text", "email", "tel", "url", "number", "date", "search"].includes(el.type)) ||
+            el instanceof HTMLTextAreaElement ||
+            el instanceof HTMLSelectElement
+          ) {
+            if (el.name && el.value) typed[el.name] = el.value;
+          }
+        }
+        typedRef.current = typed;
+      }}
       className="flex flex-col gap-5"
       encType="multipart/form-data"
     >
@@ -193,6 +236,9 @@ export function RegistrationForm({
       </div>
 
       {state?.error && <FormFeedback error={state.error} />}
+      {uploadWait ? (
+        <FormFeedback error="Your file is still uploading — wait for it to finish, then register." />
+      ) : null}
 
       {groupRegistration && !competitions.length ? (
         <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-paper px-3 py-3">
@@ -300,6 +346,7 @@ export function RegistrationForm({
           </p>
           {fieldsBeforePayment.length ? (
             <CustomFieldsRenderer
+              defaults={attendeeDefaults}
               fields={fieldsBeforePayment}
               eventId={eventId}
               useKeyAsName

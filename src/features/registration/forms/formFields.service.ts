@@ -2,6 +2,7 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+import { TicketingService } from "@/src/features/ticketing/server";
 import type { Database, Json } from "@/src/lib/database.types";
 import {
   type EventFormField,
@@ -317,8 +318,17 @@ export async function seedDefaultsForEvent(
   return listActiveFields(eventId);
 }
 
-/** Ensure payment_screenshot exists for paid events; archive it when free. */
-export async function syncPaymentField(eventId: string, isFree: boolean): Promise<void> {
+/**
+ * Ensure payment_screenshot exists whenever registering can cost money; archive it only
+ * when the event is free AND no active ticket tier carries a price. Registration charges
+ * the chosen tier's price, so a "free" event with a priced tier still needs the proof.
+ */
+export async function syncPaymentField(eventId: string, eventIsFree: boolean): Promise<void> {
+  const isFree =
+    eventIsFree &&
+    !(await TicketingService.listTiers(eventId)).some(
+      (t) => t.active !== false && (Number(t.price) || 0) > 0,
+    );
   const { data: rows } = await supabaseAdmin
     .from(TABLES.EVENT_FORM_FIELDS)
     .select("*")

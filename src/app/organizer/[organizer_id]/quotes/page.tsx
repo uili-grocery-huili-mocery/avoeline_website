@@ -1,13 +1,11 @@
 import { BookingServices } from "@/src/features/bookings/server";
 import type { BookingData, Quote, VendorQuote } from "@/src/features/bookings";
 import { EventVendorService } from "@/src/features/event_vendors/server";
-import { NotificationServices } from "@/src/services/notification.services";
-import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import { AcceptQuoteButton } from "@/src/features/bookings/ui";
-import { ok, fail, type ActionResult } from "@/src/lib/action";
+import { acceptingParty } from "@/src/features/bookings/server";
 import { VendorData } from "@/src/services/models/vendor.model";
-import { formatDate, timeAgo, toIsoString } from "@/src/lib/datetime";
+import { formatDate, timeAgo } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
 import { ArrowLeftRight, ChevronRight, FileText, Inbox, Store } from "lucide-react";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
@@ -20,63 +18,6 @@ import { Heading } from "@/src/shared_components/ui/Text";
 import { Card } from "@/src/shared_components/ui/Card";
 
 export const metadata = { title: "Quotes" };
-
-function sanitizeForClient<T>(obj: T): T {
-  if (!obj) return obj;
-  return JSON.parse(
-    JSON.stringify(obj, (key, value) => {
-      // Convert legacy serialized {_seconds, _nanoseconds} shapes to ISO string
-      if (value && typeof value === "object" && "_seconds" in value) {
-        return toIsoString(value);
-      }
-      return value;
-    }),
-  );
-}
-
-const accept_quote = async (booking: BookingData): Promise<ActionResult> => {
-  "use server";
-  try {
-    const new_status_history = {
-      status: "quote_accepted",
-      timestamp: new Date().toISOString(),
-    };
-
-    booking?.statusHistory.push(new_status_history);
-    booking.status = "quote_accepted";
-    await BookingServices.update_booking(booking);
-
-    // Recipient read back from Postgres, not taken from the `booking` argument:
-    // that argument arrives from a Client Component (see Acceptbutton.tsx), so its
-    // vendorId is caller-controlled and would let anyone address an arbitrary
-    // vendor's inbox.
-    // ponytail: this action still has no ownership check at all — a pre-existing
-    // gap, tracked separately. Whoever adds one should authorize on the re-read
-    // row and drop the client-supplied booking entirely.
-    const fresh = await BookingServices.getBookingById(booking.bookingId);
-    if (fresh) {
-      await NotificationServices.createNotification({
-        userId: fresh.vendorId,
-        type: "booking_confirmation",
-        title: "Quote accepted",
-        message: "The organizer accepted your quote.",
-        deepLink: `/vendor/${fresh.vendorId}/quotes/${fresh.bookingId}`,
-      });
-    }
-
-    // Without these the write lands but nothing on screen changes, so accepting a
-    // quote looks like it did nothing. Refresh the organizer's own list, and the
-    // vendor's views under "layout" scope so their header unread badge picks up
-    // the notification just written above.
-    const target = fresh ?? booking;
-    revalidatePath(`/organizer/${target.organizerId}/quotes`);
-    revalidatePath(`/vendor/${target.vendorId}`, "layout");
-    return ok();
-  } catch (err) {
-    console.error("[accept_quote:organizer]", err);
-    return fail("Could not accept the quote. Please try again.");
-  }
-};
 
 export default async function QuoteManagementPage({
   params,
@@ -274,7 +215,9 @@ export default async function QuoteManagementPage({
             Counter Offer
           </Link>
           <div className="sm:ml-auto">
-            <AcceptQuoteButton quote={sanitizeForClient(booking)} accept_quote={accept_quote} />
+            {acceptingParty(booking) === "organizer" ? (
+              <AcceptQuoteButton bookingId={booking.bookingId} as="organizer" />
+            ) : null}
           </div>
         </div>
       </Card>

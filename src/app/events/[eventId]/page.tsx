@@ -14,7 +14,6 @@ import { PublicEventFacts } from "@/src/features/events/ui";
 import { PublicEventHero } from "@/src/features/events/ui";
 import { PublicEventQuickBar } from "@/src/features/events/ui";
 import { PublicMedia } from "@/src/features/events/ui";
-import { PublicMediaGuidelineStrip } from "@/src/features/events/ui";
 import { PublicOrganizerCard } from "@/src/features/events/ui";
 import { PublicRegisterCard } from "@/src/features/events/ui";
 import { PublicSpeakers } from "@/src/features/events/ui";
@@ -179,7 +178,6 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
       ) : null}
 
       <PublicEventHero dto={dto} preview={preview} />
-      <PublicMediaGuidelineStrip />
       <PublicEventQuickBar dto={dto} />
 
       <div className="mx-auto w-full max-w-[var(--mkt-max,80rem)] px-6 py-10 sm:py-14 lg:px-10">

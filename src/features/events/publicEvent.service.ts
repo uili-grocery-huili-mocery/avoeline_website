@@ -311,7 +311,7 @@ async function buildDto(
   const { price } = ticketFor(event);
   const currency = event.pricing?.currency || "PKR";
   const fromPrices = competitions.map((c) => c.due).filter((n) => n > 0);
-  const admissionLabel = competitions.length
+  const baseAdmissionLabel = competitions.length
     ? fromPrices.length === 0
       ? "Free"
       : fromPrices.length === 1
@@ -352,6 +352,19 @@ async function buildDto(
           seatsAvailable: typeof t.seats === "number" ? t.seats : null,
           seatsLeft: typeof t.seats === "number" ? t.seats : null,
         }));
+
+  // Registration charges the chosen tier's price (registration.service), so when tiers
+  // carry prices the headline must say so — not "Free" from the event's own flag.
+  const tierPrices = pricingTiers.map((t) => Number(t.price) || 0);
+  const pricedTiers = tierPrices.filter((n) => n > 0);
+  const admissionLabel =
+    competitions.length || !pricedTiers.length
+      ? baseAdmissionLabel
+      : Math.min(...tierPrices) === Math.max(...tierPrices)
+        ? formatCurrency(pricedTiers[0]!, currency)
+        : Math.min(...tierPrices) === 0
+          ? `Free – ${formatCurrency(Math.max(...pricedTiers), currency)}`
+          : `From ${formatCurrency(Math.min(...pricedTiers), currency)}`;
 
   const discounts: PublicDiscount[] = [];
   if (event.pricing?.studentDiscount?.enabled && event.pricing.studentDiscount.percentage > 0) {
@@ -470,7 +483,7 @@ async function buildDto(
     waitlistEnabled: !!event.access?.waitlistEnabled,
     requiresApproval: !!event.access?.requiresApproval,
     seats: { total: totalSeats, taken, left: seatsLeft },
-    isFree: !paid && fromPrices.length === 0,
+    isFree: !paid && fromPrices.length === 0 && pricedTiers.length === 0,
     currency,
     pricingTiers,
     discounts,
