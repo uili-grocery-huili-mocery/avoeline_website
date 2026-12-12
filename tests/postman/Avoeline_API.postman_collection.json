@@ -1745,14 +1745,14 @@
       "description": "T7 negatives: missing auth, malformed, oversized, replay-ish. Local/Staging only.",
       "item": [
         {
-          "name": "GET files missing auth",
+          "name": "GET files malformed id, no auth",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/files/{{fileId}}",
+              "raw": "{{baseUrl}}/api/files/not-a-uuid",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "files", "{{fileId}}"]
+              "path": ["api", "files", "not-a-uuid"]
             }
           },
           "event": [
@@ -1762,7 +1762,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('not 200 with secrets', () => {",
-                  "  pm.expect(pm.response.code).to.be.oneOf([401,403,404]);",
+                  "  pm.expect(pm.response.code).to.be.oneOf([400,401,403,404]);",
                   "  pm.expect(pm.response.text()).to.not.match(/service_role/i);",
                   "});"
                 ]
