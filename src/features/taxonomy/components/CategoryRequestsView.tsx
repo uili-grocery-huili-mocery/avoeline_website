@@ -117,7 +117,7 @@ export const CategoryRequestsView: React.FC<CategoryRequestsViewProps> = ({ requ
       <div className="bg-paper border border-line rounded-2xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-muted border-b border-line text-ink-soft text-xs font-semibold uppercase tracking-wider">
+            <thead className="bg-muted border-b border-line text-ink-soft text-xs font-semibold">
               <tr>
                 <th className="px-6 py-3.5">Category Name</th>
                 <th className="px-6 py-3.5">Type</th>

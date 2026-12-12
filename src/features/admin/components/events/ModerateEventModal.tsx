@@ -132,7 +132,7 @@ export function ModerateEventModal({
             <div className="min-w-0">
               <p className="font-medium text-ink">{row.title}</p>
               <p className="text-sm text-ink-soft">{row.host.organizerName}</p>
-              {host2 ? <p className="text-2xs text-ink-faint">{host2}</p> : null}
+              {host2 ? <p className="text-xs text-ink-faint">{host2}</p> : null}
               <div className="mt-1">
                 <StatusBadge
                   status={row.moderationUnpublished ? "unpublished" : row.status}
@@ -186,7 +186,7 @@ export function ModerateEventModal({
                   />
                   <span>
                     <span className="block text-sm font-semibold text-ink">{o.title}</span>
-                    <span className="block text-2xs text-ink-soft">{o.body}</span>
+                    <span className="block text-xs text-ink-soft">{o.body}</span>
                   </span>
                 </label>
               ))}
@@ -210,7 +210,7 @@ export function ModerateEventModal({
                   <button
                     key={chip}
                     type="button"
-                    className="rounded-full border border-line px-2.5 py-0.5 text-2xs text-ink-soft hover:border-ink hover:text-ink"
+                    className="rounded-full border border-line px-2.5 py-0.5 text-xs text-ink-soft hover:border-ink hover:text-ink"
                     onClick={() => setReason(chip === "Other" ? "" : chip)}
                   >
                     {chip}

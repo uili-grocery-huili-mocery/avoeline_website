@@ -159,7 +159,7 @@ export function CategoryStep({
           {chosenSuper?.description ? (
             <p className="text-xs text-ink-soft">{chosenSuper.description}</p>
           ) : (
-            <p className="text-[11px] text-ink-soft">Primary topic or industry theme.</p>
+            <p className="text-xs text-ink-soft">Primary topic or industry theme.</p>
           )}
         </div>
 
@@ -187,7 +187,7 @@ export function CategoryStep({
           {chosenFormat?.description ? (
             <p className="text-xs text-ink-soft">{chosenFormat.description}</p>
           ) : (
-            <p className="text-[11px] text-ink-soft">
+            <p className="text-xs text-ink-soft">
               Delivery mechanism (e.g. Conference, Hackathon, Workshop).
             </p>
           )}

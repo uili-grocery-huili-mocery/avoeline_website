@@ -90,9 +90,9 @@ export function FlaggedEventsPanel({
                 category={row.categoryLabel}
               />
               <p className="text-sm text-ink-soft">{row.host.organizerName}</p>
-              {host2 ? <p className="text-2xs text-ink-faint">{host2}</p> : null}
+              {host2 ? <p className="text-xs text-ink-faint">{host2}</p> : null}
               <p className="text-sm text-ink">{reason}</p>
-              <p className="text-2xs text-ink-faint">
+              <p className="text-xs text-ink-faint">
                 {row.reportCount} report{row.reportCount === 1 ? "" : "s"} · first{" "}
                 {formatDateMedium(row.firstReportedAt)} · latest{" "}
                 {formatDateMedium(row.latestReportedAt)}

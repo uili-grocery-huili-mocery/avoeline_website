@@ -48,7 +48,7 @@ export function ActivityTab({
             <div className="min-w-0">
               <p className="text-sm font-medium text-ink">{row.title}</p>
               <p className="text-xs text-ink-soft">{row.detail}</p>
-              <p className="mt-1 text-2xs text-ink-faint">
+              <p className="mt-1 text-xs text-ink-faint">
                 {row.source} · {row.createdAt ? formatDateTime(row.createdAt) : ""}
               </p>
             </div>

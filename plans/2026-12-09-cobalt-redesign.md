@@ -30,7 +30,7 @@ no invented stats or claims (CLAUDE.md rule 11: unbuilt = "coming soon"), plan g
 | V2 | Public website: header/footer, Home, Features (every module from the `modules` registry with its details + status), Plans (live `subscription_plans` + module × plan matrix), Partners, About, Contact, Sign-in, Events portal; all copy CMS blocks with seeded defaults | done |
 | V3 | Organizer workspace pages (dashboard, my events, teams, access, recruitment, forms, vendor quotes, connections, profile) | in review |
 | V4 | Event workspace tabs (overview … settings, 18 tabs) | in review |
-| V5 | SaaS admin: CMS for new pages/blocks, per-module public content, plan manager with module matrix, one approvals + tenant-access queue | planned |
+| V5 | SaaS admin: CMS for new pages/blocks, per-module public content, plan manager with module matrix, one approvals + tenant-access queue | in review |
 
 ## Notes
 

@@ -112,7 +112,7 @@ export default async function AdminVendorsPage({
                     </div>
 
                     <div>
-                      <p className="text-2xs uppercase text-ink-faint">Status</p>
+                      <p className="text-xs text-ink-faint">Status</p>
                       <div className="mt-1">
                         <StatusBadge status={row.status} size="sm" />
                       </div>

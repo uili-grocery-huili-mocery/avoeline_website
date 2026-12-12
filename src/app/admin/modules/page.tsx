@@ -5,7 +5,7 @@ import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { Input } from "@/src/shared_components/ui/Input";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
-import { buttonClass } from "@/src/lib/ui";
+import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { listModuleCatalog } from "@/src/features/modules/server";
 import {
   saveEventTypeRecommendationsAction,
@@ -169,6 +169,48 @@ export default async function AdminModulesPage({
                     defaultValue={v(m.price_yearly_usd)}
                   />
                 </div>
+                <fieldset className="space-y-3 rounded-xl border border-line p-4">
+                  <legend className="px-1 text-xs font-medium text-ink-soft">
+                    Public website · Features page and Plans comparison
+                  </legend>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Input
+                      id={`${m.key}-cat`}
+                      name="category"
+                      label="Category (group on the Features page)"
+                      defaultValue={m.category ?? ""}
+                    />
+                    <Input
+                      id={`${m.key}-tag`}
+                      name="tagline"
+                      label="Tagline"
+                      defaultValue={m.tagline ?? ""}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor={`${m.key}-hl`} className={`mb-1.5 ${labelClass}`}>
+                      Highlights — one shipped capability per line
+                    </label>
+                    <textarea
+                      id={`${m.key}-hl`}
+                      name="highlights"
+                      rows={4}
+                      className={fieldClass}
+                      defaultValue={(m.highlights ?? []).join("\n")}
+                    />
+                    <p className="mt-1 text-xs text-ink-soft">
+                      Only list what works today. Coming-soon modules never show highlights.
+                    </p>
+                  </div>
+                  <label className="flex items-center gap-1.5 text-sm text-ink">
+                    <input
+                      type="checkbox"
+                      name="showOnSite"
+                      defaultChecked={m.show_on_site !== false}
+                    />
+                    Show on the public website
+                  </label>
+                </fieldset>
                 <SubmitButton className={buttonClass("primary", "sm")}>Save</SubmitButton>
               </form>
             </CardBody>

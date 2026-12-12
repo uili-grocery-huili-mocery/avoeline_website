@@ -18,6 +18,7 @@ import {
   CreditCard,
   ScrollText,
   Globe,
+  Inbox,
   type LucideIcon,
 } from "lucide-react";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
@@ -26,6 +27,7 @@ export type AdminRailItem = { label: string; href: string; icon: AdminRailIcon }
 
 export type AdminRailIcon =
   | "dashboard"
+  | "approvals"
   | "orgs"
   | "organizers"
   | "events"
@@ -40,6 +42,7 @@ export type AdminRailIcon =
 
 const ICONS: Record<AdminRailIcon, LucideIcon> = {
   dashboard: LayoutDashboard,
+  approvals: Inbox,
   orgs: Building2,
   organizers: Users,
   events: CalendarDays,

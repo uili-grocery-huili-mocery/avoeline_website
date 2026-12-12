@@ -78,9 +78,7 @@ export function EmailLimitsPanel({ ownerId, canManage }: { ownerId: string; canM
       {canManage ? (
         <>
           <fieldset className="space-y-2">
-            <legend className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-              Override limits
-            </legend>
+            <legend className="text-xs font-medium text-ink-soft">Override limits</legend>
             <div className="grid gap-2 sm:grid-cols-3">
               <label className="block text-xs">
                 <span className={labelClass}>Daily</span>
@@ -145,9 +143,7 @@ export function EmailLimitsPanel({ ownerId, canManage }: { ownerId: string; canM
           </fieldset>
 
           <fieldset className="space-y-2">
-            <legend className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-              Pause sending
-            </legend>
+            <legend className="text-xs font-medium text-ink-soft">Pause sending</legend>
             <label className="block text-xs">
               <span className={labelClass}>Reason</span>
               <input

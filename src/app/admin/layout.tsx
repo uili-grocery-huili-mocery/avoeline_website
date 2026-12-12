@@ -34,6 +34,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const areas = areasFor(admin);
   const items: AdminRailItem[] = [
     { label: "Dashboard", href: "/admin", icon: "dashboard" },
+    { label: "Approvals", href: "/admin/approvals", icon: "approvals" },
     ...areas.flatMap((area) => {
       const item = {
         label: AREA_NAV[area].label,
@@ -64,9 +65,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               className="flex items-center gap-2 rounded-xs md:hidden focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <BrandMark className="h-7 w-auto" />
-              <span className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-                Platform admin
-              </span>
+              <span className="text-xs font-medium text-ink-soft">Platform admin</span>
             </Link>
             <div className="ml-auto flex items-center gap-4 text-xs text-ink-soft">
               <ThemeToggle />

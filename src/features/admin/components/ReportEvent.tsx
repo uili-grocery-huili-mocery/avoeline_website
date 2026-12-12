@@ -20,79 +20,88 @@ import { REPORT_REASONS } from "../types";
  * mean the people most worth hearing from stay quiet.
  */
 export function ReportEvent({
-    action,
+  action,
 }: {
-    action: (prev: ActionResult | null, formData: FormData) => Promise<ActionResult>;
+  action: (prev: ActionResult | null, formData: FormData) => Promise<ActionResult>;
 }) {
-    const [open, setOpen] = useState(false);
-    const [state, formAction] = useActionState<ActionResult | null, FormData>(action, null);
+  const [open, setOpen] = useState(false);
+  const [state, formAction] = useActionState<ActionResult | null, FormData>(action, null);
 
-    if (state?.success) {
-        return (
-            <p className="text-xs text-ink-soft">
-                Thank you — an administrator will look at this event.
-            </p>
-        );
-    }
-
-    if (!open) {
-        return (
-            <button
-                type="button"
-                onClick={() => setOpen(true)}
-                className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-ink"
-            >
-                <Flag size={12} aria-hidden="true" />
-                Report this event
-            </button>
-        );
-    }
-
+  if (state?.success) {
     return (
-        <form action={formAction} className="flex flex-col gap-3 rounded-lg border border-line bg-paper p-4">
-            <p className="text-sm font-medium text-ink">Report this event</p>
-            {state?.error ? <FormFeedback error={state.error} /> : null}
-
-            <div className="flex flex-col gap-1.5">
-                <label htmlFor="report-reason" className={labelClass}>What is wrong with it?</label>
-                <select id="report-reason" name="reason" required defaultValue="" className={fieldClass}>
-                    <option value="" disabled>
-                        Choose a reason…
-                    </option>
-                    {REPORT_REASONS.map((reason) => (
-                        <option key={reason} value={reason}>
-                            {reason}
-                        </option>
-                    ))}
-                </select>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-                <label htmlFor="report-detail" className={labelClass}>
-                    Anything else <span className="normal-case text-ink-faint">(optional)</span>
-                </label>
-                <textarea id="report-detail" name="detail" rows={2} maxLength={1000} className={fieldClass} />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-                <label htmlFor="report-email" className={labelClass}>
-                    Your email <span className="normal-case text-ink-faint">(optional)</span>
-                </label>
-                <input id="report-email" name="reporterEmail" type="email" className={fieldClass} />
-            </div>
-
-            <div className="flex items-center gap-2">
-                <SubmitButton pendingText="Sending…" className={buttonClass("secondary", "sm")}>
-                    Send report
-                </SubmitButton>
-                <button
-                    type="button"
-                    onClick={() => setOpen(false)}
-                    className="text-xs text-ink-soft hover:text-ink"
-                >
-                    Cancel
-                </button>
-            </div>
-        </form>
+      <p className="text-xs text-ink-soft">Thank you — an administrator will look at this event.</p>
     );
+  }
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="inline-flex items-center gap-1.5 text-xs text-ink-soft hover:text-ink"
+      >
+        <Flag size={12} aria-hidden="true" />
+        Report this event
+      </button>
+    );
+  }
+
+  return (
+    <form
+      action={formAction}
+      className="flex flex-col gap-3 rounded-lg border border-line bg-paper p-4"
+    >
+      <p className="text-sm font-medium text-ink">Report this event</p>
+      {state?.error ? <FormFeedback error={state.error} /> : null}
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="report-reason" className={labelClass}>
+          What is wrong with it?
+        </label>
+        <select id="report-reason" name="reason" required defaultValue="" className={fieldClass}>
+          <option value="" disabled>
+            Choose a reason…
+          </option>
+          {REPORT_REASONS.map((reason) => (
+            <option key={reason} value={reason}>
+              {reason}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="report-detail" className={labelClass}>
+          Anything else <span className="normal-case text-ink-faint">(optional)</span>
+        </label>
+        <textarea
+          id="report-detail"
+          name="detail"
+          rows={2}
+          maxLength={1000}
+          className={fieldClass}
+        />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="report-email" className={labelClass}>
+          Your email <span className="normal-case text-ink-faint">(optional)</span>
+        </label>
+        <input id="report-email" name="reporterEmail" type="email" className={fieldClass} />
+      </div>
+
+      <div className="flex items-center gap-2">
+        <SubmitButton pendingText="Sending…" className={buttonClass("secondary", "sm")}>
+          Send report
+        </SubmitButton>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="text-xs text-ink-soft hover:text-ink"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
 }

@@ -97,7 +97,7 @@ export function ReportReviewDrawer({
         <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-4">
           <div className="min-w-0">
             <h2 className="text-base font-semibold text-ink">Review reports</h2>
-            <p className="text-2xs text-ink-faint">Open reports for this event</p>
+            <p className="text-xs text-ink-faint">Open reports for this event</p>
           </div>
           <button
             type="button"
@@ -118,7 +118,7 @@ export function ReportReviewDrawer({
             subtitle={[flagged.categoryLabel, flagged.format].filter(Boolean).join(" · ") || null}
           />
           <p className="text-sm text-ink-soft">{flagged.host.organizerName}</p>
-          {host2 ? <p className="text-2xs text-ink-faint">{host2}</p> : null}
+          {host2 ? <p className="text-xs text-ink-faint">{host2}</p> : null}
           <Link
             href={`/e/${flagged.eventId}`}
             className="text-sm font-medium text-ink underline"
@@ -132,10 +132,10 @@ export function ReportReviewDrawer({
               <li key={r.id} className="space-y-2 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <StatusBadge status={r.status} size="sm" />
-                  <span className="text-2xs text-ink-faint">{formatDateMedium(r.createdAt)}</span>
+                  <span className="text-xs text-ink-faint">{formatDateMedium(r.createdAt)}</span>
                 </div>
                 <p className="whitespace-pre-wrap text-sm text-ink">{r.reason}</p>
-                <p className="text-2xs text-ink-faint">{maskEmail(r.reporterEmail)}</p>
+                <p className="text-xs text-ink-faint">{maskEmail(r.reporterEmail)}</p>
                 {r.status === "open" && canModerate ? (
                   <button
                     type="button"

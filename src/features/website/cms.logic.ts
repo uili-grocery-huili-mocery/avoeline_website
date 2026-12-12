@@ -112,3 +112,40 @@ export function parseTags(raw: string): string[] {
   }
   return out;
 }
+
+/** CMS pages that have their own route; anything else is served at `/p/<slug>`. */
+export const BUILT_IN_PAGE_SLUGS = [
+  "home",
+  "features",
+  "plans",
+  "about",
+  "partners",
+  "contact",
+  "legal",
+  "privacy",
+  "terms",
+  "organizer-agreement",
+  "content-rights",
+  "support",
+  "events",
+] as const;
+
+/** Where a CMS page is published: its own route for built-in slugs, else `/p/<slug>`. */
+export function publicPathForPage(slug: string): string {
+  if (slug === "home") return "/";
+  return (BUILT_IN_PAGE_SLUGS as readonly string[]).includes(slug) ? `/${slug}` : `/p/${slug}`;
+}
+
+/**
+ * Error text for a new custom page slug, or null when it is fine.
+ * Lowercase letters, digits and single hyphens; 2–60 chars; not a built-in page.
+ */
+export function newPageSlugError(slug: string, existing: readonly string[] = []): string | null {
+  const s = slug.trim();
+  if (s.length < 2 || s.length > 60) return "Use 2–60 characters.";
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s))
+    return "Use lowercase letters, numbers and single hyphens only.";
+  if ((BUILT_IN_PAGE_SLUGS as readonly string[]).includes(s)) return "That page already exists.";
+  if (existing.includes(s)) return "A page with that address already exists.";
+  return null;
+}

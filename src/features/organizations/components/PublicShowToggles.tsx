@@ -79,7 +79,7 @@ export function PublicShowToggles({
         />
       </ul>
       {error ? <p className="text-sm text-danger">{error}</p> : null}
-      {pending ? <p className="text-2xs uppercase text-ink-soft">Saving…</p> : null}
+      {pending ? <p className="text-xs text-ink-soft">Saving…</p> : null}
     </div>
   );
 }

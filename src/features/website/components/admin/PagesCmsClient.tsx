@@ -11,6 +11,7 @@ import { BLOCK_TYPES, isBlockType, type BlockType } from "../../blocks/schemas";
 import { BLOCK_REGISTRY } from "../../blocks/registry";
 import {
   createBlockAction,
+  createPageAction,
   deleteBlockAction,
   publishPageAction,
   reorderBlocksAction,
@@ -18,6 +19,7 @@ import {
   saveDraftBlockAction,
 } from "../../actions/website.action";
 import { AdminBlockEditor, type AdminBlockDraft } from "../AdminBlockEditor";
+import { publicPathForPage } from "../../cms.logic";
 
 export type PagesCmsPage = {
   id: string;
@@ -63,6 +65,9 @@ export function PagesCmsClient({
   const [revisionsOpen, setRevisionsOpen] = useState(false);
   const [restoreId, setRestoreId] = useState<string | null>(null);
   const [newType, setNewType] = useState<BlockType>("hero");
+  const [newPageOpen, setNewPageOpen] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newSlug, setNewSlug] = useState("");
   const draftRef = useRef<AdminBlockDraft | null>(null);
 
   const page = pages.find((p) => p.id === initialPageId) ?? pages[0];
@@ -152,7 +157,99 @@ export function PagesCmsClient({
         >
           Revisions
         </button>
+        <button
+          type="button"
+          className={buttonClass("secondary", "md")}
+          onClick={() => setNewPageOpen(true)}
+        >
+          New page
+        </button>
+        {page ? (
+          <a
+            href={publicPathForPage(page.slug)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-medium text-accent hover:underline"
+          >
+            {publicPathForPage(page.slug)}
+          </a>
+        ) : null}
       </div>
+
+      <Modal
+        open={newPageOpen}
+        onClose={() => setNewPageOpen(false)}
+        title="New page"
+        footer={
+          <>
+            <button
+              type="button"
+              className={buttonClass("ghost", "sm")}
+              onClick={() => setNewPageOpen(false)}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className={buttonClass("primary", "sm")}
+              disabled={pending || !newTitle.trim() || !newSlug.trim()}
+              onClick={() =>
+                startTransition(async () => {
+                  const res = await createPageAction({ title: newTitle, slug: newSlug });
+                  if (!res.ok) setError(res.error.message);
+                  else {
+                    setError(null);
+                    setNewPageOpen(false);
+                    setNewTitle("");
+                    setNewSlug("");
+                    switchPage(res.data.pageId);
+                  }
+                })
+              }
+            >
+              Create draft page
+            </button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <div>
+            <label className={labelClass} htmlFor="cms-new-title">
+              Title
+            </label>
+            <input
+              id="cms-new-title"
+              className={fieldClass}
+              value={newTitle}
+              onChange={(e) => {
+                const t = e.target.value;
+                setNewTitle(t);
+                setNewSlug(
+                  t
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/^-+|-+$/g, "")
+                    .slice(0, 60),
+                );
+              }}
+            />
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="cms-new-slug">
+              Address
+            </label>
+            <input
+              id="cms-new-slug"
+              className={fieldClass}
+              value={newSlug}
+              onChange={(e) => setNewSlug(e.target.value)}
+            />
+            <p className="mt-1 text-xs text-ink-soft">
+              Published at /p/{newSlug || "your-page"}. Add blocks, then Publish.
+            </p>
+          </div>
+        </div>
+      </Modal>
 
       {error ? <p className="text-sm text-danger">{error}</p> : null}
 

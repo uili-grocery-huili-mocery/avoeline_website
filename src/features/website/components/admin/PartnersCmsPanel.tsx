@@ -256,7 +256,7 @@ export function PartnersCmsPanel({
                   <button
                     key={c}
                     type="button"
-                    className="rounded-full border border-line px-2.5 py-0.5 text-[11px] font-medium text-ink-soft hover:border-ink hover:text-ink"
+                    className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-soft hover:border-ink hover:text-ink"
                     onClick={() => setEdit({ ...edit, category: c })}
                   >
                     {c}
