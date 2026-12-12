@@ -247,9 +247,7 @@ function RosterRecruitment({
                   >
                     {hidden}
                     <input type="hidden" name="positionId" value={position.id} />
-                    <p className="text-xs font-semibold uppercase text-ink-soft">
-                      Dashboard access
-                    </p>
+                    <p className="text-xs font-semibold text-ink-soft">Dashboard access</p>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {STAFF_PERMISSIONS.map((p) => (
                         <label key={p.key} className="flex items-start gap-2 text-sm text-ink">
@@ -477,7 +475,7 @@ function ApplicantPipeline({
           const rows = applicants.filter((a) => a.status === status);
           return (
             <div key={status} className="space-y-3 rounded-xl border border-line p-3">
-              <p className="text-2xs font-medium uppercase text-ink-soft">
+              <p className="text-xs font-medium text-ink-soft">
                 {APPLICANT_STATUS_LABEL[status]} · {rows.length}
               </p>
               {rows.length === 0 ? <p className="text-xs text-ink-faint">None</p> : null}

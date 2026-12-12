@@ -47,7 +47,7 @@ export function ClubDetailView({
                 <Heading level={1} size="2xl" className="font-bold">
                   {club.name}
                 </Heading>
-                <span className="rounded-md bg-primary-soft0/10 px-2 py-0.5 text-2xs font-semibold text-primary dark:text-primary">
+                <span className="rounded-md bg-primary-soft0/10 px-2 py-0.5 text-xs font-semibold text-primary dark:text-primary">
                   Student Club
                 </span>
               </div>

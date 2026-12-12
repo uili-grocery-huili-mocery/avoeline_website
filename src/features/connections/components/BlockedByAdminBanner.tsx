@@ -13,7 +13,7 @@ export function BlockedByAdminBanner({ note }: { note: string }) {
       <p className="text-xs">
         Copy the note below for your Workspace admin, or connect a personal Gmail instead.
       </p>
-      <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-lg border border-warning-line bg-paper/80 p-2 text-[11px] text-ink">
+      <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-lg border border-warning-line bg-paper/80 p-2 text-xs text-ink">
         {note}
       </pre>
       <button

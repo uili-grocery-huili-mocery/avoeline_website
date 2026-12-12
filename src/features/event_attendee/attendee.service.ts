@@ -3,6 +3,7 @@ import { Attendee } from "./type";
 import { User } from "@/src/services/models/user.type";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+import { selectAllPages } from "@/src/lib/pagedSelect";
 import { toIsoString } from "@/src/lib/datetime";
 
 /** Explicit columns for attendee_profiles (avoid select('*')). */
@@ -129,12 +130,15 @@ export function mapToAttendee(raw: DbValue): Attendee {
 
 export const AttendeeService = {
   async getAttendeeOfEvent(event_id: string) {
-    const { data: regs, error } = await supabaseAdmin
-      .from(TABLES.REGISTRATIONS)
-      .select("user_id")
-      .eq("event_id", String(event_id));
-    if (error) throw error;
-    if (!regs?.length) return null;
+    const regs = await selectAllPages<{ user_id: string | null }>((from, to) =>
+      supabaseAdmin
+        .from(TABLES.REGISTRATIONS)
+        .select("user_id")
+        .eq("event_id", String(event_id))
+        .order("id", { ascending: true })
+        .range(from, to),
+    );
+    if (!regs.length) return null;
 
     const user_ids_of_attendees = regs.map((r) => r.user_id).filter(Boolean) as string[];
     if (!user_ids_of_attendees.length) return [];

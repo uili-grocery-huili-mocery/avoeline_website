@@ -5,6 +5,7 @@ import { randomUUID } from "crypto";
 import ExcelJS from "exceljs";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+import { selectAllPages } from "@/src/lib/pagedSelect";
 import { logger } from "@/src/lib/logger";
 import { EventService } from "@/src/services/event.service";
 import { checkPlanLimit } from "@/src/features/plans/server";
@@ -184,14 +185,19 @@ async function planImport(opts: {
   if (opts.table.rows.length > ATTENDEE_IMPORT_FILE_CAP) {
     throw new Error(`Too many rows (max ${ATTENDEE_IMPORT_FILE_CAP}). Split the file.`);
   }
-  const [regs, tracks, { data: extraRows }] = await Promise.all([
+  const [regs, tracks, extraRows] = await Promise.all([
     RegService.getRegsOfEvent(opts.eventId),
     importTracks(opts.eventId),
-    supabaseAdmin
-      .from(TABLES.REGISTRATIONS)
-      .select("id, extra, status")
-      .eq("event_id", opts.eventId)
-      .neq("status", "cancelled"),
+    // Every page: duplicates past row 1,000 were not detected on re-import.
+    selectAllPages<{ id: string; extra: unknown; status: string }>((from, to) =>
+      supabaseAdmin
+        .from(TABLES.REGISTRATIONS)
+        .select("id, extra, status")
+        .eq("event_id", opts.eventId)
+        .neq("status", "cancelled")
+        .order("id", { ascending: true })
+        .range(from, to),
+    ),
   ]);
   const existing: ExistingIndex = { byEmail: new Map(), byExternalId: new Map() };
   for (const r of regs) {

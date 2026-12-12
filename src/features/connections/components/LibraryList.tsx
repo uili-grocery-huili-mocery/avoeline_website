@@ -62,7 +62,7 @@ export function LibraryList({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={f.iconUrl} alt="" className="h-5 w-5 shrink-0" />
               ) : (
-                <span className="flex h-5 w-5 items-center justify-center rounded bg-muted text-2xs">
+                <span className="flex h-5 w-5 items-center justify-center rounded bg-muted text-xs">
                   {mimeLabel(f.mimeType).slice(0, 1)}
                 </span>
               )}

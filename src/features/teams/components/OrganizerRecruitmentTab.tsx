@@ -368,7 +368,7 @@ export function OrganizerRecruitmentTab({
               const rows = applicants.filter((a) => a.status === status);
               return (
                 <Card className="space-y-2 p-3" key={status}>
-                  <p className="text-2xs font-medium uppercase text-ink-soft">
+                  <p className="text-xs font-medium text-ink-soft">
                     {APPLICANT_STATUS_LABEL[status]} · {rows.length}
                   </p>
                   {rows.map((a) => (
@@ -784,7 +784,7 @@ function ApplicantDrawer({
         {error ? <p className="mt-3 text-sm text-danger">{error}</p> : null}
 
         <section className="mt-6 space-y-2">
-          <h3 className="text-2xs font-medium uppercase text-ink-soft">Answers</h3>
+          <h3 className="text-xs font-medium text-ink-soft">Answers</h3>
           <dl className="space-y-2 text-sm">
             {Object.entries(applicant.responses)
               .filter(([k]) => k !== "name")
@@ -803,7 +803,7 @@ function ApplicantDrawer({
         </section>
 
         <section className="mt-6 space-y-2">
-          <h3 className="text-2xs font-medium uppercase text-ink-soft">Timeline</h3>
+          <h3 className="text-xs font-medium text-ink-soft">Timeline</h3>
           <ul className="space-y-2 text-sm">
             {(applicant.timeline.length
               ? applicant.timeline
@@ -852,7 +852,7 @@ function ApplicantDrawer({
 
         {applicant.status !== "accepted" && applicant.status !== "withdrawn" ? (
           <section className="mt-6 space-y-3 border-t border-line pt-4">
-            <h3 className="text-2xs font-medium uppercase text-ink-soft">Actions</h3>
+            <h3 className="text-xs font-medium text-ink-soft">Actions</h3>
             <div className="flex flex-wrap gap-2">
               {applicant.status === "applied" ? (
                 <button

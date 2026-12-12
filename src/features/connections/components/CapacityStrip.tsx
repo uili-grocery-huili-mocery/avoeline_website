@@ -67,7 +67,7 @@ export function CapacityStrip({
         {capacity.planMonthlyCap}
         {capacity.remainingBulk >= 0 ? ` · bulk available now ${capacity.remainingBulk}` : null}
       </p>
-      <p className="mt-1 text-[11px] text-ink-faint">
+      <p className="mt-1 text-xs text-ink-faint">
         Bounces are not visible with send-only Gmail permission — check your Sent/Inbox for
         failures.
       </p>

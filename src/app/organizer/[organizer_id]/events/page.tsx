@@ -202,7 +202,7 @@ export default async function MyEventsPage({
   const createBtn = (
     <Link href={createHref} className={buttonClass("primary", "md")}>
       <Plus size={16} aria-hidden="true" />
-      Create New Event
+      Create event
     </Link>
   );
 
@@ -235,7 +235,7 @@ export default async function MyEventsPage({
                 <span className="flex flex-wrap items-center gap-1.5">
                   <span>{[e.category, e.eventType].filter(Boolean).join(" · ") || "—"}</span>
                   {hack ? (
-                    <span className="rounded-full bg-muted px-1.5 py-0.5 text-2xs font-medium uppercase text-ink-soft">
+                    <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-ink-soft">
                       Hackathon
                     </span>
                   ) : null}
@@ -257,7 +257,7 @@ export default async function MyEventsPage({
               ? e.hackathonEnabled
               : isHackathon(e) || trackEventIds.has(e.id)
           ) ? (
-            <span className="text-2xs uppercase text-ink-faint">Hackathon</span>
+            <span className="text-xs text-ink-faint">Hackathon</span>
           ) : null}
         </div>
       ),
@@ -361,7 +361,7 @@ export default async function MyEventsPage({
         <Breadcrumbs
           items={[
             { label: "Dashboard", href: `${base_address}/dashboard` },
-            { label: "My Events" },
+            { label: "My events" },
           ]}
         />
         <FormFeedback
@@ -369,8 +369,8 @@ export default async function MyEventsPage({
           success={typeof resolvedParams.ok === "string" ? resolvedParams.ok : undefined}
         />
         <PageHeader
-          eyebrow="Console · Event library"
-          title="My Events"
+          eyebrow="Organizer"
+          title="My events"
           description={`${live} live · ${archived} archived`}
           actions={createBtn}
         />

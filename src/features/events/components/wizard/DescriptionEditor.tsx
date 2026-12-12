@@ -114,7 +114,7 @@ function ToolbarBtn({ onClick, label }: { onClick: () => void; label: string }) 
     <button
       type="button"
       onClick={onClick}
-      className="rounded-md border border-line bg-paper px-2 py-1 text-2xs font-medium uppercase text-ink-soft hover:bg-muted"
+      className="rounded-md border border-line bg-paper px-2 py-1 text-xs font-medium text-ink-soft hover:bg-muted"
     >
       {label}
     </button>

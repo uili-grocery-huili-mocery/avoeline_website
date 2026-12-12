@@ -97,15 +97,15 @@ export function PublicCompetitions({
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-display text-base text-[var(--mkt-ink)]">{track.name}</h3>
                   {isCtf ? (
-                    <span className="rounded-md border border-[var(--mkt-line)] bg-[var(--mkt-surface-low)] px-1.5 py-0.5 text-2xs font-semibold uppercase text-[var(--mkt-ink)]">
+                    <span className="rounded-md border border-[var(--mkt-line)] bg-[var(--mkt-surface-low)] px-1.5 py-0.5 text-xs font-semibold text-[var(--mkt-ink)]">
                       CTF
                     </span>
                   ) : null}
-                  <span className="rounded-md border border-[var(--mkt-line)] px-1.5 py-0.5 text-2xs font-medium text-[var(--mkt-muted)]">
+                  <span className="rounded-md border border-[var(--mkt-line)] px-1.5 py-0.5 text-xs font-medium text-[var(--mkt-muted)]">
                     {statusBadge(track.registerState)}
                   </span>
                 </div>
-                <p className="text-2xs font-medium uppercase text-[var(--mkt-muted)]">
+                <p className="text-xs font-medium text-[var(--mkt-muted)]">
                   {HACKATHON_KIND_LABELS[track.kind]} · teams of {track.minTeamSize}–
                   {track.maxTeamSize}
                 </p>
@@ -148,7 +148,7 @@ export function PublicCompetitions({
                     </p>
                   </details>
                 ) : null}
-                <p className="text-2xs font-medium uppercase text-[var(--mkt-muted)]">
+                <p className="text-xs font-medium text-[var(--mkt-muted)]">
                   Registration closes {closeLabel}
                 </p>
                 {track.registrationMessage ? (

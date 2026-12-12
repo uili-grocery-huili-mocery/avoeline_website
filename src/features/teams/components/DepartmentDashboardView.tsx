@@ -66,7 +66,7 @@ export function DepartmentDashboardView({
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-6">
         <div>
-          <div className="flex items-center gap-2 text-2xs font-semibold uppercase tracking-wider text-primary">
+          <div className="flex items-center gap-2 text-xs font-semibold text-primary">
             <Building2 className="h-4 w-4" />
             <span>Department / Enterprise Account</span>
           </div>
@@ -108,17 +108,13 @@ export function DepartmentDashboardView({
       {/* Department Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card radius="2xl" className="p-5 shadow-xs">
-          <p className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-            Affiliated Clubs
-          </p>
+          <p className="text-xs font-medium text-ink-soft">Affiliated Clubs</p>
           <p className="mt-2 font-display text-3xl font-bold text-ink">{clubs.length}</p>
           <p className="mt-1 text-xs text-ink-soft">Active student societies & clubs</p>
         </Card>
 
         <Card radius="2xl" className="p-5 shadow-xs">
-          <p className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-            Assigned Presidents
-          </p>
+          <p className="text-xs font-medium text-ink-soft">Assigned Presidents</p>
           <p className="mt-2 font-display text-3xl font-bold text-ink">
             {clubs.filter((c) => Boolean(c.ownerUid)).length}
           </p>
@@ -126,15 +122,13 @@ export function DepartmentDashboardView({
         </Card>
 
         <Card radius="2xl" className="p-5 shadow-xs">
-          <p className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-            Department Standing
-          </p>
+          <p className="text-xs font-medium text-ink-soft">Department Standing</p>
           <div className="mt-2 flex items-center gap-2 text-primary dark:text-primary font-semibold text-sm">
             <CheckCircle2 className="h-5 w-5" />
             <span>Active Verified Department</span>
           </div>
           <p className="mt-1 text-xs text-ink-soft">
-            ID: <span className="font-mono text-2xs">{department.id}</span>
+            ID: <span className="font-mono text-xs">{department.id}</span>
           </p>
         </Card>
       </div>
@@ -178,7 +172,7 @@ export function DepartmentDashboardView({
                     <Heading level={3} size="lg" className="font-semibold truncate">
                       {club.name}
                     </Heading>
-                    <span className="shrink-0 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-2xs font-semibold uppercase text-primary">
+                    <span className="shrink-0 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
                       Club
                     </span>
                   </div>
@@ -188,7 +182,7 @@ export function DepartmentDashboardView({
                       <Shield className="h-3.5 w-3.5 text-ink-soft" />
                       <span>Club Owner UID:</span>
                       {club.ownerUid ? (
-                        <span className="font-mono text-ink text-2xs bg-muted px-1.5 py-0.5 rounded">
+                        <span className="font-mono text-ink text-xs bg-muted px-1.5 py-0.5 rounded">
                           {club.ownerUid}
                         </span>
                       ) : (
@@ -261,7 +255,7 @@ export function DepartmentDashboardView({
                   placeholder="president@university.edu"
                   className={fieldClass}
                 />
-                <p className="text-2xs text-ink-soft mt-1">
+                <p className="text-xs text-ink-soft mt-1">
                   You can assign a club president now or leave it unassigned to configure later.
                 </p>
               </div>

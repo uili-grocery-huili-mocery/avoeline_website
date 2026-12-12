@@ -4,7 +4,7 @@ import { AnalyticsService } from "@/src/services/anaylService";
 import { MetricTile } from "@/src/shared_components/ui/MetricTile";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
-import { Calendar, Plus, Star, Users, Wallet, Bot } from "lucide-react";
+import { Bot, Plus, ScanLine, Receipt, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { buttonClass } from "@/src/lib/ui";
 
@@ -13,9 +13,10 @@ import { RecentRegistrations } from "@/src/features/dashboard/ui";
 import { RegistrationTrendChartLazy as RegistrationTrendChart } from "@/src/features/dashboard/ui";
 import { CurrentUserData } from "@/src/services/models/user.type";
 import { redirect } from "next/navigation";
-import { UpcomingEvents } from "@/src/features/dashboard/ui";
+import { EventsTable, NeedsAttention } from "@/src/features/dashboard/ui";
+import { getDashboardAttention } from "@/src/features/dashboard/server";
 import { GettingStartedCard } from "@/src/features/dashboard/ui";
-import { gettingStartedComplete, gettingStartedSteps } from "@/src/features/dashboard";
+import { checkInRate, gettingStartedComplete, gettingStartedSteps } from "@/src/features/dashboard";
 import { hasActiveOrganizerEmailConnection } from "@/src/features/email/server";
 import { hasModuleAccess } from "@/src/features/permissions/server";
 import { TABLES } from "@/data/collections";
@@ -48,11 +49,11 @@ export default async function Dashboard({ params }: { params: Promise<{ organize
 
   return (
     <div className="px-4 py-8 font-sans text-ink sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="mx-auto max-w-[1240px] space-y-6">
         <PageHeader
-          eyebrow="Console · Workspace overview"
+          eyebrow="Organizer"
           title={displayName ? `Welcome back, ${displayName}` : "Welcome back"}
-          description="Manage your events, registrations, and analytics."
+          description="Here is what needs you today."
           actions={
             <>
               {plannerOn ? (
@@ -83,138 +84,145 @@ export default async function Dashboard({ params }: { params: Promise<{ organize
           <DashboardConnectionsChecklist organizerId={organizer_id} />
         </Suspense>
 
-        <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(300px,0.95fr)]">
-          <div className="space-y-4">
-            <Suspense fallback={<WidgetSkeleton height="h-64" />}>
-              <DashboardMain organizerId={organizer_id} />
-            </Suspense>
-          </div>
-
-          <aside className="space-y-4">
-            <Suspense fallback={<WidgetSkeleton height="h-48" />}>
-              <DashboardUpcoming organizerId={organizer_id} />
-            </Suspense>
-          </aside>
-        </section>
+        <Suspense fallback={<WidgetSkeleton height="h-72" />}>
+          <DashboardMain organizerId={organizer_id} />
+        </Suspense>
       </div>
     </div>
   );
 }
 
 async function DashboardStats({ organizerId }: { organizerId: string }) {
-  const { stats, todayEvents } = await AnalyticsService.getDashboardData(organizerId);
+  const [{ stats, checkIn }, attention] = await Promise.all([
+    AnalyticsService.getDashboardData(organizerId),
+    getDashboardAttention(organizerId),
+  ]);
 
+  const rate = checkInRate(checkIn.total, checkIn.checkedIn);
   const registrationsSublabel =
     stats.teamsCount > 0
-      ? `${stats.teamsCount} ${stats.teamsCount === 1 ? "team" : "teams"} · ${stats.peopleCount} ${stats.peopleCount === 1 ? "person" : "people"}`
+      ? `${stats.teamsCount} ${stats.teamsCount === 1 ? "team" : "teams"} · ${stats.peopleCount.toLocaleString("en-US")} ${stats.peopleCount === 1 ? "person" : "people"}`
       : `across ${stats.activeEvents} active ${stats.activeEvents === 1 ? "event" : "events"}`;
 
-  const ratingValue = stats.avgRating == null ? "—" : String(stats.avgRating);
-  const ratingSublabel = stats.avgRating == null ? "No reviews yet" : "Across your event reviews";
-
   return (
-    <section className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2fr)]">
-      <div className="ink-panel on-ink relative overflow-hidden rounded-xl border border-rail-fg/10 p-6 shadow-xs">
-        <p className="text-2xs font-medium uppercase tracking-wider text-white/60">Registrations</p>
-        <p className="figure mt-2.5 text-5xl font-bold tracking-tight text-white">
-          {stats.registrations}
-        </p>
-        <p className="mt-3 flex items-center gap-1.5 text-sm text-white/70">
-          <Users size={14} aria-hidden="true" />
-          {registrationsSublabel}
-        </p>
-      </div>
-
-      <Card className="grid grid-cols-1 shadow-xs sm:grid-cols-3">
-        <MetricTile
-          label="Active events"
-          value={String(stats.activeEvents)}
-          icon={<Calendar size={14} />}
-          sublabel={
-            todayEvents.length > 0 ? `${todayEvents.length} happening today` : "Nothing on today"
-          }
-        />
-        <MetricTile
-          label="Revenue"
-          value={stats.revenue}
-          icon={<Wallet size={14} />}
-          sublabel="Paid across all registrations"
-        />
-        <MetricTile
-          label="Avg rating"
-          value={ratingValue}
-          icon={<Star size={14} />}
-          sublabel={ratingSublabel}
-        />
-      </Card>
-    </section>
+    <Card className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+      <MetricTile
+        label="Registrations"
+        value={stats.registrations}
+        icon={<Users size={14} />}
+        sublabel={registrationsSublabel}
+      />
+      <MetricTile
+        label="Payment proofs to review"
+        value={attention.proofsToReview.toLocaleString("en-US")}
+        icon={<Receipt size={14} />}
+        sublabel={
+          attention.proofsOverADay > 0
+            ? `${attention.proofsOverADay.toLocaleString("en-US")} waiting over 24 hours`
+            : "None waiting over a day"
+        }
+      />
+      <MetricTile
+        label="Revenue"
+        value={stats.revenue}
+        icon={<Wallet size={14} />}
+        sublabel="Paid across all registrations"
+      />
+      <MetricTile
+        label="Check-in rate"
+        value={rate == null ? "—" : `${rate}%`}
+        icon={<ScanLine size={14} />}
+        sublabel={
+          checkIn.total > 0
+            ? `${checkIn.checkedIn.toLocaleString("en-US")} of ${checkIn.total.toLocaleString("en-US")} checked in`
+            : "No registrations yet"
+        }
+      />
+    </Card>
   );
 }
 
 async function DashboardMain({ organizerId }: { organizerId: string }) {
-  const { todayEvents, recentReg, regTrend } = await AnalyticsService.getDashboardData(organizerId);
+  const [{ todayEvents, upcomingEvents, recentReg, regTrend }, attention] = await Promise.all([
+    AnalyticsService.getDashboardData(organizerId),
+    getDashboardAttention(organizerId),
+  ]);
 
   return (
-    <div className="space-y-4">
-      <Card title="Today's schedule">
-        <CardBody>
-          <TodaysSchedule events={todayEvents} />
-        </CardBody>
-      </Card>
+    <div className="space-y-6">
+      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
+        <Card
+          title="Registrations, last 7 days"
+          action={
+            <Link
+              href={`/organizer/${organizerId}/analytics`}
+              className={buttonClass("ghost", "sm")}
+            >
+              Analytics
+            </Link>
+          }
+        >
+          <CardBody>
+            <RegistrationTrendChart data={regTrend} />
+          </CardBody>
+        </Card>
+        <Card title="Needs attention">
+          <CardBody>
+            <NeedsAttention items={attention.items} />
+          </CardBody>
+        </Card>
+      </section>
 
       <Card
-        title="Registrations this week"
-        action={<span className="text-xs text-ink-soft">Last 7 days</span>}
-      >
-        <CardBody>
-          <RegistrationTrendChart data={regTrend} />
-        </CardBody>
-      </Card>
-
-      <Card
-        title="Recent registrations"
+        title="Your events"
         action={
-          <Link href={`/organizer/${organizerId}/analytics`} className={buttonClass("ghost", "sm")}>
+          <Link href={`/organizer/${organizerId}/events`} className={buttonClass("ghost", "sm")}>
             View all
           </Link>
         }
       >
-        <div className="pb-1">
-          <RecentRegistrations registerations={recentReg} organizerId={organizerId} />
-        </div>
+        <EventsTable events={upcomingEvents} organizerId={organizerId} />
       </Card>
-    </div>
-  );
-}
 
-async function DashboardUpcoming({ organizerId }: { organizerId: string }) {
-  const { upcomingEvents } = await AnalyticsService.getDashboardData(organizerId);
-  return (
-    <Card
-      title="Upcoming events"
-      action={
-        <Link href={`/organizer/${organizerId}/events`} className={buttonClass("ghost", "sm")}>
-          View all
-        </Link>
-      }
-    >
-      <CardBody>
-        <UpcomingEvents events={upcomingEvents} />
-      </CardBody>
-    </Card>
+      <section
+        className={
+          todayEvents.length > 0
+            ? "grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+            : undefined
+        }
+      >
+        {todayEvents.length > 0 ? (
+          <Card title="Today's schedule">
+            <CardBody>
+              <TodaysSchedule events={todayEvents} />
+            </CardBody>
+          </Card>
+        ) : null}
+        <Card
+          title="Recent registrations"
+          action={
+            <Link
+              href={`/organizer/${organizerId}/analytics`}
+              className={buttonClass("ghost", "sm")}
+            >
+              View all
+            </Link>
+          }
+        >
+          <div className="pb-1">
+            <RecentRegistrations registerations={recentReg} organizerId={organizerId} />
+          </div>
+        </Card>
+      </section>
+    </div>
   );
 }
 
 function StatsSkeleton() {
   return (
-    <section
-      role="status"
-      aria-label="Loading statistics"
-      className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2fr)]"
-    >
-      <div className="h-44 animate-pulse rounded-xl bg-muted-strong" />
-      <Card className="grid grid-cols-2 sm:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, i) => (
+    <section role="status" aria-label="Loading statistics">
+      <Card className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="border-line p-5 not-last:border-r sm:p-6">
             <div className="h-3 w-20 animate-pulse rounded-md bg-muted-strong" />
             <div className="mt-3 h-9 w-24 animate-pulse rounded-md bg-muted-strong" />
@@ -230,7 +238,7 @@ function WidgetSkeleton({ height }: { height: string }) {
     <div
       role="status"
       aria-label="Loading"
-      className={`${height} animate-pulse rounded-xl bg-muted-strong`}
+      className={`${height} animate-pulse rounded-2xl bg-muted-strong`}
     />
   );
 }

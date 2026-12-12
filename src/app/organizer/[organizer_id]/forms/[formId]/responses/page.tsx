@@ -41,7 +41,7 @@ export default async function OrganizerFormResponsesPage({
           ]}
         />
         <PageHeader
-          eyebrow="Custom forms · Survey editor"
+          eyebrow="Custom forms"
           title={`${form.title} — Responses`}
           description={`${responses.length} response(s).`}
         />

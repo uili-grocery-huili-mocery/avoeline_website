@@ -195,16 +195,14 @@ export function TeamDetailDrawer({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-sm font-medium text-ink">{name}</p>
-                        <span className="rounded-md bg-muted px-2 py-0.5 text-2xs font-medium text-ink-soft">
+                        <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-ink-soft">
                           {roleLabel}
                         </span>
-                        <span className="text-2xs text-ink-soft">
-                          {ACCESS_STATUS_LABEL[access]}
-                        </span>
+                        <span className="text-xs text-ink-soft">{ACCESS_STATUS_LABEL[access]}</span>
                       </div>
                       <p className="mt-0.5 text-xs text-ink-soft">{email || "—"}</p>
                       {m.phone ? <p className="text-xs text-ink-soft">{m.phone}</p> : null}
-                      <p className="mt-1 text-2xs text-ink-faint">
+                      <p className="mt-1 text-xs text-ink-faint">
                         Joined {m.joinedAt ? new Date(m.joinedAt).toLocaleDateString() : "—"}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">

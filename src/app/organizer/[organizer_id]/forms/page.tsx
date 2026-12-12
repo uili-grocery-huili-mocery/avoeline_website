@@ -32,8 +32,8 @@ export default async function OrganizerFormsPage({
           ]}
         />
         <PageHeader
-          eyebrow="Custom forms · Feedback engine"
-          title="Custom Forms"
+          eyebrow="Organizer"
+          title="Custom forms"
           description="Reusable surveys, feedback forms, and checklists — separate from event registration and team recruitment."
         />
         <FormsListClient ownerId={organizer_id} initialForms={forms} />

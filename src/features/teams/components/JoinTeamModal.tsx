@@ -126,7 +126,7 @@ export function JoinTeamModal({ open, onClose, onJoined }: JoinTeamModalProps) {
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   placeholder="e.g. 7K2M9P"
                   autoFocus
-                  className="mt-1.5 w-full rounded-xl border border-line bg-canvas px-4 py-2.5 text-center font-mono text-lg font-bold tracking-widest text-ink placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-faint focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="mt-1.5 w-full rounded-xl border border-line bg-canvas px-4 py-2.5 text-center font-mono text-lg font-bold text-ink placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-faint focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
 

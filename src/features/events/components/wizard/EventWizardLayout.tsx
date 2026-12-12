@@ -285,7 +285,7 @@ export default function CreateEventPage({
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 md:h-16 md:flex-nowrap md:py-0">
             <div>
-              <p className="text-2xs font-bold uppercase tracking-wider text-ink-soft">
+              <p className="text-xs font-bold text-ink-soft">
                 Step {safeStep} of {lastStep}
               </p>
               <h1 className="text-lg font-bold text-ink">{steps[safeStep - 1]?.label}</h1>

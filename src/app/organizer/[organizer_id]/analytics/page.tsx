@@ -120,7 +120,7 @@ export default async function AnalyticsPage({
         />
 
         <PageHeader
-          eyebrow="Realtime telemetry · Analytics"
+          eyebrow="Organizer"
           title="Analytics"
           description="Registrations, revenue, and attendee feedback for your events"
           actions={<AnalyticsExportButton organizerId={organizer_id} filters={filters} />}

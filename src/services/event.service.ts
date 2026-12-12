@@ -410,17 +410,15 @@ export const EventService = {
     }
   }),
   async getRecentRegEvents(event_id: string, organizerId?: string): Promise<RecentRegistration[]> {
+    // Newest ten in SQL (was: read every row, capped at 1,000, then sort in memory).
     const { data: snap, error } = await supabaseAdmin
       .from(TABLES.REGISTRATIONS)
       .select("*")
-      .eq("event_id", event_id);
+      .eq("event_id", event_id)
+      .order("created_at", { ascending: false, nullsFirst: false })
+      .limit(10);
     if (error) throw error;
-    const allDocs = (snap ?? []).map((row) => ({
-      row,
-      createdAt: row.created_at ? new Date(row.created_at) : new Date(0),
-    }));
-    allDocs.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-    const top10 = allDocs.slice(0, 10);
+    const top10 = (snap ?? []).map((row) => ({ row }));
     const statusMap: Record<string, RecentRegistration["status"]> = {
       registered: "CONFIRMED",
       checked_in: "CONFIRMED",

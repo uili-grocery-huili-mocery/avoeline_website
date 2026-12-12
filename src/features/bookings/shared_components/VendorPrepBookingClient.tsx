@@ -288,7 +288,7 @@ export default function PrepareQuoteClient({
 
               {items.length > 0 ? (
                 <>
-                  <div className="grid grid-cols-12 gap-2 pb-3 pr-6 text-2xs font-medium uppercase text-ink-soft">
+                  <div className="grid grid-cols-12 gap-2 pb-3 pr-6 text-xs font-medium text-ink-soft">
                     <div className="col-span-5">Description</div>
                     <div className="col-span-2 text-center">Qty</div>
                     <div className="col-span-2 text-center">Unit price</div>
@@ -444,7 +444,7 @@ export default function PrepareQuoteClient({
                       </option>
                     ))}
                   </select>
-                  <p className="mt-1.5 text-2xs text-ink-soft">
+                  <p className="mt-1.5 text-xs text-ink-soft">
                     When a template is selected, placeholders like {`{{business_name}}`},{" "}
                     {`{{quote_total}}`}, {`{{event_name}}`} are filled on send ({businessName}).
                   </p>
@@ -465,7 +465,7 @@ export default function PrepareQuoteClient({
                 disabled={Boolean(templateId)}
               />
               {templateId && (
-                <p className="mt-1.5 text-2xs text-ink-soft">
+                <p className="mt-1.5 text-xs text-ink-soft">
                   Terms will come from the selected template on send.
                 </p>
               )}
@@ -475,15 +475,13 @@ export default function PrepareQuoteClient({
           {/* Right Column: Summary & Original Request */}
           <div className="space-y-10 lg:col-span-4">
             <section>
-              <h2 className="mb-4 border-b border-line pb-3 text-2xs font-medium uppercase text-ink-soft">
+              <h2 className="mb-4 border-b border-line pb-3 text-xs font-medium text-ink-soft">
                 Original request
               </h2>
 
               <dl className="space-y-4">
                 <div>
-                  <dt className="text-2xs font-medium uppercase text-ink-soft">
-                    Event date &amp; time
-                  </dt>
+                  <dt className="text-xs font-medium text-ink-soft">Event date &amp; time</dt>
                   <dd className="mt-1 text-sm font-medium text-ink tabular-nums">
                     {eventDetails.date ? formatDate(eventDetails.date) : "Not specified"}
                     {eventDetails.date && eventDetails.fromEvent?.date && (
@@ -502,13 +500,13 @@ export default function PrepareQuoteClient({
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-2xs font-medium uppercase text-ink-soft">Guests</dt>
+                  <dt className="text-xs font-medium text-ink-soft">Guests</dt>
                   <dd className="mt-1 text-sm font-medium text-ink tabular-nums">
                     {eventDetails.guestCount || requirements.guestCount || "Not specified"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-2xs font-medium uppercase text-ink-soft">Location</dt>
+                  <dt className="text-xs font-medium text-ink-soft">Location</dt>
                   <dd className="mt-1 text-sm font-medium text-ink">
                     {eventDetails.location || requirements.location || "Not specified"}
                     {eventDetails.location && eventDetails.fromEvent?.location && (
@@ -520,7 +518,7 @@ export default function PrepareQuoteClient({
             </section>
 
             <section className="lg:sticky lg:top-8">
-              <h2 className="mb-4 border-b border-line pb-3 text-2xs font-medium uppercase text-ink-soft">
+              <h2 className="mb-4 border-b border-line pb-3 text-xs font-medium text-ink-soft">
                 Quote summary
               </h2>
 

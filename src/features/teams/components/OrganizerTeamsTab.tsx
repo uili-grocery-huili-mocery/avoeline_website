@@ -111,7 +111,7 @@ export function OrganizerTeamsTab({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-medium text-ink">{team.name}</p>
-                    <span className="rounded-md bg-muted px-2 py-0.5 text-2xs font-medium text-ink-soft">
+                    <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-ink-soft">
                       {teamStatusLabel(team)}
                     </span>
                   </div>
@@ -131,15 +131,15 @@ export function OrganizerTeamsTab({
                 </div>
                 <dl className="grid grid-cols-3 gap-4 text-center sm:w-72 sm:shrink-0">
                   <div>
-                    <dt className="text-2xs uppercase text-ink-soft">Members</dt>
+                    <dt className="text-xs text-ink-soft">Members</dt>
                     <dd className="text-sm font-medium text-ink">{team.members.length}</dd>
                   </div>
                   <div>
-                    <dt className="text-2xs uppercase text-ink-soft">Events</dt>
+                    <dt className="text-xs text-ink-soft">Events</dt>
                     <dd className="text-sm font-medium text-ink">{events}</dd>
                   </div>
                   <div>
-                    <dt className="text-2xs uppercase text-ink-soft">Access</dt>
+                    <dt className="text-xs text-ink-soft">Access</dt>
                     <dd
                       className="text-sm font-medium text-ink"
                       title={ACCESS_STATUS_LABEL[leadAccess]}

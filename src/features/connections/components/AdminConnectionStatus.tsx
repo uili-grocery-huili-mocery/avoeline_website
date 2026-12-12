@@ -89,9 +89,7 @@ export function AdminConnectionStatus({
       ) : null}
 
       <fieldset className="space-y-2 border-t border-line pt-3">
-        <legend className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-          Kill switch
-        </legend>
+        <legend className="text-xs font-medium text-ink-soft">Kill switch</legend>
         <input
           className="w-full rounded-lg border border-line px-3 py-2 text-sm"
           placeholder="Reason (required)"
