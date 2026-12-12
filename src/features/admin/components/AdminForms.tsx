@@ -65,7 +65,7 @@ function AreaPicker({ selected, idPrefix }: { selected: string[]; idPrefix: stri
             </div>
             {area === "tenants" ? (
               <div className="mt-3 space-y-2 border-t border-line pt-3">
-                <p className="text-2xs font-medium uppercase text-ink-soft">Tenant write caps</p>
+                <p className="text-xs font-medium text-ink-soft">Tenant write caps</p>
                 <p className="text-xs text-ink-soft">
                   Manage implies all. Otherwise tick only the writes this staffer may do.
                 </p>
@@ -96,7 +96,7 @@ function AreaPicker({ selected, idPrefix }: { selected: string[]; idPrefix: stri
             ) : null}
             {area === "website" ? (
               <div className="mt-3 space-y-2 border-t border-line pt-3">
-                <p className="text-2xs font-medium uppercase text-ink-soft">Website caps</p>
+                <p className="text-xs font-medium text-ink-soft">Website caps</p>
                 <p className="text-xs text-ink-soft">
                   Manage implies view and edit. Publish, legal, contact, and community need their
                   own ticks.
@@ -373,7 +373,7 @@ function StaffPreview({
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-ink">{admin.name || "—"}</p>
             <p className="truncate text-sm text-ink-soft">{admin.email}</p>
-            <p className="mt-1 text-2xs uppercase text-ink-faint">
+            <p className="mt-1 text-xs text-ink-faint">
               {admin.accountStatus === "active" ? "Active" : admin.accountStatus}
             </p>
           </div>
@@ -394,7 +394,7 @@ function StaffPreview({
                   chips.map((c) => (
                     <span
                       key={c.area}
-                      className="rounded-md border border-line bg-muted px-2 py-0.5 text-2xs text-ink"
+                      className="rounded-md border border-line bg-muted px-2 py-0.5 text-xs text-ink"
                     >
                       {c.label} · {c.cap}
                     </span>
@@ -494,9 +494,7 @@ export function PlatformStaffBoard({
                             <p className="truncate font-medium text-ink">
                               {row.name || row.email}
                               {row.isOwner ? (
-                                <span className="ml-2 text-2xs uppercase text-ink-faint">
-                                  owner
-                                </span>
+                                <span className="ml-2 text-xs text-ink-faint">owner</span>
                               ) : null}
                             </p>
                             <p className="truncate text-sm text-ink-soft">{row.email}</p>
@@ -506,14 +504,14 @@ export function PlatformStaffBoard({
                           {chips.map((c) => (
                             <span
                               key={c.area}
-                              className="rounded-md border border-line bg-muted px-2 py-0.5 text-2xs text-ink"
+                              className="rounded-md border border-line bg-muted px-2 py-0.5 text-xs text-ink"
                             >
                               {c.label}
                               {!row.isOwner ? ` · ${c.cap}` : ""}
                             </span>
                           ))}
                           {extra > 0 ? (
-                            <span className="rounded-md border border-line px-2 py-0.5 text-2xs text-ink-soft">
+                            <span className="rounded-md border border-line px-2 py-0.5 text-xs text-ink-soft">
                               +{extra} more
                             </span>
                           ) : null}
@@ -640,7 +638,7 @@ export function AdminRow({
       <div className="py-4">
         <p className="text-sm text-ink">
           {admin.name || admin.email}
-          <span className="ml-2 text-2xs uppercase text-ink-faint">owner · holds everything</span>
+          <span className="ml-2 text-xs text-ink-faint">owner · holds everything</span>
         </p>
         <p className="text-xs text-ink-soft">
           {admin.email} — an owner&apos;s access does not come from a list, so there is nothing to
@@ -657,7 +655,7 @@ export function AdminRow({
           {admin.name || admin.email}
           <span className="ml-2 text-xs text-ink-soft">{admin.email}</span>
         </p>
-        <span className="text-2xs uppercase text-ink-faint">
+        <span className="text-xs text-ink-faint">
           {admin.accountStatus === "active"
             ? `${normalizeAdminGrants(admin.permissions).length} grant(s)`
             : admin.accountStatus}

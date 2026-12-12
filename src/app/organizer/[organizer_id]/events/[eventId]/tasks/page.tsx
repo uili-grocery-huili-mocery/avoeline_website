@@ -19,9 +19,7 @@ export default async function EventTasksPage(props: {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
-          Event · Phases & Tasks
-        </p>
+        <p className="mb-1 text-xs font-medium text-ink-soft">Event · Phases & Tasks</p>
         <Heading level={2} size="xl">
           Phases & Tasks
         </Heading>

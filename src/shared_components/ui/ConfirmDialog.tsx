@@ -98,7 +98,7 @@ export function ConfirmDialog({
       onClick={(e) => {
         if (e.target === ref.current && !busy) onCancel();
       }}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl bg-paper p-0 text-ink shadow-2xl backdrop:bg-ink/50"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border border-line bg-paper p-0 text-ink shadow-overlay backdrop:bg-ink/50"
     >
       <div className="p-6">
         <div className="flex gap-4">

@@ -1088,7 +1088,7 @@ export function SingleAttendeeView({
 /** Panel sub-heading. A rule instead of yet another card inside the drawer. */
 function Heading({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
   return (
-    <h4 className="mb-3 flex items-center gap-2 border-b border-line pb-2 text-2xs font-medium uppercase text-ink-soft">
+    <h4 className="mb-3 flex items-center gap-2 border-b border-line pb-2 text-xs font-medium text-ink-soft">
       {icon ? <span aria-hidden="true">{icon}</span> : null}
       {children}
     </h4>

@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono, Bricolage_Grotesque } from "next/font/google";
+import { Inter, JetBrains_Mono, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ToastProvider } from "@/src/shared_components/ui/Toast";
 
-const spaceGrotesk = Space_Grotesk({
+// Cobalt design system (DESIGN.md): one display face everywhere — page titles, KPI
+// numbers, card titles, marketing heroes. Text is Inter, codes JetBrains Mono.
+const bricolage = Bricolage_Grotesque({
   variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-mkt-heading",
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  // Marketing / public shell only — dashboards keep Space Grotesk via --font-heading.
-  preload: false,
+  weight: ["500", "600", "700"],
 });
 
 const inter = Inter({
@@ -55,7 +49,7 @@ export default function RootLayout({
       // The script below stamps data-theme onto this element before React hydrates,
       // so the server HTML and the client DOM legitimately differ by one attribute.
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${bricolage.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       {/* children stay a server-rendered slot, so mounting the provider here
           costs nothing -- no page becomes a Client Component because of it. */}

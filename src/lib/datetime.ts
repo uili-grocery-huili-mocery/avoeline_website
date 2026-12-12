@@ -2,7 +2,8 @@
  * Shared date/time formatting for the whole app.
  *
  * Canonical display formats:
- *   - dates  -> DD/MM/YYYY
+ *   - dates  -> "14 Dec 2026" (month as a word: 12/12/2026 left readers guessing
+ *               which part was the month)
  *   - times  -> h:mm AM/PM (12-hour)
  *
  * These helpers accept the many shapes dates arrive in across the codebase:
@@ -149,13 +150,14 @@ function formatClock(date: Date): string {
   return `${hour}:${String(minute).padStart(2, "0")} ${meridiem}`;
 }
 
-/** DD/MM/YYYY. Returns "—" for empty/unparseable input. */
+/**
+ * "14 Dec 2026" — day, month name, year. Never a numeric date: "12/12/2026" does not
+ * say which part is the month. Returns "—" for empty/unparseable input.
+ */
 export function formatDate(value: unknown): string {
   const d = toDate(value);
   if (!d) return EMPTY;
-  const day = String(d.getDate()).padStart(2, "0");
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  return `${day}/${month}/${d.getFullYear()}`;
+  return `${d.getDate()} ${MONTH_ABBR[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 /**
@@ -182,7 +184,7 @@ export function formatTime(value: unknown): string {
   return d ? formatClock(d) : EMPTY;
 }
 
-/** DD/MM/YYYY, h:mm AM/PM. Returns "—" for empty/unparseable input. */
+/** "14 Dec 2026, 5:00 PM". Returns "—" for empty/unparseable input. */
 export function formatDateTime(value: unknown): string {
   const d = toDate(value);
   if (!d) return EMPTY;
@@ -240,17 +242,15 @@ export function toIsoDate(value: unknown): string {
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
-/** "12 Aug 2026" style medium date, used where a compact label reads better. */
+/** Same as formatDate (kept for existing callers). */
 export function formatDateMedium(value: unknown): string {
-  const d = toDate(value);
-  if (!d) return EMPTY;
-  return `${String(d.getDate()).padStart(2, "0")} ${MONTH_ABBR[d.getMonth()]} ${d.getFullYear()}`;
+  return formatDate(value);
 }
 
 /**
  * Relative label for recent activity: "Just now", "3 minutes ago", "2 hours ago",
  * "4 days ago". Past a week the relative form stops being useful, so it falls back
- * to the canonical DD/MM/YYYY date. A future timestamp (clock skew between the
+ * to the canonical "14 Dec 2026" date. A future timestamp (clock skew between the
  * server that wrote it and the one reading it) reads as "Just now" rather than a
  * negative count. Returns "—" for empty/unparseable input.
  *

@@ -40,9 +40,7 @@ export function PublicEventQuickBar({ dto }: { dto: PublicEventDto }) {
               <Users className="h-4 w-4" />
             </span>
             <dl className="min-w-0 flex-1">
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--mkt-muted)]">
-                Capacity
-              </dt>
+              <dt className="text-xs font-semibold text-[var(--mkt-muted)]">Capacity</dt>
               <dd className="mt-1 text-sm font-semibold text-[var(--mkt-ink)]">
                 {pct != null ? `${pct}% booked` : `${dto.seats.left} left`}
               </dd>
@@ -90,9 +88,7 @@ function QuickItem({
         {icon}
       </span>
       <dl className="min-w-0">
-        <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--mkt-muted)]">
-          {label}
-        </dt>
+        <dt className="text-xs font-semibold text-[var(--mkt-muted)]">{label}</dt>
         <dd className="mt-1 text-sm font-semibold leading-snug text-[var(--mkt-ink)]">{value}</dd>
       </dl>
     </div>

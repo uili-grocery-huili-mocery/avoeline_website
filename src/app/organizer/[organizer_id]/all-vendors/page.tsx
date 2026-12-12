@@ -175,7 +175,7 @@ export default async function Active_Vendors({
         />
 
         <PageHeader
-          title="Vendor Bookings"
+          title="Vendor bookings"
           description="Manage and track your ongoing vendor bookings and service statuses."
           actions={
             <Link href={`${basePath}/vendor-marketplace`} className={buttonClass("primary", "lg")}>

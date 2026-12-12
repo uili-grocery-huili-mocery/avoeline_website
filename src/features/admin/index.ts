@@ -21,3 +21,4 @@ export {
   queueOrder,
   TICKET_STATUSES,
 } from "./types";
+export { orderQueues, waitingFor, QUEUE_AREA, type ApprovalQueue } from "./approvals.logic";

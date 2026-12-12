@@ -24,7 +24,7 @@ export function TimeField({
         <label htmlFor={id} className="block text-xs text-ink-soft">
           {label}
         </label>
-        <div className="flex rounded-full border border-line bg-muted p-0.5 text-2xs font-semibold">
+        <div className="flex rounded-full border border-line bg-muted p-0.5 text-xs font-semibold">
           <button
             type="button"
             onClick={() => onHour12Change(true)}
@@ -48,7 +48,9 @@ export function TimeField({
         onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-xl border border-line bg-paper px-4 py-3 text-sm text-ink outline-none focus:ring-2 focus:ring-line"
       />
-      <p className="mt-1 text-2xs text-ink-soft">Shown as {formatTimeDisplay(stored, hour12) || stored}</p>
+      <p className="mt-1 text-xs text-ink-soft">
+        Shown as {formatTimeDisplay(stored, hour12) || stored}
+      </p>
     </div>
   );
 }

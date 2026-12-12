@@ -19,7 +19,7 @@ function SideCard({ side, accent }: { side: Side | undefined; accent: boolean })
     >
       {hasText(side.label) ? (
         <p
-          className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${
+          className={`text-xs font-medium ${
             accent ? "text-[var(--mkt-accent-deep)]" : "text-[var(--mkt-muted)]"
           }`}
         >

@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/src/lib/datetime";
 /** Pure ICS / Google Calendar TEMPLATE helpers (unit-testable). */
 
 export function sanitizeCalendarText(value: string, max = 500): string {
@@ -89,6 +90,6 @@ export function displayInTimeZone(iso: string, timeZone: string): string {
       timeStyle: "short",
     });
   } catch {
-    return new Date(iso).toLocaleString();
+    return formatDateTime(iso);
   }
 }

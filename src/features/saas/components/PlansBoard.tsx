@@ -217,9 +217,7 @@ function PlanForm({
         />
       </div>
       <fieldset className="space-y-2">
-        <legend className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-          Features in this plan
-        </legend>
+        <legend className="text-xs font-medium text-ink-soft">Features in this plan</legend>
         <p className="text-xs text-ink-soft">
           Every module is optional, including the usual free set. Untick one to take it off this
           plan.
@@ -243,7 +241,7 @@ function PlanForm({
               />
               {moduleDisplayLabel(k)}
               {isOrganizerModule(k) && audience === "both" ? (
-                <span className="text-2xs text-ink-soft">org</span>
+                <span className="text-xs text-ink-soft">org</span>
               ) : null}
             </label>
           ))}

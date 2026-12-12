@@ -74,8 +74,8 @@ export default async function AdminDashboardPage({
                 <p className="mt-1 text-sm text-ink-soft">
                   This account is <strong>{viewer?.userType || "not an admin"}</strong>; access is
                   coming from
-                  <code className="mx-1 rounded bg-muted px-1 text-2xs">PLATFORM_ADMIN_EMAILS</code>
-                  . Promoting makes it a real owner account, after which that variable can go. It{" "}
+                  <code className="mx-1 rounded bg-muted px-1 text-xs">PLATFORM_ADMIN_EMAILS</code>.
+                  Promoting makes it a real owner account, after which that variable can go. It{" "}
                   <strong>replaces</strong> the account&apos;s current role — promote a dedicated
                   account, not one that runs events. To add an admin without touching this account,
                   use{" "}
@@ -146,7 +146,14 @@ export default async function AdminDashboardPage({
           </CardBody>
         </Card>
 
-        <Card title="Approvals and alerts">
+        <Card
+          title="Approvals and alerts"
+          action={
+            <Link href="/admin/approvals" className={buttonClass("ghost", "sm")}>
+              All approvals
+            </Link>
+          }
+        >
           <CardBody>
             <ul className="divide-y divide-line">
               {holdsArea(admin, "vendors") ? (

@@ -124,7 +124,7 @@ export function OrganizerTeamsShell({
           ]}
         />
         <PageHeader
-          eyebrow="Teams · Access management"
+          eyebrow="Organizer"
           title="Teams"
           description={
             advanced
@@ -161,7 +161,7 @@ export function OrganizerTeamsShell({
           }
         />
 
-        <Card className="overflow-hidden sm:grid sm:grid-cols-4 lg:grid-cols-8">
+        <Card className="grid grid-cols-2 overflow-hidden sm:grid-cols-4 sm:[&>*:nth-child(-n+4)]:border-b sm:[&>*:nth-child(4n)]:border-r-0">
           {stats.staffSeats ? (
             <MetricTile
               label="Staff seats"

@@ -371,7 +371,7 @@ export function DomainCategoryPicker({
                   <div className="flex items-center gap-1.5">
                     {format.badge ? (
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-2xs font-bold uppercase tracking-wider ${
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold   ${
                           isHack
                             ? "bg-accent-soft text-series-2 dark:bg-accent-soft dark:text-series-2"
                             : "bg-muted text-ink-soft"
@@ -398,7 +398,7 @@ export function DomainCategoryPicker({
                     {format.features.map((feat) => (
                       <span
                         key={feat}
-                        className="inline-flex items-center gap-1 rounded-md bg-muted/80 px-2 py-0.5 text-2xs font-medium text-ink-soft"
+                        className="inline-flex items-center gap-1 rounded-md bg-muted/80 px-2 py-0.5 text-xs font-medium text-ink-soft"
                       >
                         <span className="h-1 w-1 rounded-full bg-ink-faint" />
                         {feat}

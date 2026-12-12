@@ -479,3 +479,28 @@ export async function updatePageSeo({
   if (error) return { ok: false, error: error.message };
   return { ok: true };
 }
+
+/** New custom CMS page (draft). The slug must already pass `newPageSlugError`. */
+export async function createPage(input: {
+  slug: string;
+  title: string;
+  adminId: string;
+}): Promise<{ ok: true; pageId: string } | { ok: false; error: string }> {
+  const { data, error } = await supabaseAdmin
+    .from(TABLES.SITE_PAGES)
+    .insert({
+      slug: input.slug,
+      title: input.title,
+      status: "draft",
+      seo: { title: `${input.title} — Avoeline` },
+      updated_by: input.adminId,
+      updated_at: new Date().toISOString(),
+    })
+    .select("id")
+    .single();
+  if (error || !data) {
+    if (error?.code === "23505") return { ok: false, error: "A page with that address exists." };
+    return { ok: false, error: error?.message ?? "Could not create the page." };
+  }
+  return { ok: true, pageId: String(data.id) };
+}

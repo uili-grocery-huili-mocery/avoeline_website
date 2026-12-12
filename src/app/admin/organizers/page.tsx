@@ -121,17 +121,17 @@ export default async function AdminOrganizersPage({
 
                       <dl className="grid grid-cols-2 gap-3 text-sm">
                         <div>
-                          <dt className="text-2xs uppercase text-ink-faint">Plan</dt>
+                          <dt className="text-xs text-ink-faint">Plan</dt>
                           <dd className="mt-0.5 text-ink">{row.planType || "free"}</dd>
                         </div>
                         <div>
-                          <dt className="text-2xs uppercase text-ink-faint">Status</dt>
+                          <dt className="text-xs text-ink-faint">Status</dt>
                           <dd className="mt-0.5">
                             <StatusBadge status={row.accountStatus} size="sm" />
                           </dd>
                         </div>
                         <div className="col-span-2">
-                          <dt className="text-2xs uppercase text-ink-faint">Joined</dt>
+                          <dt className="text-xs text-ink-faint">Joined</dt>
                           <dd className="mt-0.5 text-ink">
                             {row.signedUpAt ? formatDateMedium(row.signedUpAt) : "—"}
                           </dd>

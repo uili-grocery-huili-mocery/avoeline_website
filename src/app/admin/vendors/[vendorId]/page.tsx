@@ -166,7 +166,7 @@ export default async function AdminVendorDetailPage({
                     <li key={review.id} className="py-4 first:pt-0 last:pb-0">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <StarRating rating={review.rating} size="md" />
-                        <span className="text-2xs uppercase text-ink-faint">
+                        <span className="text-xs text-ink-faint">
                           {review.reviewerName}
                           {review.createdAt ? ` · ${formatDateMedium(review.createdAt)}` : ""}
                         </span>
@@ -299,12 +299,12 @@ export default async function AdminVendorDetailPage({
                     <li key={entry.id} className="py-3 first:pt-0 last:pb-0">
                       <div className="flex items-baseline justify-between gap-2">
                         <StatusBadge status={entry.action} size="sm" />
-                        <span className="text-2xs uppercase text-ink-faint">
+                        <span className="text-xs text-ink-faint">
                           {formatDateMedium(entry.createdAt)}
                         </span>
                       </div>
                       <p className="mt-1 text-sm text-ink-soft">{entry.reason}</p>
-                      <p className="text-2xs uppercase text-ink-faint">{entry.adminEmail}</p>
+                      <p className="text-xs text-ink-faint">{entry.adminEmail}</p>
                     </li>
                   ))}
                 </ul>

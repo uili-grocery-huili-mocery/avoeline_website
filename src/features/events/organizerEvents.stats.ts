@@ -6,6 +6,7 @@
 import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+import { selectAllPages } from "@/src/lib/pagedSelect";
 import { listTeamsOfEvents } from "@/src/features/hackathon/server";
 import { isHackathon } from "@/src/features/hackathon/server";
 import { listRegistrationGroupsForEvents } from "@/src/features/registration_groups/server";
@@ -24,15 +25,17 @@ function allowGroup(event: EventModel): boolean {
   return eventAllowsGroups(event);
 }
 
+/** Every registration of the organizer, paged (a single select showed 997 of 1,003). */
 async function loadRegsByOrganizer(organizerId: string): Promise<Registration[]> {
-  const { data, error } = await supabaseAdmin
-    .from(TABLES.REGISTRATIONS)
-    .select("*")
-    .eq("organizer_id", organizerId);
-  if (error) throw error;
-  return (data ?? []).map((row) =>
-    mapToRegistration(hydrateRegistrationRow(row as Record<string, unknown>), row.id),
+  const data = await selectAllPages<Record<string, unknown>>((from, to) =>
+    supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .select("*")
+      .eq("organizer_id", organizerId)
+      .order("id", { ascending: true })
+      .range(from, to),
   );
+  return data.map((row) => mapToRegistration(hydrateRegistrationRow(row), String(row.id)));
 }
 
 async function loadTeamsByEventIds(eventIds: string[]): Promise<Map<string, OccupancyTeam[]>> {

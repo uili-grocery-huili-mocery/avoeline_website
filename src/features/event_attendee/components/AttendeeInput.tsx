@@ -133,7 +133,7 @@ export function AttendeeInput({
               key={chip.key}
               type="button"
               onClick={() => setFilter(chip.key, "all")}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-muted px-2.5 py-0.5 text-2xs font-bold uppercase text-ink"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-muted px-2.5 py-0.5 text-xs font-bold text-ink"
               aria-label={`Remove ${chip.label} filter`}
             >
               {chip.label}

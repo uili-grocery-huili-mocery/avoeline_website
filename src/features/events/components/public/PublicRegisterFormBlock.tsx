@@ -89,7 +89,7 @@ function TicketSkuTierPicker({
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="text-2xs font-medium uppercase tracking-wide text-[var(--mkt-muted)]">
+      <legend className="text-xs font-medium text-[var(--mkt-muted)]">
         {tiers.length > 1 ? "Choose your ticket" : "Your ticket"}
       </legend>
       <div className="flex flex-col gap-2">
@@ -125,7 +125,7 @@ function TicketSkuTierPicker({
               {t.description ? (
                 <span className="mt-1 block text-xs text-[var(--mkt-muted)]">{t.description}</span>
               ) : null}
-              <span className="mt-1 block text-2xs text-[var(--mkt-muted)]">
+              <span className="mt-1 block text-xs text-[var(--mkt-muted)]">
                 {t.availableUntil ? `Until ${formatDateMedium(t.availableUntil)}` : "Available now"}
                 {t.seatsLeft != null ? ` · ${t.seatsLeft} left` : ""}
               </span>

@@ -25,7 +25,7 @@ export function AdminDeleteForm({
         title={title}
         description={description}
         confirmLabel={label}
-        className="text-2xs font-semibold uppercase text-danger hover:underline"
+        className="text-xs font-semibold text-danger hover:underline"
       >
         {label}
       </ConfirmSubmit>

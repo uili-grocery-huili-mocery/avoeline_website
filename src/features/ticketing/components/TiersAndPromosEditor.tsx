@@ -235,7 +235,7 @@ export function PromoFieldGrid({
           id={`${idPrefix}-code`}
           name="code"
           required
-          className={`${fieldClass} uppercase`}
+          className={`${fieldClass} `}
           {...(controlled
             ? {
                 value: value.code,

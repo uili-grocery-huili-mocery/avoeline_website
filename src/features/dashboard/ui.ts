@@ -7,4 +7,5 @@ export { GettingStartedCard } from "./components/GettingStartedCard";
 export { default as RecentRegistrations } from "./components/RecentRegistrations";
 export { default as RegistrationTrendChartLazy } from "./components/RegistrationTrendChart.lazy";
 export { default as TodaysSchedule } from "./components/TodaysSchedule";
-export { default as UpcomingEvents } from "./components/UpcomingEvents";
+export { default as NeedsAttention } from "./components/NeedsAttention";
+export { default as EventsTable } from "./components/EventsTable";

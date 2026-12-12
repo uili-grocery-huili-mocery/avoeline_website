@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { Building2, Check, ChevronDown, Receipt, ShieldCheck } from "lucide-react";
 import { Badge } from "@/src/shared_components/ui/Badge";
+import { Heading } from "@/src/shared_components/ui/Text";
 import type { ModuleComparison, MarketingFaq, PublicPlan } from "../marketingData.service";
 import { shouldHideEmptySection } from "../marketingData.logic";
 import { PlansPricingCards, type PlansCardPlan } from "./PlansPricingCards";
@@ -44,6 +45,132 @@ function toCardPlans(plans: PublicPlan[], comparison: ModuleComparison): PlansCa
   }));
 }
 
+type Audience = "organizer" | "vendor";
+
+const AUDIENCE_COPY: Record<Audience, { title: string; body: string }> = {
+  organizer: {
+    title: "Organizer plans",
+    body: "Modules for organizers, societies, departments and clubs, compared across public plans.",
+  },
+  vendor: {
+    title: "Vendor plans",
+    body: "Modules for vendors who serve events, compared across vendor plans.",
+  },
+};
+
+function planAudience(plan: PublicPlan): Audience {
+  return plan.audience === "vendor" ? "vendor" : "organizer";
+}
+
+function ComparisonTable({
+  plans,
+  modules,
+  comparison,
+}: {
+  plans: PublicPlan[];
+  modules: ModuleComparison["modules"];
+  comparison: ModuleComparison;
+}) {
+  return (
+    <table className="min-w-full text-left text-sm">
+      <thead>
+        <tr className="border-b border-[var(--mkt-line)] bg-[var(--mkt-accent-tint)]">
+          <th className="px-4 py-3.5 font-semibold text-[var(--mkt-ink)]">
+            Capabilities &amp; modules
+          </th>
+          {plans.map((p) => (
+            <th key={p.key} className="px-4 py-3.5 text-center font-semibold text-[var(--mkt-ink)]">
+              {p.name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {groupModules(modules).map(([category, mods]) => (
+          <Fragment key={`cat-${category}`}>
+            <tr className="border-t border-[var(--mkt-line)] bg-[var(--mkt-surface)]">
+              <td
+                colSpan={plans.length + 1}
+                className="px-4 py-2.5 text-xs font-medium text-[var(--mkt-accent-deep)]"
+              >
+                {category}
+              </td>
+            </tr>
+            {mods.map((mod, idx) => (
+              <tr
+                key={mod.key}
+                className={`border-t border-[var(--mkt-line)] ${
+                  idx % 2 === 0 ? "bg-[var(--mkt-panel)]" : "bg-[var(--mkt-surface)]/60"
+                }`}
+              >
+                <td className="px-4 py-3 align-top">
+                  <p className="font-medium text-[var(--mkt-ink)]">
+                    {mod.label}
+                    {mod.comingSoon ? (
+                      <Badge variant="outline" size="sm" className="ml-2 align-middle">
+                        Coming soon
+                      </Badge>
+                    ) : null}
+                  </p>
+                  {mod.description ? (
+                    <p className="mt-0.5 text-xs text-[var(--mkt-muted)]">{mod.description}</p>
+                  ) : null}
+                </td>
+                {plans.map((p) => (
+                  <td key={p.key} className="px-4 py-3 text-center">
+                    {mod.comingSoon ? (
+                      <span className="text-xs text-[var(--mkt-muted)]" aria-label="Coming soon">
+                        Soon
+                      </span>
+                    ) : mod.includedByPlanKey[p.key] ? (
+                      <Check
+                        className="mx-auto h-4 w-4 text-[var(--mkt-accent)]"
+                        aria-label="Included"
+                      />
+                    ) : (
+                      <span className="text-[var(--mkt-muted)]" aria-label="Not included">
+                        —
+                      </span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </Fragment>
+        ))}
+        {comparison.emailCaps.hasCaps ? (
+          <Fragment key="email-caps">
+            <tr className="border-t border-[var(--mkt-line)] bg-[var(--mkt-surface)]">
+              <td
+                colSpan={plans.length + 1}
+                className="px-4 py-2.5 text-xs font-medium text-[var(--mkt-accent-deep)]"
+              >
+                Email limits
+              </td>
+            </tr>
+            <tr className="border-t border-[var(--mkt-line)] bg-[var(--mkt-panel)]">
+              <td className="px-4 py-3 font-medium text-[var(--mkt-ink)]">Daily email cap</td>
+              {plans.map((p) => (
+                <td key={p.key} className="px-4 py-3 text-center text-[var(--mkt-muted)]">
+                  {comparison.emailCaps.dailyByPlanKey[p.key] ?? "—"}
+                </td>
+              ))}
+            </tr>
+            <tr className="border-t border-[var(--mkt-line)] bg-[var(--mkt-surface)]/60">
+              <td className="px-4 py-3 font-medium text-[var(--mkt-ink)]">Monthly email cap</td>
+              {plans.map((p) => (
+                <td key={p.key} className="px-4 py-3 text-center text-[var(--mkt-muted)]">
+                  {comparison.emailCaps.monthlyByPlanKey[p.key] ?? "—"}
+                </td>
+              ))}
+            </tr>
+          </Fragment>
+        ) : null}
+      </tbody>
+    </table>
+  );
+}
+
 export function PlansPageContent({
   plans,
   comparison,
@@ -55,6 +182,13 @@ export function PlansPageContent({
 }) {
   const hidePlans = shouldHideEmptySection(plans);
   const cardPlans = toCardPlans(plans, comparison);
+  const audienceSections = (["organizer", "vendor"] as const)
+    .map((audience) => ({
+      audience,
+      plans: comparison.plans.filter((p) => planAudience(p) === audience),
+      modules: comparison.modules.filter((m) => m.audience === audience),
+    }))
+    .filter((sec) => sec.plans.length > 0 && sec.modules.length > 0);
 
   return (
     <main className="flex-1">
@@ -77,126 +211,41 @@ export function PlansPageContent({
         </section>
       )}
 
-      {!shouldHideEmptySection(comparison.modules) && !shouldHideEmptySection(comparison.plans) ? (
+      {audienceSections.length > 0 ? (
         <section className="border-t border-[var(--mkt-line)] bg-[var(--mkt-surface-low)] px-6 py-16 lg:px-10">
-          <div className="mx-auto max-w-[var(--mkt-max,80rem)]">
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--mkt-ink)]">
-              Capabilities &amp; modules
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm text-[var(--mkt-muted)]">
-              Live module catalog compared across public plans. Updates when owners change plan
-              modules in the dashboard.
-            </p>
-            <div className="mkt-card mt-8 overflow-x-auto rounded-2xl">
-              <table className="min-w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[var(--mkt-line)] bg-[var(--mkt-accent-tint)]">
-                    <th className="px-4 py-3.5 font-semibold text-[var(--mkt-ink)]">
-                      Capabilities &amp; modules
-                    </th>
-                    {comparison.plans.map((p) => (
-                      <th
-                        key={p.key}
-                        className="px-4 py-3.5 text-center font-semibold text-[var(--mkt-ink)]"
-                      >
-                        {p.name}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {groupModules(comparison.modules).map(([category, mods]) => (
-                    <Fragment key={`cat-${category}`}>
-                      <tr className="border-t border-[var(--mkt-line)] bg-[var(--mkt-surface)]">
-                        <td
-                          colSpan={comparison.plans.length + 1}
-                          className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--mkt-accent-deep)]"
-                        >
-                          {category}
-                        </td>
-                      </tr>
-                      {mods.map((mod, idx) => (
-                        <tr
-                          key={mod.key}
-                          className={`border-t border-[var(--mkt-line)] ${
-                            idx % 2 === 0 ? "bg-[var(--mkt-panel)]" : "bg-[var(--mkt-surface)]/60"
-                          }`}
-                        >
-                          <td className="px-4 py-3 align-top">
-                            <p className="font-medium text-[var(--mkt-ink)]">
-                              {mod.label}
-                              {mod.comingSoon ? (
-                                <Badge variant="outline" size="sm" className="ml-2 align-middle">
-                                  Coming soon
-                                </Badge>
-                              ) : null}
-                            </p>
-                            {mod.description ? (
-                              <p className="mt-0.5 text-xs text-[var(--mkt-muted)]">
-                                {mod.description}
-                              </p>
-                            ) : null}
-                          </td>
-                          {comparison.plans.map((p) => (
-                            <td key={p.key} className="px-4 py-3 text-center">
-                              {mod.comingSoon ? (
-                                <span
-                                  className="text-xs text-[var(--mkt-muted)]"
-                                  aria-label="Coming soon"
-                                >
-                                  Soon
-                                </span>
-                              ) : mod.includedByPlanKey[p.key] ? (
-                                <Check
-                                  className="mx-auto h-4 w-4 text-[var(--mkt-accent)]"
-                                  aria-label="Included"
-                                />
-                              ) : (
-                                <span className="text-[var(--mkt-muted)]" aria-label="Not included">
-                                  —
-                                </span>
-                              )}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </Fragment>
-                  ))}
-                  {comparison.emailCaps.hasCaps ? (
-                    <Fragment key="email-caps">
-                      <tr className="border-t border-[var(--mkt-line)] bg-[var(--mkt-surface)]">
-                        <td
-                          colSpan={comparison.plans.length + 1}
-                          className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--mkt-accent-deep)]"
-                        >
-                          Email limits
-                        </td>
-                      </tr>
-                      <tr className="border-t border-[var(--mkt-line)] bg-[var(--mkt-panel)]">
-                        <td className="px-4 py-3 font-medium text-[var(--mkt-ink)]">
-                          Daily email cap
-                        </td>
-                        {comparison.plans.map((p) => (
-                          <td key={p.key} className="px-4 py-3 text-center text-[var(--mkt-muted)]">
-                            {comparison.emailCaps.dailyByPlanKey[p.key] ?? "—"}
-                          </td>
-                        ))}
-                      </tr>
-                      <tr className="border-t border-[var(--mkt-line)] bg-[var(--mkt-surface)]/60">
-                        <td className="px-4 py-3 font-medium text-[var(--mkt-ink)]">
-                          Monthly email cap
-                        </td>
-                        {comparison.plans.map((p) => (
-                          <td key={p.key} className="px-4 py-3 text-center text-[var(--mkt-muted)]">
-                            {comparison.emailCaps.monthlyByPlanKey[p.key] ?? "—"}
-                          </td>
-                        ))}
-                      </tr>
-                    </Fragment>
-                  ) : null}
-                </tbody>
-              </table>
+          <div className="mx-auto max-w-[var(--mkt-max,80rem)] space-y-14">
+            <div>
+              <Heading level={2} size="3xl" tone="marketing" className="sm:text-4xl">
+                Compare modules
+              </Heading>
+              <p className="mt-3 max-w-2xl text-sm text-[var(--mkt-muted)]">
+                Every module and the plans that include it. See{" "}
+                <Link
+                  href="/features"
+                  className="font-medium text-[var(--mkt-accent-deep)] hover:underline"
+                >
+                  all features
+                </Link>{" "}
+                for what each one does.
+              </p>
             </div>
+            {audienceSections.map((section) => (
+              <div key={section.audience}>
+                <Heading level={3} size="xl" tone="marketing">
+                  {AUDIENCE_COPY[section.audience].title}
+                </Heading>
+                <p className="mt-1 text-sm text-[var(--mkt-muted)]">
+                  {AUDIENCE_COPY[section.audience].body}
+                </p>
+                <div className="mkt-card mt-5 overflow-x-auto rounded-2xl">
+                  <ComparisonTable
+                    plans={section.plans}
+                    modules={section.modules}
+                    comparison={comparison}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       ) : null}

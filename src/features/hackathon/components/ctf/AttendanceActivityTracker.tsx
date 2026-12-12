@@ -62,30 +62,24 @@ export function AttendanceActivityTracker({
       {/* Metric Tiles */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card radius="2xl" className="p-4">
-          <span className="text-2xs font-bold uppercase tracking-wider text-ink-soft">
-            Total Check-in Pulses
-          </span>
+          <span className="text-xs font-bold text-ink-soft">Total Check-in Pulses</span>
           <p className="mt-1 font-mono text-2xl font-bold text-ink">{attendanceRecords.length}</p>
-          <span className="text-2xs text-ink-soft">Across all time windows</span>
+          <span className="text-xs text-ink-soft">Across all time windows</span>
         </Card>
 
         <Card radius="2xl" className="p-4">
-          <span className="text-2xs font-bold uppercase tracking-wider text-ink-soft">
-            Active Participating Teams
-          </span>
+          <span className="text-xs font-bold text-ink-soft">Active Participating Teams</span>
           <p className="mt-1 font-mono text-2xl font-bold text-primary">
             {uniqueTeamsCheckedIn}{" "}
             <span className="text-sm font-normal text-ink-soft">/ {totalTeamsCount}</span>
           </p>
-          <span className="text-2xs text-ink-soft">Confirmed hourly presence</span>
+          <span className="text-xs text-ink-soft">Confirmed hourly presence</span>
         </Card>
 
         <Card radius="2xl" className="p-4">
-          <span className="text-2xs font-bold uppercase tracking-wider text-ink-soft">
-            Current Compliance Rate
-          </span>
+          <span className="text-xs font-bold text-ink-soft">Current Compliance Rate</span>
           <p className="mt-1 font-mono text-2xl font-bold text-series-2">{attendanceRate}%</p>
-          <span className="text-2xs text-ink-soft">Attendance threshold active</span>
+          <span className="text-xs text-ink-soft">Attendance threshold active</span>
         </Card>
       </div>
 
@@ -165,7 +159,7 @@ export function AttendanceActivityTracker({
                   </td>
                   <td className="p-3.5 text-ink-soft">{formatDateMedium(record.checkedInAt)}</td>
                   <td className="p-3.5">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-2xs font-semibold text-primary dark:bg-primary-soft dark:text-primary">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary dark:bg-primary-soft dark:text-primary">
                       <CheckCircle2 size={12} /> Confirmed Active
                     </span>
                   </td>

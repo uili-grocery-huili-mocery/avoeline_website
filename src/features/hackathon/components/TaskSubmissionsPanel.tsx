@@ -408,7 +408,7 @@ export function TaskSubmissionsPanel({
             ) : null}
             {selected.organizerNotes ? (
               <div>
-                <p className="text-2xs font-semibold uppercase text-ink-soft">Note to organizers</p>
+                <p className="text-xs font-semibold text-ink-soft">Note to organizers</p>
                 <p className="mt-1 whitespace-pre-wrap text-sm text-ink">
                   {selected.organizerNotes}
                 </p>

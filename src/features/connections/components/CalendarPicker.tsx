@@ -52,7 +52,7 @@ export function CalendarPicker({ connectionId }: { connectionId: string }) {
           ))}
         </select>
       </label>
-      {message ? <p className="text-[11px] text-ink-soft">{message}</p> : null}
+      {message ? <p className="text-xs text-ink-soft">{message}</p> : null}
     </div>
   );
 }

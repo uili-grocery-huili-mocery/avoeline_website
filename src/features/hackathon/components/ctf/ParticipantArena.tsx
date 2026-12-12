@@ -245,7 +245,7 @@ export function ParticipantArena({
       {/* Team Header & Live Points */}
       <div className="flex flex-col justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-center">
         <div>
-          <span className="text-2xs font-bold uppercase tracking-wider text-series-2 dark:text-series-2">
+          <span className="text-xs font-bold text-series-2 dark:text-series-2">
             Team & Collaboration Arena · Role Scoped
           </span>
           <h2 className="text-xl font-bold text-ink flex items-center gap-2">
@@ -277,7 +277,7 @@ export function ParticipantArena({
 
           {/* Points Badge */}
           <div className="rounded-xl border border-line bg-muted/30 px-3.5 py-1.5 text-right">
-            <span className="block text-3xs font-bold uppercase text-ink-soft">Team Score</span>
+            <span className="block text-3xs font-bold text-ink-soft">Team Score</span>
             <span className="font-mono text-base font-bold text-series-2 dark:text-series-2">
               {teamScore} pts
             </span>
@@ -327,7 +327,7 @@ export function ParticipantArena({
               <span>{tab.label}</span>
               {tab.badge ? (
                 <span
-                  className={`rounded-full px-1.5 py-0.2 text-2xs ${
+                  className={`rounded-full px-1.5 py-0.2 text-xs ${
                     isActive ? "bg-white/20 text-white" : "bg-muted text-ink-soft"
                   }`}
                 >
@@ -376,11 +376,11 @@ export function ParticipantArena({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className="rounded-md bg-muted px-2 py-0.5 text-2xs font-bold uppercase text-ink">
+                          <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-bold text-ink">
                             {challenge.category}
                           </span>
                           {challenge.timeLimitMinutes ? (
-                            <span className="flex items-center gap-1 text-2xs text-ink-soft">
+                            <span className="flex items-center gap-1 text-xs text-ink-soft">
                               <Clock size={11} /> {challenge.timeLimitMinutes}m limit
                             </span>
                           ) : null}
@@ -393,7 +393,7 @@ export function ParticipantArena({
                           {challenge.points} pts
                         </span>
                         {isSolved ? (
-                          <span className="block text-2xs font-bold text-primary flex items-center gap-1">
+                          <span className="block text-xs font-bold text-primary flex items-center gap-1">
                             <CheckCircle2 size={11} /> Solved
                           </span>
                         ) : null}
@@ -412,7 +412,7 @@ export function ParticipantArena({
                             <Box size={14} className="text-series-2" /> Isolated Machine
                           </span>
                           {teamSandbox ? (
-                            <span className="text-2xs font-semibold text-primary">
+                            <span className="text-xs font-semibold text-primary">
                               Running on port {teamSandbox.portMappings[0]?.hostPort || 22}
                             </span>
                           ) : (
@@ -468,7 +468,7 @@ export function ParticipantArena({
 
                           {msg ? (
                             <p
-                              className={`text-2xs font-semibold ${
+                              className={`text-xs font-semibold ${
                                 msg.isCorrect ? "text-primary" : "text-danger"
                               }`}
                             >
@@ -529,7 +529,7 @@ export function ParticipantArena({
                       <div>
                         <h4 className="font-bold text-ink text-sm">{phase.title}</h4>
                         {phase.deadline ? (
-                          <span className="text-2xs text-ink-soft">Deadline: {phase.deadline}</span>
+                          <span className="text-xs text-ink-soft">Deadline: {phase.deadline}</span>
                         ) : null}
                       </div>
                     </div>
@@ -632,7 +632,7 @@ export function ParticipantArena({
                         <span className="font-mono text-2xs text-series-2">{sb.id}</span>
                         <h5 className="font-bold text-ink text-sm">{sb.challengeTitle}</h5>
                       </div>
-                      <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-2xs font-bold uppercase text-primary">
+                      <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary">
                         {sb.status}
                       </span>
                     </div>
@@ -659,7 +659,7 @@ export function ParticipantArena({
                     </div>
 
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-2xs text-ink-soft">Resets used: {sb.resetCount}</span>
+                      <span className="text-xs text-ink-soft">Resets used: {sb.resetCount}</span>
                       <button
                         type="button"
                         onClick={() => handleResetSandbox(sb.id)}
@@ -694,7 +694,7 @@ export function ParticipantArena({
                     <h4 className="font-bold text-ink text-sm">
                       Day {sch.dayNumber}: {sch.title}
                     </h4>
-                    {sch.date ? <span className="text-2xs text-ink-soft">{sch.date}</span> : null}
+                    {sch.date ? <span className="text-xs text-ink-soft">{sch.date}</span> : null}
                   </div>
 
                   <p className="text-xs text-ink-soft">{sch.description}</p>

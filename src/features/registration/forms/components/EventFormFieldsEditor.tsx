@@ -389,12 +389,10 @@ export function EventFormFieldsEditor({
                 </label>
               ) : null}
               {field.isSystem ? (
-                <span className="rounded-full bg-muted px-2 py-0.5 text-2xs uppercase">System</span>
+                <span className="rounded-full bg-muted px-2 py-0.5 text-xs">System</span>
               ) : null}
               {paymentLocked ? (
-                <span className="rounded-full bg-muted px-2 py-0.5 text-2xs uppercase">
-                  Locked (paid)
-                </span>
+                <span className="rounded-full bg-muted px-2 py-0.5 text-xs">Locked (paid)</span>
               ) : null}
               <div className="ml-auto flex gap-2">
                 <button

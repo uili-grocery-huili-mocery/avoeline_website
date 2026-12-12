@@ -241,7 +241,7 @@ export default async function BookingDetailsPage({
                   <p className="mt-1 text-sm leading-relaxed text-ink-soft">
                     {existingReview.comment}
                   </p>
-                  <p className="mt-3 text-2xs font-medium uppercase text-ink-soft">
+                  <p className="mt-3 text-xs font-medium text-ink-soft">
                     Published on {vendor?.businessName || "the vendor"}&apos;s profile
                   </p>
                 </Card>
@@ -388,7 +388,7 @@ export default async function BookingDetailsPage({
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-2xs font-medium uppercase text-ink-soft">{label}</p>
+      <p className="text-xs font-medium text-ink-soft">{label}</p>
       <p className="mt-1 break-words text-sm capitalize text-ink tabular-nums">{value}</p>
     </div>
   );

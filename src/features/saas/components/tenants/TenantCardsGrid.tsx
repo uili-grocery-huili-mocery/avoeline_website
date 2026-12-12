@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/src/lib/datetime";
 import Link from "next/link";
 import { MoreHorizontal } from "lucide-react";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
@@ -70,11 +71,11 @@ export function TenantCardsGrid({
                 <p className="truncate font-medium text-ink">{card.name}</p>
                 <p className="truncate text-sm text-ink-soft">{card.email}</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  <span className="rounded-md border border-line bg-muted px-2 py-0.5 text-2xs capitalize text-ink">
+                  <span className="rounded-md border border-line bg-muted px-2 py-0.5 text-xs capitalize text-ink">
                     {card.kind}
                   </span>
                   <StatusBadge status={card.status} size="sm" marker="dot" />
-                  <span className="rounded-md border border-line px-2 py-0.5 text-2xs text-ink-soft">
+                  <span className="rounded-md border border-line px-2 py-0.5 text-xs text-ink-soft">
                     {card.planLabel}
                   </span>
                 </div>
@@ -115,23 +116,23 @@ export function TenantCardsGrid({
 
             <div className="flex flex-wrap gap-1.5">
               {card.grants > 0 ? (
-                <span className="rounded-md bg-success-soft px-2 py-0.5 text-2xs text-success">
+                <span className="rounded-md bg-success-soft px-2 py-0.5 text-xs text-success">
                   {card.grants} granted
                 </span>
               ) : null}
               {card.denies > 0 ? (
-                <span className="rounded-md bg-danger-soft px-2 py-0.5 text-2xs text-danger">
+                <span className="rounded-md bg-danger-soft px-2 py-0.5 text-xs text-danger">
                   {card.denies} denied
                 </span>
               ) : null}
               {card.hasCustomPricing ? (
-                <span className="rounded-md bg-accent-soft px-2 py-0.5 text-2xs text-accent-strong">
+                <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs text-accent-strong">
                   Custom pricing
                 </span>
               ) : null}
               {card.earliestExpiry ? (
-                <span className="rounded-md bg-warning-soft px-2 py-0.5 text-2xs text-warning">
-                  Expires {new Date(card.earliestExpiry).toLocaleDateString()}
+                <span className="rounded-md bg-warning-soft px-2 py-0.5 text-xs text-warning">
+                  Expires {formatDate(card.earliestExpiry)}
                 </span>
               ) : null}
             </div>

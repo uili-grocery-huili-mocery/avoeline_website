@@ -25,7 +25,7 @@ export function AssetSpecGuide({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary/80">
+          <p className="text-xs font-semibold text-primary/80">
             Organizer Media & Asset specification guide
           </p>
           <p className="mt-1 text-sm leading-relaxed text-primary">

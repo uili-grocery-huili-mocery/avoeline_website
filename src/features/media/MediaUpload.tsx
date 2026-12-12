@@ -147,9 +147,7 @@ export function MediaUpload({
         className="hidden"
         onChange={(e) => handleFiles(e.target.files)}
       />
-      {specHint ? (
-        <p className="mt-1.5 text-[11px] leading-snug text-ink-soft">{specHint}</p>
-      ) : null}
+      {specHint ? <p className="mt-1.5 text-xs leading-snug text-ink-soft">{specHint}</p> : null}
       {error && (
         <p role="alert" className="mt-1 flex items-center gap-1.5 text-xs font-medium text-danger">
           <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

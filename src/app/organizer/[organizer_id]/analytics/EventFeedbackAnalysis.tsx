@@ -38,7 +38,7 @@ function Donut({ distribution }: { distribution: Record<string, number> }) {
           <span className="text-lg font-semibold tabular-nums text-ink">
             {Object.values(distribution).reduce((a, b) => a + b, 0)}
           </span>
-          <span className="text-2xs uppercase text-ink-soft">ratings</span>
+          <span className="text-xs text-ink-soft">ratings</span>
         </div>
       </div>
     </div>

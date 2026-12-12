@@ -12,9 +12,7 @@ export function LegalDocumentView({ doc }: { doc: LegalDoc }) {
       {toc.length > 0 ? (
         <aside className="hidden w-56 shrink-0 lg:block">
           <nav aria-label="Table of contents" className="sticky top-24">
-            <p className="mb-3 text-2xs font-medium uppercase tracking-wide text-[var(--mkt-muted)]">
-              On this page
-            </p>
+            <p className="mb-3 text-xs font-medium text-[var(--mkt-muted)]">On this page</p>
             <ul className="space-y-2 border-l border-[var(--mkt-line)] pl-3">
               {toc.map((item) => (
                 <li key={item.id}>

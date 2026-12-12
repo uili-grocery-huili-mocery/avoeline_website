@@ -181,7 +181,7 @@ export function EventsTable({
       <div className="hidden overflow-auto rounded-xl border border-line md:block">
         <table className="w-full min-w-[64rem] border-collapse text-left text-sm">
           <thead className="sticky top-0 z-10 bg-paper">
-            <tr className="border-b border-line text-2xs uppercase tracking-wide text-ink-faint">
+            <tr className="border-b border-line text-xs text-ink-faint">
               <th className="w-[22rem] px-3 py-2.5 font-medium">Event</th>
               <th className="w-[14rem] px-3 py-2.5 font-medium">Organizer / Dept / Club</th>
               <th className="w-[10rem] px-3 py-2.5 font-medium">Status</th>
@@ -221,7 +221,7 @@ export function EventsTable({
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="text-sm text-ink">{row.host.organizerName}</div>
-                    {host2 ? <div className="text-2xs text-ink-faint">{host2}</div> : null}
+                    {host2 ? <div className="text-xs text-ink-faint">{host2}</div> : null}
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="flex flex-wrap gap-1">
@@ -244,12 +244,12 @@ export function EventsTable({
                           {row.startTime ? ` · ${formatTime(row.startTime)}` : ""}
                         </div>
                         {row.endDate ? (
-                          <div className="text-2xs">
+                          <div className="text-xs">
                             → {formatDate(row.endDate)}
                             {row.endTime ? ` · ${formatTime(row.endTime)}` : ""}
                           </div>
                         ) : null}
-                        <div className="text-2xs text-ink-faint">
+                        <div className="text-xs text-ink-faint">
                           {relativeSchedule(row.startDate)}
                         </div>
                       </>
@@ -258,7 +258,7 @@ export function EventsTable({
                     )}
                   </td>
                   <td className="px-3 py-2.5">
-                    <span className="text-2xs uppercase text-ink-soft">
+                    <span className="text-xs text-ink-soft">
                       {VIS_LABEL[row.visibility] || row.visibility}
                     </span>
                   </td>

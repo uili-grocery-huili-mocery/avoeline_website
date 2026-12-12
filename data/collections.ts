@@ -39,14 +39,10 @@ export const TABLES = {
   HACKATHON_TRACKS: "hackathon_tracks",
   HACKATHON_TEAMS: "hackathon_teams",
   HACKATHON_TEAM_MEMBERS: "hackathon_team_members",
-  HACKATHON_SUBMISSIONS: "hackathon_submissions",
   HACKATHON_JUDGES: "hackathon_judges",
   HACKATHON_JUDGE_SUBMISSION_SCORES: "hackathon_judge_submission_scores",
-  HACKATHON_SCORES: "hackathon_scores",
   /** @deprecated A7 / O0 — table retained; app no longer reads/writes. */
-  HACKATHON_MENTORS: "hackathon_mentors",
   /** @deprecated A7 / O0 — table retained; app no longer reads/writes. */
-  HACKATHON_ANNOUNCEMENTS: "hackathon_announcements",
   HACKATHON_CTF_CHALLENGES: "hackathon_ctf_challenges",
   HACKATHON_FLAG_SUBMISSIONS: "hackathon_flag_submissions",
   HACKATHON_PHASES: "hackathon_phases",
@@ -90,7 +86,6 @@ export const TABLES = {
   PLAN_EMAIL_LIMITS: "plan_email_limits",
   EMAIL_LIMIT_OVERRIDES: "email_limit_overrides",
   EMAIL_SUPPRESSIONS: "email_suppressions",
-  ORGANIZER_EMAIL_CONNECTIONS: "organizer_email_connections",
   INTEGRATION_CONNECTIONS: "integration_connections",
   INTEGRATION_SECRETS: "integration_secrets",
   INTEGRATION_CAPABILITIES: "integration_capabilities",

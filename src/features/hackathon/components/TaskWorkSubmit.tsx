@@ -36,7 +36,7 @@ export function TaskWorkSubmit({
       <input type="hidden" name="returnTo" value={returnTo} />
       {brief ? (
         <div className="rounded-lg border border-line bg-muted/40 p-2 text-sm text-ink-soft">
-          <p className="text-2xs font-semibold uppercase text-ink-faint">From organizers</p>
+          <p className="text-xs font-semibold text-ink-faint">From organizers</p>
           <p className="whitespace-pre-wrap text-ink">{brief}</p>
           {attachmentUrl ? (
             <p className="mt-2">
@@ -98,7 +98,7 @@ export function TaskWorkSubmit({
         />
         {fileName ? <span className="text-xs text-ink-soft">Ready: {fileName}</span> : null}
       </div>
-      <p className="text-2xs text-ink-faint">
+      <p className="text-xs text-ink-faint">
         Presentations allowed. Max {maxAttachmentMb}MB. Submitted time is recorded to the second.
       </p>
       <SubmitButton className={buttonClass("secondary", "sm")}>Submit work</SubmitButton>

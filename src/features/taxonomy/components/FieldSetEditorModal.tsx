@@ -132,9 +132,7 @@ export const FieldSetEditorModal: React.FC<FieldSetEditorModalProps> = ({
               emptyTitle={`No custom fields attached to ${superCategory.name} yet.`}
             />
             <aside className="rounded-xl border border-dashed border-line bg-muted/30 p-4">
-              <p className="text-2xs font-semibold uppercase tracking-wider text-ink-soft">
-                Organizer preview
-              </p>
+              <p className="text-xs font-semibold text-ink-soft">Organizer preview</p>
               <p className="mt-1 text-xs text-ink-soft">Read-only mock of the Create Event step.</p>
               <div className="mt-4 space-y-3">
                 {fields.length === 0 ? (

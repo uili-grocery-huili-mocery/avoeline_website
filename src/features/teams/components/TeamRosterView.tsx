@@ -130,7 +130,7 @@ export function TeamRosterView({
               <Heading level={4} size="base" className="font-bold">
                 {team.name}
               </Heading>
-              <span className="rounded-md bg-muted px-2 py-0.5 text-2xs font-semibold capitalize text-ink-soft">
+              <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold capitalize text-ink-soft">
                 {team.contextType.replace("_", " ")}
               </span>
             </div>
@@ -191,7 +191,7 @@ export function TeamRosterView({
             <div className="flex items-center gap-2">
               <Card className="flex items-center gap-2 px-3 py-1.5 text-xs shadow-2xs">
                 <span className="text-ink-soft">Code:</span>
-                <span className="font-mono font-bold tracking-wider text-ink">{team.joinCode}</span>
+                <span className="font-mono font-bold text-ink">{team.joinCode}</span>
                 <button
                   type="button"
                   onClick={copyJoinCode}
@@ -259,15 +259,15 @@ export function TeamRosterView({
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-ink">
                         {name}
-                        {isSelf && <span className="ml-1.5 text-2xs text-ink-soft">(You)</span>}
+                        {isSelf && <span className="ml-1.5 text-xs text-ink-soft">(You)</span>}
                       </span>
                       {isLead ? (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-accent-soft0/10 px-2 py-0.5 text-2xs font-semibold text-series-3 dark:text-series-3">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-accent-soft0/10 px-2 py-0.5 text-xs font-semibold text-series-3 dark:text-series-3">
                           <Crown className="h-3 w-3" />
                           Lead
                         </span>
                       ) : (
-                        <span className="rounded-md bg-muted px-2 py-0.5 text-2xs font-medium text-ink-soft">
+                        <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-ink-soft">
                           Member
                         </span>
                       )}

@@ -17,9 +17,7 @@ export function PublicFeaturedTracks({
   return (
     <section className="space-y-5">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--mkt-accent)]">
-          Featured tracks
-        </p>
+        <p className="text-xs font-bold text-[var(--mkt-accent)]">Featured tracks</p>
         <h2 className="mt-1 font-display text-lg text-[var(--mkt-ink)]">
           Keynote &amp; competition tracks
         </h2>

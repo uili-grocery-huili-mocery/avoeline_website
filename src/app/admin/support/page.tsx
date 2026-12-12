@@ -74,7 +74,7 @@ export default async function AdminSupportPage({
                       </Heading>
                       <StatusBadge status={ticket.status} size="sm" />
                     </div>
-                    <p className="mt-1 text-2xs uppercase text-ink-faint">
+                    <p className="mt-1 text-xs text-ink-faint">
                       {ticket.fromEmail || "unknown sender"} · {ticket.fromRole}
                       {ticket.createdAt ? ` · ${formatDateMedium(ticket.createdAt)}` : ""}
                     </p>

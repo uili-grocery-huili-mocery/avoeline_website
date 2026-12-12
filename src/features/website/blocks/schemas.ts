@@ -234,6 +234,37 @@ export const pricingTeaserBlockSchema = z
   })
   .strict();
 
+/** One module card; filled live from the `modules` registry, never typed by hand. */
+export const moduleCatalogItemSchema = z
+  .object({
+    key: optionalString,
+    label: optionalString,
+    tagline: optionalString,
+    category: optionalString,
+    audience: z.enum(["organizer", "vendor"]).optional().default("organizer"),
+    comingSoon: z.boolean().optional().default(false),
+    highlights: z.array(z.string()).optional().default([]),
+    plans: z.array(z.string()).optional().default([]),
+  })
+  .strict();
+
+export const moduleCatalogBlockSchema = z
+  .object({
+    eyebrow: optionalString,
+    title: optionalString,
+    body: optionalString,
+    /** Which modules to list: all, organizer tools, or vendor tools. */
+    audience: z.enum(["all", "organizer", "vendor"]).optional().default("all"),
+    /** Show "Included in Free, Pro" chips from the live plans. */
+    showPlans: z.boolean().optional().default(true),
+    /** Include modules that are not built yet, marked "Coming soon". */
+    showComingSoon: z.boolean().optional().default(true),
+    ctaLabel: optionalString,
+    ctaHref: optionalUrl,
+    items: z.array(moduleCatalogItemSchema).optional().default([]),
+  })
+  .strict();
+
 export const testimonialItemSchema = z
   .object({
     quote: optionalString,
@@ -410,6 +441,7 @@ export const BLOCK_SCHEMAS = {
   audience_tabs: audienceTabsBlockSchema,
   event_showcase: eventShowcaseBlockSchema,
   pricing_teaser: pricingTeaserBlockSchema,
+  module_catalog: moduleCatalogBlockSchema,
   testimonials: testimonialsBlockSchema,
   faq: faqBlockSchema,
   cta: ctaBlockSchema,

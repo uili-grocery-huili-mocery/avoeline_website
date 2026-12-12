@@ -63,12 +63,11 @@ const TONE: Record<
   },
 };
 
-// text-2xs/text-xs rather than the arbitrary 10px/11px these were written as before
-// the type scale existed. Both tokens already carry their own uppercase tracking, so
-// no tracking utility is needed on the badge itself.
+// Cobalt status pill: 12px semibold, sentence case, 3px/10px — always icon or dot plus a
+// label, never colour alone.
 const SIZE = {
-  sm: "gap-1 px-2 py-0.5 text-2xs",
-  md: "gap-1.5 px-3 py-1 text-xs",
+  sm: "gap-1 px-2 py-0.5 text-xs",
+  md: "gap-1.5 px-2.5 py-[3px] text-xs",
 } as const;
 
 export type StatusBadgeProps = {
@@ -98,7 +97,7 @@ export function StatusBadge({
   const Icon = tone.Icon;
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full border font-bold uppercase ${tone.box} ${SIZE[size]} ${className}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-full border font-bold ${tone.box} ${SIZE[size]} ${className}`}
     >
       {marker === "dot" ? (
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`} aria-hidden="true" />

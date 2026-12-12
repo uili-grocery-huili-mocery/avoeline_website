@@ -49,9 +49,7 @@ export function CheckInLookupBar({ eventId }: { eventId: string }) {
             });
           }}
         >
-          <label className="block text-2xs font-medium uppercase tracking-wider text-ink-soft">
-            Check in
-          </label>
+          <label className="block text-xs font-medium text-ink-soft">Check in</label>
           <div className="mt-2 flex flex-wrap gap-2">
             <input
               type="text"

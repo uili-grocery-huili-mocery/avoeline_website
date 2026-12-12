@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { SITE_ALL, SITE_PLANS } from "@/src/features/website";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { AuthService } from "@/src/features/auth/server";
@@ -48,6 +49,11 @@ async function saveImpl(formData: FormData): Promise<ActionResult> {
       is_active: formData.get("isActive") === "on",
       coming_soon: formData.get("comingSoon") === "on",
       sort_order: Math.trunc(Number(formData.get("sortOrder") ?? 100)) || 100,
+      // Public website (Features page, Plans comparison).
+      category: String(formData.get("category") ?? "").trim() || null,
+      tagline: String(formData.get("tagline") ?? "").trim() || null,
+      highlights: parseHighlights(formData.get("highlights")),
+      show_on_site: formData.get("showOnSite") === "on",
       updated_at: new Date().toISOString(),
     })
     .eq("key", key);
@@ -56,7 +62,19 @@ async function saveImpl(formData: FormData): Promise<ActionResult> {
     return fail("Could not save the module.");
   }
   revalidatePath("/admin/modules");
+  // The Features page and Plans comparison read the registry through the site cache.
+  revalidateTag(SITE_PLANS, "max");
+  revalidateTag(SITE_ALL, "max");
   return ok();
+}
+
+/** One shipped capability per line; blank lines dropped, at most 8 lines of 160 chars. */
+function parseHighlights(v: FormDataEntryValue | null): string[] {
+  return String(v ?? "")
+    .split(/\r?\n/)
+    .map((s) => s.trim().slice(0, 160))
+    .filter(Boolean)
+    .slice(0, 8);
 }
 
 /** S5 · Admin: which modules the event wizard / onboarding recommend for one event type. */

@@ -233,9 +233,7 @@ export function CTFChallengeManager({ eventId, tracks, challenges }: CTFChalleng
 
             {/* Flag Configuration */}
             <Card className="p-4">
-              <h5 className="text-xs font-bold text-ink uppercase tracking-wider mb-2">
-                Flag Verification Mode
-              </h5>
+              <h5 className="text-xs font-bold text-ink mb-2">Flag Verification Mode</h5>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <label className={labelClass}>Flag Checking Method</label>
@@ -257,7 +255,7 @@ export function CTFChallengeManager({ eventId, tracks, challenges }: CTFChalleng
                     placeholder="FLAG{hack_the_planet_2026}"
                     className={fieldClass}
                   />
-                  <span className="text-2xs text-ink-soft">
+                  <span className="text-xs text-ink-soft">
                     Leave blank if using dynamic team-salted flags.
                   </span>
                 </div>
@@ -273,7 +271,7 @@ export function CTFChallengeManager({ eventId, tracks, challenges }: CTFChalleng
                     <span className="text-xs font-bold text-ink">
                       Docker Sandbox Machine (Premium)
                     </span>
-                    <p className="text-2xs text-ink-soft">
+                    <p className="text-xs text-ink-soft">
                       Spawns an isolated exploitable container per team with private ports &
                       credentials.
                     </p>
@@ -351,31 +349,31 @@ export function CTFChallengeManager({ eventId, tracks, challenges }: CTFChalleng
                   <td className="p-3.5">
                     <span className="font-semibold text-ink">{challenge.title}</span>
                     {challenge.randomPoolTag ? (
-                      <span className="ml-2 inline-flex items-center gap-1 rounded bg-accent-soft px-1.5 py-0.5 text-2xs text-series-2 dark:bg-accent-soft dark:text-series-2">
+                      <span className="ml-2 inline-flex items-center gap-1 rounded bg-accent-soft px-1.5 py-0.5 text-xs text-series-2 dark:bg-accent-soft dark:text-series-2">
                         <Shuffle size={10} /> {challenge.randomPoolTag}
                       </span>
                     ) : null}
                   </td>
                   <td className="p-3.5">
-                    <span className="rounded-md bg-muted px-2 py-0.5 font-medium uppercase text-2xs">
+                    <span className="rounded-md bg-muted px-2 py-0.5 font-medium text-xs">
                       {challenge.category}
                     </span>
                   </td>
                   <td className="p-3.5 font-mono font-semibold">{challenge.points} pts</td>
                   <td className="p-3.5">
                     {challenge.flagType === "dynamic" ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-2 py-0.5 text-2xs font-semibold text-series-3 dark:bg-accent-soft dark:text-series-3">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-2 py-0.5 text-xs font-semibold text-series-3 dark:bg-accent-soft dark:text-series-3">
                         <Hash size={11} /> Dynamic Salt
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-2 py-0.5 text-2xs font-semibold text-series-2 dark:bg-accent-soft dark:text-series-2">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-2 py-0.5 text-xs font-semibold text-series-2 dark:bg-accent-soft dark:text-series-2">
                         <KeyRound size={11} /> Static
                       </span>
                     )}
                   </td>
                   <td className="p-3.5">
                     {challenge.requiresDocker ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-2 py-0.5 text-2xs font-semibold text-primary dark:bg-primary-soft dark:text-primary">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary dark:bg-primary-soft dark:text-primary">
                         <Box size={11} /> Docker VM
                       </span>
                     ) : (

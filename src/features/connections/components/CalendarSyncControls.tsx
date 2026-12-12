@@ -112,7 +112,7 @@ export function CalendarSyncControls({
         <button
           type="button"
           disabled={pending || !addToCalendar || !connectionId || !startIso}
-          className="rounded-lg bg-ink px-2 py-1 text-[11px] font-medium text-paper disabled:opacity-50"
+          className="rounded-lg bg-ink px-2 py-1 text-xs font-medium text-paper disabled:opacity-50"
           onClick={() =>
             start(async () => {
               const r = await syncEntityToCalendarAction({
@@ -141,7 +141,7 @@ export function CalendarSyncControls({
         <button
           type="button"
           disabled={pending || !connectionId}
-          className="rounded-lg border border-line px-2 py-1 text-[11px] disabled:opacity-50"
+          className="rounded-lg border border-line px-2 py-1 text-xs disabled:opacity-50"
           onClick={() =>
             start(async () => {
               const r = await removeEntityFromCalendarAction({

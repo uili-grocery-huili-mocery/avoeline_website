@@ -2,6 +2,7 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+import { selectAllPages } from "@/src/lib/pagedSelect";
 import { TicketingService } from "@/src/features/ticketing/server";
 import type { Database, Json } from "@/src/lib/database.types";
 import {
@@ -253,14 +254,17 @@ export async function archiveField(
     throw new Error("System fields cannot be archived.");
   }
 
-  const { data: regs, error: regErr } = await supabaseAdmin
-    .from(TABLES.REGISTRATIONS)
-    .select("id, custom_responses")
-    .eq("event_id", eventId);
-  if (regErr) throw regErr;
+  const regs = await selectAllPages<{ id: string; custom_responses: unknown }>((from, to) =>
+    supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .select("id, custom_responses")
+      .eq("event_id", eventId)
+      .order("id", { ascending: true })
+      .range(from, to),
+  );
 
   const key = field.key;
-  const hasResponses = (regs ?? []).some((r) => {
+  const hasResponses = regs.some((r) => {
     const answers = r.custom_responses;
     if (!answers || typeof answers !== "object" || Array.isArray(answers)) return false;
     return Object.prototype.hasOwnProperty.call(answers, key);

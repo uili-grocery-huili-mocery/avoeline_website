@@ -20,7 +20,7 @@ import { isComingSoonModule } from "@/src/features/permissions";
 type PlanRow = Database["public"]["Tables"]["subscription_plans"]["Row"];
 type PartnerRow = Database["public"]["Tables"]["site_partners"]["Row"];
 type TestimonialRow = Database["public"]["Tables"]["site_testimonials"]["Row"];
-type ModuleRow = Database["public"]["Tables"]["module_catalog"]["Row"];
+type ModuleRow = Database["public"]["Tables"]["modules"]["Row"];
 type FaqRow = Database["public"]["Tables"]["site_faqs"]["Row"];
 type MediaRow = Database["public"]["Tables"]["site_media"]["Row"];
 
@@ -141,9 +141,14 @@ export type ModuleComparisonRow = {
   key: string;
   label: string;
   description: string;
+  /** One-line public tagline (falls back to the description). */
+  tagline: string;
+  /** Shipped capabilities, shown as bullets on /features. Empty for coming-soon modules. */
+  highlights: string[];
   category: string;
+  audience: "organizer" | "vendor";
   sort: number;
-  /** Phase E: not built yet — shown as "Coming soon", never as included. */
+  /** Not built yet — shown as "Coming soon", never as included. */
   comingSoon: boolean;
   includedByPlanKey: Record<string, boolean>;
 };
@@ -158,40 +163,62 @@ export type ModuleComparison = {
   };
 };
 
+const MODULE_BASE_COLS = "key, name, description, audience, coming_soon, sort_order";
+const MODULE_PUBLIC_COLS = `${MODULE_BASE_COLS}, category, tagline, highlights, show_on_site`;
+
+/** Reads the module registry (\`modules\`), the single source of what is sold. */
+async function fetchPublicModules(): Promise<Partial<ModuleRow>[]> {
+  const run = (cols: string) =>
+    supabaseAdmin
+      .from(TABLES.MODULES)
+      .select(cols)
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true });
+  let res = await run(MODULE_PUBLIC_COLS);
+  // Public-content migration may lag behind the code: retry with registry columns only.
+  if (res.error && isMissingColumnError(res.error.message, "show_on_site")) {
+    res = await run(MODULE_BASE_COLS);
+  }
+  if (res.error) {
+    console.error("[modules]", res.error.message);
+    return [];
+  }
+  return ((res.data as unknown as Partial<ModuleRow>[] | null) ?? []).filter(
+    (m) => m.show_on_site !== false,
+  );
+}
+
+const FALLBACK_CATEGORY: Record<string, string> = {
+  organizer: "Organizer tools",
+  vendor: "For vendors",
+};
+
 async function fetchModuleComparison(): Promise<ModuleComparison> {
   try {
-    const [plans, catalogRes] = await Promise.all([
-      fetchPublicPlans(),
-      supabaseAdmin
-        .from(TABLES.MODULE_CATALOG)
-        .select("key, label, description, category, sort")
-        .order("sort", {
-          ascending: true,
-        }),
-    ]);
+    const [plans, registry] = await Promise.all([fetchPublicPlans(), fetchPublicModules()]);
 
-    if (catalogRes.error) {
-      console.error("[getModuleComparison] catalog", catalogRes.error.message);
-    }
-
-    const modules: ModuleComparisonRow[] = ((catalogRes.data as ModuleRow[] | null) ?? []).map(
-      (mod) => {
-        const includedByPlanKey: Record<string, boolean> = {};
-        for (const plan of plans) {
-          const set = new Set(plan.included_modules ?? []);
-          includedByPlanKey[plan.key] = set.has(mod.key);
-        }
-        return {
-          key: mod.key,
-          label: mod.label,
-          description: mod.description ?? "",
-          category: mod.category,
-          sort: mod.sort,
-          comingSoon: isComingSoonModule(mod.key),
-          includedByPlanKey,
-        };
-      },
-    );
+    const modules: ModuleComparisonRow[] = registry.map((mod) => {
+      const key = String(mod.key);
+      const includedByPlanKey: Record<string, boolean> = {};
+      for (const plan of plans) {
+        includedByPlanKey[plan.key] = (plan.included_modules ?? []).includes(key);
+      }
+      const audience = mod.audience === "vendor" ? "vendor" : "organizer";
+      const comingSoon = Boolean(mod.coming_soon) || isComingSoonModule(key);
+      const description = mod.description ?? "";
+      return {
+        key,
+        label: mod.name ?? key,
+        description,
+        tagline: mod.tagline || description,
+        highlights: comingSoon ? [] : (mod.highlights ?? []),
+        category: mod.category || FALLBACK_CATEGORY[audience],
+        audience,
+        sort: mod.sort_order ?? 0,
+        comingSoon,
+        includedByPlanKey,
+      };
+    });
 
     const dailyByPlanKey: Record<string, number | null> = {};
     const monthlyByPlanKey: Record<string, number | null> = {};

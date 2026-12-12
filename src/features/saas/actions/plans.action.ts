@@ -8,6 +8,7 @@ import { AuthService } from "@/src/features/auth/server";
 import { isModuleKey } from "@/src/features/permissions";
 import { finishForm } from "@/src/lib/formRedirect";
 import { SITE_ALL, SITE_PLANS } from "@/src/features/website";
+import { applyMatrix, type MatrixPlan } from "../planMatrix.logic";
 
 function toNumberOrNull(v: FormDataEntryValue | null): number | null {
   const s = String(v ?? "").trim();
@@ -178,6 +179,51 @@ async function deletePlanImpl(formData: FormData): Promise<ActionResult> {
   const { error } = await supabaseAdmin.from(TABLES.SUBSCRIPTION_PLANS).delete().eq("id", id);
   if (error)
     return fail("Organizers are still on this plan. Move them first or deactivate it instead.");
+  revalidatePlans();
+  return ok();
+}
+
+/**
+ * Admin › Plans module matrix: one form for every plan × module. Plans and modules are
+ * re-read here (never trusted from the form); only plans whose list changed are written.
+ */
+export async function savePlanModuleMatrix(formData: FormData): Promise<void> {
+  finishForm(formData, "/admin/plans", await saveMatrixImpl(formData), "Plan modules saved.");
+}
+
+async function saveMatrixImpl(formData: FormData): Promise<ActionResult> {
+  const admin = await AuthService.requireAdmin("plans");
+  if (!admin) return fail("Please sign in as an admin.");
+
+  const [plansRes, modulesRes] = await Promise.all([
+    supabaseAdmin.from(TABLES.SUBSCRIPTION_PLANS).select("id, key, audience, included_modules"),
+    supabaseAdmin
+      .from(TABLES.MODULES)
+      .select("key, audience")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true }),
+  ]);
+  if (plansRes.error || modulesRes.error) {
+    console.error("[savePlanModuleMatrix] read", plansRes.error ?? modulesRes.error);
+    return fail("Could not load plans.");
+  }
+  const modules = (modulesRes.data ?? []).filter((m) => isModuleKey(m.key));
+  const changes = applyMatrix(
+    (plansRes.data ?? []) as MatrixPlan[],
+    modules.map((m) => ({ key: m.key, audience: String(m.audience || "organizer") })),
+    formData.getAll("cell").map(String),
+  );
+
+  for (const change of changes) {
+    const { error } = await supabaseAdmin
+      .from(TABLES.SUBSCRIPTION_PLANS)
+      .update({ included_modules: change.included })
+      .eq("id", change.id);
+    if (error) {
+      console.error("[savePlanModuleMatrix] update", change.key, error);
+      return fail(`Could not save modules for ${change.key}.`);
+    }
+  }
   revalidatePlans();
   return ok();
 }

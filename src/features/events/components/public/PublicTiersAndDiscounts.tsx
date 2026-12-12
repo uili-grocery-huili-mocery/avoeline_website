@@ -47,7 +47,7 @@ export function PublicTiersAndDiscounts({ dto }: { dto: PublicEventDto }) {
           {singleTier.description ? (
             <p className="mt-1 break-words text-xs text-ink-soft">{singleTier.description}</p>
           ) : null}
-          <ul className="mt-3 space-y-1 text-2xs text-ink-soft">
+          <ul className="mt-3 space-y-1 text-xs text-ink-soft">
             {singleTier.availableUntil ? (
               <li>Available until {formatDateMedium(singleTier.availableUntil)}</li>
             ) : (

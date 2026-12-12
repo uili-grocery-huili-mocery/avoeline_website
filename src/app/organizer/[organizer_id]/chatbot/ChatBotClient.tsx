@@ -161,7 +161,7 @@ export default function OrganizerChatBotClient({
                 <Trash2 size={16} aria-hidden="true" />
               </button>
             </form>
-            <p className="mt-3 text-center text-2xs text-ink-soft">
+            <p className="mt-3 text-center text-xs text-ink-soft">
               Avoeline may display inaccurate info, so double-check its responses.
             </p>
           </div>

@@ -26,7 +26,7 @@ export function HackathonFeesHeroFact({
         {icon}
       </span>
       <div className="min-w-0">
-        <dt className="text-2xs uppercase tracking-wide text-white/55">{label}</dt>
+        <dt className="text-xs text-white/55">{label}</dt>
         <dd className="mt-0.5 truncate text-base font-semibold tabular-nums text-white">{value}</dd>
         {lines.length ? (
           <details className="mt-1 group">

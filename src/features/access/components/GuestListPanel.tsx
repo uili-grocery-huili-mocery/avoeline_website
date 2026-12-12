@@ -160,7 +160,7 @@ export function GuestListPanel({
       ) : null}
 
       <div className="flex flex-col gap-3 rounded-xl border border-line p-4">
-        <p className="text-xs font-medium uppercase text-ink-soft">Email message (optional)</p>
+        <p className="text-xs font-medium text-ink-soft">Email message (optional)</p>
         <p className="text-xs text-ink-soft">
           Sent from your connected Gmail when &quot;Email each person&quot; is checked. Leave blank
           for the default; your text is added above the register link.

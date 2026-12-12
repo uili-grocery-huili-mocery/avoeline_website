@@ -32,9 +32,7 @@ export function LegalSuiteView({
 
       <div className="relative mx-auto grid w-full max-w-[var(--mkt-max,80rem)] gap-8 px-6 py-12 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] lg:gap-10 lg:px-10 lg:py-16">
         <aside className="print:hidden lg:sticky lg:top-24 lg:self-start">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--mkt-muted)]">
-            {settings.eyebrow}
-          </p>
+          <p className="text-xs font-medium text-[var(--mkt-muted)]">{settings.eyebrow}</p>
           <h1 className="mt-2 font-display text-3xl tracking-tight text-[var(--mkt-ink)] sm:text-4xl">
             {settings.title}
           </h1>
@@ -81,21 +79,15 @@ export function LegalSuiteView({
           </div>
 
           <div className="mt-4 rounded-2xl bg-[var(--mkt-accent-deep)] p-5 text-white shadow-[var(--mkt-card-shadow)]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-              {settings.zeroSell.title}
-            </p>
+            <p className="text-xs font-medium text-primary">{settings.zeroSell.title}</p>
             <p className="mt-2 text-sm leading-relaxed text-ink-invert">{settings.zeroSell.body}</p>
             <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-white/15 pt-4">
               <div>
-                <dt className="text-[10px] uppercase tracking-wide text-primary">
-                  {settings.zeroSell.stat1Label}
-                </dt>
+                <dt className="text-xs text-primary">{settings.zeroSell.stat1Label}</dt>
                 <dd className="mt-1 text-sm font-semibold">{settings.zeroSell.stat1Value}</dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-wide text-primary">
-                  {settings.zeroSell.stat2Label}
-                </dt>
+                <dt className="text-xs text-primary">{settings.zeroSell.stat2Label}</dt>
                 <dd className="mt-1 text-sm font-semibold">{settings.zeroSell.stat2Value}</dd>
               </div>
             </dl>

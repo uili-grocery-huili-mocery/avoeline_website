@@ -43,3 +43,4 @@ export {
   requestPathname,
 } from "./supportPreview";
 export { listTicketMessages } from "./supportThread.service";
+export { getApprovalQueues } from "./approvals.service";

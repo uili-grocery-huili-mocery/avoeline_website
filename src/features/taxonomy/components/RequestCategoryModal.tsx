@@ -114,7 +114,7 @@ export const RequestCategoryModal: React.FC<RequestCategoryModalProps> = ({
                       }`}
                     >
                       Super Category
-                      <span className="block text-[11px] font-normal text-ink-soft mt-0.5">
+                      <span className="block text-xs font-normal text-ink-soft mt-0.5">
                         Domain/Industry theme
                       </span>
                     </button>
@@ -129,7 +129,7 @@ export const RequestCategoryModal: React.FC<RequestCategoryModalProps> = ({
                       }`}
                     >
                       Event Format
-                      <span className="block text-[11px] font-normal text-ink-soft mt-0.5">
+                      <span className="block text-xs font-normal text-ink-soft mt-0.5">
                         Delivery/Event style
                       </span>
                     </button>

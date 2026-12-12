@@ -128,7 +128,7 @@ export default async function QuoteManagementPage({
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
           {/* Itemized Pricing */}
           <div>
-            <h3 className="mb-4 border-b border-line pb-2 text-2xs font-medium uppercase text-ink-soft">
+            <h3 className="mb-4 border-b border-line pb-2 text-xs font-medium text-ink-soft">
               Itemized Pricing
             </h3>
             {breakdown.length === 0 ? (
@@ -160,7 +160,7 @@ export default async function QuoteManagementPage({
 
           {/* Negotiation History */}
           <div>
-            <h3 className="mb-4 border-b border-line pb-2 text-2xs font-medium uppercase text-ink-soft">
+            <h3 className="mb-4 border-b border-line pb-2 text-xs font-medium text-ink-soft">
               Negotiation History
             </h3>
             {negotiations.length === 0 ? (
@@ -197,9 +197,7 @@ export default async function QuoteManagementPage({
 
             {terms ? (
               <div className="mt-6 border-t border-line pt-6">
-                <h3 className="mb-3 text-2xs font-medium uppercase text-ink-soft">
-                  Terms &amp; Conditions
-                </h3>
+                <h3 className="mb-3 text-xs font-medium text-ink-soft">Terms &amp; Conditions</h3>
                 <p className="text-xs leading-relaxed text-ink-soft">{terms}</p>
               </div>
             ) : null}
@@ -236,8 +234,8 @@ export default async function QuoteManagementPage({
         />
 
         <PageHeader
-          eyebrow="Marketplace · Quote management & RFQs"
-          title="Quote Management"
+          eyebrow="Marketplace"
+          title="Quotes"
           description="Review vendor quotes and negotiate proposals."
           actions={
             <Link href={marketplaceHref} className={buttonClass("secondary", "md")}>
@@ -279,7 +277,7 @@ export default async function QuoteManagementPage({
 
             {otherQuotes.length > 0 && (
               <div className="space-y-3">
-                <h2 className="border-b border-line pb-2 text-2xs font-medium uppercase text-ink-soft">
+                <h2 className="border-b border-line pb-2 text-xs font-medium text-ink-soft">
                   {selectedQuote ? "Other Quotes" : "Quotes"}
                 </h2>
                 {otherQuotes.map((booking, i: number) => {
@@ -310,7 +308,7 @@ export default async function QuoteManagementPage({
                               ? ` · ${booking.requirements.guestCount} guests`
                               : ""}
                           </span>
-                          <span className="mt-0.5 block text-2xs text-ink-faint">
+                          <span className="mt-0.5 block text-xs text-ink-faint">
                             Requested {timeAgo(booking?.createdAt)}
                             {booking?.quote?.negotiation?.length
                               ? ` · ${booking.quote.negotiation.length} messages`

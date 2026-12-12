@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useState, useTransition } from "react";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import {
@@ -63,10 +64,10 @@ export function EmailLimitsPanel({ ownerId, canManage }: { ownerId: string; canM
               <li key={c.id}>
                 {c.provider_email || c.id} · {c.status}
                 {c.sending_paused_until
-                  ? ` · paused until ${new Date(c.sending_paused_until).toLocaleString()}`
+                  ? ` · paused until ${formatDateTime(c.sending_paused_until)}`
                   : ""}
                 {c.quota_exhausted_until
-                  ? ` · exhausted until ${new Date(c.quota_exhausted_until).toLocaleString()}`
+                  ? ` · exhausted until ${formatDateTime(c.quota_exhausted_until)}`
                   : ""}
               </li>
             ))}
@@ -77,9 +78,7 @@ export function EmailLimitsPanel({ ownerId, canManage }: { ownerId: string; canM
       {canManage ? (
         <>
           <fieldset className="space-y-2">
-            <legend className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-              Override limits
-            </legend>
+            <legend className="text-xs font-medium text-ink-soft">Override limits</legend>
             <div className="grid gap-2 sm:grid-cols-3">
               <label className="block text-xs">
                 <span className={labelClass}>Daily</span>
@@ -144,9 +143,7 @@ export function EmailLimitsPanel({ ownerId, canManage }: { ownerId: string; canM
           </fieldset>
 
           <fieldset className="space-y-2">
-            <legend className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-              Pause sending
-            </legend>
+            <legend className="text-xs font-medium text-ink-soft">Pause sending</legend>
             <label className="block text-xs">
               <span className={labelClass}>Reason</span>
               <input

@@ -25,7 +25,7 @@ export function LegalDocumentCard({
       className="mkt-card scroll-mt-28 rounded-3xl p-6 sm:p-8 print:break-inside-avoid print:shadow-none"
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mkt-muted)]">
+        <p className="text-xs font-medium text-[var(--mkt-muted)]">
           Document {String(index).padStart(2, "0")} / {label}
         </p>
         <p className="rounded-full border border-[var(--mkt-line)] bg-[var(--mkt-surface-low)] px-3 py-1 text-[11px] font-medium text-[var(--mkt-muted)]">

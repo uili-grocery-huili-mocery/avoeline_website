@@ -13,7 +13,7 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   if (!value) return null;
   return (
     <div>
-      <dt className="text-2xs uppercase text-ink-faint">{label}</dt>
+      <dt className="text-xs text-ink-faint">{label}</dt>
       <dd className="mt-0.5 break-all text-sm text-ink">{value}</dd>
     </div>
   );

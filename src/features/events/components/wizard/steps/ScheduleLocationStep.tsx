@@ -158,7 +158,7 @@ export function ScheduleLocationStep({
                 placeholder="https://maps.app.goo.gl/… or maps.google.com/…"
                 className="mb-1 w-full rounded-xl border border-line px-4 py-3 text-sm outline-none"
               />
-              <p className="mb-3 text-2xs text-ink-soft">{mapsUrlHint()}</p>
+              <p className="mb-3 text-xs text-ink-soft">{mapsUrlHint()}</p>
               {(formData.mapsUrl || formData.mapUrl) &&
               !isValidMapsUrl(formData.mapsUrl || formData.mapUrl) ? (
                 <p className="mb-2 text-xs text-danger">Maps link must be an https:// URL.</p>

@@ -1,7 +1,6 @@
 import { EventService } from "@/src/services/event.service";
 import { EventModel } from "@/src/services/models/event.model";
 import {
-  CalendarDays,
   MapPin,
   Users,
   Clock,
@@ -14,7 +13,6 @@ import {
   ListChecks,
   Check,
 } from "lucide-react";
-import type { ReactNode } from "react";
 import { MODULE_MANIFESTS } from "@/src/app/_shell/moduleRegistry.generated";
 import { OverviewCards } from "@/src/app/_shell/overviewCards";
 import { buildOverviewCards } from "@/src/lib/moduleShell";
@@ -53,66 +51,18 @@ import { isGoogleEmbedUrl, openInMapsHref } from "@/src/lib/mapsUrl";
 import { accessTypeOf } from "@/src/features/access/server";
 import { ACCESS_TYPE_META } from "@/src/features/access";
 import {
-  formatTrackFeeLine,
   hasLimitedCapacity,
   organizerHackathonAdmissionLabel,
   organizerTierAdmissionLabel,
   overviewAgendaSummary,
   overviewRegistrationWindow,
 } from "@/src/features/events";
-import { HackathonFeesHeroFact } from "@/src/features/events/ui";
+import { RegistrationFlow } from "@/src/features/events/ui";
+import { registrationFlow } from "@/src/features/events";
 import { TicketingService } from "@/src/features/ticketing/server";
 import { Eyebrow } from "@/src/shared_components/ui/Text";
 
-/**
- * One fact on the ink hero. Sits on --panel-bg, which stays dark in both themes,
- * so the white treatment here is correct in light and dark alike.
- */
-const EMPTY_FACT = /^(nothing scheduled|not scheduled|not set|no registration|not priced|n\/a|—)$/i;
-
-function HeroFact({
-  icon,
-  label,
-  value,
-  sub,
-  subMultiline,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-  sub?: string;
-  /** When true, sub may wrap (e.g. per-competition fee list). */
-  subMultiline?: boolean;
-}) {
-  const empty = EMPTY_FACT.test(value.trim());
-  return (
-    <div className="flex min-w-0 items-start gap-3">
-      <span
-        className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/12 text-white ring-1 ring-white/20"
-        aria-hidden="true"
-      >
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <dt className="text-2xs uppercase tracking-wide text-white/55">{label}</dt>
-        <dd
-          className={`mt-0.5 truncate tabular-nums ${empty ? "text-sm italic font-normal text-white/45" : "text-base font-semibold text-white"}`}
-        >
-          {value}
-        </dd>
-        {sub ? (
-          <dd
-            className={`mt-0.5 text-xs text-white/50 tabular-nums ${subMultiline ? "whitespace-normal" : "truncate"}`}
-          >
-            {sub}
-          </dd>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-/** "21/07/2026" for a single day, "21/07/2026 – 24/07/2026" when it spans. */
+/** "21 Jul 2026" for a single day, "21 Jul 2026 – 24 Jul 2026" when it spans. */
 function formatDateRange(start: unknown, end: unknown): string {
   const from = formatDate(start);
   const to = formatDate(end);
@@ -123,14 +73,6 @@ function formatDateRange(start: unknown, end: unknown): string {
 
 /** "10:00 AM – 5:00 PM PKT". Returns undefined rather than an em dash so the
  *  sub-line disappears entirely when there is no time to show. */
-function formatTimeRange(start: unknown, end: unknown, timezone?: string): string | undefined {
-  const from = formatTime(start);
-  const to = formatTime(end);
-  if (from === "—") return undefined;
-  const range = to === "—" ? from : `${from} – ${to}`;
-  return timezone ? `${range} ${timezone}` : range;
-}
-
 export default async function EventDetailsPage({
   params,
 }: {
@@ -183,6 +125,21 @@ export default async function EventDetailsPage({
     groups,
   });
   const checkedIn = regs.filter((r) => r.status === "checked_in" || r.status === "attended").length;
+  const lifecycleNow = eventLifecycle(event.status, event.schedule);
+  const flow = registrationFlow(
+    regs.map((r) => ({
+      status: String(r.status || ""),
+      proofPath: r.payment?.proofPath ?? null,
+      paymentStatus: r.payment?.paymentStatus ?? null,
+    })),
+    {
+      started: lifecycleNow === "ongoing" || lifecycleNow === "completed",
+      doorsOpenLabel:
+        formatDate(event.schedule?.startDate) === "—"
+          ? undefined
+          : formatDate(event.schedule?.startDate),
+    },
+  );
 
   // S8: one contextual "what next" line (draft → publish, no sign-ups → share,
   // today → check in, finished → certificates).
@@ -210,7 +167,6 @@ export default async function EventDetailsPage({
 
   const capacityPercent = getPercent(registrationsCount, event.capacity.totalSeats);
   const currency = event.pricing?.currency;
-  const mapsHref = openInMapsHref(event.mapsUrl || event.mapUrl);
   const trackFees = tracks.map((t) => ({
     name: t.name,
     fee: trackDueAmount(t),
@@ -229,7 +185,6 @@ export default async function EventDetailsPage({
     tiers: tierSource,
     currency,
   });
-  const agendaHref = `/organizer/${organizer_id}/events/${eventId}/agenda`;
   const agendaSummary = overviewAgendaSummary(event.agenda);
   const accessType = accessTypeOf(event);
   const visibilityLabel = ACCESS_TYPE_META[accessType]?.label || accessType;
@@ -279,104 +234,64 @@ export default async function EventDetailsPage({
           </Link>
         </div>
       ) : null}
-      {/* Banner lives once in the layout header (EventHeaderMedia). Overview
-                only shows orientation facts — no second hero image. */}
-      {/* Card tone="panel" uses ink-panel / --panel-bg so the hero stays dark
-                in both themes (bg-ink would invert in dark mode). */}
-      <Card tone="panel">
-        <CardBody className="flex min-w-0 flex-col justify-center gap-6 sm:!p-8">
-          <div className="flex flex-wrap gap-1.5">
-            {/* No language chip: event.service.ts hardcodes language: "en".
-                            format is kept only when off the wizard's `physical` default. */}
-            {[event.category, event.eventType, event.format !== "physical" ? event.format : null]
-              .filter(Boolean)
-              .map((chip) => (
-                <span
-                  key={String(chip)}
-                  className="rounded-full border border-white/25 bg-white/14 px-2.5 py-1 text-2xs font-medium uppercase tracking-wide text-white"
-                >
-                  {chip}
-                </span>
-              ))}
-          </div>
-
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-            <HeroFact
-              icon={<CalendarDays size={18} />}
-              label="When"
-              value={formatDateRange(event.schedule?.startDate, event.schedule?.endDate)}
-              sub={formatTimeRange(
-                event.schedule?.startTime,
-                event.schedule?.endTime,
-                event.schedule?.timezone,
-              )}
-            />
-            <HeroFact
-              icon={<MapPin size={18} />}
-              label="Where"
-              value={event.location?.venueName || event.location?.city || "Not set"}
-              sub={
-                [event.location?.city, event.location?.country].filter(Boolean).join(", ") ||
-                undefined
-              }
-            />
-            {takesRegistrations && hackathon ? (
-              trackFees.length ? (
-                <HackathonFeesHeroFact
-                  icon={<Ticket size={18} />}
-                  label="Tickets"
-                  value={hackathonAdmission}
-                  lines={trackFees.map(formatTrackFeeLine)}
-                />
-              ) : (
-                <HeroFact
-                  icon={<Ticket size={18} />}
-                  label="Tickets"
-                  value={hackathonAdmission}
-                  sub={registrationWindow ?? "Add competitions to set fees"}
-                />
-              )
-            ) : (
-              <HeroFact
-                icon={<Ticket size={18} />}
-                label={takesRegistrations ? "Tickets" : "Admission"}
-                value={takesRegistrations ? tierAdmission : "No registration"}
-                sub={
-                  takesRegistrations
-                    ? (registrationWindow ??
-                      (event.registration?.requiresApproval ? "Approval required" : undefined))
-                    : "This event does not take sign-ups"
-                }
+      {takesRegistrations ? (
+        <Card className="grid grid-cols-1 overflow-hidden sm:grid-cols-2 lg:grid-cols-4">
+          <MetricTile
+            label={teams.length ? "Team registrations" : "Registered"}
+            value={registrationsCount.toLocaleString("en-US")}
+            icon={<Users className="h-4 w-4" />}
+            sublabel={
+              hasCapacity
+                ? `${capacityPercent}% of ${event.capacity.totalSeats.toLocaleString("en-US")} seats`
+                : "Unlimited capacity"
+            }
+          >
+            {hasCapacity ? (
+              <Meter
+                label="Capacity filled"
+                value={registrationsCount}
+                max={event.capacity.totalSeats}
               />
-            )}
-            {agendaSummary ? (
-              <Link
-                href={agendaHref}
-                className="min-w-0 rounded-lg outline-none ring-offset-2 focus-visible:ring-2 focus-visible:ring-white/60"
-              >
-                <HeroFact
-                  icon={<Users size={18} />}
-                  label="Agenda"
-                  value={agendaSummary.value}
-                  sub={agendaSummary.sub}
-                />
-              </Link>
             ) : null}
-          </dl>
-          {mapsHref ? (
-            <div className="pt-2">
-              <a
-                href={mapsHref}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex text-sm font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-white"
-              >
-                Open in Maps
-              </a>
-            </div>
-          ) : null}
-        </CardBody>
-      </Card>
+          </MetricTile>
+          <MetricTile
+            label="Awaiting review"
+            value={flow[1].count.toLocaleString("en-US")}
+            icon={<Gauge className="h-4 w-4" />}
+            sublabel={flow[1].hint}
+          />
+          <MetricTile
+            label="Checked in"
+            value={checkedIn.toLocaleString("en-US")}
+            icon={<UserCheck className="h-4 w-4" />}
+            sublabel={flow[3].hint}
+          />
+          <MetricTile
+            label="Revenue"
+            value={formatCurrency(revenue, currency, "—")}
+            icon={<Wallet className="h-4 w-4" />}
+            sublabel="Amounts actually paid"
+          />
+        </Card>
+      ) : null}
+
+      {takesRegistrations ? (
+        <Card
+          title="Registration flow"
+          action={
+            <Link
+              href={`/organizer/${organizer_id}/events/${eventId}/attendees`}
+              className={buttonClass("ghost", "sm")}
+            >
+              Attendees
+            </Link>
+          }
+        >
+          <CardBody>
+            <RegistrationFlow steps={flow} />
+          </CardBody>
+        </Card>
+      ) : null}
 
       {/* The attendees tab tells organizers to "share the event's registration
                 link", and until now there was nowhere to get one: the publish success
@@ -399,67 +314,6 @@ export default async function EventDetailsPage({
           </CardBody>
         </Card>
       )}
-
-      {/* The fourth tile used to be "Avg. Rating 4.8 / Based on 142 reviews" over a
-                five-bar chart hardcoded to [45,62,74,100,68]. Neither number came from
-                anywhere; an invented figure on an organizer's own event is worse than none. */}
-      {/* Was four bare figures on a divided band. "Registrations 340 / 500" and
-                "Capacity filled 68%" were two tiles saying the same thing in different
-                units, so the meter absorbs both and the freed tile carries the seats
-                still available — the number an organizer is actually deciding on. */}
-      {takesRegistrations ? (
-        <Card
-          tone="raised"
-          className={`grid grid-cols-1 overflow-hidden ${hasCapacity ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}
-        >
-          <MetricTile
-            label={teams.length ? "Team registrations" : "Registrations"}
-            value={`${registrationsCount}`}
-            icon={<Users className="h-4 w-4" />}
-            iconTone="info"
-            sublabel={
-              hasCapacity
-                ? `${capacityPercent}% of ${event.capacity.totalSeats} seats`
-                : "Unlimited capacity"
-            }
-          >
-            {hasCapacity ? (
-              <Meter
-                label="Capacity filled"
-                value={registrationsCount}
-                max={event.capacity.totalSeats}
-              />
-            ) : null}
-          </MetricTile>
-          {hasCapacity ? (
-            <MetricTile
-              label="Seats left"
-              value={`${Math.max(0, event.capacity.totalSeats - registrationsCount)}`}
-              icon={<Gauge className="h-4 w-4" />}
-              iconTone="neutral"
-              sublabel="Against configured capacity"
-            />
-          ) : null}
-          <MetricTile
-            label="Checked in"
-            value={`${checkedIn}`}
-            icon={<UserCheck className="h-4 w-4" />}
-            iconTone="success"
-            sublabel={
-              registrationsCount > 0
-                ? `${Math.round((checkedIn / registrationsCount) * 100)}% of registrations`
-                : "Nobody registered yet"
-            }
-          />
-          <MetricTile
-            label="Revenue"
-            value={formatCurrency(revenue, currency, "—")}
-            icon={<Wallet className="h-4 w-4" />}
-            iconTone="warning"
-            sublabel="Amounts actually paid"
-          />
-        </Card>
-      ) : null}
 
       {/* Phase B: module cards come from manifests (overviewCards); each module loads its own data. */}
       <OverviewCards

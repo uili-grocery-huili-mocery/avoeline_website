@@ -63,9 +63,7 @@ export function SponsorStrip({
                 </span>
               )}
               {label ? (
-                <span className="mt-2 block text-2xs font-medium uppercase text-ink-soft">
-                  {label}
-                </span>
+                <span className="mt-2 block text-xs font-medium text-ink-soft">{label}</span>
               ) : null}
             </>
           );

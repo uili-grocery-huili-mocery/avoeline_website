@@ -86,7 +86,7 @@ export default async function OrganizerLayout({ children }: { children: React.Re
           name={chrome.name}
           items={chrome.items}
         />
-        <div className="flex flex-1 flex-col md:pl-52">
+        <div className="flex flex-1 flex-col md:pl-60">
           <main className="flex-1 pb-12">{children}</main>
           <AppFooter compact />
         </div>
@@ -112,7 +112,7 @@ export default async function OrganizerLayout({ children }: { children: React.Re
           unreadCount={unreadCount}
           items={chrome.items}
         />
-        <div className="flex flex-1 flex-col md:pl-52">
+        <div className="flex flex-1 flex-col md:pl-60">
           <main className="flex-1 pb-12">{children}</main>
           <AppFooter compact />
         </div>
@@ -150,7 +150,7 @@ export default async function OrganizerLayout({ children }: { children: React.Re
         unreadCount={unreadCount}
         items={navItems}
       />
-      <div className="flex min-h-screen flex-1 flex-col bg-canvas md:pl-52">
+      <div className="flex min-h-screen flex-1 flex-col bg-canvas md:pl-60">
         <main className="flex-1 pb-12">{children}</main>
         <AppFooter compact />
       </div>

@@ -29,7 +29,7 @@ function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
     <button
       type="button"
       onClick={onRemove}
-      className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-0.5 text-2xs text-ink-soft hover:border-ink hover:text-ink"
+      className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-0.5 text-xs text-ink-soft hover:border-ink hover:text-ink"
     >
       {label}
       <X className="h-3 w-3" aria-hidden />
@@ -319,7 +319,7 @@ export function FilterToolbar({
             ))}
             <button
               type="button"
-              className="text-2xs font-semibold uppercase tracking-wide text-ink-soft hover:text-ink"
+              className="text-xs font-semibold text-ink-soft hover:text-ink"
               onClick={() =>
                 push({
                   q: "",

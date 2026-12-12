@@ -282,14 +282,12 @@ export function PhaseProgressionManager({ eventId, tracks, phases }: PhaseProgre
 
               {phase.deliverableRequirements && phase.deliverableRequirements.length > 0 ? (
                 <div className="mt-3.5 border-t border-line/60 pt-3">
-                  <span className="text-2xs font-bold uppercase tracking-wider text-ink-soft">
-                    Required Deliverables:
-                  </span>
+                  <span className="text-xs font-bold text-ink-soft">Required Deliverables:</span>
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     {phase.deliverableRequirements.map((req, i) => (
                       <span
                         key={i}
-                        className="rounded-md bg-muted px-2 py-0.5 text-2xs font-medium text-ink"
+                        className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-ink"
                       >
                         ✓ {req}
                       </span>

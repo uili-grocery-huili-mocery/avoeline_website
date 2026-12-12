@@ -155,7 +155,7 @@ export default async function VendorProfilePage({
             ).map((badge: string, i: number) => (
               <li
                 key={i}
-                className="inline-flex items-center gap-1 rounded-full border border-line-loud px-2.5 py-0.5 text-2xs font-medium uppercase text-ink"
+                className="inline-flex items-center gap-1 rounded-full border border-line-loud px-2.5 py-0.5 text-xs font-medium text-ink"
               >
                 <Check className="h-3 w-3" aria-hidden="true" />
                 {badge}
@@ -169,7 +169,7 @@ export default async function VendorProfilePage({
         <section className="mt-8 grid grid-cols-2 gap-y-8 border-y border-line py-8 sm:grid-cols-4 sm:divide-x sm:divide-line">
           {quickStats.map((s) => (
             <div key={s.label} className="px-0 sm:px-6 sm:first:pl-0">
-              <p className="text-xs font-medium uppercase text-ink-soft">{s.label}</p>
+              <p className="text-xs font-medium text-ink-soft">{s.label}</p>
               <p className="mt-2 font-display text-4xl text-ink tabular-nums">{s.value}</p>
             </div>
           ))}
@@ -404,7 +404,7 @@ export default async function VendorProfilePage({
                     <div className="mb-3 flex items-center gap-2">
                       <StarRating rating={r.rating} size="sm" />
                       <span className="text-xs text-ink-soft tabular-nums">{r.rating}.0</span>
-                      <span className="ml-auto rounded-full bg-ink px-2 py-1 text-2xs font-bold uppercase text-ink-invert">
+                      <span className="ml-auto rounded-full bg-ink px-2 py-1 text-xs font-bold text-ink-invert">
                         Verified booking
                       </span>
                     </div>
@@ -432,7 +432,7 @@ export default async function VendorProfilePage({
                             longer add these — reviews come from organizers) */}
             {testimonials.length > 0 && (
               <section>
-                <h3 className="mb-4 border-b border-line pb-2 text-2xs font-medium uppercase text-ink-soft">
+                <h3 className="mb-4 border-b border-line pb-2 text-xs font-medium text-ink-soft">
                   Vendor-submitted testimonials
                 </h3>
                 <ul className="space-y-4">

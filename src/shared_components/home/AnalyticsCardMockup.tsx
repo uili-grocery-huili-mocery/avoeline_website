@@ -5,16 +5,16 @@ export function AnalyticsCardMockup() {
       radius="2xl"
       className="animate-float-card relative w-full max-w-[340px] -rotate-6 p-6 shadow-2xl"
     >
-      <span className="absolute -top-3 right-6 rounded-full bg-ink px-3 py-1 text-2xs font-medium uppercase text-ink-invert">
+      <span className="absolute -top-3 right-6 rounded-full bg-ink px-3 py-1 text-xs font-medium text-ink-invert">
         Analytics
       </span>
 
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
-          <p className="text-2xs font-medium uppercase text-ink-soft">Total revenue</p>
+          <p className="text-xs font-medium text-ink-soft">Total revenue</p>
           <p className="figure mt-1 text-3xl text-ink">PKR 4.2M</p>
         </div>
-        <p className="flex items-center gap-1.5 text-2xs font-medium uppercase text-success">
+        <p className="flex items-center gap-1.5 text-xs font-medium text-success">
           <span className="animate-pulse-dot h-2 w-2 rounded-full bg-success" />
           Live
         </p>
@@ -51,7 +51,7 @@ export function AnalyticsCardMockup() {
           { label: "Growth", value: "+22%" },
         ].map((stat) => (
           <div key={stat.label}>
-            <p className="text-2xs uppercase text-ink-soft">{stat.label}</p>
+            <p className="text-xs text-ink-soft">{stat.label}</p>
             <p className="mt-0.5 font-display text-base text-ink">{stat.value}</p>
           </div>
         ))}

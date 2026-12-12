@@ -96,9 +96,9 @@ function AttendeeListItemBase({
       </span>
 
       <span className="min-w-0">
-        <span className="block truncate text-xs uppercase text-ink-soft">{ticketOrComp}</span>
+        <span className="block truncate text-xs text-ink-soft">{ticketOrComp}</span>
         {isPaid ? (
-          <span className="mt-0.5 block truncate text-2xs capitalize text-ink-soft">
+          <span className="mt-0.5 block truncate text-xs capitalize text-ink-soft">
             {attendee_reg.payment?.paymentStatus || "—"}
             {hasProof ? " · proof" : ""}
           </span>

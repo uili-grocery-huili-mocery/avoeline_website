@@ -11,7 +11,9 @@
  *   <Link href="/x" className={buttonClass("secondary")}>Cancel</Link>
  *   <SubmitButton className={buttonClass("primary", "lg")}>Publish</SubmitButton>
  *
- * Primary is filled brand emerald (`--primary`); destructive is outlined. Confirm
+ * Cobalt design system (DESIGN.md): primary is filled Royal Cobalt (`--primary`), flat —
+ * depth comes from tone, never shadow. Secondary is paper with a visible border and a
+ * soft-blue hover; ghost is cobalt text. Destructive is outlined in danger. Confirm
  * dialogs carry the real safety for destructive acts — do not use brightness()
  * filters (they invert wrong in dark mode).
  */
@@ -25,16 +27,16 @@ type Size = "sm" | "md" | "lg";
  */
 const VARIANT: Record<Variant, string> = {
   primary:
-    "border border-primary bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover hover:border-primary-hover",
-  secondary: "border border-line-loud bg-paper text-ink hover:border-ink hover:bg-muted",
-  ghost: "border border-transparent bg-transparent text-ink-soft hover:bg-muted hover:text-ink",
-  destructive: "border border-ink bg-paper text-ink hover:bg-ink hover:text-ink-invert",
+    "border border-primary bg-primary text-primary-foreground hover:bg-primary-hover hover:border-primary-hover",
+  secondary: "border border-line-loud bg-paper text-ink hover:bg-primary-soft",
+  ghost: "border border-transparent bg-transparent text-accent hover:bg-primary-soft",
+  destructive: "border border-danger-line bg-paper text-danger hover:bg-danger-soft",
 };
 
 const SIZE: Record<Size, string> = {
-  sm: "h-8 gap-1.5 px-3 text-xs",
-  md: "h-10 gap-2 px-4 text-sm",
-  lg: "h-11 gap-2 px-5 text-sm",
+  sm: "h-8 gap-1.5 px-3 text-xs tracking-[0.02em]",
+  md: "h-10 gap-2 px-[18px] text-sm tracking-[0.01em]",
+  lg: "h-11 gap-2 px-5 text-sm tracking-[0.01em]",
 };
 
 const BASE =
@@ -49,19 +51,21 @@ export function buttonClass(variant: Variant = "primary", size: Size = "md", ext
  * <input>, <select> and <textarea> all take it as-is.
  *
  * border-line-loud, not border-line: the faint hairline disappears as a field
- * boundary. Focus uses outline (not ring) so layout never reflows.
+ * boundary. Focus: cobalt border plus a soft primary-line halo (outline, not ring, so
+ * layout never reflows).
  */
 export const fieldClass =
-  "w-full rounded-lg border border-line-loud bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-ink disabled:opacity-50";
+  "w-full rounded-lg border border-line-loud bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:border-primary focus:outline-2 focus:outline-offset-0 focus:outline-primary-line disabled:opacity-50";
 
-/** ink-soft clears AA body — field labels are read, not decoration. */
-export const labelClass = "block text-2xs font-medium uppercase text-ink-soft";
+/** label-sm: 12px medium, sentence case. ink-soft clears AA — labels are read. */
+export const labelClass = "block text-xs font-medium tracking-[0.02em] text-ink-soft";
 
 /**
- * The table recipe. pr-6 is load-bearing: without a gutter two adjacent headings
- * render as one word ("ATTENDEEEVENT").
+ * The table recipe (Cobalt): a quiet tinted header row and 16px cell padding on both
+ * sides — the horizontal padding is the gutter between columns.
  */
-export const tableHead = "pb-3 pr-6 text-left text-2xs font-medium uppercase text-ink-soft";
-export const tableCell = "py-3 pr-6 text-sm text-ink";
+export const tableHead =
+  "border-b border-line bg-muted px-4 py-3 text-left text-xs font-medium tracking-[0.02em] text-ink-soft";
+export const tableCell = "px-4 py-3 text-sm text-ink";
 /** Muted hover is affordance only — below contrast floors on purpose. */
 export const tableRow = "border-b border-line transition-colors last:border-b-0 hover:bg-muted";

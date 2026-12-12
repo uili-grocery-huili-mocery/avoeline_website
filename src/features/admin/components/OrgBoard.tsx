@@ -466,7 +466,7 @@ export function OrgBoard({
                         </Heading>
                         <StatusBadge status="pending" label="Department" size="sm" marker="dot" />
                         {dept.planName ? (
-                          <span className="rounded-full border border-line bg-muted px-2 py-0.5 text-2xs font-semibold uppercase text-ink-soft">
+                          <span className="rounded-full border border-line bg-muted px-2 py-0.5 text-xs font-semibold text-ink-soft">
                             {dept.planName}
                           </span>
                         ) : null}

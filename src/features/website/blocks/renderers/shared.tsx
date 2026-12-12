@@ -40,7 +40,7 @@ export function SectionTitle({
     <div className="mb-10 max-w-2xl">
       {title?.trim() ? (
         <h2
-          className={`font-display text-3xl font-semibold tracking-tight sm:text-4xl ${
+          className={`font-display text-3xl font-bold sm:text-4xl ${
             dark ? "text-white" : "text-[var(--mkt-ink)]"
           }`}
         >

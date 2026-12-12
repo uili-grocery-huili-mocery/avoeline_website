@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
@@ -123,7 +124,7 @@ export function CommunityCmsPanel({ rows }: { rows: CommunityRow[] }) {
               <div>
                 <p className="text-sm font-medium">{r.email}</p>
                 <p className="text-xs text-ink-soft">
-                  {r.scope} · {r.source || "—"} · {new Date(r.granted_at).toLocaleString()}
+                  {r.scope} · {r.source || "—"} · {formatDateTime(r.granted_at)}
                 </p>
               </div>
               <StatusBadge

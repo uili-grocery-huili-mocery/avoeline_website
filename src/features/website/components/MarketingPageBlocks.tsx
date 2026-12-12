@@ -4,12 +4,14 @@ import { getPublishedBlocks, getPublishedPage } from "../siteContent.service";
 import { BlockRenderer } from "./BlockRenderer";
 import {
   formatPlanPrice,
+  getModuleComparison,
   getStatsStrip,
   listGrantedPartners,
   listMarketingEvents,
   listPublicPlans,
   listVisibleTestimonials,
   type MarketingEvent,
+  type ModuleComparison,
   type MarketingPartner,
   type MarketingTestimonial,
   type PublicPlan,
@@ -161,6 +163,30 @@ function plansToBlock(
   };
 }
 
+export function modulesToBlock(
+  cms: BlockDataMap["module_catalog"],
+  comparison: ModuleComparison,
+): BlockDataMap["module_catalog"] | null {
+  const planNames = new Map(comparison.plans.map((p) => [p.key, p.name]));
+  const items = comparison.modules
+    .filter((m) => cms.audience === "all" || m.audience === cms.audience)
+    .filter((m) => cms.showComingSoon !== false || !m.comingSoon)
+    .map((m) => ({
+      key: m.key,
+      label: m.label,
+      tagline: m.tagline,
+      category: m.category,
+      audience: m.audience,
+      comingSoon: m.comingSoon,
+      highlights: m.highlights,
+      plans: Object.entries(m.includedByPlanKey)
+        .filter(([, included]) => included)
+        .map(([key]) => planNames.get(key) ?? key),
+    }));
+  if (shouldHideEmptySection(items)) return null;
+  return { ...cms, items };
+}
+
 function testimonialsToBlock(
   cms: BlockDataMap["testimonials"],
   live: MarketingTestimonial[],
@@ -203,6 +229,9 @@ export async function MarketingPageBlocks({
   const skip = new Set(excludeTypes ?? []);
   const visibleBlocks = blocks.filter((b) => !skip.has(b.type));
   if (!visibleBlocks.length) return null;
+  const comparison = visibleBlocks.some((b) => b.type === "module_catalog")
+    ? await getModuleComparison()
+    : null;
 
   return (
     <>
@@ -233,6 +262,12 @@ export async function MarketingPageBlocks({
           }
           case "pricing_teaser": {
             const next = plansToBlock(parsed.data, live.plans);
+            if (!next) return null;
+            data = next;
+            break;
+          }
+          case "module_catalog": {
+            const next = comparison ? modulesToBlock(parsed.data, comparison) : null;
             if (!next) return null;
             data = next;
             break;

@@ -201,7 +201,7 @@ function PlanTitleRow({ recommended, plan }: { recommended: boolean; plan: PlanR
     <div className="flex flex-wrap items-center gap-2">
       <p className="font-semibold text-[var(--mkt-ink)]">{plan.name}</p>
       {recommended ? (
-        <span className="rounded-full bg-[var(--mkt-accent-deep)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+        <span className="rounded-full bg-[var(--mkt-accent-deep)] px-2 py-0.5 text-xs font-bold text-white">
           Popular
         </span>
       ) : null}

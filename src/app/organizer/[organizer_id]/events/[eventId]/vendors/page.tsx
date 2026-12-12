@@ -80,9 +80,7 @@ export default async function Vendors({
       ) : null}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
-            Event · Vendors
-          </p>
+          <p className="mb-1 text-xs font-medium text-ink-soft">Event · Vendors</p>
           <Heading level={2} size="xl">
             Vendors
             <span className="ml-2 text-sm font-normal text-ink-soft tabular-nums">{total}</span>
@@ -132,7 +130,7 @@ export default async function Vendors({
                   <div className="min-w-0">
                     <div className="mb-2 flex flex-wrap items-center gap-2">
                       <h3 className="text-base font-medium text-ink">{v.name}</h3>
-                      <span className="rounded-md bg-muted px-2 py-0.5 text-2xs font-semibold uppercase text-ink-soft">
+                      <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-ink-soft">
                         Own
                       </span>
                       <StatusBadge
@@ -189,7 +187,7 @@ export default async function Vendors({
                       <div className="min-w-0">
                         <h3 className="flex items-center gap-1.5 truncate text-base font-medium text-ink">
                           <span className="truncate">{vendor.businessName}</span>
-                          <span className="rounded-md bg-muted px-2 py-0.5 text-2xs font-semibold uppercase text-ink-soft">
+                          <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-ink-soft">
                             Marketplace
                           </span>
                           {vendor.verification?.verified ? (
@@ -246,7 +244,7 @@ export default async function Vendors({
                         size="sm"
                       />
                       <div className="sm:text-right">
-                        <p className="text-2xs font-medium uppercase text-ink-soft">
+                        <p className="text-xs font-medium text-ink-soft">
                           {startingPrice ? "Starting price" : "Estimated"}
                         </p>
                         <p className="text-lg font-medium text-ink tabular-nums">

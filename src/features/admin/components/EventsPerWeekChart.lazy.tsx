@@ -7,9 +7,13 @@ import { SkeletonList } from "@/src/shared_components/ui/Skeleton";
  * wait for it.
  */
 const EventsPerWeekChart = dynamic(() => import("./EventsPerWeekChart"), {
-    loading: () => <SkeletonList rows={3} height="h-16" />,
+  loading: () => <SkeletonList rows={3} height="h-16" />,
 });
 
-export default function EventsPerWeekChartLazy({ data }: { data: { label: string; count: number }[] }) {
-    return <EventsPerWeekChart data={data} />;
+export default function EventsPerWeekChartLazy({
+  data,
+}: {
+  data: { label: string; count: number }[];
+}) {
+  return <EventsPerWeekChart data={data} />;
 }

@@ -92,7 +92,7 @@ export function DesignImportPanel({
   return (
     <section className="space-y-3 rounded-lg border border-line p-3">
       <div>
-        <p className="text-2xs font-medium uppercase text-ink-soft">Use your own design</p>
+        <p className="text-xs font-medium text-ink-soft">Use your own design</p>
         <p className="mt-1 text-xs text-ink-soft">
           Upload your certificate artwork (PNG or JPG, ideally 2480 × 1754 px or larger). It becomes
           the background; names, dates and the verification QR are filled in for each person.
@@ -177,7 +177,7 @@ export function DesignImportPanel({
           </button>
         </div>
       ) : null}
-      <p className="text-2xs text-ink-soft">
+      <p className="text-xs text-ink-soft">
         Detection sends only the design image to Google Gemini, never attendee data. If your design
         prints placeholder words like “Name”, upload a version without them (or cover them with a
         shape) so they don&apos;t show under the real name.

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/src/lib/datetime";
 import { useState, useTransition } from "react";
 import { unlinkFileAction, verifyLinkedFileAction } from "../actions/drive.action";
 import { gateOpenAfterVerify, mimeLabel } from "../lib/linkedFiles.logic";
@@ -62,7 +63,7 @@ export function LibraryList({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={f.iconUrl} alt="" className="h-5 w-5 shrink-0" />
               ) : (
-                <span className="flex h-5 w-5 items-center justify-center rounded bg-muted text-2xs">
+                <span className="flex h-5 w-5 items-center justify-center rounded bg-muted text-xs">
                   {mimeLabel(f.mimeType).slice(0, 1)}
                 </span>
               )}
@@ -71,9 +72,7 @@ export function LibraryList({
                 <p className="text-xs text-ink-soft">
                   {mimeLabel(f.mimeType)} · {f.entityType}
                   {f.addedByName ? ` · ${f.addedByName}` : ""}
-                  {f.providerModifiedAt
-                    ? ` · modified ${new Date(f.providerModifiedAt).toLocaleDateString()}`
-                    : ""}
+                  {f.providerModifiedAt ? ` · modified ${formatDate(f.providerModifiedAt)}` : ""}
                 </p>
               </div>
             </div>

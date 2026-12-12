@@ -9,9 +9,7 @@ export function PricingTeaserRenderer({ data }: { data: BlockDataMap["pricing_te
 
   return (
     <SectionShell>
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mkt-accent)]">
-        Clear pricing
-      </p>
+      <p className="mb-2 text-xs font-medium text-[var(--mkt-accent)]">Clear pricing</p>
       <SectionTitle title={data.title} body={data.body} />
       <ul className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
         {items.map((item, i) => {
@@ -29,9 +27,7 @@ export function PricingTeaserRenderer({ data }: { data: BlockDataMap["pricing_te
               }`}
             >
               {recommended ? (
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--mkt-accent)]">
-                  Recommended
-                </p>
+                <p className="mb-2 text-xs font-medium text-[var(--mkt-accent)]">Recommended</p>
               ) : null}
               <h3 className="font-display text-2xl font-semibold text-[var(--mkt-ink)]">
                 {item.name.trim()}

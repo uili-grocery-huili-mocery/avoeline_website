@@ -100,7 +100,7 @@ export default async function OrganizerConnectionsSettingsPage({
           ]}
         />
         <PageHeader
-          eyebrow="Settings · Connections & integrations"
+          eyebrow="Settings"
           title="Connections"
           description="Google account, email, Calendar and Meet, Drive, and Sheets."
         />

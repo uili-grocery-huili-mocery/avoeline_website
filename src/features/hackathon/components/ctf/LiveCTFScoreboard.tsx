@@ -132,7 +132,7 @@ export function LiveCTFScoreboard({ scoreboard, trackName }: LiveCTFScoreboardPr
           <div className="flex items-center justify-between pb-3 border-b border-line">
             <div>
               <h4 className="font-bold text-ink">Solve Breakdown: {selectedTeam.teamName}</h4>
-              <p className="text-2xs text-ink-soft">
+              <p className="text-xs text-ink-soft">
                 Rank #{selectedTeam.rank} · {selectedTeam.totalPoints} total points earned
               </p>
             </div>

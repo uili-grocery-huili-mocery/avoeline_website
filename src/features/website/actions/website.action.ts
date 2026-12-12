@@ -7,8 +7,11 @@ import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 import type { Json } from "@/src/lib/database.types";
 import { isBlockType, parseBlockDraft } from "../blocks/schemas";
 import { sanitizeDraftPayload } from "../blockSanitize";
+import { newPageSlugError } from "../cms.logic";
 import {
   createBlock,
+  createPage,
+  listAdminPages,
   deleteBlock,
   publishPage,
   reorderBlocks,
@@ -207,5 +210,35 @@ export const updatePageSeoAction = safeAction({
       reason: "Updated page SEO",
     });
     return safeOk({});
+  },
+});
+
+/** Cobalt V5 · new custom CMS page, served at /p/<slug> once published. */
+export const createPageAction = safeAction({
+  input: z.object({
+    slug: z.string().trim().toLowerCase().max(60),
+    title: z.string().trim().min(2).max(120),
+  }),
+  auth: () => requireWebsiteCap("website:edit"),
+  async run(input, admin) {
+    const existing = (await listAdminPages()).map((p) => p.slug);
+    const slugError = newPageSlugError(input.slug, existing);
+    if (slugError) return safeFail("VALIDATION", slugError);
+    const result = await createPage({
+      slug: input.slug,
+      title: input.title,
+      adminId: admin.userId,
+    });
+    if (!result.ok) return safeFail("SAVE_FAILED", result.error);
+    await logModeration({
+      admin,
+      targetType: "website",
+      targetId: result.pageId,
+      targetLabel: input.slug,
+      action: "updated",
+      reason: "Created website page",
+      extra: { slug: input.slug },
+    });
+    return safeOk({ pageId: result.pageId });
   },
 });

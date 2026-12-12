@@ -38,9 +38,7 @@ export function EventsBrowseToolbar({
         {category !== "all" ? <input type="hidden" name="category" value={category} /> : null}
 
         <label className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--mkt-muted)]">
-            Search
-          </span>
+          <span className="text-xs font-semibold text-[var(--mkt-muted)]">Search</span>
           <span className="relative">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--mkt-muted)]"
@@ -57,9 +55,7 @@ export function EventsBrowseToolbar({
         </label>
 
         <label className="flex w-full flex-col gap-1.5 lg:w-56">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--mkt-muted)]">
-            Location
-          </span>
+          <span className="text-xs font-semibold text-[var(--mkt-muted)]">Location</span>
           <span className="relative">
             <MapPin
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--mkt-muted)]"

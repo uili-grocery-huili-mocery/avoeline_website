@@ -19,14 +19,14 @@ export function DrawerTabs({
         <button
           type="button"
           onClick={() => onTab("details")}
-          className={`px-3 py-2 text-xs font-semibold uppercase tracking-wide ${tab === "details" ? "border-b-2 border-ink text-ink" : "text-ink-soft"}`}
+          className={`px-3 py-2 text-xs font-semibold   ${tab === "details" ? "border-b-2 border-ink text-ink" : "text-ink-soft"}`}
         >
           Details
         </button>
         <button
           type="button"
           onClick={() => onTab("communication")}
-          className={`px-3 py-2 text-xs font-semibold uppercase tracking-wide ${tab === "communication" ? "border-b-2 border-ink text-ink" : "text-ink-soft"}`}
+          className={`px-3 py-2 text-xs font-semibold   ${tab === "communication" ? "border-b-2 border-ink text-ink" : "text-ink-soft"}`}
         >
           Communication
         </button>

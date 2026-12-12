@@ -16,3 +16,5 @@ export {
   deriveRegTrend,
 } from "./dashboardDerive";
 export { gettingStartedComplete, gettingStartedSteps } from "./gettingStarted.logic";
+export { deriveAttentionItems, checkInRate } from "./attention.logic";
+export type { AttentionItem } from "./attention.logic";

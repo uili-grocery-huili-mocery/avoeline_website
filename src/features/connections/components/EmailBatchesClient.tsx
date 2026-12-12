@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useState, useTransition } from "react";
 import {
   cancelBatchAction,
@@ -52,7 +53,7 @@ export function EmailBatchesClient({
                     {b.status} · {b.sent}/{b.total} sent
                     {b.failed ? ` · ${b.failed} failed` : ""}
                     {b.cancelled ? ` · ${b.cancelled} cancelled` : ""}
-                    {b.not_before ? ` · starts ${new Date(b.not_before).toLocaleString()}` : ""}
+                    {b.not_before ? ` · starts ${formatDateTime(b.not_before)}` : ""}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">

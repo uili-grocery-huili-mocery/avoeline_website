@@ -142,9 +142,7 @@ export default async function TrackDetailPage({
           <ChevronLeft className="h-3.5 w-3.5" />
           All tracks
         </Link>
-        <p className="mb-1 mt-3 text-2xs font-medium uppercase tracking-wider text-ink-soft">
-          Event · Competition track
-        </p>
+        <p className="mb-1 mt-3 text-xs font-medium text-ink-soft">Event · Competition track</p>
         <Heading level={2} size="xl">
           {track.name}{" "}
           <span className="text-base font-normal text-ink-soft">
@@ -252,7 +250,7 @@ export default async function TrackDetailPage({
                 label="Time limit (minutes)"
                 helperText="Needs per-task timer on."
               />
-              <label className="flex flex-col gap-1.5 text-2xs font-medium uppercase tracking-wider text-ink-soft">
+              <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
                 Phase
                 <select name="phaseId" className={fieldClass} defaultValue="">
                   <option value="">No phase (always listed)</option>
@@ -320,7 +318,7 @@ export default async function TrackDetailPage({
                         title={`Delete ${t.title}?`}
                         description="Its completions and assignments are removed too."
                         confirmLabel="Delete"
-                        className="text-2xs uppercase text-ink-faint hover:text-ink"
+                        className="text-xs text-ink-faint hover:text-ink"
                       >
                         Delete
                       </ConfirmSubmit>
@@ -394,7 +392,7 @@ export default async function TrackDetailPage({
             />
             {prizes.length ? (
               <div className="sm:col-span-2">
-                <dt className="text-2xs uppercase text-ink-soft">Prizes</dt>
+                <dt className="text-xs text-ink-soft">Prizes</dt>
                 <dd className="mt-1 space-y-1 text-sm text-ink">
                   {prizes.map((p) => (
                     <p key={p.id}>
@@ -457,7 +455,7 @@ export default async function TrackDetailPage({
                             {short ? "" : ` · below the minimum of ${track.minTeamSize}`}
                           </p>
                           {teamSkills(team).length ? (
-                            <p className="mt-1 text-2xs uppercase text-ink-faint">
+                            <p className="mt-1 text-xs text-ink-faint">
                               {teamSkills(team).join(" · ")}
                             </p>
                           ) : null}
@@ -488,7 +486,7 @@ export default async function TrackDetailPage({
                                         : "They can rejoin with the team's join code if the roster is open."
                                     }
                                     confirmLabel="Remove"
-                                    className="text-2xs uppercase text-ink-faint hover:text-ink"
+                                    className="text-xs text-ink-faint hover:text-ink"
                                   >
                                     Remove
                                   </ConfirmSubmit>
@@ -545,7 +543,7 @@ export default async function TrackDetailPage({
                               />
                               <SubmitButton
                                 pendingText="Saving…"
-                                className="text-2xs uppercase text-ink-faint hover:text-ink"
+                                className="text-xs text-ink-faint hover:text-ink"
                               >
                                 {team.feeStatus === "fee_paid" ? "Mark unpaid" : "Mark paid"}
                               </SubmitButton>
@@ -567,7 +565,7 @@ export default async function TrackDetailPage({
                               />
                               <SubmitButton
                                 pendingText="Saving…"
-                                className="text-2xs uppercase text-ink-faint hover:text-ink"
+                                className="text-xs text-ink-faint hover:text-ink"
                               >
                                 {team.unlockedByOrganizer ? "Re-lock" : "Unlock"}
                               </SubmitButton>
@@ -604,7 +602,7 @@ export default async function TrackDetailPage({
 function Fact({ label, value, wide }: { label: string; value: ReactNode; wide?: boolean }) {
   return (
     <div className={wide ? "sm:col-span-2" : undefined}>
-      <dt className="text-2xs font-medium uppercase text-ink-soft">{label}</dt>
+      <dt className="text-xs font-medium text-ink-soft">{label}</dt>
       <dd className="mt-1 text-sm text-ink">{value}</dd>
     </div>
   );

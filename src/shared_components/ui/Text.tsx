@@ -45,7 +45,8 @@ export function Heading({
   const Tag = `h${level}` as const;
   const color =
     tone === "marketing" ? "text-[var(--mkt-ink)]" : tone === "inherit" ? "" : "text-ink";
-  const cls = ["font-display", SIZE[size ?? DEFAULT_SIZE[level]], color, className]
+  // Cobalt display: Bricolage at 600 (font-bold renders 600 here, see globals.css).
+  const cls = ["font-display font-bold", SIZE[size ?? DEFAULT_SIZE[level]], color, className]
     .filter(Boolean)
     .join(" ");
   return (
@@ -55,7 +56,7 @@ export function Heading({
   );
 }
 
-/** Small uppercase label above a value or a title ("EVENT · CONSOLE", "OPENS"). */
+/** Small label above a value or a title ("Event · Console", "Opens"). Cobalt label-sm. */
 export function Eyebrow({
   as: Tag = "p",
   className = "",
@@ -65,13 +66,7 @@ export function Eyebrow({
   className?: string;
   children: ReactNode;
 }) {
-  return (
-    <Tag
-      className={`text-2xs font-medium uppercase tracking-wide text-ink-soft ${className}`.trim()}
-    >
-      {children}
-    </Tag>
-  );
+  return <Tag className={`text-xs font-medium text-ink-soft ${className}`.trim()}>{children}</Tag>;
 }
 
 /** Secondary body text (descriptions, hints). */

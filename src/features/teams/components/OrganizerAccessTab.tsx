@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/src/lib/datetime";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
@@ -189,7 +190,7 @@ export function OrganizerAccessTab({
               {
                 key: "last",
                 header: "Last active",
-                cell: (g) => (g.lastActiveAt ? new Date(g.lastActiveAt).toLocaleDateString() : "—"),
+                cell: (g) => (g.lastActiveAt ? formatDate(g.lastActiveAt) : "—"),
               },
               {
                 key: "actions",

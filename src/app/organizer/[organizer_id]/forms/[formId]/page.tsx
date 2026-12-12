@@ -40,7 +40,7 @@ export default async function OrganizerFormEditorPage({
           ]}
         />
         <PageHeader
-          eyebrow="Custom forms · Survey editor"
+          eyebrow="Custom forms"
           title={form.title}
           description="Edit questions, open the form, and share the link."
         />

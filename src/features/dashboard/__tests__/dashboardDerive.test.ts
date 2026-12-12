@@ -224,6 +224,7 @@ describe("organizer dashboard plan banner guardrail", () => {
     assert.equal(src.includes("PlanStatusBanner"), false);
     assert.equal(src.includes("getPlanForOrganizer"), false);
     assert.match(src, /buttonClass/);
-    assert.match(src, /Registrations this week/);
+    assert.match(src, /Registrations, last 7 days/);
+    assert.match(src, /Needs attention/);
   });
 });

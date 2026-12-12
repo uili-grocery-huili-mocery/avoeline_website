@@ -105,7 +105,7 @@ export function TicketThread({
                 staffSide || mine ? "bg-muted/40" : "bg-paper"
               }`}
             >
-              <p className="text-2xs uppercase text-ink-faint">
+              <p className="text-xs text-ink-faint">
                 {m.authorUserId === ticket.fromUserId ? "Requester" : "Support"}
                 {m.createdAt ? ` · ${formatDateMedium(m.createdAt)}` : ""}
               </p>

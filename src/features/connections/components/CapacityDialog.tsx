@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime, formatDate } from "@/src/lib/datetime";
 import { useMemo, useState, useTransition } from "react";
 import type { PreviewSendResult } from "../types";
 import { confirmSendAction } from "../actions/send.action";
@@ -53,9 +54,7 @@ export function CapacityDialog({
 
   const scheduleSummary = useMemo(() => {
     if (!preview.schedule.length) return "Nothing to schedule.";
-    return preview.schedule
-      .map((c) => `${c.count} at ${new Date(c.notBefore).toLocaleString()}`)
-      .join("; ");
+    return preview.schedule.map((c) => `${c.count} at ${formatDateTime(c.notBefore)}`).join("; ");
   }, [preview.schedule]);
 
   if (!open) return null;
@@ -76,7 +75,7 @@ export function CapacityDialog({
           <div className="mt-3 space-y-3 text-sm text-ink">
             <p>
               Your plan allows {preview.capacity.planMonthlyCap} emails a month; it resets on{" "}
-              {new Date(preview.capacity.nextMonthResetAt).toLocaleDateString()}.
+              {formatDate(preview.capacity.nextMonthResetAt)}.
             </p>
             <p className="text-ink-soft">
               You can schedule from the reset date, or upgrade your plan.

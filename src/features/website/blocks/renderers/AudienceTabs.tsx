@@ -11,7 +11,7 @@ export function AudienceTabsRenderer({ data }: { data: BlockDataMap["audience_ta
 
   return (
     <SectionShell>
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mkt-accent)]">
+      <p className="mb-2 text-xs font-medium text-[var(--mkt-accent)]">
         {gateway ? "Collaboration paths" : "Targeted experiences"}
       </p>
       <SectionTitle title={data.title} body={data.body} />

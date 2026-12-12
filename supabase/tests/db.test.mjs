@@ -48,6 +48,12 @@ describe("migrations", () => {
       "hackathon_mentor_slots",
       "hackathon_team_phases",
       "solo_participants",
+      // Dropped by 20261212150000_db_audit_cleanup (empty, unused; removed features).
+      "hackathon_announcements",
+      "hackathon_mentors",
+      "hackathon_scores",
+      "hackathon_submissions",
+      "organizer_email_connections",
     ]);
     const problems = [];
     for (const p of prod) {

@@ -25,6 +25,8 @@ import {
 import { buttonClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
 import { PageShell } from "@/src/shared_components/ui/PageShell";
+import { formatDate } from "@/src/lib/datetime";
+import { ExternalLink } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -113,6 +115,20 @@ export default async function EventLayout({
   // The page padding lives here rather than in each of the six sections, and the
   // grey second surface is gone: every other screen in the product sits directly
   // on the canvas, so the event sections looked like a different app.
+  // "14 Dec 2026 · UMT Campus, Lahore" under the title (Cobalt event header).
+  const start = event.schedule?.startDate;
+  const end = event.schedule?.endDate;
+  const startLabel = formatDate(start);
+  const endLabel = formatDate(end);
+  const dateLabel =
+    startLabel === "—"
+      ? ""
+      : endLabel !== "—" && endLabel !== startLabel
+        ? `${startLabel} – ${endLabel}`
+        : startLabel;
+  const place = [event.location?.venueName, event.location?.city].filter(Boolean).join(", ");
+  const meta = [dateLabel, place].filter(Boolean).join(" · ");
+
   return (
     <PageShell className="text-ink">
       <header className="mb-8 border-b border-line pb-0">
@@ -120,11 +136,9 @@ export default async function EventLayout({
           items={[{ label: "Events", href: eventsListHref }, { label: event?.title ?? "Event" }]}
         />
 
-        <p className="mb-1.5 text-2xs font-medium uppercase tracking-wider text-ink-soft">
-          Event · Console
-        </p>
+        <p className="mb-1.5 text-xs font-medium text-accent">Event dashboard</p>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {event ? (
             <div className="shrink-0" suppressHydrationWarning>
               <EventHeaderMedia
@@ -151,6 +165,17 @@ export default async function EventLayout({
           ) : null}
           {event && grant.isOwner ? (
             <div className="ml-auto flex flex-wrap items-center gap-2">
+              {String(event.status).toLowerCase() !== "draft" ? (
+                <Link
+                  href={`/events/${eventId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClass("secondary", "sm")}
+                >
+                  <ExternalLink size={14} aria-hidden="true" />
+                  Preview public page
+                </Link>
+              ) : null}
               {String(event.status).toLowerCase() === "draft" ? (
                 <PublishEventForm
                   eventId={eventId}
@@ -180,6 +205,12 @@ export default async function EventLayout({
             </div>
           ) : null}
         </div>
+
+        {meta ? (
+          <p className="mt-1 pb-4 text-sm text-ink-soft sm:text-base">{meta}</p>
+        ) : (
+          <div className="pb-4" />
+        )}
 
         <EventsTab tabs={visibleTabs} />
       </header>

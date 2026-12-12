@@ -53,9 +53,7 @@ export function PublicTrackSwitcher({
     <section id="tracks" className="scroll-mt-24 space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--mkt-accent)]">
-            Competitions
-          </p>
+          <p className="text-xs font-bold text-[var(--mkt-accent)]">Competitions</p>
           <h2 className="mt-1 font-display text-xl text-[var(--mkt-ink)] sm:text-2xl">
             {competitions.length} autonomous specialized track
             {competitions.length === 1 ? "" : "s"}
@@ -110,15 +108,15 @@ export function PublicTrackSwitcher({
 
         <div className="space-y-5 p-5 sm:p-7">
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-full bg-[var(--mkt-accent-tint)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--mkt-accent-deep)]">
+            <span className="rounded-full bg-[var(--mkt-accent-tint)] px-2.5 py-0.5 text-xs font-semibold text-[var(--mkt-accent-deep)]">
               Team {active.minTeamSize}–{active.maxTeamSize} members
             </span>
             {active.prizePool ? (
-              <span className="rounded-full border border-[var(--mkt-line)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--mkt-ink)]">
+              <span className="rounded-full border border-[var(--mkt-line)] px-2.5 py-0.5 text-xs font-semibold text-[var(--mkt-ink)]">
                 Prize: {active.prizePool}
               </span>
             ) : null}
-            <span className="rounded-full border border-[var(--mkt-line)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--mkt-muted)]">
+            <span className="rounded-full border border-[var(--mkt-line)] px-2.5 py-0.5 text-xs font-medium text-[var(--mkt-muted)]">
               {formatMoney(active.due || active.fee, active.currency)}
             </span>
           </div>

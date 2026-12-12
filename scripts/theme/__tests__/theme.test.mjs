@@ -34,8 +34,14 @@ describe("theme colour maths", () => {
 
 describe("theme tokens", () => {
   it("resolve palette, alpha and inheritance", () => {
-    assert.equal(resolveValue("{brand.900}", tokens), "#064e3b");
-    assert.equal(resolveValue("0 1px {brand.900 / 0.5}", tokens), "0 1px rgb(6 78 59 / 0.5)");
+    // Read from the token file, so re-theming (npm run theme:apply) never breaks this.
+    const brand900 = tokens.palette.brand["900"];
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(brand900.slice(i, i + 2), 16));
+    assert.equal(resolveValue("{brand.900}", tokens), brand900);
+    assert.equal(
+      resolveValue("0 1px {brand.900 / 0.5}", tokens),
+      `0 1px rgb(${r} ${g} ${b} / 0.5)`,
+    );
     assert.throws(() => resolveValue("{brand.nope}", tokens), /Unknown theme reference/);
     const m = resolvedModes(tokens);
     assert.equal(m.dark["success-on-ink"], m.light["success-on-ink"]); // dark inherits light
@@ -72,9 +78,8 @@ describe("applying a design", () => {
   });
 
   it("re-applying the current brand colour changes nothing", () => {
-    const { tokens: next } = applyDesign(tokens, [
-      { mode: "light", key: "primary", hex: "#064e3b" },
-    ]);
+    const current = resolvedModes(tokens).light.primary;
+    const { tokens: next } = applyDesign(tokens, [{ mode: "light", key: "primary", hex: current }]);
     assert.deepEqual(next, tokens);
   });
 

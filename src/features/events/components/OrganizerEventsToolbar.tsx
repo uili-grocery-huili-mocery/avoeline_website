@@ -27,7 +27,7 @@ function Chip({ label, href }: { label: string; href: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-0.5 text-2xs text-ink-soft hover:border-ink hover:text-ink"
+      className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-0.5 text-xs text-ink-soft hover:border-ink hover:text-ink"
     >
       {label}
       <X className="h-3 w-3" aria-hidden />

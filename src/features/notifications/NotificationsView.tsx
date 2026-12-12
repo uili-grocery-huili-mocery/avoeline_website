@@ -177,7 +177,7 @@ export async function NotificationsView({ userId, tab }: { userId: string; tab?:
                       <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                         {notification.message}
                       </p>
-                      <span className="mt-1.5 block text-2xs font-medium uppercase text-ink-soft tabular-nums">
+                      <span className="mt-1.5 block text-xs font-medium text-ink-soft tabular-nums">
                         {timeAgo(notification.createdAt)}
                       </span>
                     </div>

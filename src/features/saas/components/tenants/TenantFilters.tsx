@@ -70,7 +70,7 @@ export function TenantFilters({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-2xs font-medium uppercase text-ink-soft">Type</span>
+        <span className="text-xs font-medium text-ink-soft">Type</span>
         {TENANT_TYPES.map((t: TenantType) => (
           <Chip
             key={t}
@@ -82,7 +82,7 @@ export function TenantFilters({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-2xs font-medium uppercase text-ink-soft">Plan</span>
+        <span className="text-xs font-medium text-ink-soft">Plan</span>
         {plans.slice(0, 8).map((p) => (
           <Chip
             key={p.key}
@@ -94,7 +94,7 @@ export function TenantFilters({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-2xs font-medium uppercase text-ink-soft">Status</span>
+        <span className="text-xs font-medium text-ink-soft">Status</span>
         {TENANT_STATUS_FILTERS.map((s) => (
           <Chip
             key={s}

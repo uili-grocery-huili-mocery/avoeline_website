@@ -1,3 +1,4 @@
+import { formatDate } from "@/src/lib/datetime";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Users, Key } from "lucide-react";
@@ -96,7 +97,7 @@ export default async function MyTeamsPage() {
                     </div>
                     <p className="text-xs text-ink-soft mt-1">
                       {team.members.length} member{team.members.length === 1 ? "" : "s"} · Created{" "}
-                      {new Date(team.createdAt).toLocaleDateString()}
+                      {formatDate(team.createdAt)}
                     </p>
                   </div>
 

@@ -58,7 +58,7 @@ export function Meter({
   return (
     <div className={className}>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-2xs font-medium uppercase text-ink-soft">{label}</span>
+        <span className="text-xs font-medium text-ink-soft">{label}</span>
         <span className="text-sm font-medium text-ink tabular-nums">
           {safeMax === 0 ? "—" : `${percent}%`}
         </span>

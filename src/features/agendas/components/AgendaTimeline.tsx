@@ -38,7 +38,7 @@ function Badge({ type }: { type: AgendaSessionType }) {
   const isAside = type === "Break" || type === "Networking";
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-2xs font-bold uppercase ${
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold  ${
         isAside ? "border border-line-loud text-ink-soft" : "bg-gray-800 text-white"
       }`}
     >
@@ -63,7 +63,7 @@ function Avatar({ name, url }: { name: string; url?: string }) {
   return (
     <span
       title={name}
-      className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-muted text-2xs font-medium text-ink-soft"
+      className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-muted text-xs font-medium text-ink-soft"
     >
       {initials || "?"}
     </span>
@@ -95,7 +95,7 @@ function SessionCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <Badge type={session.type} />
-            <span className="text-2xs tabular-nums text-ink-soft">{timeLabel}</span>
+            <span className="text-xs tabular-nums text-ink-soft">{timeLabel}</span>
           </div>
           <p className="mt-1 font-display text-base text-ink">{session.title}</p>
           {loc ? (
@@ -161,7 +161,7 @@ function SessionCard({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <Badge type={session.type} />
-              <span className="text-2xs tabular-nums text-ink-soft">{timeLabel}</span>
+              <span className="text-xs tabular-nums text-ink-soft">{timeLabel}</span>
             </div>
             <Heading level={3} size="lg" className="mt-2">
               {session.title}

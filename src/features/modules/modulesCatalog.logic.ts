@@ -26,6 +26,11 @@ export type CatalogModule = {
   is_active: boolean;
   coming_soon: boolean;
   sort_order: number;
+  /** Public website copy (migration 20261212120000), edited in Admin › Modules. */
+  category?: string | null;
+  tagline?: string | null;
+  highlights?: string[] | null;
+  show_on_site?: boolean;
 };
 
 export type InstallRow = TenantModuleRow & {

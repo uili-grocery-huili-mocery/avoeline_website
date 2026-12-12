@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useEffect, useState, useTransition } from "react";
 
 import { useKeyChange } from "@/src/lib/useKeyChange";
@@ -17,7 +18,7 @@ function formatTime(iso: string | null | undefined, timeZone: string): string {
       day: "numeric",
     });
   } catch {
-    return new Date(iso).toLocaleString();
+    return formatDateTime(iso);
   }
 }
 
@@ -67,7 +68,7 @@ export function CapacityStrip({
         {capacity.planMonthlyCap}
         {capacity.remainingBulk >= 0 ? ` · bulk available now ${capacity.remainingBulk}` : null}
       </p>
-      <p className="mt-1 text-[11px] text-ink-faint">
+      <p className="mt-1 text-xs text-ink-faint">
         Bounces are not visible with send-only Gmail permission — check your Sent/Inbox for
         failures.
       </p>

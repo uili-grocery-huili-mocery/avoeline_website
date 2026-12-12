@@ -75,13 +75,13 @@ export default async function AdminAuditPage() {
                       )}
                     </p>
                     {row.reason ? <p className="mt-1 text-sm text-ink-soft">{row.reason}</p> : null}
-                    <p className="mt-1 text-2xs uppercase text-ink-faint">
+                    <p className="mt-1 text-xs text-ink-faint">
                       {row.adminEmail || row.adminId}
                       {row.createdAt ? ` · ${formatDateMedium(row.createdAt)}` : ""}
                     </p>
                   </div>
                   {canManageArea(admin, "events") || admin.isOwner ? (
-                    <span className="text-2xs uppercase text-ink-faint">logged</span>
+                    <span className="text-xs text-ink-faint">logged</span>
                   ) : null}
                 </CardBody>
               </Card>

@@ -205,7 +205,7 @@ export default async function HackathonWorkspace({
             />
             {visibleTeamList.filter((t) => t.submission.submittedAt).length ? (
               <div className="mt-8 border-t border-line pt-6">
-                <p className="mb-3 text-2xs font-semibold uppercase tracking-wider text-ink-soft">
+                <p className="mb-3 text-xs font-semibold text-ink-soft">
                   Final project submissions
                 </p>
                 <ul className="divide-y divide-line">

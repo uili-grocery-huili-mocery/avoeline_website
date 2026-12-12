@@ -61,7 +61,7 @@ export function ConnectionsOAuthStatus({
               </span>
             </li>
           </ul>
-          <p className="mt-2 text-[11px] text-ink-faint">
+          <p className="mt-2 text-xs text-ink-faint">
             Values are never shown here. Compare names and the redirect URI with your Google Cloud
             OAuth client.
           </p>

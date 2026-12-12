@@ -65,7 +65,7 @@ export function ConnectionGrantsPanel({
             <button
               type="button"
               disabled={pending}
-              className="rounded border border-line px-2 py-0.5 text-[11px]"
+              className="rounded border border-line px-2 py-0.5 text-xs"
               onClick={() =>
                 start(async () => {
                   const r = await revokeUseAction({ grantId: g.id });

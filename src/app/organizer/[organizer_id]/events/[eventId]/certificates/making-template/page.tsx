@@ -45,9 +45,7 @@ export default async function MakingTemplate({
           <ChevronLeft className="h-3.5 w-3.5" />
           Certificates
         </Link>
-        <p className="mb-1 mt-3 text-2xs font-medium uppercase tracking-wider text-ink-soft">
-          Event · Certificate template
-        </p>
+        <p className="mb-1 mt-3 text-xs font-medium text-ink-soft">Event · Certificate template</p>
         <Heading level={2} size="xl">
           Template editor
         </Heading>

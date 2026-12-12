@@ -24,10 +24,12 @@ export function HeroCommandPanel({ command }: { command: Command }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--mkt-accent)] opacity-40" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--mkt-accent)]" />
-              </span>
+              {badge.toUpperCase() === "LIVE" ? (
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--mkt-accent)] opacity-40" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--mkt-accent)]" />
+                </span>
+              ) : null}
               <h3 className="font-display text-base font-semibold tracking-tight text-[var(--mkt-ink)]">
                 {title}
               </h3>
@@ -37,7 +39,7 @@ export function HeroCommandPanel({ command }: { command: Command }) {
             ) : null}
           </div>
           {badge ? (
-            <span className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--mkt-accent)_18%,transparent)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--mkt-accent-deep)]">
+            <span className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--mkt-accent)_18%,transparent)] px-2.5 py-1 text-xs font-medium text-[var(--mkt-accent-deep)]">
               {badge}
             </span>
           ) : null}
@@ -50,7 +52,7 @@ export function HeroCommandPanel({ command }: { command: Command }) {
                 key={`${stat.label}-${stat.value}`}
                 className="rounded-xl border border-[var(--mkt-line)] bg-[var(--mkt-surface)] px-3 py-3"
               >
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--mkt-muted)]">
+                <p className="text-xs font-medium text-[var(--mkt-muted)]">
                   {stat.label?.trim() || "—"}
                 </p>
                 <p className="mt-1 font-display text-xl font-semibold tracking-tight text-[var(--mkt-ink)]">
@@ -87,9 +89,7 @@ export function HeroCommandPanel({ command }: { command: Command }) {
 
         {activity.length > 0 ? (
           <div className="mt-5">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--mkt-muted)]">
-              Live logs
-            </p>
+            <p className="text-xs font-medium text-[var(--mkt-muted)]">Live logs</p>
             <ul className="mt-2 max-h-36 space-y-2 overflow-hidden">
               {activity.map((row) => (
                 <li

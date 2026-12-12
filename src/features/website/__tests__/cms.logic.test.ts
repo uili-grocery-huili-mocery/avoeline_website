@@ -7,6 +7,8 @@ import {
   capNotifyRecipients,
   diffLines,
   isPartnerPubliclyVisible,
+  newPageSlugError,
+  publicPathForPage,
   parseHighlightFeatures,
   parseTags,
 } from "../cms.logic";
@@ -88,5 +90,22 @@ describe("website tab permission matrix", () => {
     assert.equal(canWebsiteCap(legal, "website:publish"), false);
     assert.equal(canWebsiteCap(contact, "contact:manage"), true);
     assert.equal(canWebsiteCap(contact, "website:edit"), false);
+  });
+});
+
+describe("custom CMS pages", () => {
+  it("validates new page slugs", () => {
+    assert.equal(newPageSlugError("campus-week"), null);
+    assert.match(newPageSlugError("Campus Week") ?? "", /lowercase/);
+    assert.match(newPageSlugError("a") ?? "", /2–60/);
+    assert.match(newPageSlugError("plans") ?? "", /already exists/);
+    assert.match(newPageSlugError("x-y", ["x-y"]) ?? "", /already exists/);
+    assert.match(newPageSlugError("a--b") ?? "", /single hyphens/);
+  });
+
+  it("maps slugs to public paths", () => {
+    assert.equal(publicPathForPage("home"), "/");
+    assert.equal(publicPathForPage("features"), "/features");
+    assert.equal(publicPathForPage("campus-week"), "/p/campus-week");
   });
 });

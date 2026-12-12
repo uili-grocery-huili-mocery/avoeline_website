@@ -53,9 +53,7 @@ export function EventCard({ event }: { event: EventCardModel }) {
           <div className="mb-3 flex flex-wrap items-center gap-2">
             {event.category ? <StatusBadge status="info" label={event.category} size="sm" /> : null}
             {event.eventType ? (
-              <span className="text-2xs font-medium uppercase text-ink-soft">
-                {event.eventType}
-              </span>
+              <span className="text-xs font-medium text-ink-soft">{event.eventType}</span>
             ) : null}
           </div>
           <h2 className="font-display text-lg text-ink">{event.title}</h2>
@@ -64,7 +62,7 @@ export function EventCard({ event }: { event: EventCardModel }) {
           ) : null}
           <div className="mt-4 space-y-1.5 text-sm text-ink-soft">
             <div className="flex items-center gap-2">
-              <span className="text-2xs uppercase text-ink-soft">When</span>
+              <span className="text-xs text-ink-soft">When</span>
               <span className="text-ink">
                 {formatDateMedium(event.schedule?.startDate)}
                 {event.schedule?.startTime ? `, ${formatTime(event.schedule.startTime)}` : ""}
@@ -78,7 +76,7 @@ export function EventCard({ event }: { event: EventCardModel }) {
             ) : null}
             {priceText ? (
               <div className="flex items-center gap-2">
-                <span className="text-2xs uppercase text-ink-soft">From</span>
+                <span className="text-xs text-ink-soft">From</span>
                 <span className="text-ink">{priceText}</span>
               </div>
             ) : null}

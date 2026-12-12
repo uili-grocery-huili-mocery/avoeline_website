@@ -204,7 +204,7 @@ export function TenantManageDrawer({
                 if (!keys.length) return null;
                 return (
                   <section key={group.title} className="space-y-2">
-                    <h3 className="text-2xs font-medium uppercase text-ink-soft">{group.title}</h3>
+                    <h3 className="text-xs font-medium text-ink-soft">{group.title}</h3>
                     <ul className="space-y-2">
                       {keys.map((key) => {
                         const effect = staged[key]?.effect || "plan_default";
@@ -223,7 +223,7 @@ export function TenantManageDrawer({
                                   key={val}
                                   type="button"
                                   disabled={!caps.grants}
-                                  className={`rounded-md border px-2 py-0.5 text-2xs ${
+                                  className={`rounded-md border px-2 py-0.5 text-xs ${
                                     effect === val
                                       ? "border-ink bg-ink text-ink-invert"
                                       : "border-line text-ink-soft"

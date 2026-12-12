@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronRight, Download, Plus, UserPlus, ClipboardList } from "lucide-react";
@@ -386,9 +387,7 @@ export function TeamsManager({
               </div>
               <div>
                 <dt className="text-ink-soft">Joined</dt>
-                <dd>
-                  {drawer.member.joinedAt ? new Date(drawer.member.joinedAt).toLocaleString() : "—"}
-                </dd>
+                <dd>{drawer.member.joinedAt ? formatDateTime(drawer.member.joinedAt) : "—"}</dd>
               </div>
               <div>
                 <dt className="text-ink-soft">Source</dt>

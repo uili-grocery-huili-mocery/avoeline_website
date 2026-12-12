@@ -6,7 +6,12 @@
 import "server-only";
 
 export { LegalSuitePage } from "./components/LegalSuitePage";
-export { MarketingPageBlocks, loadLiveMarketingData } from "./components/MarketingPageBlocks";
+export {
+  MarketingPageBlocks,
+  loadLiveMarketingData,
+  modulesToBlock,
+} from "./components/MarketingPageBlocks";
+export { ModuleCatalogRenderer } from "./blocks/renderers/ModuleCatalog";
 export {
   getAppOrigin,
   recordLegalAcceptance,

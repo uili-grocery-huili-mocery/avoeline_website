@@ -116,10 +116,7 @@ export function BasicStep({
             </p>
           </div>
           <div>
-            <label
-              htmlFor="wiz-title"
-              className="mb-2 block text-2xs font-bold uppercase tracking-wider text-ink-soft"
-            >
+            <label htmlFor="wiz-title" className="mb-2 block text-xs font-bold text-ink-soft">
               Event Title{" "}
               <span className="float-right font-normal text-ink-soft">
                 {formData.eventTitle.length}/100
@@ -136,10 +133,7 @@ export function BasicStep({
             />
           </div>
           <div>
-            <label
-              htmlFor="wiz-description"
-              className="mb-2 block text-2xs font-bold uppercase tracking-wider text-ink-soft"
-            >
+            <label htmlFor="wiz-description" className="mb-2 block text-xs font-bold text-ink-soft">
               Description
             </label>
             <DescriptionEditor
@@ -149,10 +143,7 @@ export function BasicStep({
             />
           </div>
           <div>
-            <label
-              htmlFor="wiz-short"
-              className="mb-2 block text-2xs font-bold uppercase tracking-wider text-ink-soft"
-            >
+            <label htmlFor="wiz-short" className="mb-2 block text-xs font-bold text-ink-soft">
               Short Description
             </label>
             <input
@@ -165,9 +156,7 @@ export function BasicStep({
             />
           </div>
           <div>
-            <label className="mb-2 block text-2xs font-bold uppercase tracking-wider text-ink-soft">
-              Tags
-            </label>
+            <label className="mb-2 block text-xs font-bold text-ink-soft">Tags</label>
             <Card className="flex flex-wrap items-center gap-2 px-3 py-2">
               {formData.tags.map((tag) => (
                 <span
@@ -225,9 +214,7 @@ export function BasicStep({
             buttonClassName="relative mx-auto flex aspect-video w-full max-w-xl flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-2 border-dashed border-line-loud bg-muted text-ink-soft transition hover:border-line-loud disabled:opacity-60"
           />
           <div>
-            <label className="mb-2 block text-2xs font-bold uppercase tracking-wider text-ink-soft">
-              Gallery
-            </label>
+            <label className="mb-2 block text-xs font-bold text-ink-soft">Gallery</label>
             <div className="flex flex-wrap items-center gap-3">
               <MediaUpload
                 kind="event_gallery"
@@ -260,7 +247,7 @@ export function BasicStep({
                         (formData.galleryImages ?? []).filter((_, idx) => idx !== i),
                       )
                     }
-                    className="absolute right-0.5 top-0.5 h-4 w-4 rounded-full bg-black/70 text-2xs text-ink-invert opacity-0 group-hover:opacity-100"
+                    className="absolute right-0.5 top-0.5 h-4 w-4 rounded-full bg-black/70 text-xs text-ink-invert opacity-0 group-hover:opacity-100"
                     aria-label="Remove image"
                   >
                     ×
@@ -270,10 +257,7 @@ export function BasicStep({
             </div>
           </div>
           <div>
-            <label
-              htmlFor="wiz-video"
-              className="mb-2 block text-2xs font-bold uppercase tracking-wider text-ink-soft"
-            >
+            <label htmlFor="wiz-video" className="mb-2 block text-xs font-bold text-ink-soft">
               Video Promo URL
             </label>
             <input
