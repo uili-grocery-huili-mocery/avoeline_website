@@ -22,9 +22,14 @@ interface LoginResult {
 interface SignInClientProps {
   handleEmailLogin: (email: string, password: string, next?: string) => Promise<LoginResult | void>;
   nextPath?: string;
+  successMessage?: string | null;
 }
 
-export default function SignInClient({ handleEmailLogin, nextPath }: SignInClientProps) {
+export default function SignInClient({
+  handleEmailLogin,
+  nextPath,
+  successMessage,
+}: SignInClientProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +74,7 @@ export default function SignInClient({ handleEmailLogin, nextPath }: SignInClien
       </div>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-        <FormFeedback error={error} />
+        <FormFeedback error={error} success={!error ? successMessage : null} />
 
         <Input
           id="signin-email"

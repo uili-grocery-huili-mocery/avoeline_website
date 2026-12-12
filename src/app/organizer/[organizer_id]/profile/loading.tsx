@@ -1,4 +1,4 @@
-import ProfileLoadingState from '@/src/shared_components/auth/ProfileLoadingState';
+import ProfileLoadingState from "@/src/shared_components/auth/ProfileLoadingState";
 
 export default function OrganizerProfileLoading() {
   return (

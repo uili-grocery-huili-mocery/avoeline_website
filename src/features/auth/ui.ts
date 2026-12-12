@@ -4,3 +4,4 @@
  * Other modules and app/ pages import auth only through index.ts / server.ts / actions.ts / ui.ts.
  */
 export { GoogleAuthButton } from "./components/GoogleAuthButton";
+export { DeleteAccountPanel } from "./components/DeleteAccountPanel";

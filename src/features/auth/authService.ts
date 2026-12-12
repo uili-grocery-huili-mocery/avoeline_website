@@ -95,6 +95,7 @@ async function converting_to_current_user_data(user: User): Promise<CurrentUserD
     presidentOfOrgIds: user.presidentOfOrgIds ?? [],
     roleId: user.userId,
     accountStatus: user.accountStatus,
+    isOwner: Boolean(user.isOwner),
   };
 }
 

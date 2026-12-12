@@ -82,7 +82,12 @@ export function ConfirmDialog({
   if (openChanged && open) setTyped("");
 
   const styles = TONE[tone];
-  const phraseOk = !confirmPhrase || typed.trim() === confirmPhrase.trim();
+  // Email confirmations are case-insensitive; org names stay exact (admin purge).
+  const phraseOk =
+    !confirmPhrase ||
+    (confirmPhrase.includes("@")
+      ? typed.trim().toLowerCase() === confirmPhrase.trim().toLowerCase()
+      : typed.trim() === confirmPhrase.trim());
 
   return (
     <dialog
@@ -115,10 +120,7 @@ export function ConfirmDialog({
 
         {confirmPhrase ? (
           <div className="mt-4">
-            <label
-              className="block text-2xs font-medium uppercase text-ink-soft"
-              htmlFor="confirm-phrase"
-            >
+            <label className="block text-xs font-medium text-ink-soft" htmlFor="confirm-phrase">
               {confirmPhraseLabel}
             </label>
             <input

@@ -44,3 +44,4 @@ export {
 } from "./supportPreview";
 export { listTicketMessages } from "./supportThread.service";
 export { getApprovalQueues } from "./approvals.service";
+export { purgeOrgWithAuth, purgeUserWithAuth } from "./purgeAccount";
