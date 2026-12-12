@@ -9,9 +9,7 @@ export function LineageRenderer({ data }: { data: BlockDataMap["lineage"] }) {
   return (
     <SectionShell dark>
       {hasText(data.eyebrow) ? (
-        <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
-          {data.eyebrow.trim()}
-        </p>
+        <p className="mb-3 text-xs font-medium text-white/55">{data.eyebrow.trim()}</p>
       ) : null}
       {hasText(data.title) ? (
         <h2 className="max-w-3xl font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
@@ -35,7 +33,7 @@ export function LineageRenderer({ data }: { data: BlockDataMap["lineage"] }) {
                   <h3 className="font-display text-xl font-semibold text-white">{p.name.trim()}</h3>
                   {hasText(p.status) ? (
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
                         active
                           ? "bg-[var(--mkt-accent-soft)] text-[var(--mkt-accent-deep)]"
                           : "bg-white/15 text-white/80"

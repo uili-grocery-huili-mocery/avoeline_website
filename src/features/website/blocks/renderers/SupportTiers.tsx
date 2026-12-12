@@ -17,14 +17,12 @@ export function SupportTiersRenderer({ data }: { data: BlockDataMap["support_tie
           return (
             <li key={`${item.title}-${i}`} className="mkt-card flex flex-col rounded-2xl p-6">
               {hasText(item.icon) ? (
-                <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--mkt-accent-tint)] text-xs font-bold uppercase tracking-wide text-[var(--mkt-accent-deep)]">
+                <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--mkt-accent-tint)] text-xs font-medium text-[var(--mkt-accent-deep)]">
                   {item.icon.trim().slice(0, 2)}
                 </span>
               ) : null}
               {hasText(item.badge) ? (
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--mkt-accent)]">
-                  {item.badge.trim()}
-                </p>
+                <p className="text-xs font-medium text-[var(--mkt-accent)]">{item.badge.trim()}</p>
               ) : null}
               <h3 className="mt-2 font-display text-xl font-semibold text-[var(--mkt-ink)]">
                 {item.title.trim()}

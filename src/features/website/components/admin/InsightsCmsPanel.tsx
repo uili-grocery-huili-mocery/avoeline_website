@@ -50,15 +50,15 @@ export function InsightsCmsPanel({ data }: { data: MarketingInsights | null }) {
       </p>
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-line p-4">
-          <p className="text-xs uppercase tracking-wider text-ink-soft">Events</p>
+          <p className="text-xs text-ink-soft">Events</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">{data.events_total}</p>
         </div>
         <div className="rounded-2xl border border-line p-4">
-          <p className="text-xs uppercase tracking-wider text-ink-soft">Registrations</p>
+          <p className="text-xs text-ink-soft">Registrations</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">{data.registrations_total}</p>
         </div>
         <div className="rounded-2xl border border-line p-4">
-          <p className="text-xs uppercase tracking-wider text-ink-soft">Certificates</p>
+          <p className="text-xs text-ink-soft">Certificates</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">{data.certificates_total}</p>
         </div>
       </div>

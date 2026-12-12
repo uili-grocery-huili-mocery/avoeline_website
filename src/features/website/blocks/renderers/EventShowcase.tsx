@@ -15,9 +15,7 @@ export function EventShowcaseRenderer({ data }: { data: BlockDataMap["event_show
 
   return (
     <SectionShell>
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mkt-accent)]">
-        Live on platform
-      </p>
+      <p className="mb-2 text-xs font-medium text-[var(--mkt-accent)]">Live on platform</p>
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           {hasText(data.title) ? (
@@ -62,7 +60,7 @@ export function EventShowcaseRenderer({ data }: { data: BlockDataMap["event_show
               )}
               <div className="flex flex-1 flex-col p-5">
                 {hasText(item.dateLabel) ? (
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--mkt-accent)]">
+                  <p className="text-xs font-medium text-[var(--mkt-accent)]">
                     {item.dateLabel.trim()}
                   </p>
                 ) : null}

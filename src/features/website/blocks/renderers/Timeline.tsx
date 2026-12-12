@@ -13,9 +13,7 @@ export function TimelineRenderer({ data }: { data: BlockDataMap["timeline"] }) {
           <li key={`${item.title}-${i}`} className="relative">
             <span className="absolute -left-[1.55rem] top-1.5 h-2.5 w-2.5 rounded-full bg-[var(--mkt-accent)]" />
             {hasText(item.date) ? (
-              <p className="text-xs font-medium uppercase tracking-wide text-[var(--mkt-muted)]">
-                {item.date.trim()}
-              </p>
+              <p className="text-xs font-medium text-[var(--mkt-muted)]">{item.date.trim()}</p>
             ) : null}
             <h3 className="mt-1 font-display text-xl text-[var(--mkt-ink)]">{item.title.trim()}</h3>
             {hasText(item.body) ? (

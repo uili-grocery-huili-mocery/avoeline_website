@@ -7,9 +7,7 @@ export function FaqRenderer({ data }: { data: BlockDataMap["faq"] }) {
 
   return (
     <SectionShell className="bg-[var(--mkt-surface)]">
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mkt-accent)]">
-        Got questions?
-      </p>
+      <p className="mb-2 text-xs font-medium text-[var(--mkt-accent)]">Got questions?</p>
       <SectionTitle title={data.title} />
       <div className="mkt-card divide-y divide-[var(--mkt-line)] rounded-2xl">
         {items.map((item, i) => (

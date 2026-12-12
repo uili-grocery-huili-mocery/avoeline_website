@@ -9,6 +9,7 @@ import { StepsRenderer } from "./renderers/Steps";
 import { AudienceTabsRenderer } from "./renderers/AudienceTabs";
 import { EventShowcaseRenderer } from "./renderers/EventShowcase";
 import { PricingTeaserRenderer } from "./renderers/PricingTeaser";
+import { ModuleCatalogRenderer } from "./renderers/ModuleCatalog";
 import { TestimonialsRenderer } from "./renderers/Testimonials";
 import { FaqRenderer } from "./renderers/Faq";
 import { CtaRenderer } from "./renderers/Cta";
@@ -61,6 +62,11 @@ export const BLOCK_REGISTRY: { [K in BlockType]: BlockRegistryEntry<K> } = {
     schema: BLOCK_SCHEMAS.pricing_teaser,
     label: "Pricing teaser",
     Renderer: PricingTeaserRenderer,
+  },
+  module_catalog: {
+    schema: BLOCK_SCHEMAS.module_catalog,
+    label: "Module catalog",
+    Renderer: ModuleCatalogRenderer,
   },
   testimonials: {
     schema: BLOCK_SCHEMAS.testimonials,

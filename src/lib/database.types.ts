@@ -5171,10 +5171,12 @@ export type Database = {
       modules: {
         Row: {
           audience: string;
+          category: string | null;
           coming_soon: boolean;
           created_at: string;
           depends_on: string[];
           description: string | null;
+          highlights: string[];
           is_active: boolean;
           key: string;
           name: string;
@@ -5182,16 +5184,20 @@ export type Database = {
           price_monthly_usd: number | null;
           price_yearly_pkr: number | null;
           price_yearly_usd: number | null;
+          show_on_site: boolean;
           sort_order: number;
+          tagline: string | null;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
           audience?: string;
+          category?: string | null;
           coming_soon?: boolean;
           created_at?: string;
           depends_on?: string[];
           description?: string | null;
+          highlights?: string[];
           is_active?: boolean;
           key: string;
           name: string;
@@ -5199,15 +5205,19 @@ export type Database = {
           price_monthly_usd?: number | null;
           price_yearly_pkr?: number | null;
           price_yearly_usd?: number | null;
+          show_on_site?: boolean;
           sort_order?: number;
+          tagline?: string | null;
           updated_at?: string;
         };
         Update: {
           audience?: string;
+          category?: string | null;
           coming_soon?: boolean;
           created_at?: string;
           depends_on?: string[];
           description?: string | null;
+          highlights?: string[];
           is_active?: boolean;
           key?: string;
           name?: string;
@@ -5215,7 +5225,9 @@ export type Database = {
           price_monthly_usd?: number | null;
           price_yearly_pkr?: number | null;
           price_yearly_usd?: number | null;
+          show_on_site?: boolean;
           sort_order?: number;
+          tagline?: string | null;
           updated_at?: string;
         };
         Relationships: [];
