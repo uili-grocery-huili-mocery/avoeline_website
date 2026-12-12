@@ -36,6 +36,7 @@ import { getClubWorkspacePlan, getOrganizerPlanBlock } from "@/src/features/depa
 import { PlanStatusBanner } from "@/src/features/department/ui";
 import { MODULE_LABELS, moduleDisplayLabel } from "@/src/features/permissions";
 import { getOrganizerEmailConnection } from "@/src/features/email/server";
+import { DeleteAccountPanel } from "@/src/features/auth/ui";
 import Link from "next/link";
 
 export const metadata = { title: "Profile" };
@@ -345,9 +346,7 @@ export default async function OrganizerProfile({
                       <span className="inline-flex items-center rounded-md border border-line bg-muted px-2.5 py-1 text-sm font-medium text-ink">
                         {organizerPlanBlock.plan.name}
                       </span>
-                      <span className="text-2xs uppercase tracking-wide text-ink-faint">
-                        {organizerPlanBlock.plan.key}
-                      </span>
+                      <span className="text-xs text-ink-faint">{organizerPlanBlock.plan.key}</span>
                     </div>
                     <p className="text-xs text-ink-soft">
                       {organizerPlanBlock.plan.modules.length
@@ -367,7 +366,7 @@ export default async function OrganizerProfile({
                         {organizerPlanBlock.overrides.map((o) => (
                           <span
                             key={`${o.moduleKey}-${o.denied ? "deny" : "grant"}`}
-                            className={`inline-flex items-center rounded-md border px-2 py-0.5 text-2xs font-medium ${
+                            className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${
                               o.denied
                                 ? "border-line text-ink-soft line-through"
                                 : "border-ink/20 bg-ink text-ink-invert"
@@ -399,6 +398,14 @@ export default async function OrganizerProfile({
             </Card>
           </div>
         </div>
+
+        {u.userId === organizer_id && u.email && !u.isOwner ? (
+          <DeleteAccountPanel
+            kind="organizer"
+            targetId={organizer_id}
+            confirmPhrase={String(u.email).trim().toLowerCase()}
+          />
+        ) : null}
       </div>
     </div>
   );

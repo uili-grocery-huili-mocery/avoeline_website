@@ -12,6 +12,7 @@ import { PortfolioImageManager } from "@/src/features/event_vendors/ui";
 import { PortfolioVideoManager } from "@/src/features/event_vendors/ui";
 import { FeedbackService } from "@/src/services/feedback.service";
 import { hasVendorModuleAccess } from "@/src/features/permissions/server";
+import { DeleteAccountPanel } from "@/src/features/auth/ui";
 import { formatDate } from "@/src/lib/datetime";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -77,14 +78,21 @@ export default async function VendorProfilePage({
   const isPreview = awaitedSearchParams?.preview === "true";
 
   // Fetch vendor data alongside the reviews organizers have left for them.
-  const [vendor, vendorReviews, canPortfolio] = await Promise.all([
+  const [vendor, vendorReviews, canPortfolio, currentUser] = await Promise.all([
     EventVendorService.getVendorById(vendor_id),
     FeedbackService.getVendorReviews(vendor_id),
     hasVendorModuleAccess(vendor_id, "vendor_portfolio"),
+    AuthService.getCurrentUser(),
   ]);
   if (!vendor) {
     notFound();
   }
+  const isSelfVendor =
+    !isPreview &&
+    !!currentUser &&
+    currentUser.userType === "vendor" &&
+    currentUser.userId === vendor_id &&
+    !currentUser.isOwner;
 
   const v = vendor;
   const businessName = v?.businessName || "Vendor Profile";
@@ -625,6 +633,14 @@ export default async function VendorProfilePage({
             </div>
           </form>
         )}
+
+        {isSelfVendor && currentUser?.email ? (
+          <DeleteAccountPanel
+            kind="vendor"
+            targetId={vendor_id}
+            confirmPhrase={String(currentUser.email).trim().toLowerCase()}
+          />
+        ) : null}
       </div>
     </PageShell>
   );

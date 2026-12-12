@@ -60,6 +60,7 @@
 - Forced password reset: `users.must_reset_password` → `/auth/change-password` (`src/proxy.ts` + sign-in).
 - UI guard: `src/features/auth/components/RequireRole.tsx`
 - Sign-out: `src/features/auth/actions/signOut.action.ts`
+- Self-serve hard delete: `deleteOwnAccountAction` + `DeleteAccountPanel` on organizer/vendor profile, `/department/settings`, club home (president). Confirmation + `purgeUserWithAuth` / `purgeOrgWithAuth`. Platform owners blocked.
 - Promote admin: `src/features/auth/actions/promoteToAdmin.action.ts`
 - Middleware: `src/proxy.ts` — verifies session; wrong role redirected to `/{userType}/{roleId|userId}/dashboard`. Also gates pending organizer review / vendor status to `/auth/signup/awaiting-approval` (layouts mirror). Event staff (`user_is_event_staff`) may stay on the owner's event URLs. Platform admins oversee tenants via `/admin/*` detail routes only (no Enter View / product impersonation; S9). Public exception: `/admin/signin`. `assertOwnedEvent` = owner/collab/dept/president/platform admin only. Staff mutations use `assertEventActor(eventId, tab)` + page grants from `staffEventAccess.ts`. Admin grants: `area:view` / `area:manage` via `can()` + `holdsArea` / `canManageArea`. Admin sign-in errors: `src/features/auth/authErrors.ts` (`mapSignInAuthError`).
 - Suspended accounts: `accountIsLive` in `src/features/admin/types.ts` → `/suspended`
@@ -657,6 +658,7 @@ Layout: `src/app/department/layout.tsx` — same left `DashboardNav` as organize
 
 | Path | Purpose |
 | --- | --- |
+| `/department/settings` | Account + link to Connections; danger zone deletes department (child clubs + logins) |
 | `/department` | Home + plan banner (“You are on {plan}”) |
 | `/department/events` | `ScopedEventsTable` + All/Department/club chips; rows → public `/events/[id]` |
 | `/department/marketplace` | Shown when the department plan includes `vendor_store` |
@@ -766,6 +768,11 @@ Env (do not commit values): `NEXT_PUBLIC_SUPABASE_*`, `SUPABASE_SERVICE_ROLE_KEY
 ---
 
 ## Change log
+
+### 2026-12-10 — Self-serve account deletion
+- What: Organizer/vendor/department/club can hard-delete from profile/settings. Reuses `purgeUserWithAuth` / `purgeOrgWithAuth` (`admin_purge_*` + Auth delete). Typed email (user) or exact org name (dept/club) confirmation. Organizer delete first purges led/owned orgs then user. Department delete cascades child clubs + linked logins. Best-effort `tenants/{userId}` + fallback storage wipe. Sign-out → `/auth/signin?ok=account_deleted`. Platform owners blocked.
+- Files: `src/features/auth/actions/deleteOwnAccount.action.ts`, `src/features/auth/components/DeleteAccountPanel.tsx`, `src/features/auth/deleteOwnAccount.logic.ts`, `src/features/auth/server/deleteTenantStorage.ts`, organizer/vendor profile pages, `/department/settings`, `/clubs/[clubId]`, `plans/2026-12-10-self-serve-account-delete.md`
+- Next: Manual smoke on staging only (destructive); never against production seed data casually.
 
 ### 2026-12-06 — P12: QA + load
 - What: `npm run test:unit` now runs green end to end (561): C6 import boundary fixed with `src/features/connections/server/googleFacade.ts` (certificateJobs + connectionUserErrors no longer import providers directly); unit runner loads `scripts/stub-server-only.mjs`; `src/test/placeholderSupabaseEnv.ts` for tests that load the Supabase client. Check-in write extracted to `src/features/event_attendee/checkInWrite.ts` (atomic `checked_in = false` guard; used by `checkIn.action.ts`). New `npm run test:load:checkin` (`tests/load/checkin-burst.ts` + `checkinBurst.logic.ts`, unit-tested): local-Supabase-only burst with double scans and an exactly-once verdict, report in `reports/load/checkin-burst.json`. Test matrix extended for P0–P11; manual checklist `docs/testing/p12-module-qa.md`.

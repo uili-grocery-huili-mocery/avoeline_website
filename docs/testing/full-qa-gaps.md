@@ -60,6 +60,10 @@ Smoke column in matrix: treat inventoried public/marketing as `static-ok`; gated
 
 ---
 
+## Self-serve account delete (2026-12-10)
+
+Code shipped (`DeleteAccountPanel` + `deleteOwnAccountAction`). **Live purge smoke is destructive** — only on disposable local/staging accounts; never as a casual production check. Unit coverage is confirm/owner guards only.
+
 ## Release impact
 
 Still **NO-GO** overall for load/email live: load unmeasured, live email/Google (T5) not run, live URL smoke incomplete. Authz + parallel-read + redirect fixes shipped in code.

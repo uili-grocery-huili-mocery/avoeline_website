@@ -18,6 +18,7 @@ import {
   resolveClub,
 } from "@/src/features/clubs/server";
 import { EntityFilesPanel } from "@/src/features/connections/ui";
+import { DeleteAccountPanel } from "@/src/features/auth/ui";
 
 export const metadata = { title: "Club — Avoeline" };
 
@@ -132,6 +133,10 @@ export default async function ClubHomePage({
         entityId={club.id}
         connectionsHrefOwnerId={user.userId}
       />
+
+      {!user.isOwner ? (
+        <DeleteAccountPanel kind="club" targetId={club.id} confirmPhrase={club.name} />
+      ) : null}
     </div>
   );
 }

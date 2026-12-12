@@ -16,7 +16,14 @@ export default async function SignIn({
 }) {
   // Set by the middleware / setup pages when they bounce a signed-out visitor,
   // so signing in returns them to where they were going.
-  const nextPath = safeNextPath((await searchParams)?.next);
+  const sp = await searchParams;
+  const nextPath = safeNextPath(sp?.next);
+  const okRaw = sp?.ok;
+  const okFlag = Array.isArray(okRaw) ? okRaw[0] : okRaw;
+  const successMessage =
+    okFlag === "account_deleted"
+      ? "Your account was deleted. You can create a new one anytime."
+      : null;
 
   const handleEmailLogin = async (email: string, password: string, next?: string) => {
     "use server";
@@ -71,5 +78,11 @@ export default async function SignIn({
     }
   };
 
-  return <SignInClient handleEmailLogin={handleEmailLogin} nextPath={nextPath ?? undefined} />;
+  return (
+    <SignInClient
+      handleEmailLogin={handleEmailLogin}
+      nextPath={nextPath ?? undefined}
+      successMessage={successMessage}
+    />
+  );
 }

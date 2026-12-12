@@ -12,3 +12,4 @@ export { persistSignupIntentAction } from "./actions/persistSignupIntent.action"
 export { promoteToAdminAction } from "./actions/promoteToAdmin.action";
 export { completePasswordResetAction } from "./actions/resetPassword.action";
 export { signOutAction } from "./actions/signOut.action";
+export { deleteOwnAccountAction } from "./actions/deleteOwnAccount.action";

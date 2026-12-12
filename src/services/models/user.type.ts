@@ -31,7 +31,8 @@ export interface UserVerification {
   emailVerifiedAt: string | null;
   phoneVerifiedAt: string | null;
 }
-export type UserRole = "platform_admin" | "department_admin" | "organizer" | "team_lead" | "attendee";
+export type UserRole =
+  "platform_admin" | "department_admin" | "organizer" | "team_lead" | "attendee";
 
 export interface CurrentUserData {
   userId: string;
@@ -44,6 +45,8 @@ export interface CurrentUserData {
   name: string;
   roleId: string;
   accountStatus?: "active" | "suspended" | "deactivated";
+  /** Platform SaaS owner — cannot self-delete. */
+  isOwner?: boolean;
 }
 
 export interface User {
