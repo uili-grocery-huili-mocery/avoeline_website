@@ -172,7 +172,7 @@ export default async function EventAccessPage({
         return (
           <div className="flex flex-wrap items-center justify-end gap-2">
             {link && display !== "revoked" ? (
-              <code className="max-w-40 truncate rounded bg-muted px-1.5 py-0.5 text-2xs text-ink-soft">
+              <code className="max-w-40 truncate rounded bg-muted px-1.5 py-0.5 text-xs text-ink-soft">
                 {link}
               </code>
             ) : null}
@@ -215,9 +215,7 @@ export default async function EventAccessPage({
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
-          Event · Access & ticketing
-        </p>
+        <p className="mb-1 text-xs font-medium text-ink-soft">Event · Access & ticketing</p>
         <Heading level={2} size="xl">
           Access
         </Heading>
@@ -311,7 +309,7 @@ export default async function EventAccessPage({
         <Card
           title="Whitelist"
           action={
-            <span className="text-2xs uppercase text-ink-soft tabular-nums">
+            <span className="text-xs text-ink-soft tabular-nums">
               {whitelist.length} total · {whitelist.filter((g) => g.registeredAt).length} registered
             </span>
           }
@@ -338,7 +336,7 @@ export default async function EventAccessPage({
         <Card
           title="Invite links"
           action={
-            <span className="text-2xs uppercase text-ink-soft tabular-nums">
+            <span className="text-xs text-ink-soft tabular-nums">
               {invites.length} total · {opened} opened · {registered} registered
             </span>
           }

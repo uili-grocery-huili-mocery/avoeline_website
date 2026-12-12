@@ -152,7 +152,7 @@ export default function EmailVerificationStep({
         </div>
 
         <div className="mb-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-line-loud px-4 py-1.5 text-xs font-bold uppercase text-ink">
+          <span className="inline-flex items-center gap-2 rounded-full border border-line-loud px-4 py-1.5 text-xs font-bold text-ink">
             {verified ? (
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
             ) : isChecking ? (
@@ -205,7 +205,7 @@ export default function EmailVerificationStep({
                     )}
                   </span>
                   <span
-                    className={`mt-2.5 text-2xs font-bold uppercase ${reached ? "text-ink" : "text-ink-soft"}`}
+                    className={`mt-2.5 text-xs font-bold  ${reached ? "text-ink" : "text-ink-soft"}`}
                   >
                     {s.label}
                     <span className="sr-only">{reached ? " — done" : " — pending"}</span>

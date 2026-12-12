@@ -195,7 +195,7 @@ export function DashboardNav({
                     </span>
                   ) : null}
                   <span
-                    className={`block truncate ${name ? "text-2xs text-rail-muted" : "text-sm font-medium text-rail-fg"}`}
+                    className={`block truncate ${name ? "text-xs text-rail-muted" : "text-sm font-medium text-rail-fg"}`}
                   >
                     View profile
                   </span>
@@ -218,7 +218,7 @@ export function DashboardNav({
               <form action={signOutAction} className="ml-auto">
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-2xs font-medium text-rail-muted transition-colors hover:bg-rail-fg/[0.07] hover:text-rail-fg focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-rail-muted transition-colors hover:bg-rail-fg/[0.07] hover:text-rail-fg focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   <LogOut className="h-[15px] w-[15px]" aria-hidden="true" />
                   Sign out

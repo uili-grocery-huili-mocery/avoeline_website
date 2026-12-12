@@ -59,7 +59,7 @@ export function HowAccessWorks() {
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[40rem] border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-line text-2xs uppercase tracking-wide text-ink-soft">
+            <tr className="border-b border-line text-xs text-ink-soft">
               <th className="py-2 pr-3 font-medium">Type</th>
               <th className="py-2 pr-3 font-medium">Who can see</th>
               <th className="py-2 pr-3 font-medium">Who can register</th>

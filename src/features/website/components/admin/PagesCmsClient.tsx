@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
@@ -341,7 +342,7 @@ export function PagesCmsClient({
                 key={r.id}
                 className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2"
               >
-                <span className="text-sm text-ink">{new Date(r.created_at).toLocaleString()}</span>
+                <span className="text-sm text-ink">{formatDateTime(r.created_at)}</span>
                 <button
                   type="button"
                   className={buttonClass("secondary", "sm")}

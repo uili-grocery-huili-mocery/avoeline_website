@@ -199,7 +199,7 @@ export const AccessTypeSelector: React.FC<AccessTypeSelectorProps> = ({
               onChange={(e) => onChange({ accessCode: e.target.value })}
               className={fieldClass}
             />
-            <p className="text-[11px] text-ink-faint">
+            <p className="text-xs text-ink-faint">
               If set, visitors must enter this code to access the event page unless their email is
               whitelisted.
             </p>
@@ -247,7 +247,7 @@ export const AccessTypeSelector: React.FC<AccessTypeSelectorProps> = ({
               }
               className={`${fieldClass} font-mono text-xs`}
             />
-            <p className="mt-1 text-[11px] text-ink-faint">
+            <p className="mt-1 text-xs text-ink-faint">
               Invite links will be generated automatically once the event is created.
             </p>
           </div>
@@ -359,7 +359,7 @@ export const AccessTypeSelector: React.FC<AccessTypeSelectorProps> = ({
                 );
               })}
             </div>
-            <p className="text-[11px] text-ink-faint">
+            <p className="text-xs text-ink-faint">
               Gated tiers stay locked for general public registrations until a code or whitelist
               unlock.
             </p>

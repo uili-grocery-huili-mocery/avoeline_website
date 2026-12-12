@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import type { CustomFormPublic, CustomFormResponsePublic } from "../types";
 import { buttonClass } from "@/src/lib/ui";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
@@ -56,7 +57,7 @@ export function FormResponsesClient({
               <p className="font-medium text-ink">
                 {r.respondentName || r.respondentEmail || "Anonymous"}
                 <span className="ml-2 font-normal text-ink-soft">
-                  {new Date(r.submittedAt).toLocaleString()}
+                  {formatDateTime(r.submittedAt)}
                 </span>
               </p>
               <dl className="mt-2 grid gap-1 text-xs text-ink-soft sm:grid-cols-2">

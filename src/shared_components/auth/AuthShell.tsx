@@ -38,11 +38,7 @@ export function AuthShell({
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_20%_0%,rgba(142,211,205,0.28),transparent_55%)]" />
 
       <div className="relative">
-        {eyebrow ? (
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
-            {eyebrow}
-          </p>
-        ) : null}
+        {eyebrow ? <p className="mb-4 text-xs font-semibold text-white/55">{eyebrow}</p> : null}
         <h2 className="font-display text-4xl font-bold leading-[1.1] text-white">{headline}</h2>
         <p className="mt-5 max-w-md text-base leading-relaxed text-white/70">{copy}</p>
 
@@ -72,7 +68,7 @@ export function AuthShell({
               className="h-auto w-full object-cover"
             />
             {heroBadge ? (
-              <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--mkt-accent-deep)]">
+              <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-[var(--mkt-accent-deep)]">
                 {heroBadge}
               </span>
             ) : null}
@@ -93,7 +89,7 @@ export function AuthShell({
           </figure>
         ) : null}
 
-        <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-white/45">
+        <p className="text-xs font-medium text-white/45">
           Aroxes Infrastructure Group · SOC2 &amp; ISO ready
         </p>
       </div>

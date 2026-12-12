@@ -28,3 +28,4 @@ export {
   overviewAgendaSummary,
   overviewRegistrationWindow,
 } from "./overviewFacts";
+export { registrationFlow, type FlowStep, type FlowReg } from "./overviewFlow.logic";

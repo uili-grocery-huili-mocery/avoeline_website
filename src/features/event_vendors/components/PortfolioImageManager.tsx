@@ -95,7 +95,7 @@ export function PortfolioImageManager({
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </ConfirmButton>
               {img.caption && (
-                <div className="absolute inset-x-0 bottom-0 truncate bg-black/70 px-2 py-1 text-2xs text-ink-invert">
+                <div className="absolute inset-x-0 bottom-0 truncate bg-black/70 px-2 py-1 text-xs text-ink-invert">
                   {img.caption}
                 </div>
               )}
@@ -105,7 +105,7 @@ export function PortfolioImageManager({
       )}
 
       <div className="space-y-3 rounded-xl border border-dashed border-line-loud p-4">
-        <p className="text-2xs font-bold uppercase text-ink-soft">Add portfolio image</p>
+        <p className="text-xs font-bold text-ink-soft">Add portfolio image</p>
         <MediaUpload
           folder="vendor-portfolio"
           accept="image/*"

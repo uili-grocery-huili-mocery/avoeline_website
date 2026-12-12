@@ -88,7 +88,7 @@ export function TeamPanel({
                 ) : null}
                 {m.isOwner ? <span className="text-ink-soft"> · started the team</span> : null}
               </span>
-              <span className="text-2xs uppercase text-ink-faint">
+              <span className="text-xs text-ink-faint">
                 {m.skills.length ? m.skills.join(" · ") : "no skills listed"}
               </span>
             </li>

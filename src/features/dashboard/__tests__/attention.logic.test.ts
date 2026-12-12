@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { checkInRate, deriveAttentionItems } from "../attention.logic";
+import { checkInRate, deriveAttentionItems, isProofReview } from "../attention.logic";
 
 const counts = (over: Partial<Parameters<typeof deriveAttentionItems>[1][number]>) => ({
   eventId: "e1",
@@ -51,5 +51,13 @@ describe("checkInRate", () => {
     assert.equal(checkInRate(3, 2), 66.7);
     assert.equal(checkInRate(1005, 1003), 99.8);
     assert.equal(checkInRate(2, 5), 100);
+  });
+});
+
+describe("isProofReview", () => {
+  it("an unpaid uploaded proof is a review, whatever the stored status", () => {
+    assert.equal(isProofReview({ payment_proof_path: "p.png", payment_status: "pending" }), true);
+    assert.equal(isProofReview({ payment_proof_path: "p.png", payment_status: "paid" }), false);
+    assert.equal(isProofReview({ payment_proof_path: null, payment_status: "pending" }), false);
   });
 });

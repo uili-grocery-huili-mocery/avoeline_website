@@ -58,7 +58,7 @@ export function FilterTabs({
             {tab.label}
             {typeof tab.count === "number" ? (
               <span
-                className={`rounded-full px-1.5 py-0.5 text-2xs tabular-nums ${
+                className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${
                   tab.warnWhenPositive && tab.count > 0
                     ? "bg-warning-soft text-warning ring-1 ring-warning-line"
                     : isActive

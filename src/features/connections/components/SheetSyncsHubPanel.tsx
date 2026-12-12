@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import Link from "next/link";
 import { useTransition } from "react";
 import type { OwnerSheetSyncRow } from "../server/sheetSync.service";
@@ -37,9 +38,7 @@ export function SheetSyncsHubPanel({
               </span>
             </p>
             <p className="truncate text-xs text-ink-soft">
-              {s.lastSyncedAt
-                ? `Last sync ${new Date(s.lastSyncedAt).toLocaleString()}`
-                : "Not synced yet"}
+              {s.lastSyncedAt ? `Last sync ${formatDateTime(s.lastSyncedAt)}` : "Not synced yet"}
             </p>
             {s.lastError ? <p className="text-xs text-danger">{s.lastError}</p> : null}
           </div>

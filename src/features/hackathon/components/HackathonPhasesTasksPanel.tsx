@@ -231,7 +231,7 @@ export function HackathonPhasesTasksPanel({
           <input type="hidden" name="organizerId" value={organizerId} />
           <input type="hidden" name="phaseId" value={phase.id} />
           <input type="hidden" name="returnTo" value={tasksPath} />
-          <p className="text-xs font-semibold uppercase text-ink-soft">Tasks in this phase</p>
+          <p className="text-xs font-semibold text-ink-soft">Tasks in this phase</p>
           {trackTasks.length ? (
             trackTasks.map((task) => (
               <label
@@ -290,7 +290,7 @@ export function HackathonPhasesTasksPanel({
             title={`Remove ${phase.name}?`}
             description="Tasks in this phase become independent."
             confirmLabel="Remove phase"
-            className="text-2xs uppercase text-ink-faint hover:text-ink"
+            className="text-xs text-ink-faint hover:text-ink"
           >
             Remove phase
           </ConfirmSubmit>
@@ -334,7 +334,7 @@ export function HackathonPhasesTasksPanel({
                     title={`Delete ${task.title}?`}
                     description="Completions for this task are removed."
                     confirmLabel="Delete"
-                    className="text-2xs uppercase text-ink-faint hover:text-ink"
+                    className="text-xs text-ink-faint hover:text-ink"
                   >
                     Delete
                   </ConfirmSubmit>

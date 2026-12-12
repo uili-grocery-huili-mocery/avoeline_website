@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/src/lib/datetime";
 import { useMemo, useState, useTransition } from "react";
 import { Crown, Download, Pencil, Trash2, UserPlus, X } from "lucide-react";
 import { buttonClass } from "@/src/lib/ui";
@@ -203,7 +204,7 @@ export function TeamDetailDrawer({
                       <p className="mt-0.5 text-xs text-ink-soft">{email || "—"}</p>
                       {m.phone ? <p className="text-xs text-ink-soft">{m.phone}</p> : null}
                       <p className="mt-1 text-xs text-ink-faint">
-                        Joined {m.joinedAt ? new Date(m.joinedAt).toLocaleDateString() : "—"}
+                        Joined {m.joinedAt ? formatDate(m.joinedAt) : "—"}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {advanced ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/src/lib/datetime";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
@@ -559,7 +560,7 @@ function ApplicantCard({
 }) {
   const next = APPLICANT_NEXT[applicant.status];
   const [interviewOpen, setInterviewOpen] = useState(false);
-  const applied = applicant.appliedAt ? new Date(applicant.appliedAt).toLocaleDateString() : "";
+  const applied = applicant.appliedAt ? formatDate(applicant.appliedAt) : "";
 
   return (
     <Card className="space-y-2 p-3">

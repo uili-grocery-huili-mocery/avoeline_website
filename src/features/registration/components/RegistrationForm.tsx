@@ -313,7 +313,7 @@ export function RegistrationForm({
                       {c.due > 0 ? formatCurrency(c.due, c.currency, "Free") : "Free"}
                     </span>
                   </span>
-                  <span className="mt-0.5 block text-2xs uppercase text-ink-faint">
+                  <span className="mt-0.5 block text-xs text-ink-faint">
                     {HACKATHON_KIND_LABELS[c.kind]} · teams of {c.minTeamSize}–{c.maxTeamSize}
                   </span>
                 </label>
@@ -355,7 +355,7 @@ export function RegistrationForm({
           ) : null}
           {showPaymentInstructions ? (
             <div className="rounded-xl border border-[var(--mkt-line)] bg-[var(--mkt-accent-tint)] px-4 py-3 text-sm text-[var(--mkt-ink)]">
-              <p className="text-2xs font-medium uppercase tracking-wide text-[var(--mkt-accent-deep)]">
+              <p className="text-xs font-medium text-[var(--mkt-accent-deep)]">
                 Payment instructions
               </p>
               <p className="mt-2 whitespace-pre-wrap break-words">
@@ -433,7 +433,7 @@ export function RegistrationForm({
                 <p className="text-sm font-medium text-ink">Member {index + 2}</p>
                 <button
                   type="button"
-                  className="text-2xs uppercase text-ink-faint hover:text-ink"
+                  className="text-xs text-ink-faint hover:text-ink"
                   onClick={() => setMemberSlots((slots) => slots.filter((s) => s !== slot))}
                 >
                   Remove

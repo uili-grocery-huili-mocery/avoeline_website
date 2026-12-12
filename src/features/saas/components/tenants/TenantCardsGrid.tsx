@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/src/lib/datetime";
 import Link from "next/link";
 import { MoreHorizontal } from "lucide-react";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
@@ -131,7 +132,7 @@ export function TenantCardsGrid({
               ) : null}
               {card.earliestExpiry ? (
                 <span className="rounded-md bg-warning-soft px-2 py-0.5 text-2xs text-warning">
-                  Expires {new Date(card.earliestExpiry).toLocaleDateString()}
+                  Expires {formatDate(card.earliestExpiry)}
                 </span>
               ) : null}
             </div>

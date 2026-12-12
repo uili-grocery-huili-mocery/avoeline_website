@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useEffect, useState, useTransition } from "react";
 
 import { useKeyChange } from "@/src/lib/useKeyChange";
@@ -17,7 +18,7 @@ function formatTime(iso: string | null | undefined, timeZone: string): string {
       day: "numeric",
     });
   } catch {
-    return new Date(iso).toLocaleString();
+    return formatDateTime(iso);
   }
 }
 

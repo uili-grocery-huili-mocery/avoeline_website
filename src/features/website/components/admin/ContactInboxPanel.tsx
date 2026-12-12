@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
@@ -107,8 +108,7 @@ export function ContactInboxPanel({
                   <h3 className="font-semibold text-ink">{selected.name}</h3>
                   <p className="text-sm text-ink-soft">{selected.email}</p>
                   <p className="text-xs text-ink-soft">
-                    {new Date(selected.created_at).toLocaleString()} · spam{" "}
-                    {selected.spam_score ?? "—"}
+                    {formatDateTime(selected.created_at)} · spam {selected.spam_score ?? "—"}
                   </p>
                 </div>
                 <a

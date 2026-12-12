@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -48,7 +49,7 @@ export function ActivityTab({
               <p className="text-sm font-medium text-ink">{row.title}</p>
               <p className="text-xs text-ink-soft">{row.detail}</p>
               <p className="mt-1 text-2xs text-ink-faint">
-                {row.source} · {row.createdAt ? new Date(row.createdAt).toLocaleString() : ""}
+                {row.source} · {row.createdAt ? formatDateTime(row.createdAt) : ""}
               </p>
             </div>
             <div className="flex items-center gap-2">

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useState, useTransition } from "react";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import {
@@ -63,10 +64,10 @@ export function EmailLimitsPanel({ ownerId, canManage }: { ownerId: string; canM
               <li key={c.id}>
                 {c.provider_email || c.id} · {c.status}
                 {c.sending_paused_until
-                  ? ` · paused until ${new Date(c.sending_paused_until).toLocaleString()}`
+                  ? ` · paused until ${formatDateTime(c.sending_paused_until)}`
                   : ""}
                 {c.quota_exhausted_until
-                  ? ` · exhausted until ${new Date(c.quota_exhausted_until).toLocaleString()}`
+                  ? ` · exhausted until ${formatDateTime(c.quota_exhausted_until)}`
                   : ""}
               </li>
             ))}

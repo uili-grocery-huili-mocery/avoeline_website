@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate, formatDateTime } from "@/src/lib/datetime";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LayoutGrid, List, Plus } from "lucide-react";
@@ -216,7 +217,7 @@ export function OrganizerRecruitmentTab({
                       {" · "}
                       {countsByForm.get(f.id) ?? 0} applicant
                       {(countsByForm.get(f.id) ?? 0) === 1 ? "" : "s"}
-                      {f.closesAt ? ` · Closes ${new Date(f.closesAt).toLocaleDateString()}` : ""}
+                      {f.closesAt ? ` · Closes ${formatDate(f.closesAt)}` : ""}
                     </p>
                   </div>
                   <StatusBadge
@@ -357,7 +358,7 @@ export function OrganizerRecruitmentTab({
                 {
                   key: "applied",
                   header: "Applied",
-                  cell: (a) => (a.appliedAt ? new Date(a.appliedAt).toLocaleDateString() : "—"),
+                  cell: (a) => (a.appliedAt ? formatDate(a.appliedAt) : "—"),
                 },
               ]}
             />
@@ -812,7 +813,7 @@ function ApplicantDrawer({
               <li key={`${e.at}-${i}`} className="rounded-lg border border-line px-3 py-2">
                 <span className="font-medium text-ink">{e.kind}</span>
                 <span className="ml-2 text-xs text-ink-soft">
-                  {e.at ? new Date(e.at).toLocaleString() : ""}
+                  {e.at ? formatDateTime(e.at) : ""}
                 </span>
                 {e.note ? <p className="mt-1 text-ink-soft">{e.note}</p> : null}
               </li>

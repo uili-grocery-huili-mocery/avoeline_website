@@ -52,7 +52,7 @@ export default function AgendaHeader({
               </span>
               {sessionCount > 0 && (
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-2xs tabular-nums ${
+                  className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${
                     isActive ? "bg-ink text-ink-invert" : "bg-muted text-ink-soft"
                   }`}
                 >

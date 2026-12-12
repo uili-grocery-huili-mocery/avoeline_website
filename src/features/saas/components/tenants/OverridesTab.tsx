@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/src/lib/datetime";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -151,7 +152,7 @@ export function OverridesTab({
                   </span>
                   {row.expiresAt ? (
                     <span className="text-xs text-ink-soft">
-                      expires {new Date(row.expiresAt).toLocaleDateString()}
+                      expires {formatDate(row.expiresAt)}
                     </span>
                   ) : null}
                   {row.reason ? (

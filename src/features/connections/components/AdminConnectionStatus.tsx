@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useState, useTransition } from "react";
 import type { ConnectionPublic } from "../types";
 import {
@@ -48,7 +49,7 @@ export function AdminConnectionStatus({
               </p>
               {c.lastUsedAt ? (
                 <p className="mt-1 text-xs text-ink-soft">
-                  Last used {new Date(c.lastUsedAt).toLocaleString()}
+                  Last used {formatDateTime(c.lastUsedAt)}
                 </p>
               ) : null}
               {c.lastError ? <p className="mt-1 text-xs text-danger">{c.lastError}</p> : null}

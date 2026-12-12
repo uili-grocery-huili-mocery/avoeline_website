@@ -199,7 +199,7 @@ export function GuestEmailComposer({
         </div>
 
         <div className="rounded-xl border border-line p-4">
-          <p className="text-2xs font-medium uppercase text-ink-soft">Preview</p>
+          <p className="text-xs font-medium text-ink-soft">Preview</p>
           <p className="mt-2 text-sm font-medium text-ink">{preview.subject}</p>
           <div
             className="prose prose-sm mt-2 max-w-none text-ink-soft"
@@ -220,7 +220,7 @@ export function GuestEmailComposer({
       </form>
 
       <div className="border-t border-line pt-5">
-        <p className="mb-2 text-2xs font-medium uppercase text-ink-soft">Copy link fallback</p>
+        <p className="mb-2 text-xs font-medium text-ink-soft">Copy link fallback</p>
         <ul className="max-h-48 space-y-1 overflow-y-auto text-sm">
           {guests.slice(0, 50).map((g) => (
             <li key={g.id} className="flex items-center justify-between gap-2 py-1">

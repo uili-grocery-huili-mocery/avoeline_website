@@ -216,7 +216,7 @@ export const CsvWhitelistUploader: React.FC<CsvWhitelistUploaderProps> = ({
           </div>
 
           {report.invalid.length > 0 && (
-            <div className="p-2.5 rounded-lg bg-neutral-50 dark:bg-neutral-800 text-[11px] text-neutral-600 dark:text-neutral-400 max-h-24 overflow-y-auto">
+            <div className="p-2.5 rounded-lg bg-neutral-50 dark:bg-neutral-800 text-xs text-neutral-600 dark:text-neutral-400 max-h-24 overflow-y-auto">
               <span className="font-semibold block mb-1">Skipped invalid formats:</span>
               {report.invalid.slice(0, 5).map((inv, idx) => (
                 <div key={idx} className="truncate">

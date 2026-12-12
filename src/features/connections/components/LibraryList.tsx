@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDate } from "@/src/lib/datetime";
 import { useState, useTransition } from "react";
 import { unlinkFileAction, verifyLinkedFileAction } from "../actions/drive.action";
 import { gateOpenAfterVerify, mimeLabel } from "../lib/linkedFiles.logic";
@@ -71,9 +72,7 @@ export function LibraryList({
                 <p className="text-xs text-ink-soft">
                   {mimeLabel(f.mimeType)} · {f.entityType}
                   {f.addedByName ? ` · ${f.addedByName}` : ""}
-                  {f.providerModifiedAt
-                    ? ` · modified ${new Date(f.providerModifiedAt).toLocaleDateString()}`
-                    : ""}
+                  {f.providerModifiedAt ? ` · modified ${formatDate(f.providerModifiedAt)}` : ""}
                 </p>
               </div>
             </div>

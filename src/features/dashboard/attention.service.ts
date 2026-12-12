@@ -3,34 +3,35 @@ import "server-only";
 import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { deriveAttentionItems, type AttentionCounts, type AttentionItem } from "./attention.logic";
+import { selectAllPages } from "@/src/lib/pagedSelect";
+import {
+  deriveAttentionItems,
+  isProofReview,
+  type AttentionCounts,
+  type AttentionItem,
+} from "./attention.logic";
 
-const PAGE = 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 type WaitingRow = {
   event_id: string;
   status: string;
   payment_proof_path: string | null;
+  payment_status: string | null;
   updated_at: string | null;
 };
 
 /** Registrations waiting on the organizer (proof review or approval), paged past 1,000. */
-async function waitingRegistrations(organizerId: string): Promise<WaitingRow[]> {
-  const rows: WaitingRow[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await supabaseAdmin
+function waitingRegistrations(organizerId: string): Promise<WaitingRow[]> {
+  return selectAllPages<WaitingRow>((from, to) =>
+    supabaseAdmin
       .from(TABLES.REGISTRATIONS)
-      .select("event_id, status, payment_proof_path, updated_at")
+      .select("event_id, status, payment_proof_path, payment_status, updated_at")
       .eq("organizer_id", organizerId)
       .in("status", ["awaiting_payment", "pending_approval"])
       .order("id", { ascending: true })
-      .range(from, from + PAGE - 1);
-    if (error) throw error;
-    const batch = (data ?? []) as WaitingRow[];
-    rows.push(...batch);
-    if (batch.length < PAGE) return rows;
-  }
+      .range(from, to),
+  );
 }
 
 export type DashboardAttention = {
@@ -69,8 +70,8 @@ export const getDashboardAttention = cache(
         proofsOverADay: 0,
         approvalsPending: 0,
       };
-      if (r.status === "pending_approval") c.approvalsPending += 1;
-      else if (r.payment_proof_path) {
+      if (!isProofReview(r)) c.approvalsPending += 1;
+      else {
         c.proofsToReview += 1;
         // No upload timestamp exists; the row's updated_at moves when the proof is attached.
         const at = r.updated_at ? Date.parse(r.updated_at) : NaN;

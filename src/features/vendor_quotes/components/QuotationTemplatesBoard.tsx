@@ -159,7 +159,7 @@ export function QuotationTemplatesBoard({ vendorId, initialTemplates }: Props) {
                 className={`${fieldClass} mt-2 font-mono text-sm`}
                 placeholder="Use {{placeholders}} for dynamic values"
               />
-              <p className="mt-2 text-2xs text-ink-soft">Placeholders: {PLACEHOLDER_HELP}</p>
+              <p className="mt-2 text-xs text-ink-soft">Placeholders: {PLACEHOLDER_HELP}</p>
             </div>
             <label className="flex items-center gap-2 text-sm text-ink">
               <input
@@ -213,7 +213,7 @@ export function QuotationTemplatesBoard({ vendorId, initialTemplates }: Props) {
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-sm font-medium text-ink">{t.name}</h3>
                     {t.isDefault && (
-                      <span className="text-2xs font-medium uppercase text-ink-soft">Default</span>
+                      <span className="text-xs font-medium text-ink-soft">Default</span>
                     )}
                   </div>
                   <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-sm text-ink-soft">

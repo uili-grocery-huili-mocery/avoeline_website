@@ -91,3 +91,15 @@ export function checkInRate(total: number, checkedIn: number): number | null {
   if (total <= 0) return null;
   return Math.min(100, Math.round((checkedIn / total) * 1000) / 10);
 }
+
+/**
+ * data/statusMaps stores the app's `awaiting_payment` as `pending_approval`, so the status
+ * alone cannot tell a payment-proof review from an approval. An uploaded proof that is not
+ * yet paid is a proof review; anything else waiting is an approval.
+ */
+export function isProofReview(row: {
+  payment_proof_path: string | null;
+  payment_status: string | null;
+}): boolean {
+  return Boolean(row.payment_proof_path) && row.payment_status !== "paid";
+}
