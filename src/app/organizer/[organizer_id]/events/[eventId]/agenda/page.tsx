@@ -28,9 +28,7 @@ export default async function AgendaPage({
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
-          Event · Agenda
-        </p>
+        <p className="mb-1 text-xs font-medium text-ink-soft">Event · Agenda</p>
         <Heading level={2} size="xl">
           Agenda
         </Heading>

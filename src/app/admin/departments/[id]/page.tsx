@@ -269,12 +269,12 @@ export default async function AdminDepartmentDetailPage({
                     <li key={entry.id} className="py-3 first:pt-0 last:pb-0">
                       <div className="flex items-baseline justify-between gap-2">
                         <StatusBadge status={entry.action} size="sm" />
-                        <span className="text-2xs uppercase text-ink-faint">
+                        <span className="text-xs text-ink-faint">
                           {formatDateMedium(entry.createdAt)}
                         </span>
                       </div>
                       <p className="mt-1 text-sm text-ink-soft">{entry.reason}</p>
-                      <p className="text-2xs uppercase text-ink-faint">{entry.adminEmail}</p>
+                      <p className="text-xs text-ink-faint">{entry.adminEmail}</p>
                     </li>
                   ))}
                 </ul>
@@ -310,7 +310,7 @@ export default async function AdminDepartmentDetailPage({
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate font-medium text-ink">{club.name}</span>
-                      <span className="text-2xs text-ink-soft">View club</span>
+                      <span className="text-xs text-ink-soft">View club</span>
                     </span>
                   </Link>
                 </li>

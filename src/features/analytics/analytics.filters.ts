@@ -1,3 +1,4 @@
+import { formatDate } from "@/src/lib/datetime";
 /**
  * Pure parse/serialize for `/organizer/[id]/analytics` searchParams ↔ filters.
  */
@@ -228,11 +229,7 @@ export function resolveAnalyticsDateRange(
 
 export function formatRangeLabel(range: AnalyticsDateRange): string {
   if (range.preset === "all") return "All time";
-  const fmt = (key: string) => {
-    const d = parseDayToLocalDate(key);
-    const day = String(d.getDate()).padStart(2, "0");
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    return `${day}/${month}/${d.getFullYear()}`;
-  };
+  // "13 Nov 2026": numeric dates left readers unsure which part was the month.
+  const fmt = (key: string) => formatDate(parseDayToLocalDate(key));
   return `${fmt(range.fromKey)} – ${fmt(range.toKey)}`;
 }

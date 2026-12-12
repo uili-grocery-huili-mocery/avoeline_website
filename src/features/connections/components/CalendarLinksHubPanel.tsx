@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useTransition } from "react";
 import type { OwnerCalendarLinkRow } from "../server/calendarSync.service";
 import { removeEntityFromCalendarAction } from "../actions/calendar.action";
@@ -39,7 +40,7 @@ export function CalendarLinksHubPanel({ links }: { links: OwnerCalendarLinkRow[]
             </p>
             <p className="truncate text-xs text-ink-soft">
               {link.entityId}
-              {link.lastSyncedAt ? ` · synced ${new Date(link.lastSyncedAt).toLocaleString()}` : ""}
+              {link.lastSyncedAt ? ` · synced ${formatDateTime(link.lastSyncedAt)}` : ""}
             </p>
             {link.lastError ? <p className="text-xs text-danger">{link.lastError}</p> : null}
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useState, useTransition } from "react";
 import type { OrganizerEmailConnectionPublic } from "@/src/features/email/types";
 import {
@@ -71,7 +72,7 @@ export function OrganizerEmailConnectPanel({
           ) : null}
           {connection.lastTestedAt ? (
             <p className="mt-1 text-xs text-ink-soft">
-              Last tested {new Date(connection.lastTestedAt).toLocaleString()}
+              Last tested {formatDateTime(connection.lastTestedAt)}
             </p>
           ) : null}
           {connection.lastError ? (

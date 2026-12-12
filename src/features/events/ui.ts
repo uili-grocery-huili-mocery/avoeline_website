@@ -34,3 +34,4 @@ export { RegistrationReminderButton } from "./components/public/RegistrationRemi
 export { default as EventWizardLayout } from "./components/wizard/EventWizardLayout";
 export { FormBuilder } from "./components/wizard/FormBuilder";
 export { default as ShareRow } from "./components/wizard/results/components/ShareRow";
+export { default as RegistrationFlow } from "./components/RegistrationFlow";

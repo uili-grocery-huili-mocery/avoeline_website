@@ -7,7 +7,7 @@ import { BrandMark } from "@/src/shared_components/ui/BrandMark";
 import { ThemeToggle } from "@/src/shared_components/ui/ThemeToggle";
 
 const MARKETING_LINKS = [
-  { label: "Features", href: "/#product" },
+  { label: "Features", href: "/features" },
   { label: "Plans", href: "/plans" },
   { label: "Events", href: "/events" },
   { label: "Partners", href: "/partners" },
@@ -45,13 +45,11 @@ export function SiteHeader(_props?: { variant?: "marketing" | "public" }) {
   const account = session?.signedIn ? session : null;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--mkt-line)] bg-[color-mix(in_srgb,var(--mkt-canvas)_88%,transparent)] backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-[var(--mkt-max,80rem)] items-center justify-between gap-4 px-6 lg:h-20 lg:px-10">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <BrandMark className="h-9 w-auto" />
-          <span className="font-display text-lg font-semibold tracking-tight text-[var(--mkt-ink)]">
-            Avoeline
-          </span>
+    <header className="sticky top-0 z-50 border-b border-[var(--mkt-line)] bg-[color-mix(in_srgb,var(--mkt-panel)_92%,transparent)] backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-[var(--mkt-max,80rem)] items-center justify-between gap-4 px-6 lg:px-10">
+        <Link href="/" className="flex shrink-0 items-center gap-2">
+          <BrandMark className="h-7 w-auto" />
+          <span className="font-display text-xl font-bold text-[var(--mkt-ink)]">Avoeline</span>
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
@@ -59,7 +57,7 @@ export function SiteHeader(_props?: { variant?: "marketing" | "public" }) {
             <Link
               key={n.label}
               href={n.href}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-[var(--mkt-muted)] transition hover:bg-[var(--mkt-accent-tint)] hover:text-[var(--mkt-ink)]"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--mkt-muted)] transition hover:bg-[var(--mkt-accent-tint)] hover:text-[var(--mkt-ink)]"
             >
               {n.label}
             </Link>
@@ -71,7 +69,7 @@ export function SiteHeader(_props?: { variant?: "marketing" | "public" }) {
           {account ? (
             <Link
               href={account.href}
-              className="mkt-btn inline-flex h-9 items-center rounded-xl px-3.5 text-sm font-semibold shadow-xs transition sm:h-10 sm:px-4"
+              className="mkt-btn inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium transition"
               title={account.name}
             >
               Go to dashboard
@@ -80,13 +78,13 @@ export function SiteHeader(_props?: { variant?: "marketing" | "public" }) {
             <>
               <Link
                 href="/auth/signin"
-                className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-[var(--mkt-muted)] transition hover:text-[var(--mkt-ink)] sm:inline-flex"
+                className="hidden h-10 items-center rounded-lg px-4 text-sm font-medium text-[var(--mkt-accent-deep)] transition hover:bg-[var(--mkt-accent-tint)] sm:inline-flex"
               >
                 Sign in
               </Link>
               <Link
                 href="/auth/signup"
-                className="mkt-btn inline-flex h-9 items-center rounded-xl px-3.5 text-sm font-semibold shadow-xs transition sm:h-10 sm:px-4"
+                className="mkt-btn inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium transition"
               >
                 Get started free
               </Link>
@@ -117,7 +115,7 @@ export function SiteHeader(_props?: { variant?: "marketing" | "public" }) {
                 <Link
                   href={n.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-lg px-2 py-3 text-sm font-semibold text-[var(--mkt-muted)] hover:text-[var(--mkt-ink)]"
+                  className="block rounded-lg px-2 py-3 text-sm font-medium text-[var(--mkt-muted)] hover:text-[var(--mkt-ink)]"
                 >
                   {n.label}
                 </Link>
@@ -128,7 +126,7 @@ export function SiteHeader(_props?: { variant?: "marketing" | "public" }) {
                 <Link
                   href="/auth/signin"
                   onClick={() => setOpen(false)}
-                  className="block rounded-lg px-2 py-3 text-sm font-semibold text-[var(--mkt-muted)] hover:text-[var(--mkt-ink)] sm:hidden"
+                  className="block rounded-lg px-2 py-3 text-sm font-medium text-[var(--mkt-muted)] hover:text-[var(--mkt-ink)] sm:hidden"
                 >
                   Sign in
                 </Link>

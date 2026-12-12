@@ -166,12 +166,12 @@ export function SponsorsBoard({
                         size="sm"
                       />
                       {o.amountReceived > 0 ? (
-                        <span className="text-2xs text-ink-soft">
+                        <span className="text-xs text-ink-soft">
                           Received {formatCurrency(o.amountReceived, currency)}
                         </span>
                       ) : null}
                       {progress && progress.total ? (
-                        <span className="text-2xs text-ink-soft">{progress.label}</span>
+                        <span className="text-xs text-ink-soft">{progress.label}</span>
                       ) : null}
                     </div>
                   ) : null}
@@ -299,7 +299,7 @@ export function SponsorsBoard({
           </div>
         ) : (
           <div className="rounded-xl border border-line p-6 text-center">
-            <p className="text-2xs uppercase text-ink-soft">Public card preview</p>
+            <p className="text-xs text-ink-soft">Public card preview</p>
             {draftLogo || editing?.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img

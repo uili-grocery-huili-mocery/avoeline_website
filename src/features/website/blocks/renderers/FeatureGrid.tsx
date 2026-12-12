@@ -17,9 +17,7 @@ export function FeatureGridRenderer({ data }: { data: BlockDataMap["feature_grid
 
   return (
     <SectionShell id={anchorId}>
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mkt-accent)]">
-        {eyebrow}
-      </p>
+      <p className="mb-2 text-xs font-medium text-[var(--mkt-accent)]">{eyebrow}</p>
       <SectionTitle title={data.title} body={data.body} />
       <ul className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item, i) => {
@@ -30,7 +28,7 @@ export function FeatureGridRenderer({ data }: { data: BlockDataMap["feature_grid
               className={`mkt-card lift flex flex-col rounded-2xl bg-[var(--mkt-accent-tint)]/50 p-6 transition hover:-translate-y-0.5 hover:border-[var(--mkt-accent)] ${spanClass(item.span)}`}
             >
               {hasText(item.icon) ? (
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--mkt-accent)]">
+                <p className="mb-3 text-xs font-medium text-[var(--mkt-accent)]">
                   {item.icon.trim()}
                 </p>
               ) : null}

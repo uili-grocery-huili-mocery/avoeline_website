@@ -37,13 +37,13 @@ export function SpeakerCard({ speaker, sessions = [] }: { speaker: Speaker; sess
         <dl className="mt-4 w-full space-y-1.5 border-t border-line pt-4 text-left">
           {speaker.purpose && (
             <div className="flex justify-between gap-3">
-              <dt className="text-2xs font-medium uppercase text-ink-soft">Purpose</dt>
+              <dt className="text-xs font-medium text-ink-soft">Purpose</dt>
               <dd className="text-xs text-ink">{speaker.purpose}</dd>
             </div>
           )}
           {slot && (
             <div className="flex justify-between gap-3">
-              <dt className="text-2xs font-medium uppercase text-ink-soft">Time</dt>
+              <dt className="text-xs font-medium text-ink-soft">Time</dt>
               <dd className="text-xs text-ink tabular-nums">{slot}</dd>
             </div>
           )}
@@ -58,19 +58,19 @@ export function SpeakerCard({ speaker, sessions = [] }: { speaker: Speaker; sess
         <dl className="mt-3 w-full space-y-1.5 border-t border-line pt-3 text-left">
           {speaker.email && (
             <div className="flex justify-between gap-3">
-              <dt className="text-2xs font-medium uppercase text-ink-soft">Email</dt>
+              <dt className="text-xs font-medium text-ink-soft">Email</dt>
               <dd className="truncate text-xs text-ink">{speaker.email}</dd>
             </div>
           )}
           {speaker.phone && (
             <div className="flex justify-between gap-3">
-              <dt className="text-2xs font-medium uppercase text-ink-soft">Phone</dt>
+              <dt className="text-xs font-medium text-ink-soft">Phone</dt>
               <dd className="text-xs text-ink tabular-nums">{speaker.phone}</dd>
             </div>
           )}
           {(speaker.linkedin || speaker.twitter) && (
             <div className="flex justify-between gap-3">
-              <dt className="text-2xs font-medium uppercase text-ink-soft">Links</dt>
+              <dt className="text-xs font-medium text-ink-soft">Links</dt>
               <dd className="flex gap-2 text-xs">
                 {speaker.linkedin && (
                   <a
@@ -106,7 +106,7 @@ export function SpeakerCard({ speaker, sessions = [] }: { speaker: Speaker; sess
             </div>
           )}
           {!speaker.isContactPublic && (speaker.email || speaker.phone) && (
-            <p className="pt-1 text-2xs text-ink-faint">
+            <p className="pt-1 text-xs text-ink-faint">
               The speaker asked for their contact details not to be shown publicly.
             </p>
           )}

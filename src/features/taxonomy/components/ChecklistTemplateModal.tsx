@@ -166,7 +166,7 @@ export const ChecklistTemplateModal: React.FC<ChecklistTemplateModalProps> = ({
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-ink-soft mt-1">
+            <p className="text-xs text-ink-soft mt-1">
               Events created with &quot;{superCategory.name}&quot; and &quot;{selectedFormatName}
               &quot; will receive these tasks.
             </p>
@@ -174,7 +174,7 @@ export const ChecklistTemplateModal: React.FC<ChecklistTemplateModalProps> = ({
 
           <div className="border-t border-line pt-4">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
+              <span className="text-xs font-semibold text-ink-soft">
                 Checklist Items ({items.length})
               </span>
               <button type="button" onClick={addItem} className={buttonClass("secondary", "sm")}>
@@ -224,7 +224,7 @@ export const ChecklistTemplateModal: React.FC<ChecklistTemplateModalProps> = ({
                           }
                           className={`${fieldClass} pr-12`}
                         />
-                        <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-ink-soft pointer-events-none">
+                        <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-ink-soft pointer-events-none">
                           days
                         </span>
                       </div>
@@ -244,9 +244,7 @@ export const ChecklistTemplateModal: React.FC<ChecklistTemplateModalProps> = ({
           </div>
 
           <aside className="rounded-xl border border-dashed border-line bg-muted/30 p-4">
-            <p className="text-2xs font-semibold uppercase tracking-wider text-ink-soft">
-              Organizer preview
-            </p>
+            <p className="text-xs font-semibold text-ink-soft">Organizer preview</p>
             <p className="mt-1 text-xs text-ink-soft">
               How the seeded checklist looks after Create Event ({selectedFormatName}).
             </p>
@@ -262,7 +260,7 @@ export const ChecklistTemplateModal: React.FC<ChecklistTemplateModalProps> = ({
                     <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-ink-soft" aria-hidden />
                     <span>
                       {it.title.trim() || "Untitled task"}
-                      <span className="mt-0.5 block text-2xs text-ink-faint">
+                      <span className="mt-0.5 block text-xs text-ink-faint">
                         Due{" "}
                         {it.dueOffsetDays === 0
                           ? "on event day"

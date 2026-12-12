@@ -138,24 +138,19 @@ export function DashboardNav({
 
   return (
     <>
-      {/* ── Rail: md and up — forest chrome via --rail-* (Stage 3) ── */}
-      <aside className="on-ink fixed inset-y-0 left-0 z-30 hidden w-48 flex-col bg-rail text-rail-fg shadow-[inset_-1px_0_0_color-mix(in_srgb,var(--rail-fg)_10%,transparent)] md:flex">
+      {/* ── Rail: md and up — Cobalt: a light paper rail with a hairline edge ── */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-rail text-rail-fg md:flex">
         <Link
           href={home}
-          className="group/brand flex h-12 shrink-0 items-center gap-2 px-3 rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="group/brand flex h-16 shrink-0 items-center gap-2 px-5 rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          <BrandMark
-            inverted
-            className="h-6 w-auto shrink-0 transition group-hover/brand:opacity-80"
-          />
-          <span className="font-display text-sm tracking-tight text-rail-fg">Avoeline</span>
+          <BrandMark className="h-7 w-auto shrink-0 transition group-hover/brand:opacity-80" />
+          <span className="font-display text-xl font-bold text-rail-fg">Avoeline</span>
         </Link>
 
-        <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 pb-4">
-          <p className="px-2 pb-1 pt-0.5 text-2xs font-medium uppercase tracking-wider text-rail-muted">
-            Menu
-          </p>
-          <ul className="flex flex-col gap-0.5">
+        <nav aria-label="Main" className="flex-1 overflow-y-auto px-4 pb-4 pt-2">
+          <p className="px-3 pb-2 text-xs font-medium text-rail-muted">Menu</p>
+          <ul className="flex flex-col gap-1">
             {items.map(({ label, href, icon }) => {
               const active = href === activeHref;
               const Icon = icon ? ICONS[icon] : undefined;
@@ -164,21 +159,15 @@ export function DashboardNav({
                   <Link
                     href={href}
                     aria-current={active ? "page" : undefined}
-                    className={`relative flex items-center gap-2 rounded-md px-2 py-1.5 text-xs transition ${
+                    className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
                       active
-                        ? "bg-rail-active font-semibold text-rail-fg"
-                        : "text-rail-muted hover:bg-rail-active/60 hover:text-rail-fg"
+                        ? "bg-rail-active text-rail-accent"
+                        : "text-rail-muted hover:bg-rail-active/70 hover:text-rail-fg"
                     }`}
                   >
-                    {active ? (
-                      <span
-                        className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-rail-accent"
-                        aria-hidden="true"
-                      />
-                    ) : null}
                     {Icon && (
                       <Icon
-                        size={14}
+                        size={18}
                         className={`shrink-0 ${active ? "text-rail-accent" : ""}`}
                         aria-hidden="true"
                       />
@@ -206,7 +195,7 @@ export function DashboardNav({
                     </span>
                   ) : null}
                   <span
-                    className={`block truncate ${name ? "text-2xs text-rail-muted" : "text-sm font-medium text-rail-fg"}`}
+                    className={`block truncate ${name ? "text-xs text-rail-muted" : "text-sm font-medium text-rail-fg"}`}
                   >
                     View profile
                   </span>
@@ -229,7 +218,7 @@ export function DashboardNav({
               <form action={signOutAction} className="ml-auto">
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-2xs font-medium text-rail-muted transition-colors hover:bg-rail-fg/[0.07] hover:text-rail-fg focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-rail-muted transition-colors hover:bg-rail-fg/[0.07] hover:text-rail-fg focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   <LogOut className="h-[15px] w-[15px]" aria-hidden="true" />
                   Sign out

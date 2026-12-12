@@ -12,6 +12,8 @@ import type {
 } from "@/src/features/dashboard";
 import { formatDate, parseScheduleDateTime, toDate as parseDate } from "@/src/lib/datetime";
 import { TABLES } from "@/data/collections";
+import { chunked } from "@/src/lib/concurrency";
+import { selectAllPages } from "@/src/lib/pagedSelect";
 import { supabaseAdmin } from "@/data/supabase";
 import { formatCurrencyCompact } from "@/src/lib/money";
 import { UserService } from "@/src/services/user.service";
@@ -418,12 +420,15 @@ async function fetchEvents(organizerId: string): Promise<QuerySnapshot> {
 }
 
 async function fetchRegistrations(organizerId: string): Promise<QuerySnapshot> {
-  const { data, error } = await supabaseAdmin
-    .from(TABLES.REGISTRATIONS)
-    .select("*")
-    .eq("organizer_id", organizerId);
-  if (error) throw error;
-  const docs = (data ?? []).map((row) =>
+  const data = await selectAllPages<DbRow>((from, to) =>
+    supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .select("*")
+      .eq("organizer_id", organizerId)
+      .order("id", { ascending: true })
+      .range(from, to),
+  );
+  const docs = data.map((row) =>
     asSnap(row.id, hydrateRegistrationRow(row as Record<string, unknown>)),
   );
   return { empty: docs.length === 0, size: docs.length, docs };
@@ -459,15 +464,27 @@ async function fetchTeamsAndGroups(
 ): Promise<{ teams: TeamLite[]; groups: GroupLite[]; trackNames: Map<string, string> }> {
   if (!eventIds.length) return { teams: [], groups: [], trackNames: new Map() };
 
-  const [teamsRes, groupsRes, tracksRes] = await Promise.all([
-    supabaseAdmin.from(TABLES.HACKATHON_TEAMS).select("*").in("event_id", eventIds),
-    supabaseAdmin.from(TABLES.REGISTRATION_GROUPS).select("*").in("event_id", eventIds),
-    supabaseAdmin.from(TABLES.HACKATHON_TRACKS).select("id, name").in("event_id", eventIds),
+  const all = (table: string, columns: string) =>
+    Promise.all(
+      chunked(eventIds).map((ids) =>
+        selectAllPages<DbRow>((from, to) =>
+          supabaseAdmin
+            .from(table)
+            .select(columns)
+            .in("event_id", ids)
+            .order("id", { ascending: true })
+            .range(from, to),
+        ),
+      ),
+    ).then((parts) => parts.flat());
+  const [teamRows, groupRows, trackRows] = await Promise.all([
+    all(TABLES.HACKATHON_TEAMS, "*"),
+    all(TABLES.REGISTRATION_GROUPS, "*"),
+    all(TABLES.HACKATHON_TRACKS, "id, name"),
   ]);
-
-  if (teamsRes.error) throw teamsRes.error;
-  if (groupsRes.error) throw groupsRes.error;
-  if (tracksRes.error) throw tracksRes.error;
+  const teamsRes = { data: teamRows };
+  const groupsRes = { data: groupRows };
+  const tracksRes = { data: trackRows };
 
   const teams: TeamLite[] = (teamsRes.data ?? []).map((row) => {
     const t = mapToTeam(row, row.id);
@@ -579,6 +596,14 @@ export const AnalyticsService = {
         }),
       ),
       regTrend: deriveRegTrend(occupying),
+      // Same occupancy rules as Analytics (a team or group counts once).
+      checkIn: [...tallies.values()].reduce(
+        (acc, t) => ({
+          checkedIn: acc.checkedIn + t.checkedIn,
+          total: acc.total + t.registrations,
+        }),
+        { checkedIn: 0, total: 0 },
+      ),
     };
   }),
 

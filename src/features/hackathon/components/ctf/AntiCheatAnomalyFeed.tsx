@@ -132,7 +132,7 @@ export function AntiCheatAnomalyFeed({ anomalies }: AntiCheatAnomalyFeedProps) {
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-ink">{anomaly.teamName}</span>
                     <span
-                      className={`rounded-md px-1.5 py-0.5 font-semibold text-2xs uppercase ${
+                      className={`rounded-md px-1.5 py-0.5 font-semibold text-xs  ${
                         anomaly.severity === "high"
                           ? "bg-danger-soft text-danger dark:bg-danger-soft dark:text-danger-on-ink"
                           : anomaly.severity === "medium"
@@ -147,7 +147,7 @@ export function AntiCheatAnomalyFeed({ anomalies }: AntiCheatAnomalyFeedProps) {
                 </div>
               </div>
 
-              <div className="shrink-0 text-right text-2xs text-ink-faint">
+              <div className="shrink-0 text-right text-xs text-ink-faint">
                 <span>{formatDateMedium(anomaly.timestamp)}</span>
               </div>
             </div>

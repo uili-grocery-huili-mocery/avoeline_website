@@ -145,9 +145,7 @@ export function LiveScoreboardTable({
                     <td colSpan={8} className="bg-muted/40 px-4 py-4">
                       {row.phases.length ? (
                         <div className="mb-4">
-                          <p className="mb-2 text-2xs font-semibold uppercase text-ink-soft">
-                            Phases
-                          </p>
+                          <p className="mb-2 text-xs font-semibold text-ink-soft">Phases</p>
                           <ul className="space-y-1 text-sm">
                             {row.phases.map((p) => (
                               <li key={p.phaseId} className="flex items-center gap-2">
@@ -170,7 +168,7 @@ export function LiveScoreboardTable({
                           </ul>
                         </div>
                       ) : null}
-                      <p className="mb-2 text-2xs font-semibold uppercase text-ink-soft">Tasks</p>
+                      <p className="mb-2 text-xs font-semibold text-ink-soft">Tasks</p>
                       <table className="w-full">
                         <thead>
                           <tr>
@@ -192,12 +190,12 @@ export function LiveScoreboardTable({
                                   {task.title}
                                 </Link>
                                 {task.firstBlood ? (
-                                  <span className="ml-2 rounded-full bg-muted px-1.5 py-0.5 text-2xs uppercase text-ink">
+                                  <span className="ml-2 rounded-full bg-muted px-1.5 py-0.5 text-xs text-ink">
                                     First blood
                                   </span>
                                 ) : null}
                                 {task.hintUsed ? (
-                                  <span className="ml-1 text-2xs text-ink-soft">Hint used</span>
+                                  <span className="ml-1 text-xs text-ink-soft">Hint used</span>
                                 ) : null}
                               </td>
                               <td className={`${tableCell} tabular-nums`}>{task.points}</td>
@@ -213,7 +211,7 @@ export function LiveScoreboardTable({
                           ))}
                         </tbody>
                       </table>
-                      <p className="mt-2 text-2xs text-ink-faint">
+                      <p className="mt-2 text-xs text-ink-faint">
                         Hint-used is stored as a flag on the team; the time the hint was revealed is
                         not recorded.
                       </p>

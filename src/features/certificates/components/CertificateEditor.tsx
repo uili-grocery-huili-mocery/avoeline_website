@@ -509,7 +509,7 @@ export default function CertificateEditor({
       </div>
 
       <div className="space-y-2">
-        <p className="text-2xs font-medium uppercase text-ink-soft">Gallery</p>
+        <p className="text-xs font-medium text-ink-soft">Gallery</p>
         <div className="flex flex-wrap gap-2">
           {GALLERY_SEEDS.map((seed) => (
             <button
@@ -732,7 +732,7 @@ export default function CertificateEditor({
         </div>
 
         <aside className="space-y-4 rounded-lg border border-line p-3">
-          <p className="text-2xs font-medium uppercase text-ink-soft">Inspector</p>
+          <p className="text-xs font-medium text-ink-soft">Inspector</p>
           {!selected ? (
             <p className="text-sm text-ink-soft">Select an element on the canvas.</p>
           ) : (
@@ -877,7 +877,7 @@ export default function CertificateEditor({
             </div>
           )}
           <div className="space-y-2 border-t border-line pt-3">
-            <p className="text-2xs font-medium uppercase text-ink-soft">Template assets</p>
+            <p className="text-xs font-medium text-ink-soft">Template assets</p>
             <label className="block text-xs text-ink-soft">
               Logo URL
               <input
@@ -901,7 +901,7 @@ export default function CertificateEditor({
       </div>
 
       <aside className="space-y-3 rounded-lg border border-line p-3 lg:hidden">
-        <p className="text-2xs font-medium uppercase text-ink-soft">Assets</p>
+        <p className="text-xs font-medium text-ink-soft">Assets</p>
         <label className="block text-xs text-ink-soft">
           Logo URL
           <input

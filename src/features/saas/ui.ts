@@ -5,3 +5,4 @@
  */
 export { PlansBoard } from "./components/PlansBoard";
 export { AdminTenantsBoard } from "./components/tenants/AdminTenantsBoard";
+export { PlanModuleMatrix } from "./components/PlanModuleMatrix";

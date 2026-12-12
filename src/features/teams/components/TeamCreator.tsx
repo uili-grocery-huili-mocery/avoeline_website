@@ -178,9 +178,7 @@ export function TeamCreator({
 
       {extraMembers ? (
         <div className="mt-4 space-y-3 border-t border-line pt-4">
-          <p className="text-2xs font-semibold uppercase tracking-wider text-ink-soft">
-            Other members
-          </p>
+          <p className="text-xs font-semibold text-ink-soft">Other members</p>
           {extras.map((row, i) => (
             <div key={i} className="grid gap-2 sm:grid-cols-3">
               <input
@@ -235,9 +233,7 @@ export function TeamCreator({
             <Sparkles className="h-4 w-4 text-primary dark:text-primary" />
             <span className="text-xs text-ink-soft">
               Team Join Code:{" "}
-              <span className="font-mono text-sm font-bold tracking-wider text-ink">
-                {createdCode}
-              </span>
+              <span className="font-mono text-sm font-bold text-ink">{createdCode}</span>
             </span>
           </div>
           <div className="flex items-center gap-2">

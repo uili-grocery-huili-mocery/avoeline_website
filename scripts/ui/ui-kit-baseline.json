@@ -1,5 +1,5 @@
 {
-  "total": 313,
+  "total": 310,
   "files": {
     "src/app/(marketing)/about/page.tsx": {
       "heading": 2
@@ -561,13 +561,7 @@
     "src/features/website/components/PlansPricingCards.tsx": {
       "heading": 1
     },
-    "src/lib/ui.ts": {
-      "eyebrow": 2
-    },
     "src/shared_components/AdminRail.tsx": {
-      "eyebrow": 1
-    },
-    "src/shared_components/DashboardNav.tsx": {
       "eyebrow": 1
     },
     "src/shared_components/NotificationBell.tsx": {

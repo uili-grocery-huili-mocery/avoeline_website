@@ -166,9 +166,7 @@ export function ContactForm({ turnstileSiteKey, initialTopic }: Props) {
       noValidate
     >
       <div className="mb-2">
-        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--mkt-accent)]">
-          Direct message dispatch
-        </p>
+        <p className="text-xs font-medium text-[var(--mkt-accent)]">Direct message dispatch</p>
         <h2 className="mt-1 font-display text-2xl font-semibold text-[var(--mkt-ink)]">
           Send our team an inquiry
         </h2>

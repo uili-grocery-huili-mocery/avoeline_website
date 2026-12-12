@@ -29,7 +29,8 @@ type Tone = CardTone;
 
 const TONE: Record<Tone, string> = {
   flat: "border border-line bg-paper",
-  raised: "border border-line bg-paper shadow-sm",
+  // Cobalt: depth from tone and hairlines — shadow is for overlays only.
+  raised: "border border-line-loud bg-paper",
   panel: "ink-panel on-ink",
 };
 
@@ -45,7 +46,7 @@ export function Card({
   interactive = false,
   className = "",
   as: Tag = "div",
-  radius = "xl",
+  radius = "2xl",
   children,
   ...rest
 }: {
@@ -71,9 +72,9 @@ export function Card({
         // Panel titles use currentColor: `text-ink` is near-black in light
         // mode, which vanishes on the dark panel surface.
         <div
-          className={`flex items-center justify-between gap-4 border-b px-5 py-4 ${tone === "panel" ? "border-white/10 text-panel-fg" : "border-line text-ink"}`}
+          className={`flex items-center justify-between gap-4 border-b px-6 py-4 ${tone === "panel" ? "border-white/10 text-panel-fg" : "border-line text-ink"}`}
         >
-          <h2 className="font-display text-base">{title}</h2>
+          <h2 className="font-display text-lg font-medium tracking-tight">{title}</h2>
           {action ? <div className="shrink-0 text-sm opacity-80">{action}</div> : null}
         </div>
       ) : null}
@@ -94,14 +95,14 @@ export function CardBody({
   className?: string;
   children: ReactNode;
 }) {
-  return <div className={`p-5 ${className}`}>{children}</div>;
+  return <div className={`p-6 ${className}`}>{children}</div>;
 }
 
 /* Header / title / content / footer pieces (from the former src/components/ui form kit). */
 
 export function CardHeader({ className = "", children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`flex flex-col space-y-1.5 p-5 pb-3 ${className}`.trim()} {...props}>
+    <div className={`flex flex-col space-y-1.5 p-6 pb-3 ${className}`.trim()} {...props}>
       {children}
     </div>
   );
@@ -114,7 +115,7 @@ export function CardTitle({
 }: HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={`font-display text-base font-semibold leading-none tracking-tight text-ink ${className}`.trim()}
+      className={`font-display text-lg font-medium leading-tight tracking-tight text-ink ${className}`.trim()}
       {...props}
     >
       {children}
@@ -140,7 +141,7 @@ export function CardContent({
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`p-5 pt-0 ${className}`.trim()} {...props}>
+    <div className={`p-6 pt-0 ${className}`.trim()} {...props}>
       {children}
     </div>
   );
@@ -149,7 +150,7 @@ export function CardContent({
 export function CardFooter({ className = "", children, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`flex items-center border-t border-line p-5 pt-4 ${className}`.trim()}
+      className={`flex items-center border-t border-line p-6 pt-4 ${className}`.trim()}
       {...props}
     >
       {children}

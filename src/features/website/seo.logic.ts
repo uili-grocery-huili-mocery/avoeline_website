@@ -1,5 +1,6 @@
 export const MARKETING_SITEMAP_PATHS = [
   "/",
+  "/features",
   "/plans",
   "/about",
   "/partners",

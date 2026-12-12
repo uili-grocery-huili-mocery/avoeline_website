@@ -374,9 +374,7 @@ export function AttendeeClientSide({
       <div className="min-w-0 flex-1">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
-              Roster · Check-in
-            </p>
+            <p className="mb-1 text-xs font-medium text-ink-soft">Roster · Check-in</p>
             <Heading level={2} size="xl">
               {(teams?.length || groups?.length) && view === "grouped" ? "Groups" : "Attendees"}
             </Heading>
@@ -588,7 +586,7 @@ export function AttendeeClientSide({
           />
         ) : (
           <Card className="overflow-hidden">
-            <div className="grid grid-cols-[auto_minmax(0,2.2fr)_minmax(0,1fr)_auto_auto_auto] border-b border-line bg-muted/30 px-4 py-3 text-2xs font-semibold uppercase tracking-wider text-ink-soft">
+            <div className="grid grid-cols-[auto_minmax(0,2.2fr)_minmax(0,1fr)_auto_auto_auto] border-b border-line bg-muted/30 px-4 py-3 text-xs font-semibold text-ink-soft">
               <div aria-hidden="true" />
               <div>Attendee</div>
               <div>Ticket</div>

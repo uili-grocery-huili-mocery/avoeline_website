@@ -13,9 +13,7 @@ export default async function EventSubmissionsPage(props: {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
-          Event · Submissions
-        </p>
+        <p className="mb-1 text-xs font-medium text-ink-soft">Event · Submissions</p>
         <Heading level={2} size="xl">
           Submissions
         </Heading>

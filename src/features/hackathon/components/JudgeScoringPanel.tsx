@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useActionState } from "react";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
@@ -40,7 +41,7 @@ export function JudgeScoringPanel({ token, rows }: { token: string; rows: JudgeS
                 {row.teamName} · {row.taskTitle}
               </p>
               <p className="text-xs text-ink-soft">
-                Submitted {row.submittedAt ? new Date(row.submittedAt).toLocaleString() : "—"} · Max{" "}
+                Submitted {row.submittedAt ? formatDateTime(row.submittedAt) : "—"} · Max{" "}
                 {row.taskMax} pts
               </p>
               {row.summary ? <p className="mt-2 text-sm text-ink-soft">{row.summary}</p> : null}

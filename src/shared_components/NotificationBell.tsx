@@ -141,7 +141,7 @@ export function NotificationBell({
         <Bell className="w-5 h-5" aria-hidden="true" />
         {hasUnread && (
           <span
-            className={`absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full text-[10px] font-semibold leading-4 text-center tabular-nums shadow-xs ${
+            className={`absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full text-xs font-semibold leading-4 text-center tabular-nums shadow-xs ${
               onInk ? "bg-accent text-white" : "bg-primary text-white"
             }`}
           >
@@ -161,7 +161,7 @@ export function NotificationBell({
             <div className="flex items-center gap-2">
               <span className="font-semibold text-sm text-ink">Notifications</span>
               {unreadCount > 0 && (
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-medium bg-primary/10 text-primary">
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary">
                   {unreadCount} new
                 </span>
               )}
@@ -227,7 +227,7 @@ export function NotificationBell({
                           >
                             {item.title}
                           </p>
-                          <span className="shrink-0 text-[10px] text-ink-muted tabular-nums">
+                          <span className="shrink-0 text-xs text-ink-muted tabular-nums">
                             {formatTimeAgo(item.createdAt)}
                           </span>
                         </div>
@@ -239,9 +239,7 @@ export function NotificationBell({
                             {item.channel}
                           </span>
                           {item.status === "sent" && (
-                            <span className="text-[10px] text-success/90 font-medium">
-                              delivered
-                            </span>
+                            <span className="text-xs text-success/90 font-medium">delivered</span>
                           )}
                         </div>
                       </div>

@@ -17,9 +17,7 @@ export function StepsRenderer({ data }: { data: BlockDataMap["steps"] }) {
       <SectionShell className="bg-[var(--mkt-surface-low)]">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-14">
           <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mkt-accent)]">
-              Trust protocol
-            </p>
+            <p className="mb-2 text-xs font-medium text-[var(--mkt-accent)]">Trust protocol</p>
             <SectionTitle title={data.title} body={data.body} />
             <ul className="mt-2 space-y-4">
               {items.map((item, i) => (
@@ -54,7 +52,7 @@ export function StepsRenderer({ data }: { data: BlockDataMap["steps"] }) {
                 {hasText(panel?.title) ? panel!.title!.trim() : "Live example"}
               </h3>
               {hasText(panel?.badge) ? (
-                <span className="rounded-full bg-[var(--mkt-accent-tint)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[var(--mkt-accent-deep)]">
+                <span className="rounded-full bg-[var(--mkt-accent-tint)] px-2.5 py-1 text-xs font-medium text-[var(--mkt-accent-deep)]">
                   {panel!.badge!.trim()}
                 </span>
               ) : null}
@@ -82,7 +80,7 @@ export function StepsRenderer({ data }: { data: BlockDataMap["steps"] }) {
                     key={`${row.label}-${i}`}
                     className="rounded-xl border border-[var(--mkt-line)] bg-[var(--mkt-surface)] px-4 py-3"
                   >
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--mkt-muted)]">
+                    <p className="text-xs font-medium text-[var(--mkt-muted)]">
                       {hasText(row.label) ? row.label.trim() : "Metric"}
                     </p>
                     {hasText(row.value) ? (
@@ -110,9 +108,7 @@ export function StepsRenderer({ data }: { data: BlockDataMap["steps"] }) {
 
   return (
     <SectionShell className="bg-[var(--mkt-surface-low)]">
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mkt-accent)]">
-        Seamless lifecycle
-      </p>
+      <p className="mb-2 text-xs font-medium text-[var(--mkt-accent)]">Seamless lifecycle</p>
       <SectionTitle title={data.title} body={data.body} />
       <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((item, i) => (

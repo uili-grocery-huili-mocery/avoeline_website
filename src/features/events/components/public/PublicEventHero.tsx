@@ -80,7 +80,7 @@ export function PublicEventHero({ dto, preview }: { dto: PublicEventDto; preview
               marker="dot"
             />
             {curatedBadge ? (
-              <span className="rounded-full bg-[var(--mkt-accent-tint)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--mkt-accent-deep)]">
+              <span className="rounded-full bg-[var(--mkt-accent-tint)] px-2.5 py-0.5 text-xs font-bold text-[var(--mkt-accent-deep)]">
                 {curatedBadge}
               </span>
             ) : null}
@@ -90,7 +90,7 @@ export function PublicEventHero({ dto, preview }: { dto: PublicEventDto; preview
               .map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-[var(--mkt-line)] bg-[var(--mkt-surface-low)] px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--mkt-muted)]"
+                  className="rounded-full border border-[var(--mkt-line)] bg-[var(--mkt-surface-low)] px-2.5 py-0.5 text-xs font-medium text-[var(--mkt-muted)]"
                 >
                   {tag}
                 </span>
@@ -133,7 +133,7 @@ export function PublicEventHero({ dto, preview }: { dto: PublicEventDto; preview
               </a>
             )}
             {dto.registration.state === "closing_soon" ? (
-              <span className="rounded-full bg-warning-soft px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-warning">
+              <span className="rounded-full bg-warning-soft px-3 py-1 text-xs font-semibold text-warning">
                 Closing soon
               </span>
             ) : null}
@@ -154,7 +154,7 @@ function OrganizerChip({ name, logoUrl }: { name: string; logoUrl?: string | nul
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logoUrl} alt="" className="h-6 w-6 rounded-full object-cover" />
       ) : (
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--mkt-accent-tint)] text-[10px] font-bold text-[var(--mkt-accent-deep)]">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--mkt-accent-tint)] text-xs font-bold text-[var(--mkt-accent-deep)]">
           {name.slice(0, 1).toUpperCase()}
         </span>
       )}

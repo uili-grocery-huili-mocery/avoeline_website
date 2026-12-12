@@ -21,11 +21,11 @@ export function EventsSpotlight({ event }: { event: BrowseEventCard }) {
         </div>
         <div className="flex flex-col justify-center px-6 py-8 sm:px-10 sm:py-10">
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider">
+            <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold">
               Spotlight event
             </span>
             {event.websiteFeatured ? (
-              <span className="rounded-full bg-[var(--mkt-accent-soft)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--mkt-accent-deep)]">
+              <span className="rounded-full bg-[var(--mkt-accent-soft)] px-2.5 py-1 text-xs font-bold text-[var(--mkt-accent-deep)]">
                 Featured
               </span>
             ) : null}

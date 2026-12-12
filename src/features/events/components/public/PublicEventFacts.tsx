@@ -76,9 +76,7 @@ function Fact({ icon, label, value }: { icon: React.ReactNode; label: string; va
         {icon}
       </span>
       <dl className="min-w-0">
-        <dt className="text-[10px] font-semibold uppercase tracking-wide text-[var(--mkt-muted)]">
-          {label}
-        </dt>
+        <dt className="text-xs font-semibold text-[var(--mkt-muted)]">{label}</dt>
         <dd className="mt-0.5 text-sm text-[var(--mkt-ink)]">{value}</dd>
       </dl>
     </div>

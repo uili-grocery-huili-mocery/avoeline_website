@@ -18,3 +18,4 @@ export {
 } from "./marketingData.logic";
 export { buildPageMetadata, getSiteOrigin } from "./pageMetadata";
 export { buildFaqPageJsonLd, MARKETING_SITEMAP_PATHS } from "./seo.logic";
+export { newPageSlugError, publicPathForPage, BUILT_IN_PAGE_SLUGS } from "./cms.logic";

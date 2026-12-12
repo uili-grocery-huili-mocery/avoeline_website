@@ -40,9 +40,7 @@ export default async function AdminSignInPage({
         className="mb-8 inline-flex items-center gap-2 self-start rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <BrandMark className="h-7 w-auto" />
-        <span className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-          Avoeline
-        </span>
+        <span className="text-xs font-medium text-ink-soft">Avoeline</span>
       </Link>
 
       <Card tone="raised">

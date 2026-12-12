@@ -52,7 +52,7 @@ export function LiveRefresh({
   }, [router, seconds]);
 
   return (
-    <span className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-wide text-ink-soft">
+    <span className="inline-flex items-center gap-1.5 text-xs text-ink-soft">
       <span
         aria-hidden="true"
         className={`size-1.5 rounded-full ${paused ? "bg-ink-faint" : "animate-pulse bg-success"}`}

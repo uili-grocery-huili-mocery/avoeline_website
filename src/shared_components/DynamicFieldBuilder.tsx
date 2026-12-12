@@ -76,9 +76,7 @@ export function DynamicFieldBuilder({
           className="relative space-y-3 rounded-xl border border-line bg-muted p-4"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
-              Field #{idx + 1}
-            </span>
+            <span className="text-xs font-semibold text-ink-soft">Field #{idx + 1}</span>
             <button
               type="button"
               onClick={() => onChange(fields.filter((_, i) => i !== idx))}

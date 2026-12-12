@@ -21,11 +21,7 @@ export function CtaRenderer({ data }: { data: BlockDataMap["cta"] }) {
     return (
       <SectionShell dark>
         <div className="mx-auto max-w-3xl text-center">
-          {kicker ? (
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
-              {kicker}
-            </p>
-          ) : null}
+          {kicker ? <p className="mb-3 text-xs font-medium text-white/60">{kicker}</p> : null}
           <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
             {data.headline.trim()}
           </h2>
@@ -63,11 +59,7 @@ export function CtaRenderer({ data }: { data: BlockDataMap["cta"] }) {
   return (
     <SectionShell dark>
       <div className="mx-auto max-w-2xl text-center">
-        {kicker ? (
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
-            {kicker}
-          </p>
-        ) : null}
+        {kicker ? <p className="mb-3 text-xs font-medium text-white/60">{kicker}</p> : null}
         <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
           {data.headline.trim()}
         </h2>

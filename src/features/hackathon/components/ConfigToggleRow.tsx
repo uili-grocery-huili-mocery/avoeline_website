@@ -48,7 +48,7 @@ export function ConfigToggleRow({
           <input type="checkbox" name="enabled" defaultChecked={enabled} disabled={notActiveYet} />
           {meta.label}
           {notActiveYet ? (
-            <span className="rounded bg-muted px-1.5 py-0.5 text-2xs font-medium uppercase text-ink-soft">
+            <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-ink-soft">
               Not active yet
             </span>
           ) : null}
@@ -58,9 +58,9 @@ export function ConfigToggleRow({
           {meta.toggleOnly && !notActiveYet ? " Stored only — the app does not enforce this." : ""}
         </p>
         {enabledOnTrackNames.length ? (
-          <p className="text-2xs text-ink-soft">Currently on: {enabledOnTrackNames.join(", ")}</p>
+          <p className="text-xs text-ink-soft">Currently on: {enabledOnTrackNames.join(", ")}</p>
         ) : (
-          <p className="text-2xs text-ink-faint">Not enabled on any competition yet.</p>
+          <p className="text-xs text-ink-faint">Not enabled on any competition yet.</p>
         )}
         {conflictWarning ? <p className="text-xs text-warning">{conflictWarning}</p> : null}
         <label className="flex items-center gap-2 text-xs text-ink">
@@ -68,9 +68,7 @@ export function ConfigToggleRow({
           All competitions{ctfOnly ? " (CTF only)" : ""}
         </label>
         <fieldset className="space-y-1">
-          <legend className="text-2xs uppercase text-ink-soft">
-            Or apply only to these competitions
-          </legend>
+          <legend className="text-xs text-ink-soft">Or apply only to these competitions</legend>
           {choices.map((t) => (
             <label key={t.id} className="flex items-center gap-2 text-xs text-ink">
               <input type="checkbox" name="trackIds" value={t.id} />
@@ -113,7 +111,7 @@ export function ConfigToggleRow({
                 }
                 className={fieldClass}
               />
-              {field.help ? <p className="mt-1 text-2xs text-ink-soft">{field.help}</p> : null}
+              {field.help ? <p className="mt-1 text-xs text-ink-soft">{field.help}</p> : null}
             </div>
           ),
         )}

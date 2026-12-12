@@ -96,9 +96,7 @@ function CreditItem({
       ) : (
         <span className={`flex ${height} items-center font-display text-ink`}>{org.name}</span>
       )}
-      {label ? (
-        <span className="mt-2 block text-2xs font-medium uppercase text-ink-soft">{label}</span>
-      ) : null}
+      {label ? <span className="mt-2 block text-xs font-medium text-ink-soft">{label}</span> : null}
     </>
   );
 

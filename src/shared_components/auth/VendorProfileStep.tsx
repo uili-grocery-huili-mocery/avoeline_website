@@ -165,7 +165,7 @@ export default function VendorProfileStep({
                 ) : (
                   <div className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-full border border-dashed border-line-loud text-center">
                     <ImagePlus className="h-7 w-7 text-ink-soft" aria-hidden="true" />
-                    <span className="text-2xs font-medium uppercase text-ink-soft">Logo</span>
+                    <span className="text-xs font-medium text-ink-soft">Logo</span>
                   </div>
                 )}
               </div>
@@ -180,14 +180,14 @@ export default function VendorProfileStep({
                 className="sr-only"
               />
             </label>
-            <span className="mt-3 text-sm font-semibold uppercase text-ink">
+            <span className="mt-3 text-sm font-semibold text-ink">
               {formData.username || "Your business"}
             </span>
           </div>
 
           <div className="mb-8 grid w-full grid-cols-1 gap-8 md:grid-cols-2">
             <div className="w-full space-y-3.5 text-left">
-              <h2 className="border-b border-line pb-1.5 text-xs font-bold uppercase text-ink">
+              <h2 className="border-b border-line pb-1.5 text-xs font-bold text-ink">
                 Personal Information
               </h2>
 
@@ -274,7 +274,7 @@ export default function VendorProfileStep({
             </div>
 
             <div className="w-full space-y-3.5 text-left">
-              <h2 className="border-b border-line pb-1.5 text-xs font-bold uppercase text-ink">
+              <h2 className="border-b border-line pb-1.5 text-xs font-bold text-ink">
                 Professional Information
               </h2>
 

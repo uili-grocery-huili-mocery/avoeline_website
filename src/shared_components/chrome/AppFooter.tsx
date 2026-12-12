@@ -22,26 +22,23 @@ export function AppFooter({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <footer className="mt-auto border-t border-[var(--mkt-line)] bg-[var(--mkt-surface-low)]">
+    <footer className="mt-auto border-t border-[var(--mkt-line)] bg-[var(--mkt-panel)]">
       <div className="mx-auto flex max-w-[var(--mkt-max,80rem)] flex-col gap-10 px-6 py-12 lg:px-10">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="space-y-4 lg:col-span-2">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <BrandMark className="h-9 w-auto" />
-              <span className="font-display text-lg font-semibold tracking-tight text-[var(--mkt-ink)]">
-                Avoeline
-              </span>
+            <Link href="/" className="inline-flex items-center gap-2">
+              <BrandMark className="h-7 w-auto" />
+              <span className="font-display text-xl font-bold text-[var(--mkt-ink)]">Avoeline</span>
             </Link>
-            <p className="max-w-sm text-[15px] leading-relaxed text-[var(--mkt-muted)]">
-              Event operations for organizers, clubs, departments, and vendors — registrations,
-              tickets, hackathons, and certificates in one place.
+            <p className="max-w-sm text-sm leading-relaxed text-[var(--mkt-muted)]">
+              Event operations for organizers, clubs, departments and vendors in one place.
             </p>
           </div>
 
           <FooterGroup
             title="Product"
             links={[
-              { label: "Features", href: "/#product" },
+              { label: "Features", href: "/features" },
               { label: "Plans", href: "/plans" },
               { label: "Events", href: "/events" },
               { label: "Partners", href: "/partners" },
@@ -56,16 +53,14 @@ export function AppFooter({ compact = false }: { compact?: boolean }) {
             ]}
           />
           <div className="space-y-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--mkt-ink)]">
-              Legal
-            </p>
+            <p className="text-xs font-medium text-[var(--mkt-ink)]">Legal</p>
             <ul className="flex flex-col gap-2">
               <li>
                 <Link
                   href="/legal"
                   className="text-sm text-[var(--mkt-muted)] transition hover:text-[var(--mkt-ink)]"
                 >
-                  Legal Hub
+                  Legal hub
                 </Link>
               </li>
               <li>
@@ -89,7 +84,7 @@ export function AppFooter({ compact = false }: { compact?: boolean }) {
                   href="/organizer-agreement"
                   className="text-sm text-[var(--mkt-muted)] transition hover:text-[var(--mkt-ink)]"
                 >
-                  Organizer Agreement
+                  Organizer agreement
                 </Link>
               </li>
               <li>
@@ -97,7 +92,7 @@ export function AppFooter({ compact = false }: { compact?: boolean }) {
                   href="/content-rights"
                   className="text-sm text-[var(--mkt-muted)] transition hover:text-[var(--mkt-ink)]"
                 >
-                  Content Rights
+                  Content rights
                 </Link>
               </li>
               <li>
@@ -123,7 +118,7 @@ export function AppFooter({ compact = false }: { compact?: boolean }) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--mkt-line)] pt-6">
-          <p className="text-sm text-[var(--mkt-muted)]">
+          <p className="text-xs text-[var(--mkt-muted)]">
             © {year} Avoeline Event Systems. All rights reserved.
           </p>
         </div>
@@ -141,9 +136,7 @@ function FooterGroup({
 }) {
   return (
     <div className="space-y-3">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--mkt-ink)]">
-        {title}
-      </p>
+      <p className="text-xs font-medium text-[var(--mkt-ink)]">{title}</p>
       <ul className="flex flex-col gap-2">
         {links.map((l) => (
           <li key={l.href + l.label}>

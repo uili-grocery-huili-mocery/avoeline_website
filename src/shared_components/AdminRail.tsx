@@ -18,6 +18,7 @@ import {
   CreditCard,
   ScrollText,
   Globe,
+  Inbox,
   type LucideIcon,
 } from "lucide-react";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
@@ -26,6 +27,7 @@ export type AdminRailItem = { label: string; href: string; icon: AdminRailIcon }
 
 export type AdminRailIcon =
   | "dashboard"
+  | "approvals"
   | "orgs"
   | "organizers"
   | "events"
@@ -40,6 +42,7 @@ export type AdminRailIcon =
 
 const ICONS: Record<AdminRailIcon, LucideIcon> = {
   dashboard: LayoutDashboard,
+  approvals: Inbox,
   orgs: Building2,
   organizers: Users,
   events: CalendarDays,
@@ -117,9 +120,7 @@ export function AdminRail({ items }: { items: AdminRailItem[] }) {
           <BrandMark inverted className="h-6 w-auto shrink-0" />
           <span className="font-display text-sm tracking-tight text-rail-fg">Admin</span>
         </Link>
-        <p className="px-3 pb-1 text-2xs font-medium uppercase tracking-wider text-rail-muted">
-          Platform
-        </p>
+        <p className="px-3 pb-1 text-xs font-medium text-rail-muted">Platform</p>
         <nav
           className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-4"
           aria-label="Admin sections"

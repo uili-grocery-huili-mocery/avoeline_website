@@ -57,9 +57,7 @@ export function DailyScheduleManager({ eventId, schedules }: DailyScheduleManage
             }`}
           >
             <span>Day {sch.dayNumber}</span>
-            {sch.date ? (
-              <span className="text-2xs font-normal opacity-80">({sch.date})</span>
-            ) : null}
+            {sch.date ? <span className="text-xs font-normal opacity-80">({sch.date})</span> : null}
           </button>
         ))}
       </div>
@@ -131,9 +129,7 @@ export function DailyScheduleManager({ eventId, schedules }: DailyScheduleManage
 
             {/* Task Release Section */}
             <div className="rounded-xl border border-line bg-muted/20 p-4 space-y-3">
-              <h5 className="text-xs font-bold text-ink uppercase tracking-wider">
-                Release Day Task Prompt
-              </h5>
+              <h5 className="text-xs font-bold text-ink">Release Day Task Prompt</h5>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
                   <label className={labelClass}>Task Title</label>
@@ -215,7 +211,7 @@ export function DailyScheduleManager({ eventId, schedules }: DailyScheduleManage
                     {shift.startTime} – {shift.endTime}
                   </p>
                   {shift.leadMentorOrJudge ? (
-                    <span className="text-2xs text-ink-soft block">
+                    <span className="text-xs text-ink-soft block">
                       Lead: {shift.leadMentorOrJudge}
                     </span>
                   ) : null}
@@ -242,14 +238,14 @@ export function DailyScheduleManager({ eventId, schedules }: DailyScheduleManage
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-xs text-ink">{task.title}</span>
-                      <span className="rounded-full bg-primary-soft px-2 py-0.5 text-2xs font-bold text-primary dark:bg-primary-soft dark:text-primary">
+                      <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-bold text-primary dark:bg-primary-soft dark:text-primary">
                         Live Task
                       </span>
                     </div>
 
                     <p className="text-xs text-ink-soft whitespace-pre-line">{task.instructions}</p>
 
-                    <div className="flex flex-wrap gap-3 border-t border-line/50 pt-2 text-2xs text-ink-soft">
+                    <div className="flex flex-wrap gap-3 border-t border-line/50 pt-2 text-xs text-ink-soft">
                       {task.requireGithub ? (
                         <span className="flex items-center gap-1 font-semibold text-ink">
                           <GitBranch size={12} /> GitHub Submission Enabled

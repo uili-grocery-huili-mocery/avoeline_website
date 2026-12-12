@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { useMemo, useState, useTransition } from "react";
 import { Modal } from "@/src/shared_components/ui/Modal";
 import { PERMISSION_GROUPS, PERMISSION_PRESETS } from "@/src/lib/permissions";
@@ -346,7 +347,7 @@ export function GrantInviteModal({
           </p>
           <p>
             <span className="text-ink-soft">Expiry:</span>{" "}
-            {expiresAt ? new Date(expiresAt).toLocaleString() : "None"}
+            {expiresAt ? formatDateTime(expiresAt) : "None"}
           </p>
           <p className="text-ink-soft">
             Email sends only when Google is connected. Otherwise you get a copyable invite link.

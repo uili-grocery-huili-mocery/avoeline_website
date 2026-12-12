@@ -228,7 +228,7 @@ export function EditBasicsForm({ initial }: { initial: EditBasicsInitial }) {
                 <button
                   type="button"
                   onClick={() => setGalleryImages((prev) => prev.filter((_, idx) => idx !== i))}
-                  className="absolute right-0.5 top-0.5 h-4 w-4 rounded-full bg-black/70 text-2xs text-ink-invert opacity-0 group-hover:opacity-100"
+                  className="absolute right-0.5 top-0.5 h-4 w-4 rounded-full bg-black/70 text-xs text-ink-invert opacity-0 group-hover:opacity-100"
                   aria-label="Remove"
                 >
                   ×

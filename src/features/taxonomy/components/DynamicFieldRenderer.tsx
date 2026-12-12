@@ -42,10 +42,10 @@ export const DynamicFieldRenderer: React.FC<DynamicFieldRendererProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       <div className="flex items-center justify-between border-b border-line pb-2 mb-3">
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
+        <h4 className="text-xs font-semibold text-ink-soft">
           Category Custom Attributes ({fields.length})
         </h4>
-        <span className="text-[11px] text-ink-soft">Fields defined for this Super Category</span>
+        <span className="text-xs text-ink-soft">Fields defined for this Super Category</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

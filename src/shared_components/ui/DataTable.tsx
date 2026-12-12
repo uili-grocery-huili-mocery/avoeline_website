@@ -58,9 +58,9 @@ export function DataTable<T>({
               <th
                 key={c.key}
                 scope="col"
-                className={`${tableHead} whitespace-nowrap pt-4 ${c.width ?? ""} ${
+                className={`${tableHead} whitespace-nowrap ${c.width ?? ""} ${
                   c.align === "right" ? "text-right" : ""
-                } ${i === 0 ? "pl-5" : ""} ${i === columns.length - 1 ? "pr-5" : ""}`}
+                } ${i === 0 ? "pl-6" : ""} ${i === columns.length - 1 ? "pr-6" : ""}`}
               >
                 {c.header}
               </th>
@@ -75,7 +75,7 @@ export function DataTable<T>({
                   key={c.key}
                   className={`${tableCell} ${c.width ?? ""} ${
                     c.align === "right" ? "text-right tabular-nums" : ""
-                  } ${i === 0 ? "pl-5" : ""} ${i === columns.length - 1 ? "pr-5" : ""}`}
+                  } ${i === 0 ? "pl-6" : ""} ${i === columns.length - 1 ? "pr-6" : ""}`}
                 >
                   {c.cell(row)}
                 </td>

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { formatDateTime } from "@/src/lib/datetime";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { getConnectionById } from "./connections.service";
@@ -157,7 +158,7 @@ export async function getCapacity(opts: {
     conn.quotaExhaustedUntil &&
     new Date(conn.quotaExhaustedUntil).getTime() > now.getTime()
   ) {
-    blockedReason = `Google quota exhausted until ${new Date(conn.quotaExhaustedUntil).toLocaleString()}.`;
+    blockedReason = `Google quota exhausted until ${formatDateTime(conn.quotaExhaustedUntil)}.`;
   } else if (planMonthlyRemaining <= 0) {
     blockedReason = `Your plan allows ${plans.monthlyCap} emails a month; it resets on ${nextMonthStartInTz(now, timeZone).toLocaleDateString()}.`;
   } else if (remainingNow <= 0) {

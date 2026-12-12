@@ -63,7 +63,7 @@ export function MetricTile({
           {icon}
         </span>
       ) : null}
-      <p className="flex items-center gap-2 text-2xs font-medium uppercase tracking-wide text-ink-soft">
+      <p className="flex items-center gap-2 text-xs font-medium text-ink-soft">
         {/* ink-faint is 2.5:1 — decoration only, so the label carries all the
                     meaning and the icon is never the sole channel. */}
         {icon && !iconTone ? (
@@ -74,9 +74,7 @@ export function MetricTile({
         {label}
       </p>
 
-      <p
-        className={`figure mt-3 font-semibold tracking-tight text-ink ${size === "lg" ? "text-4xl" : "text-3xl"}`}
-      >
+      <p className={`figure mt-3 font-bold text-ink ${size === "lg" ? "text-5xl" : "text-4xl"}`}>
         {value}
       </p>
 
@@ -91,7 +89,7 @@ export function MetricTile({
         <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-3">
           {facts.map((f) => (
             <div key={f.label} className="min-w-0">
-              <dt className="text-2xs uppercase text-ink-faint">{f.label}</dt>
+              <dt className="text-xs text-ink-faint">{f.label}</dt>
               <dd className="text-sm font-medium text-ink tabular-nums">{f.value}</dd>
             </div>
           ))}

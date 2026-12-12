@@ -398,9 +398,7 @@ export function AttendeeImportPanel({ eventId }: { eventId: string }) {
   return (
     <Card as="section" className="space-y-4 p-5">
       <div>
-        <p className="mb-1 text-2xs font-medium uppercase tracking-wider text-ink-soft">
-          {stepLabel}
-        </p>
+        <p className="mb-1 text-xs font-medium text-ink-soft">{stepLabel}</p>
         <Heading level={3} size="base">
           Import attendees
         </Heading>
@@ -605,7 +603,7 @@ export function AttendeeImportPanel({ eventId }: { eventId: string }) {
             {batchId ? (
               <>
                 {" "}
-                (batch <code className="text-2xs text-ink-soft">{batchId.slice(0, 8)}…</code>)
+                (batch <code className="text-xs text-ink-soft">{batchId.slice(0, 8)}…</code>)
               </>
             ) : null}
             .

@@ -52,7 +52,7 @@ function tenantColumn(t: ModuleTenant): { user_id: string } | { org_id: string }
 }
 
 const CATALOG_COLS =
-  "key, name, description, audience, depends_on, price_monthly_pkr, price_yearly_pkr, price_monthly_usd, price_yearly_usd, is_active, coming_soon, sort_order";
+  "key, name, description, audience, depends_on, price_monthly_pkr, price_yearly_pkr, price_monthly_usd, price_yearly_usd, is_active, coming_soon, sort_order, category, tagline, highlights, show_on_site";
 const INSTALL_COLS =
   "id, module_key, status, grace_until, current_period_end, billing_period, installed_at, activated_at";
 

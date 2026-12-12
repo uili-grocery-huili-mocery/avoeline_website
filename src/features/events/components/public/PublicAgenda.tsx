@@ -22,7 +22,7 @@ function Avatar({ name, url }: { name: string; url?: string }) {
   return (
     <span
       title={name}
-      className="flex h-6 w-6 items-center justify-center rounded-full border border-line bg-muted text-2xs text-ink-soft"
+      className="flex h-6 w-6 items-center justify-center rounded-full border border-line bg-muted text-xs text-ink-soft"
     >
       {initials || "?"}
     </span>
@@ -64,7 +64,7 @@ export function PublicAgenda({ items }: { items: PublicAgendaItem[] }) {
         <Heading level={2} size="lg">
           Agenda
         </Heading>
-        <div className="flex gap-1 text-2xs">
+        <div className="flex gap-1 text-xs">
           <button
             type="button"
             className={`rounded-md px-2 py-1 ${view === "timeline" ? "bg-muted font-medium text-ink" : "text-ink-soft"}`}
@@ -107,7 +107,7 @@ export function PublicAgenda({ items }: { items: PublicAgendaItem[] }) {
         <ul className="divide-y divide-line rounded-2xl border border-line">
           {sessions.map((s) => (
             <li key={s.id} className="px-4 py-3">
-              <p className="text-2xs tabular-nums text-ink-soft">
+              <p className="text-xs tabular-nums text-ink-soft">
                 {[formatTime(s.startTime), formatTime(s.endTime)].filter(Boolean).join(" – ")}
                 {s.type ? ` · ${s.type}` : ""}
               </p>
@@ -125,10 +125,10 @@ export function PublicAgenda({ items }: { items: PublicAgendaItem[] }) {
                 className="absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-ink bg-paper"
                 aria-hidden="true"
               />
-              <p className="text-2xs tabular-nums text-ink-soft">
+              <p className="text-xs tabular-nums text-ink-soft">
                 {[formatTime(s.startTime), formatTime(s.endTime)].filter(Boolean).join(" – ")}
                 {s.type ? (
-                  <span className="ml-1 rounded-full border border-line px-1.5 py-0.5 text-2xs uppercase">
+                  <span className="ml-1 rounded-full border border-line px-1.5 py-0.5 text-xs">
                     {s.type}
                   </span>
                 ) : null}

@@ -102,8 +102,7 @@ export function PartnerApplicationForm({ turnstileSiteKey }: { turnstileSiteKey?
 
   const fieldClass =
     "h-11 w-full rounded-xl border border-[var(--mkt-line)] bg-[var(--mkt-panel)] px-3 text-sm text-[var(--mkt-ink)] outline-none ring-[var(--mkt-accent)] placeholder:text-[var(--mkt-muted)] focus:ring-2";
-  const labelClass =
-    "mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[var(--mkt-muted)]";
+  const labelClass = "mb-1.5 block text-xs font-medium text-[var(--mkt-muted)]";
 
   if (done) {
     return (

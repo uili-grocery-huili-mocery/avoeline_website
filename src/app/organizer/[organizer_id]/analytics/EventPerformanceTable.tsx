@@ -31,7 +31,7 @@ function SortBtn({
     <button
       type="button"
       onClick={onClick}
-      className={`font-medium uppercase tracking-wide ${active ? "text-ink" : "text-ink-soft"} hover:text-ink ${
+      className={`font-medium   ${active ? "text-ink" : "text-ink-soft"} hover:text-ink ${
         align === "right" ? "w-full text-right" : "text-left"
       }`}
     >

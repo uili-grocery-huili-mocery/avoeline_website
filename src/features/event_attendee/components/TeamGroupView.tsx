@@ -179,20 +179,20 @@ export function TeamGroupView({
             ) : null}
             <dl className="grid grid-cols-2 gap-4 text-sm">
               <div>
-                <dt className="text-2xs uppercase text-ink-soft">Members</dt>
+                <dt className="text-xs text-ink-soft">Members</dt>
                 <dd className="mt-0.5 text-ink tabular-nums">{members.length}</dd>
               </div>
               <div>
-                <dt className="text-2xs uppercase text-ink-soft">Checked in</dt>
+                <dt className="text-xs text-ink-soft">Checked in</dt>
                 <dd className="mt-0.5 text-ink tabular-nums">{checkedIn}</dd>
               </div>
               <div>
-                <dt className="text-2xs uppercase text-ink-soft">Lead</dt>
+                <dt className="text-xs text-ink-soft">Lead</dt>
                 <dd className="mt-0.5 truncate text-ink">{leadIdentity.name}</dd>
               </div>
               {hasAmount ? (
                 <div>
-                  <dt className="text-2xs uppercase text-ink-soft">Amount</dt>
+                  <dt className="text-xs text-ink-soft">Amount</dt>
                   <dd className="mt-0.5 text-ink tabular-nums">
                     {formatCurrency(
                       team.amount!,
@@ -285,7 +285,7 @@ export function TeamGroupView({
             ) : null}
             {team.proofUrl ? (
               <div>
-                <p className="text-2xs uppercase text-ink-soft">Payment proof</p>
+                <p className="text-xs text-ink-soft">Payment proof</p>
                 <ImageLightbox
                   src={team.proofUrl}
                   alt="Team payment screenshot"

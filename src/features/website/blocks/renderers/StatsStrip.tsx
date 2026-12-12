@@ -8,7 +8,7 @@ export function StatsStripRenderer({ data }: { data: BlockDataMap["stats_strip"]
   return (
     <SectionShell className="border-y border-[var(--mkt-line)] bg-[var(--mkt-surface)] py-12 sm:py-14">
       {hasText(data.title) ? (
-        <p className="mb-8 text-center text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--mkt-muted)]">
+        <p className="mb-8 text-center text-xs font-medium text-[var(--mkt-muted)]">
           {data.title.trim()}
         </p>
       ) : null}

@@ -18,15 +18,15 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 /** Matches `buttonClass` in src/lib/ui.ts. `danger` maps to outlined destructive. */
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "border border-primary bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover hover:border-primary-hover focus-visible:outline-accent",
+    "border border-primary bg-primary text-primary-foreground hover:bg-primary-hover hover:border-primary-hover focus-visible:outline-accent",
   secondary:
-    "border border-line-loud bg-paper text-ink shadow-xs hover:border-ink hover:bg-muted focus-visible:outline-accent",
+    "border border-line-loud bg-paper text-ink hover:bg-primary-soft focus-visible:outline-accent",
   outline:
-    "border border-line-loud bg-transparent text-ink hover:border-ink hover:bg-muted focus-visible:outline-accent",
+    "border border-line-loud bg-transparent text-ink hover:bg-primary-soft focus-visible:outline-accent",
   ghost:
-    "border border-transparent bg-transparent text-ink-soft hover:bg-muted hover:text-ink focus-visible:outline-accent",
+    "border border-transparent bg-transparent text-accent hover:bg-primary-soft focus-visible:outline-accent",
   danger:
-    "border border-ink bg-paper text-ink hover:bg-ink hover:text-ink-invert focus-visible:outline-ink",
+    "border border-danger-line bg-paper text-danger hover:bg-danger-soft focus-visible:outline-danger",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {

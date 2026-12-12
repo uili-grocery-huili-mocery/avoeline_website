@@ -39,12 +39,12 @@ function TokenInsertMenu({
 }) {
   return (
     <div className="flex flex-wrap gap-1.5">
-      <span className="text-2xs font-medium uppercase text-ink-soft">Insert token</span>
+      <span className="text-xs font-medium text-ink-soft">Insert token</span>
       {EMAIL_TOKEN_MENU.filter((t) => !(hidePayment && t.paymentOnly)).map((t) => (
         <button
           key={t.token}
           type="button"
-          className="rounded-md border border-line bg-muted px-2 py-0.5 text-2xs text-ink hover:bg-paper"
+          className="rounded-md border border-line bg-muted px-2 py-0.5 text-xs text-ink hover:bg-paper"
           onClick={() => onInsert(t.token)}
         >
           {t.label}
@@ -306,7 +306,7 @@ export function RegistrationEmailsModal({
             showTeamBlocks
             showMemberQrOption={kind === "registration_confirmed"}
           />
-          <p className="text-2xs text-ink-soft">
+          <p className="text-xs text-ink-soft">
             Checking a box inserts a block into the body (you can edit it). Unchecking removes that
             block. “Also email each member…” does not change the body — it sends a separate QR mail
             after confirmation.
@@ -845,7 +845,7 @@ export function MemberEmailForm({
             srcDoc={previewHtml}
           />
         ) : (
-          <p className="mt-1 text-2xs text-ink-soft">Preview loads from the server renderer.</p>
+          <p className="mt-1 text-xs text-ink-soft">Preview loads from the server renderer.</p>
         )}
       </div>
       {state?.error ? <FormFeedback error={state.error} /> : null}

@@ -13,7 +13,7 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
   default: "bg-muted text-ink border-line",
-  primary: "bg-primary-soft text-primary border-primary-line",
+  primary: "bg-primary-soft text-accent border-primary-line",
   success: "bg-success-soft text-success border-success-line",
   warning: "bg-warning-soft text-warning border-warning-line",
   danger: "bg-danger-soft text-danger border-danger-line",
@@ -22,8 +22,8 @@ const VARIANT_CLASSES: Record<BadgeVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<BadgeSize, string> = {
-  sm: "px-2 py-0.5 text-2xs gap-1",
-  md: "px-2.5 py-1 text-xs gap-1.5",
+  sm: "px-2.5 py-0.5 text-xs gap-1",
+  md: "px-3 py-1 text-xs gap-1.5",
 };
 
 export function Badge({
@@ -36,7 +36,7 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border font-semibold uppercase tracking-wider ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
+      className={`inline-flex items-center whitespace-nowrap rounded-full border font-medium ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
       {...props}
     >
       {icon && <span className="shrink-0">{icon}</span>}

@@ -98,8 +98,8 @@ export default async function Vendor_Marketplace({
         />
 
         <PageHeader
-          eyebrow="Marketplace · Vendor network"
-          title="Discover Providers"
+          eyebrow="Marketplace"
+          title="Discover vendors"
           description="Browse verified vendors and request a quote for your event."
           actions={
             <div className="flex flex-wrap items-center gap-2">
@@ -234,11 +234,11 @@ export default async function Vendor_Marketplace({
                     </div>
 
                     <div className="mb-3 flex flex-wrap gap-2">
-                      <span className="rounded-md bg-muted px-2 py-1 text-2xs font-medium uppercase text-ink-soft">
+                      <span className="rounded-md bg-muted px-2 py-1 text-xs font-medium text-ink-soft">
                         {primaryCategory}
                       </span>
                       {secondaryCategory && (
-                        <span className="rounded-md bg-muted px-2 py-1 text-2xs font-medium uppercase text-ink-soft">
+                        <span className="rounded-md bg-muted px-2 py-1 text-xs font-medium text-ink-soft">
                           {secondaryCategory}
                         </span>
                       )}
@@ -253,7 +253,7 @@ export default async function Vendor_Marketplace({
                     {/* stats and services were fetched with every vendor and
                                             rendered nowhere on this grid. Track record is what
                                             separates two vendors with the same star rating. */}
-                    <dl className="mb-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-2xs text-ink-soft">
+                    <dl className="mb-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-xs text-ink-soft">
                       <div className="flex gap-1">
                         <dt>Services</dt>
                         <dd className="font-medium text-ink tabular-nums">

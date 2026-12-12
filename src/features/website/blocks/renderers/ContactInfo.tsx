@@ -16,7 +16,7 @@ export function ContactInfoRenderer({ data }: { data: BlockDataMap["contact_info
       <dl className="space-y-3 text-base text-[var(--mkt-text)]">
         {email ? (
           <div>
-            <dt className="text-xs font-medium uppercase text-[var(--mkt-muted)]">Email</dt>
+            <dt className="text-xs font-medium text-[var(--mkt-muted)]">Email</dt>
             <dd>
               <a href={`mailto:${email}`} className="text-[var(--mkt-accent)] hover:underline">
                 {email}
@@ -26,7 +26,7 @@ export function ContactInfoRenderer({ data }: { data: BlockDataMap["contact_info
         ) : null}
         {phone ? (
           <div>
-            <dt className="text-xs font-medium uppercase text-[var(--mkt-muted)]">Phone</dt>
+            <dt className="text-xs font-medium text-[var(--mkt-muted)]">Phone</dt>
             <dd>
               <a href={`tel:${phone}`} className="hover:underline">
                 {phone}
@@ -36,19 +36,19 @@ export function ContactInfoRenderer({ data }: { data: BlockDataMap["contact_info
         ) : null}
         {whatsapp ? (
           <div>
-            <dt className="text-xs font-medium uppercase text-[var(--mkt-muted)]">WhatsApp</dt>
+            <dt className="text-xs font-medium text-[var(--mkt-muted)]">WhatsApp</dt>
             <dd>{whatsapp}</dd>
           </div>
         ) : null}
         {address ? (
           <div>
-            <dt className="text-xs font-medium uppercase text-[var(--mkt-muted)]">Address</dt>
+            <dt className="text-xs font-medium text-[var(--mkt-muted)]">Address</dt>
             <dd className="whitespace-pre-wrap">{address}</dd>
           </div>
         ) : null}
         {responseTime ? (
           <div>
-            <dt className="text-xs font-medium uppercase text-[var(--mkt-muted)]">Response</dt>
+            <dt className="text-xs font-medium text-[var(--mkt-muted)]">Response</dt>
             <dd>{responseTime}</dd>
           </div>
         ) : null}

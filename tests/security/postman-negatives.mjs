@@ -55,9 +55,11 @@ const negativeFolder = {
   name: "Negative",
   description: "T7 negatives: missing auth, malformed, oversized, replay-ish. Local/Staging only.",
   item: [
-    negRequest("GET files missing auth", "GET", "/api/files/{{fileId}}", [
+    // Malformed id without auth: rejected before any database read (CI has no database, and
+    // `{{fileId}}` was never defined, so the old request depended on unset state).
+    negRequest("GET files malformed id, no auth", "GET", "/api/files/not-a-uuid", [
       "pm.test('not 200 with secrets', () => {",
-      "  pm.expect(pm.response.code).to.be.oneOf([401,403,404]);",
+      "  pm.expect(pm.response.code).to.be.oneOf([400,401,403,404]);",
       "  pm.expect(pm.response.text()).to.not.match(/service_role/i);",
       "});",
     ]),

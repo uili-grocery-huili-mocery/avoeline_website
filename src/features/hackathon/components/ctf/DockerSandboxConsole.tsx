@@ -35,7 +35,7 @@ export function DockerSandboxConsole({ eventId, sandboxes }: DockerSandboxConsol
               <Box className="text-series-2 dark:text-series-2" size={20} />
               Docker Sandboxing Orchestrator
             </h3>
-            <span className="rounded-full bg-gradient-to-r from-warning-soft to-warning-soft px-2.5 py-0.5 text-2xs font-bold uppercase tracking-wider text-warning dark:text-warning-on-ink">
+            <span className="rounded-full bg-gradient-to-r from-warning-soft to-warning-soft px-2.5 py-0.5 text-xs font-bold text-warning dark:text-warning-on-ink">
               Premium Tier
             </span>
           </div>
@@ -67,7 +67,7 @@ export function DockerSandboxConsole({ eventId, sandboxes }: DockerSandboxConsol
               security without cloud runaway costs.
             </p>
           </div>
-          <div className="flex shrink-0 gap-2 text-2xs font-semibold">
+          <div className="flex shrink-0 gap-2 text-xs font-semibold">
             <Card className="px-3 py-2 text-center">
               <span className="block text-ink-soft">Session TTL</span>
               <span className="text-sm font-bold text-ink">60 Mins</span>
@@ -128,7 +128,7 @@ export function DockerSandboxConsole({ eventId, sandboxes }: DockerSandboxConsol
                 </div>
 
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-2xs font-bold uppercase tracking-wider ${
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-bold   ${
                     sb.status === "running"
                       ? "bg-primary-soft text-primary dark:bg-primary-soft dark:text-primary"
                       : "bg-muted text-ink-soft"
@@ -159,7 +159,7 @@ export function DockerSandboxConsole({ eventId, sandboxes }: DockerSandboxConsol
               </div>
 
               <div className="mt-4 flex items-center justify-between border-t border-line/60 pt-3 text-xs">
-                <span className="text-ink-soft flex items-center gap-1 text-2xs">
+                <span className="text-ink-soft flex items-center gap-1 text-xs">
                   <Clock size={12} /> Resets: {sb.resetCount}
                 </span>
 

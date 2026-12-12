@@ -122,7 +122,7 @@ export function ModerationLogPanel({
         <div className="overflow-auto rounded-xl border border-line">
           <table className="w-full min-w-[48rem] border-collapse text-left text-sm">
             <thead className="sticky top-0 bg-paper">
-              <tr className="border-b border-line text-2xs uppercase text-ink-faint">
+              <tr className="border-b border-line text-xs text-ink-faint">
                 <th className="px-3 py-2.5 font-medium">Time</th>
                 <th className="px-3 py-2.5 font-medium">Admin</th>
                 <th className="px-3 py-2.5 font-medium">Action</th>
@@ -155,7 +155,7 @@ export function ModerationLogPanel({
                   <td className="max-w-xs px-3 py-2.5 text-ink-soft">
                     <span className="line-clamp-2 whitespace-pre-wrap">{row.reason}</span>
                   </td>
-                  <td className="px-3 py-2.5 text-2xs uppercase text-ink-faint">
+                  <td className="px-3 py-2.5 text-xs text-ink-faint">
                     {row.notified ? "Yes" : "No"}
                   </td>
                 </tr>

@@ -34,12 +34,12 @@ export function EventsBrowseCard({ event }: { event: BrowseEventCard }) {
         />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {event.eventType ? (
-            <span className="rounded-md bg-[var(--mkt-accent-deep)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+            <span className="rounded-md bg-[var(--mkt-accent-deep)] px-2 py-0.5 text-xs font-bold text-white">
               {event.eventType}
             </span>
           ) : null}
           <span
-            className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+            className={`rounded-md px-2 py-0.5 text-xs font-bold   ${
               event.isPaid
                 ? "bg-[var(--mkt-panel)] text-[var(--mkt-ink)]"
                 : "bg-[var(--mkt-accent-tint)] text-[var(--mkt-accent-deep)]"
@@ -76,12 +76,12 @@ export function EventsBrowseCard({ event }: { event: BrowseEventCard }) {
 
         <div className="mt-3 flex flex-wrap gap-1.5">
           {event.category ? (
-            <span className="rounded-full border border-[var(--mkt-line)] bg-[var(--mkt-surface)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--mkt-muted)]">
+            <span className="rounded-full border border-[var(--mkt-line)] bg-[var(--mkt-surface)] px-2.5 py-0.5 text-xs font-medium text-[var(--mkt-muted)]">
               {event.category}
             </span>
           ) : null}
           {event.eventType && event.eventType !== event.category ? (
-            <span className="rounded-full border border-[var(--mkt-line)] bg-[var(--mkt-surface)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--mkt-muted)]">
+            <span className="rounded-full border border-[var(--mkt-line)] bg-[var(--mkt-surface)] px-2.5 py-0.5 text-xs font-medium text-[var(--mkt-muted)]">
               {event.eventType}
             </span>
           ) : null}

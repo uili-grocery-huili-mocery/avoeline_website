@@ -146,6 +146,8 @@
   --shadow-lg: 0 4px 8px -4px rgb(0 0 0 / 0.1), 0 12px 28px -6px rgb(0 0 0 / 0.12);
   --shadow-xl: 0 8px 16px -8px rgb(0 0 0 / 0.12), 0 24px 48px -12px rgb(0 0 0 / 0.16);
   --shadow-2xl: 0 16px 32px -12px rgb(0 0 0 / 0.18), 0 40px 80px -20px rgb(0 0 0 / 0.22);
+  /* Cobalt: the one shadow — modals, drawers and menus, always with a 1px line border. */
+  --shadow-overlay: 0 12px 32px rgb(15 23 42 / 0.08);
 
   /* ── Type. --font-heading/-body/-mono are set by next/font on <html> in
      app/layout.tsx. Do NOT redeclare them here: `--font-heading: var(--font-heading)`
@@ -182,7 +184,7 @@
 
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
-  --text-xs--letter-spacing: 0.06em; /* almost always uppercase micro-labels here */
+  --text-xs--letter-spacing: 0.02em; /* Cobalt label-sm: 12/16, sentence case */
 
   --text-sm: 0.875rem;
   --text-sm--line-height: 1.25rem;
@@ -192,29 +194,29 @@
   --text-base--line-height: 1.5rem;
   --text-base--letter-spacing: -0.006em;
 
-  --text-lg: 1.125rem;
-  --text-lg--line-height: 1.625rem;
+  --text-lg: 1.125rem; /* Cobalt body-lg 18/28 */
+  --text-lg--line-height: 1.75rem;
   --text-lg--letter-spacing: -0.01em;
 
   --text-xl: 1.25rem;
   --text-xl--line-height: 1.75rem;
   --text-xl--letter-spacing: -0.012em;
 
-  --text-2xl: 1.5rem;
-  --text-2xl--line-height: 1.875rem;
-  --text-2xl--letter-spacing: -0.016em;
+  --text-2xl: 1.5rem; /* Cobalt headline-md 24/32 */
+  --text-2xl--line-height: 2rem;
+  --text-2xl--letter-spacing: -0.015em;
 
-  --text-3xl: 2rem;
+  --text-3xl: 1.75rem; /* Cobalt headline-lg-mobile 28/36 */
   --text-3xl--line-height: 2.25rem;
-  --text-3xl--letter-spacing: -0.022em;
+  --text-3xl--letter-spacing: -0.015em;
 
-  --text-4xl: 2.5rem;
-  --text-4xl--line-height: 2.625rem;
-  --text-4xl--letter-spacing: -0.026em;
+  --text-4xl: 2.25rem; /* Cobalt headline-lg 36/44 */
+  --text-4xl--line-height: 2.75rem;
+  --text-4xl--letter-spacing: -0.02em;
 
-  --text-5xl: 3.25rem;
-  --text-5xl--line-height: 3.25rem;
-  --text-5xl--letter-spacing: -0.03em;
+  --text-5xl: 3rem; /* Cobalt display-lg 48/56 */
+  --text-5xl--line-height: 3.5rem;
+  --text-5xl--letter-spacing: -0.025em;
 
   --text-6xl: 4rem;
   --text-6xl--line-height: 4rem;
@@ -532,14 +534,13 @@ body::after {
  */
 .marketing-shell,
 .public-shell {
-  --font-heading: var(--font-mkt-heading), var(--font-body), system-ui, sans-serif;
   background-color: var(--mkt-canvas);
   color: var(--mkt-text);
 }
 
 .marketing-shell .font-display,
 .public-shell .font-display {
-  font-family: var(--font-mkt-heading), var(--font-body), system-ui, sans-serif;
+  font-family: var(--font-heading), var(--font-body), system-ui, sans-serif;
 }
 
 .marketing-shell .mkt-btn,
@@ -580,4 +581,8 @@ body::after {
   .public-shell .animate-marquee {
     animation: none;
   }
+}
+
+:root[data-theme="dark"] {
+  --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.45);
 }
