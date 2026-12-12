@@ -13,10 +13,21 @@ export const maxDuration = 60;
 /**
  * Permissioned file proxy. Never returns Drive URLs or tokens.
  */
-export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) {
     return NextResponse.json({ ok: false, error: "Invalid file id." }, { status: 400 });
+  }
+
+  // Every file needs a signed-in account or a hackathon compete session. Without either,
+  // answer 401 before touching the database (no lookup to probe, no load from anonymous
+  // traffic). The full permission check still runs below for everyone else.
+  const cookieNames = req.cookies.getAll().map((c) => c.name);
+  const hasSession = cookieNames.some(
+    (n) => (n.startsWith("sb-") && n.includes("-auth-token")) || n === "avoeline_compete",
+  );
+  if (!hasSession) {
+    return NextResponse.json({ ok: false, error: "Sign in to open this file." }, { status: 401 });
   }
 
   const row = await fileStore.get(id);
