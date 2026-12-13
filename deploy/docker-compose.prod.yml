@@ -1,0 +1,73 @@
+# Avoeline production stack on one AWS Lightsail instance (docs/deploy/aws-lightsail.md).
+#
+#   app          Next.js (the web app)
+#   cron         scheduled jobs: calls /api/cron/* on the app (scripts/cron/jobs.mjs) —
+#                email outbox every minute, certificates, reminders, renewals …
+#   cloudflared  Cloudflare Tunnel: avoeline.com → app. No inbound ports are opened on
+#                the server; TLS, caching and DDoS protection happen at Cloudflare.
+#
+# Lives at /opt/avoeline/docker-compose.yml on the server, next to .env
+# (secrets, chmod 600, never in git). Deploys: `docker compose pull && docker compose up -d`.
+
+name: avoeline
+
+services:
+  app:
+    image: ${AVOELINE_IMAGE:-ghcr.io/uili-grocery-huili-mocery/avoeline_website:latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      APP_ENV: production
+    expose:
+      - "3000"
+    # Loopback only, for checks over SSH (curl http://127.0.0.1:3000/api/health).
+    ports:
+      - "127.0.0.1:3000:3000"
+    mem_limit: 1400m
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  cron:
+    image: ${AVOELINE_IMAGE:-ghcr.io/uili-grocery-huili-mocery/avoeline_website:latest}
+    restart: unless-stopped
+    command: ["node", "scripts/cron/run.mjs"]
+    environment:
+      # Talks to the app over the private compose network; CRON_SECRET is sent as a
+      # Bearer header (never in the URL, never logged).
+      APP_URL: http://app:3000
+      CRON_SECRET: ${CRON_SECRET:?CRON_SECRET must be set in /opt/avoeline/.env}
+    depends_on:
+      app:
+        condition: service_healthy
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?CLOUDFLARE_TUNNEL_TOKEN must be set in /opt/avoeline/.env}
+    depends_on:
+      app:
+        condition: service_healthy
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }

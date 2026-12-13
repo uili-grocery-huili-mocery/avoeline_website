@@ -80,6 +80,7 @@
     "cron:once": "node scripts/cron/run.mjs --once"
   },
   "dependencies": {
+    "@next/bundle-analyzer": "^16.4.0",
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^1.4.0",
     "@supabase/ssr": "^0.12.7",
@@ -108,7 +109,6 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
     "@electric-sql/pglite": "^0.6.2",
-    "@next/bundle-analyzer": "^16.2.6",
     "@playwright/test": "^1.56.0",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
