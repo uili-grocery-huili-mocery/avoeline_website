@@ -3,9 +3,8 @@
 # `ubuntu` user):   curl -fsSL <raw url of this file> | bash      or   bash server-setup.sh
 #
 # Installs Docker, adds a 2 GB swap file (the 2 GB plan needs it during restarts),
-# turns on automatic security updates, closes every inbound port except SSH (traffic
-# arrives through the Cloudflare Tunnel, which only connects outward), and prepares
-# /opt/avoeline. Safe to run twice.
+# turns on automatic security updates, closes every inbound port except SSH, HTTP and
+# HTTPS (Caddy serves the site), and prepares /opt/avoeline. Safe to run twice.
 set -euo pipefail
 
 echo "==> Updating packages"
@@ -32,8 +31,11 @@ if ! swapon --show | grep -q /swapfile; then
   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
 fi
 
-echo "==> Firewall: SSH only (web traffic comes through the Cloudflare Tunnel)"
+echo "==> Firewall: SSH, HTTP, HTTPS (Caddy)"
 sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow 443/udp
 sudo ufw --force enable
 
 echo "==> /opt/avoeline"
@@ -47,6 +49,6 @@ grep -q COMPOSE_ENV_FILES ~/.bashrc || echo 'export COMPOSE_ENV_FILES=.env,.imag
 
 echo
 echo "Done. Log out and back in (docker group), then:"
-echo "  1. put docker-compose.yml and .env in /opt/avoeline (docs/deploy/aws-lightsail.md)"
+echo "  1. put docker-compose.yml, Caddyfile and .env in /opt/avoeline (docs/deploy/aws-lightsail.md)"
 echo "  2. chmod 600 /opt/avoeline/.env"
 echo "  3. cd /opt/avoeline && docker compose pull && docker compose up -d   (reads .env and .image)"

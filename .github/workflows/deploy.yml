@@ -83,13 +83,13 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           sparse-checkout: deploy
-      - name: Copy compose file
+      - name: Copy compose file and Caddyfile
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.LIGHTSAIL_HOST }}
           username: ${{ secrets.LIGHTSAIL_USER }}
           key: ${{ secrets.LIGHTSAIL_SSH_KEY }}
-          source: deploy/docker-compose.prod.yml
+          source: deploy/docker-compose.prod.yml,deploy/Caddyfile
           target: /opt/avoeline
           strip_components: 1
       - name: Pull and restart

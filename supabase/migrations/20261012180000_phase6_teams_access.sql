@@ -38,6 +38,9 @@ grant all on public.access_grants to service_role;
 alter table public.recruitment_forms
   add column if not exists public_token text;
 
+-- pgcrypto lives in `extensions` on hosted Supabase and in `public` on plain Postgres.
+set local search_path = public, extensions;
+
 update public.recruitment_forms
 set public_token = encode(gen_random_bytes(24), 'hex')
 where public_token is null or btrim(public_token) = '';
