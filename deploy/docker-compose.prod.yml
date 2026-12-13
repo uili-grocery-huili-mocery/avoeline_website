@@ -3,7 +3,7 @@
 #   app          Next.js (the web app)
 #   cron         scheduled jobs: calls /api/cron/* on the app (scripts/cron/jobs.mjs) —
 #                email outbox every minute, certificates, reminders, renewals …
-#   cloudflared  Cloudflare Tunnel: avoeline.com → app. No inbound ports are opened on
+#   cloudflared  Cloudflare Tunnel: avoeline.aroxes.com → app. No inbound ports are opened on
 #                the server; TLS, caching and DDoS protection happen at Cloudflare.
 #
 # Lives at /opt/avoeline/docker-compose.yml on the server, next to .env

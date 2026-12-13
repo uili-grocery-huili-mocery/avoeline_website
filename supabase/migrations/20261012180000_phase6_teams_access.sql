@@ -39,7 +39,7 @@ alter table public.recruitment_forms
   add column if not exists public_token text;
 
 update public.recruitment_forms
-set public_token = encode(gen_random_bytes(24), 'hex')
+set public_token = encode(extensions.gen_random_bytes(24), 'hex')
 where public_token is null or btrim(public_token) = '';
 
 alter table public.recruitment_forms

@@ -1,4 +1,4 @@
-# Deploying Avoeline on AWS Lightsail (avoeline.com)
+# Deploying Avoeline on AWS Lightsail (avoeline.aroxes.com)
 
 Owner runbook. One Lightsail instance runs three containers from
 `deploy/docker-compose.prod.yml`:
@@ -7,9 +7,9 @@ Owner runbook. One Lightsail instance runs three containers from
 |---|---|
 | `app` | The Next.js web app. |
 | `cron` | Scheduled jobs: calls `/api/cron/*` (`scripts/cron/jobs.mjs`). Includes the email outbox every minute; without it organizer mail never sends. |
-| `cloudflared` | Cloudflare Tunnel. Carries `avoeline.com` to `app`. The server has **no open web ports**; TLS, caching and DDoS protection are at Cloudflare. |
+| `cloudflared` | Cloudflare Tunnel. Carries `avoeline.aroxes.com` to `app`. The server has **no open web ports**; TLS, caching and DDoS protection are at Cloudflare. |
 
-Supabase (database, logins, file storage) stays where it is. GitHub Actions builds the image after CI
+Supabase (database, logins, file storage) is project `yeeamedashfyurzoguqs` in Sydney. GitHub Actions builds the image after CI
 passes on `main`, pushes it to `ghcr.io` (private), and rolls it out over SSH
 (`.github/workflows/deploy.yml`).
 
@@ -23,13 +23,13 @@ expires 6 June 2027). For a large event, snapshot and move to the 4 GB plan for 
 1. **Credits and budget.** AWS console → Billing → Credits: confirm the $100 is there.
    Billing → Budgets → create a **$10 monthly cost budget** with an email alert.
 2. **Create the instance.** Lightsail → Create instance:
-   - Region: the one **closest to your Supabase project** (Supabase dashboard → Project
-     Settings → General → Region). Mumbai (`ap-south-1`) or Singapore if Supabase is there.
+   - Region: **Sydney (`ap-southeast-2`)**, the same region as the Supabase project
+     (`yeeamedashfyurzoguqs`). Keep the app and the database in one region.
    - Platform Linux/Unix, blueprint **OS Only → Ubuntu 24.04 LTS**.
    - SSH key: create a new key pair and download the `.pem` file. Keep it safe.
-   - Plan: **$12 (2 GB RAM, 2 vCPU, 60 GB SSD)**. Name: `avoeline-prod`.
+   - Plan: **$12 (2 GB RAM, 2 vCPU, 60 GB SSD)**. Name: `avoeline-web`.
    - Turn on **automatic snapshots**.
-3. **Static IP.** Lightsail → Networking → Create static IP → attach to `avoeline-prod`
+3. **Static IP.** Lightsail → Networking → Create static IP → attach to `avoeline-web`
    (free while attached). You need it for SSH and for GitHub deploys.
 4. **Lightsail firewall.** Instance → Networking → IPv4 firewall: keep **SSH (22)** only and
    delete the HTTP (80) rule. Web traffic arrives through the tunnel, not these ports.
@@ -70,13 +70,11 @@ docker login ghcr.io -u <your-github-username>      # paste the token as the pas
    after `--token`). It goes into `.env` as `CLOUDFLARE_TUNNEL_TOKEN`. You don't run the
    command shown; the `cloudflared` container does.
 3. **Public hostnames** → add:
-   - `avoeline.com` → Service type **HTTP**, URL **`app:3000`**
-   - `www.avoeline.com` → **HTTP**, `app:3000` (or a redirect rule to `avoeline.com`)
+   - `avoeline.aroxes.com` → Service type **HTTP**, URL **`app:3000`**
 
-   Cloudflare creates the DNS records itself. Remove any older A/CNAME records for
-   `avoeline.com` that point at Vercel.
-4. Cloudflare → SSL/TLS → mode **Full**. Rules → add a **redirect rule**:
-   `avoeline.aroxes.com/*` → `https://avoeline.com/$1` (301). This is on the aroxes.com zone.
+   Cloudflare creates the DNS record itself. This needs the `aroxes.com` zone on Cloudflare.
+   First delete the existing `avoeline` CNAME that points at Vercel, or the hostname is refused.
+4. Cloudflare → SSL/TLS → mode **Full**.
 
 ## 4. Secrets on the server (15 minutes)
 
@@ -103,7 +101,7 @@ Repository → Settings:
   - `LIGHTSAIL_SSH_KEY` = the full contents of the `.pem` file
 - **Secrets and variables → Actions → Variables** (public values baked into the browser bundle):
   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-    `NEXT_PUBLIC_APP_URL=https://avoeline.com`, `NEXT_PUBLIC_SITE_URL=https://avoeline.com`,
+    `NEXT_PUBLIC_APP_URL=https://avoeline.aroxes.com`, `NEXT_PUBLIC_SITE_URL=https://avoeline.aroxes.com`,
     `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
   - **`DEPLOY_ENABLED=true`** (the switch that turns deploys on)
 - **Environments → New environment `production`.** Optionally add yourself as a required
@@ -111,18 +109,21 @@ Repository → Settings:
 
 ## 6. Logins on the new domain (10 minutes)
 
-- **Supabase** → Authentication → URL Configuration: Site URL `https://avoeline.com`;
-  Redirect URLs add `https://avoeline.com/**` (keep the old ones until Vercel is retired).
+- **Supabase** → Authentication → URL Configuration: Site URL `https://avoeline.aroxes.com`;
+  Redirect URLs add `https://avoeline.aroxes.com/**`.
+- **Supabase** → Authentication → Hooks → **Send Email** → type **HTTPS**, URL
+  `https://avoeline.aroxes.com/api/auth/email-hook` → Generate secret → put it in `.env` as
+  `SUPABASE_AUTH_EMAIL_HOOK_SECRET` (see `docs/email-platform-setup.md`).
 - **Supabase** → Authentication → Password: enable **leaked password protection**.
 - **Google Cloud** → APIs & Services → Credentials → the OAuth client:
-  - Authorized JavaScript origins: `https://avoeline.com`
-  - Authorized redirect URIs: `https://avoeline.com/api/connections/google/callback`
+  - Authorized JavaScript origins: `https://avoeline.aroxes.com`
+  - Authorized redirect URIs: `https://avoeline.aroxes.com/api/connections/google/callback`
     and the Supabase Google sign-in callback shown in Supabase → Auth → Providers → Google.
-  - OAuth consent screen: app domain and privacy/terms links on `https://avoeline.com`.
+  - OAuth consent screen: app domain and privacy/terms links on `https://avoeline.aroxes.com`.
 - **Google verification:** `gmail.send` is a restricted scope. Submit the app for
   verification now (consent screen → Publish app → Prepare for verification). Until it's
   approved, only test users you list can connect Gmail.
-- **Turnstile:** add `avoeline.com` to the widget's allowed hostnames.
+- **Turnstile:** add `avoeline.aroxes.com` to the widget's allowed hostnames.
 
 ## 7. First deploy
 
@@ -139,10 +140,10 @@ docker compose logs --tail=50 cron        # every job should report 200
 curl -s http://127.0.0.1:3000/api/health  # {"ok":true}
 ```
 
-Open https://avoeline.com, sign up with the email in `PLATFORM_ADMIN_EMAILS`, and promote the
+Open https://avoeline.aroxes.com, sign up with the email in `PLATFORM_ADMIN_EMAILS`, and promote the
 account in `/admin`. Then run the launch checklist below.
 
-## Launch checklist (on avoeline.com)
+## Launch checklist (on avoeline.aroxes.com)
 
 - [ ] Sign up → onboarding → plan; verification email arrives (from `welcome@`/`no-reply@`)
 - [ ] Create, publish and register for a free event; ticket email and QR arrive
@@ -167,6 +168,6 @@ account in `/admin`. Then run the launch checklist below.
 
 ## Retiring Vercel
 
-When avoeline.com has run cleanly for a few days, remove the domains from the Vercel
+When avoeline.aroxes.com has run cleanly for a few days, remove the domains from the Vercel
 project and pause it. Disconnect the duplicate **avoeline-website** project now; it fails
 every check.
