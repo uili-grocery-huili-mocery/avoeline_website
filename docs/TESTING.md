@@ -69,7 +69,7 @@ Sign in at **/admin/signin** for staff/owner (or `/auth/signin` — owners land 
 
 Staff **Ops Desk Demo** on hero events; **Cyber CTF Lead** → `attendee1@avoeline.demo`. Club 1 has **Executive Board**. Depts get a sample event each.
 
-**Playwright (optional):** after seed, set `E2E_EVENT_ID` to Demo Spring’s UUID and `E2E_ENTER_CODE=AV-DEMO001`, then `npm run test:e2e -- e2e/smoke.spec.ts`. Latest live audit: [`docs/hackathon-e2e-audit-2026-10-19.md`](hackathon-e2e-audit-2026-10-19.md).
+**Playwright (optional):** after seed, set `E2E_DEMO_SEEDED=1`, `E2E_EVENT_ID` to Demo Spring’s UUID and `E2E_ENTER_CODE=AV-DEMO001`, then `npm run test:e2e -- e2e/smoke.spec.ts`. Latest live audit: [`docs/hackathon-e2e-audit-2026-10-19.md`](hackathon-e2e-audit-2026-10-19.md).
 
 ---
 

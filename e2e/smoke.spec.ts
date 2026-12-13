@@ -77,6 +77,14 @@ test.describe("hackathon access gate (demo seed defaults)", () => {
   });
 
   test("enter code unlocks compete tabs", async ({ page }) => {
+    // Needs the seeded demo hackathon and its access code in a real database
+    // (`npm run seed:demo` against local Supabase). CI's smoke job runs the built app
+    // against a placeholder Supabase URL, so the event can never load there and this
+    // test would fail on every merge to main — which also blocks the auto-deploy.
+    test.skip(
+      process.env.E2E_DEMO_SEEDED !== "1",
+      "needs seeded demo data: run `npm run seed:demo`, then set E2E_DEMO_SEEDED=1",
+    );
     await page.goto(`/events/${eventId}/enter`, {
       waitUntil: "domcontentloaded",
       timeout: 120_000,
