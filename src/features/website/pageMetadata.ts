@@ -37,6 +37,9 @@ function siteOrigin(): string {
   );
 }
 
+/** Link-preview image used when a page has no image of its own (scripts/brand/build-brand-assets.mjs). */
+export const DEFAULT_OG_IMAGE = "/brand/og-default.png";
+
 /** Build Next.js `Metadata` from `site_pages.seo` with safe fallbacks. */
 export function buildPageMetadata(seo: Json | null | undefined, fallback: SeoFallback): Metadata {
   const fields = asSeo(seo);
@@ -58,21 +61,21 @@ export function buildPageMetadata(seo: Json | null | undefined, fallback: SeoFal
     meta.alternates = { canonical };
   }
 
-  if (fields.ogImage || description || title) {
-    meta.openGraph = {
-      title,
-      description,
-      url: canonical,
-      images: fields.ogImage ? [{ url: fields.ogImage }] : undefined,
-      type: "website",
-    };
-    meta.twitter = {
-      card: fields.ogImage ? "summary_large_image" : "summary",
-      title,
-      description,
-      images: fields.ogImage ? [fields.ogImage] : undefined,
-    };
-  }
+  const image = fields.ogImage || DEFAULT_OG_IMAGE;
+  meta.openGraph = {
+    title,
+    description,
+    url: canonical,
+    siteName: "Avoeline",
+    images: [{ url: image }],
+    type: "website",
+  };
+  meta.twitter = {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [image],
+  };
 
   return meta;
 }

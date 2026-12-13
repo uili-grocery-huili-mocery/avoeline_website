@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEFAULT_OG_IMAGE } from "@/src/features/website";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { AccessGate } from "@/src/features/access/ui";
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
   const title = `${meta.title} — Avoeline`;
   const description = meta.description || `Register for ${meta.title} on Avoeline.`;
-  const ogImage = meta.bannerImage || undefined;
+  const ogImage = meta.bannerImage || DEFAULT_OG_IMAGE;
   return {
     title,
     description,
@@ -47,13 +48,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       type: "website",
       url: await absoluteUrl(`/e/${eventId}`),
-      images: ogImage ? [{ url: ogImage }] : undefined,
+      siteName: "Avoeline",
+      images: [{ url: ogImage }],
     },
     twitter: {
-      card: ogImage ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title: meta.title,
       description,
-      images: ogImage ? [ogImage] : undefined,
+      images: [ogImage],
     },
   };
 }
