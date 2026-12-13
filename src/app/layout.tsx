@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
-import { DEFAULT_OG_IMAGE, getSiteOrigin } from "@/src/features/website/pageMetadata";
+import { DEFAULT_OG_IMAGE, getSiteOrigin } from "@/src/features/website";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ToastProvider } from "@/src/shared_components/ui/Toast";
 

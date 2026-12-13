@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DEFAULT_OG_IMAGE } from "@/src/features/website/pageMetadata";
+import { DEFAULT_OG_IMAGE } from "@/src/features/website";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { AccessGate } from "@/src/features/access/ui";
