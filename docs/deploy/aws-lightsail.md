@@ -7,7 +7,7 @@ Owner runbook. One Lightsail instance runs three containers from
 |---|---|
 | `app` | The Next.js web app. |
 | `cron` | Scheduled jobs: calls `/api/cron/*` (`scripts/cron/jobs.mjs`). Includes the email outbox every minute; without it organizer mail never sends. |
-| `cloudflared` | Cloudflare Tunnel. Carries `avoeline.aroxes.com` to `app`. The server has **no open web ports**; TLS, caching and DDoS protection are at Cloudflare. |
+| `caddy` | HTTPS for `avoeline.aroxes.com`: gets and renews the Let's Encrypt certificate, redirects http → https, proxies to `app`. Only ports 22, 80 and 443 are open. |
 
 Supabase (database, logins, file storage) is project `yeeamedashfyurzoguqs` in Sydney. GitHub Actions builds the image after CI
 passes on `main`, pushes it to `ghcr.io` (private), and rolls it out over SSH
@@ -31,8 +31,8 @@ expires 6 June 2027). For a large event, snapshot and move to the 4 GB plan for 
    - Turn on **automatic snapshots**.
 3. **Static IP.** Lightsail → Networking → Create static IP → attach to `avoeline-web`
    (free while attached). You need it for SSH and for GitHub deploys.
-4. **Lightsail firewall.** Instance → Networking → IPv4 firewall: keep **SSH (22)** only and
-   delete the HTTP (80) rule. Web traffic arrives through the tunnel, not these ports.
+4. **Lightsail firewall.** Instance → Networking → IPv4 firewall: allow **SSH (22)**,
+   **HTTP (80)** and **HTTPS (443)**. Caddy needs 80 and 443 for the certificate and the site.
 
 ## 2. Server setup (10 minutes)
 
@@ -62,19 +62,17 @@ On the server:
 docker login ghcr.io -u <your-github-username>      # paste the token as the password
 ```
 
-## 3. Cloudflare Tunnel (10 minutes)
+## 3. DNS at Hostinger (5 minutes, on launch day)
 
-1. Cloudflare dashboard → **Zero Trust** → Networks → **Tunnels** → Create a tunnel →
-   **Cloudflared** → name `avoeline-prod`.
-2. On the "Install connector" step choose Docker and **copy only the token** (the long value
-   after `--token`). It goes into `.env` as `CLOUDFLARE_TUNNEL_TOKEN`. You don't run the
-   command shown; the `cloudflared` container does.
-3. **Public hostnames** → add:
-   - `avoeline.aroxes.com` → Service type **HTTP**, URL **`app:3000`**
+aroxes.com's DNS is managed at Hostinger. hPanel → Domains → aroxes.com → **DNS / Nameservers**:
 
-   Cloudflare creates the DNS record itself. This needs the `aroxes.com` zone on Cloudflare.
-   First delete the existing `avoeline` CNAME that points at Vercel, or the hostname is refused.
-4. Cloudflare → SSL/TLS → mode **Full**.
+1. Delete the existing `avoeline` record (the CNAME that points at Vercel). This is the
+   moment the live site moves from Vercel to AWS.
+2. Add an **A** record: name `avoeline`, points to the static IP, TTL 300.
+3. Within a few minutes Caddy sees the domain and gets the HTTPS certificate by itself
+   (`docker compose logs caddy` shows "certificate obtained successfully").
+
+Don't add an AAAA record; the server has no IPv6 address configured.
 
 ## 4. Secrets on the server (15 minutes)
 
@@ -135,7 +133,7 @@ Then check:
 ```bash
 ssh ubuntu@<STATIC_IP>
 cd /opt/avoeline
-docker compose ps                         # app healthy, cron and cloudflared up
+docker compose ps                         # app healthy, cron and caddy up
 docker compose logs --tail=50 cron        # every job should report 200
 curl -s http://127.0.0.1:3000/api/health  # {"ok":true}
 ```
@@ -160,7 +158,7 @@ account in `/admin`. Then run the launch checklist below.
 |---|---|
 | Deploy | Merge to `main`; it rolls out after CI passes |
 | Roll back | Actions → Deploy → Run workflow → `image_tag` = an earlier commit SHA |
-| Logs | `docker compose logs -f app` / `cron` / `cloudflared` |
+| Logs | `docker compose logs -f app` / `cron` / `caddy` |
 | Restart | `docker compose restart app` |
 | Change a secret | edit `/opt/avoeline/.env`, then `docker compose up -d` |
 | Big event | Lightsail snapshot → create a 4 GB instance from it → move the static IP |

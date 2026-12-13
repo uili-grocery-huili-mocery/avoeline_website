@@ -3,11 +3,11 @@
 #   app          Next.js (the web app)
 #   cron         scheduled jobs: calls /api/cron/* on the app (scripts/cron/jobs.mjs) —
 #                email outbox every minute, certificates, reminders, renewals …
-#   cloudflared  Cloudflare Tunnel: avoeline.aroxes.com → app. No inbound ports are opened on
-#                the server; TLS, caching and DDoS protection happen at Cloudflare.
+#   caddy        HTTPS for SITE_DOMAIN (avoeline.aroxes.com): automatic Let's Encrypt
+#                certificate, http → https, proxies to app. Only ports 80/443 are public.
 #
 # Lives at /opt/avoeline/docker-compose.yml on the server, next to .env
-# (secrets, chmod 600, never in git). Deploys: `docker compose pull && docker compose up -d`.
+# (secrets, chmod 600, never in git) and Caddyfile. Deploys: `docker compose pull && docker compose up -d`.
 
 name: avoeline
 
@@ -58,12 +58,19 @@ services:
       driver: json-file
       options: { max-size: "5m", max-file: "3" }
 
-  cloudflared:
-    image: cloudflare/cloudflared:latest
+  caddy:
+    image: caddy:2
     restart: unless-stopped
-    command: ["tunnel", "--no-autoupdate", "run"]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
     environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?CLOUDFLARE_TUNNEL_TOKEN must be set in /opt/avoeline/.env}
+      SITE_DOMAIN: ${SITE_DOMAIN:-avoeline.aroxes.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
     depends_on:
       app:
         condition: service_healthy
@@ -71,3 +78,8 @@ services:
     logging:
       driver: json-file
       options: { max-size: "5m", max-file: "3" }
+
+volumes:
+  # Holds the HTTPS certificates; keep it so renewals don't hit Let's Encrypt limits.
+  caddy_data:
+  caddy_config:
