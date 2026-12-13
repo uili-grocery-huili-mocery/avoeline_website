@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
+import { DEFAULT_OG_IMAGE, getSiteOrigin } from "@/src/features/website/pageMetadata";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ToastProvider } from "@/src/shared_components/ui/Toast";
 
@@ -27,9 +28,17 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  // Makes relative image URLs (link previews) absolute on whatever domain we run on.
+  metadataBase: new URL(getSiteOrigin()),
   title: "Avoeline — Event Management Platform",
   description:
     "Avoeline helps organizers plan, execute, and analyse events — while connecting them with the best vendors in one place.",
+  openGraph: {
+    siteName: "Avoeline",
+    type: "website",
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630 }],
+  },
+  twitter: { card: "summary_large_image", images: [DEFAULT_OG_IMAGE] },
   verification: {
     google: "Bo1baJxtjhLB4HXAPwN6ATf5nsgYrPx1DkjrkXY48xY",
   },
