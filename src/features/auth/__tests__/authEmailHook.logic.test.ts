@@ -106,6 +106,21 @@ describe("buildAuthEmails", () => {
     }
   });
 
+  it("recovery links straight to the app verify route (works on any device), no code", () => {
+    const [m] = buildAuthEmails(payload("recovery"), SUPA);
+    const url = new URL(m.actionUrl!);
+    assert.equal(url.origin + url.pathname, "https://app.example.com/auth/reset-password/verify");
+    assert.equal(url.searchParams.get("token_hash"), "hash_abc");
+    assert.equal(url.searchParams.get("type"), "recovery");
+    assert.equal(m.code, undefined);
+  });
+
+  it("recovery falls back to the Supabase verify link without an app origin", () => {
+    const [m] = buildAuthEmails(payload("recovery", { redirect_to: "", site_url: "" }), SUPA);
+    const url = new URL(m.actionUrl!);
+    assert.equal(url.origin + url.pathname, `${SUPA}/auth/v1/verify`);
+  });
+
   it("reauthentication sends only a code", () => {
     const [m] = buildAuthEmails(payload("reauthentication", { token_hash: undefined }), SUPA);
     assert.equal(m.actionUrl, undefined);
@@ -148,7 +163,7 @@ describe("buildAuthEmails", () => {
   });
 
   it("text part includes link and code, never a password", () => {
-    const [m] = buildAuthEmails(payload("recovery"), SUPA);
+    const [m] = buildAuthEmails(payload("magiclink"), SUPA);
     const text = authEmailText(m);
     assert.match(text, /auth\/v1\/verify/);
     assert.match(text, /123456/);
