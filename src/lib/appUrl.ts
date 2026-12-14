@@ -41,6 +41,27 @@ export async function absoluteUrl(path: string): Promise<string> {
 }
 
 /** The public registration link for an event -- the URL organizers share. */
+/**
+ * The public origin for redirects built inside route handlers.
+ *
+ * Don't use `req.nextUrl.origin` for that: behind a reverse proxy (Caddy on the
+ * Lightsail server) it is the app's internal address, e.g. `https://localhost:3000`,
+ * so every redirect would send the visitor somewhere unreachable. Same order as
+ * `absoluteUrl`: NEXT_PUBLIC_SITE_URL, then forwarded/host headers, then nextUrl.
+ */
+export function requestOrigin(req: { headers: Headers; nextUrl: { origin: string } }): string {
+  const configured = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/$/, "");
+  if (configured) return configured;
+
+  const first = (value: string | null) => value?.split(",")[0]?.trim() || null;
+  const host = first(req.headers.get("x-forwarded-host")) ?? first(req.headers.get("host"));
+  if (!host) return req.nextUrl.origin;
+  const proto =
+    first(req.headers.get("x-forwarded-proto")) ??
+    (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+
 export function registrationPath(eventId: string): string {
   return `/events/${eventId}`;
 }

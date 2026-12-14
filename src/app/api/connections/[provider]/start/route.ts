@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requestOrigin } from "@/src/lib/appUrl";
 import { AuthService } from "@/src/features/auth/server";
 import { startOAuthConnect } from "@/src/features/connections/server";
 import type { ConnectionCapability, ConnectionOwnerType } from "@/src/features/connections";
@@ -13,7 +14,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
 
   const user = await AuthService.getCurrentUser();
   if (!user) {
-    return NextResponse.redirect(new URL("/auth/signin", req.nextUrl.origin));
+    return NextResponse.redirect(new URL("/auth/signin", requestOrigin(req)));
   }
 
   const rawCap = req.nextUrl.searchParams.get("capability") || "email.send";
@@ -37,12 +38,12 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
     ownerId,
     capability,
     returnTo,
-    origin: req.nextUrl.origin,
+    origin: requestOrigin(req),
     loginHint,
   });
 
   if (!started.ok) {
-    const dest = new URL(returnTo, req.nextUrl.origin);
+    const dest = new URL(returnTo, requestOrigin(req));
     dest.searchParams.set("e", started.error);
     return NextResponse.redirect(dest);
   }
