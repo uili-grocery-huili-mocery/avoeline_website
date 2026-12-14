@@ -11,6 +11,10 @@ import type { LegacyRegisterButtonState, PublicOrgCredit } from "./types";
 export const PUBLIC_EVENT_FORBIDDEN_KEYS = [
   "accessCode",
   "access_code",
+  "accessCodeHash",
+  "access_code_hash",
+  "accessCodeEnc",
+  "access_code_enc",
   "meetingPassword",
   "meeting_password",
   "meetingLink",

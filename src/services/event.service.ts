@@ -1,4 +1,5 @@
 import type { DbRow, DbValue } from "@/src/lib/dbRow";
+import { eventAccessCodeColumns } from "@/src/lib/eventAccessCode";
 import { cache } from "react";
 import { randomUUID } from "crypto";
 import { EventFormData, EventModel } from "./models/event.model";
@@ -618,7 +619,8 @@ export const EventService = {
       ),
       status: event_to_be_added.status === "published" ? "published" : "draft",
       visibility: allowedVisibility(event_to_be_added.accessType, event_to_be_added.visibility),
-      access_code: event_to_be_added.accessCode,
+      // Hashed + encrypted at rest; the plain column stays empty (S7).
+      ...eventAccessCodeColumns(event_to_be_added.accessCode),
       language: event_to_be_added.language,
       banner_image:
         typeof event_to_be_added.bannerImage === "string" ? event_to_be_added.bannerImage : "",
@@ -1033,7 +1035,6 @@ export const EventService = {
       shortDescription: "short_description",
       status: "status",
       visibility: "visibility",
-      accessCode: "access_code",
       accessType: "visibility",
       waitlistEnabled: "waitlist_enabled",
       approvalRequired: "requires_approval",
@@ -1059,6 +1060,11 @@ export const EventService = {
       if (k === "access") continue;
       // P11: trigger-owned mirror of event_modules — never written from a model.
       if (k === "hackathonEnabled") continue;
+      // Access code: keyed hash + encrypted copy, never the plain column (S7).
+      if (k === "accessCode") {
+        Object.assign(snake, eventAccessCodeColumns(typeof v === "string" ? v : null));
+        continue;
+      }
       const col = map[k] || k;
       if (col === "visibility" && (v === "tiered" || v === "vip_tiered")) {
         snake.visibility = "vip_tiered";

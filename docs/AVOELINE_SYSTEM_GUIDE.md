@@ -719,10 +719,13 @@ against a cloud database unless explicitly told to.
 Fixed on 14 Dec: `next.config.ts` allowed optimized images only from the old Seoul Supabase
 host; it now reads the host from `NEXT_PUBLIC_SUPABASE_URL`.
 
+Fixed on 15 Dec: event access codes are stored as a keyed hash (HMAC-SHA256) plus an
+AES-256-GCM copy for the organizer's view; the plain column is cleared on save
+(`src/lib/eventAccessCode.ts`, migration `20261215120000`).
+
 | Gap | Impact | Suggested fix |
 | --- | --- | --- |
 | Production smoke workflow falls back to the old Vercel URL | The daily smoke does not test AWS | Set GitHub secret `PRODUCTION_SMOKE_URL=https://avoeline.aroxes.com` |
-| Event access codes stored in plain text (`events.access_code`) | Rule S7 asks for hashing; since 14 Dec clients can no longer read the column, so risk is server-side only | Hash at rest like hackathon codes (`access_code_hash`) |
 | Rate limiter is in memory | Fine on one server; limits reset on restart and wouldn't be shared across servers | Redis when scaling out |
 | No realtime (polling for scoreboards / scanner counts) | Slight delay, more requests | Supabase Realtime |
 | `@vercel/speed-insights` still loaded | Leftover from Vercel, no data on AWS | Remove after Vercel is retired |

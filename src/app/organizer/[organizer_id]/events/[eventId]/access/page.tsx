@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { revealEventAccessCode } from "@/src/lib/eventAccessCode";
 import { Mail } from "lucide-react";
 import { Card, CardBody } from "@/src/shared_components/ui/Card";
 import { DataTable, CellStack, type Column } from "@/src/shared_components/ui/DataTable";
@@ -231,7 +232,7 @@ export default async function EventAccessPage({
           <AccessSettingsForm
             eventId={eventId}
             visibility={accessType}
-            accessCode={event.accessCode}
+            accessCode={await revealEventAccessCode(eventId)}
             access={event.access}
           />
           {showGatedNote ? (

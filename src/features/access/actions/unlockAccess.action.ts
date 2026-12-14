@@ -1,5 +1,6 @@
 "use server";
 
+import { eventAccessCodeMatches, eventHasAccessCode } from "@/src/lib/eventAccessCode";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { EventService } from "@/src/services/event.service";
@@ -26,8 +27,7 @@ export async function unlockAccessAction(formData: FormData): Promise<void> {
   }
 
   const event = await EventService.getEventByID(eventId);
-  const required = String(event?.accessCode ?? "").trim();
-  if (!event || !required || code !== required) {
+  if (!event || !eventHasAccessCode(event) || !eventAccessCodeMatches(event, code)) {
     const q = new URLSearchParams();
     if (invite) q.set("invite", invite);
     q.set("bad", "1");

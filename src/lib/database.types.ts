@@ -2955,6 +2955,8 @@ export type Database = {
       events: {
         Row: {
           access_code: string | null;
+          access_code_enc: string | null;
+          access_code_hash: string | null;
           address: string | null;
           allow_group_registration: boolean;
           archived_at: string | null;
@@ -3037,6 +3039,8 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           access_code?: string | null;
+          access_code_enc?: string | null;
+          access_code_hash?: string | null;
           address?: string | null;
           allow_group_registration?: boolean;
           archived_at?: string | null;
@@ -3118,6 +3122,8 @@ export type Database = {
         };
         Update: {
           access_code?: string | null;
+          access_code_enc?: string | null;
+          access_code_hash?: string | null;
           address?: string | null;
           allow_group_registration?: boolean;
           archived_at?: string | null;

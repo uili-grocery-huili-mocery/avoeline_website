@@ -354,6 +354,8 @@ describe("role matrix (temporary users)", () => {
     for (const user of [null, U.orgA, U.outsider]) {
       for (const col of [
         "access_code",
+        "access_code_hash",
+        "access_code_enc",
         "meeting_password",
         "meeting_link",
         "payment_instructions",

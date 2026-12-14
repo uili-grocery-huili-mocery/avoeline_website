@@ -1,4 +1,5 @@
 import "server-only";
+import { eventHasAccessCode } from "@/src/lib/eventAccessCode";
 import { unstable_cache } from "next/cache";
 
 import { cache } from "react";
@@ -562,9 +563,7 @@ export const getPublicEventView = cache(
 
     const accessType = accessTypeOf(event);
     const needsGate =
-      accessType === "invite_only" ||
-      accessType === "private" ||
-      !!String(event.accessCode || "").trim();
+      accessType === "invite_only" || accessType === "private" || eventHasAccessCode(event);
 
     // Rate-limit code / token probing (including hybrid invite unlock probes).
     if (attempt.code || attempt.token) {
