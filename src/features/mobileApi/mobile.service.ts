@@ -2,12 +2,14 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { regStatusFromDb } from "@/data/statusMaps";
+import { payStatusFromDb, regStatusFromDb } from "@/data/statusMaps";
 import { EventService } from "@/src/services/event.service";
 import { EventModel } from "@/src/services/models/event.model";
 import { eventLifecycle } from "@/src/lib/eventState";
 import { getStaffEventGrant, grantAllowsCheckIn } from "@/src/features/hackathon/server";
 import { signCheckInToken } from "@/src/features/registration";
+import { ticketStage, stageHasQr, type TicketStage } from "@/src/features/registration";
+import { certsForUser } from "@/src/features/certificates/server";
 import type { BearerUser } from "@/src/features/auth";
 import { staffEventIdsForUser } from "@/src/features/teams/server";
 import { listActiveGrantsForUser } from "@/src/features/permissions/server";
@@ -189,11 +191,21 @@ export async function searchAttendees(input: {
 export type MobileTicket = {
   registrationId: string;
   shortCode: string;
+  /** confirmed | pending | checked_in | waitlisted | cancelled */
   status: string;
+  /** free | pending | completed | failed */
+  paymentStatus: string;
+  /** What to show: ticket_ready | checked_in | awaiting_payment | awaiting_approval | waitlisted | cancelled */
+  stage: TicketStage;
   tier: string;
   checkedIn: boolean;
-  /** Signed check-in token; the app renders it as a QR (never stored as an image). */
-  qrToken: string;
+  amountDue: number;
+  paymentProofSent: boolean;
+  /**
+   * Signed check-in token, only for tickets that can be admitted (stage ticket_ready or
+   * checked_in); null otherwise. The app renders it as a QR (never stored as an image).
+   */
+  qrToken: string | null;
   event: MobileEvent;
 };
 
@@ -202,7 +214,8 @@ export type MobileTicket = {
  * public registrations made with their (confirmed) email address.
  */
 export async function myTickets(bearer: BearerUser): Promise<MobileTicket[]> {
-  const cols = "id, event_id, short_code, status, tier, checked_in, created_at";
+  const cols =
+    "id, event_id, short_code, status, payment_status, final_price, payment_proof_path, tier, checked_in, created_at";
   const [byUser, byEmail] = await Promise.all([
     supabaseAdmin.from(TABLES.REGISTRATIONS).select(cols).eq("user_id", bearer.userId).limit(200),
     bearer.emailConfirmed && bearer.email
@@ -232,15 +245,97 @@ export async function myTickets(bearer: BearerUser): Promise<MobileTicket[]> {
   for (const r of rows) {
     const event = events.get(String(r.event_id));
     if (!event) continue;
+    const status = regStatusFromDb(r.status as string);
+    const paymentStatus = payStatusFromDb(r.payment_status as string);
+    const checkedIn = Boolean(r.checked_in);
+    const stage = ticketStage({ status, paymentStatus, checkedIn });
     out.push({
       registrationId: String(r.id),
       shortCode: String(r.short_code || ""),
-      status: regStatusFromDb(r.status as string),
+      status,
+      paymentStatus,
+      stage,
       tier: String(r.tier || ""),
-      checkedIn: Boolean(r.checked_in),
-      qrToken: signCheckInToken({ registrationId: String(r.id), eventId: event.id }),
+      checkedIn,
+      amountDue: stage === "awaiting_payment" ? Number(r.final_price ?? 0) : 0,
+      paymentProofSent: Boolean(r.payment_proof_path),
+      qrToken: stageHasQr(stage)
+        ? signCheckInToken({ registrationId: String(r.id), eventId: event.id })
+        : null,
       event: toMobileEvent(event),
     });
   }
   return out.sort((a, b) => b.event.startDate.localeCompare(a.event.startDate));
+}
+
+export type MobileCertificate = {
+  id: string;
+  verificationCode: string;
+  certificateNumber: string;
+  status: "issued" | "revoked";
+  recipientName: string;
+  eventId: string;
+  eventTitle: string;
+  role: string | null;
+  award: string | null;
+  issuedAt: string | null;
+  /** Public page (share this). */
+  verifyUrl: string;
+  /** PDF rendered on demand by the server. */
+  downloadUrl: string;
+};
+
+/**
+ * Certificates issued to this account: linked to it directly, or to one of its own
+ * registrations (registered with its confirmed email before signing up).
+ */
+export async function myCertificates(
+  bearer: BearerUser,
+  origin: string,
+): Promise<MobileCertificate[]> {
+  const direct = await certsForUser(bearer.userId);
+  let viaRegistrations: typeof direct = [];
+  if (bearer.emailConfirmed && bearer.email) {
+    const { data: regs, error } = await supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .select("id")
+      .eq("attendee_email", bearer.email.toLowerCase())
+      .limit(500);
+    if (error) throw error;
+    const ids = (regs ?? []).map((r) => String(r.id));
+    if (ids.length) {
+      const { data, error: certErr } = await supabaseAdmin
+        .from(TABLES.CERTIFICATES)
+        .select("id")
+        .in("registration_id", ids)
+        .limit(500);
+      if (certErr) throw certErr;
+      const known = new Set(direct.map((c) => c.id));
+      const { getCertificateById } = await import("@/src/features/certificates/server");
+      const extra = await Promise.all(
+        (data ?? [])
+          .map((c) => String(c.id))
+          .filter((id) => !known.has(id))
+          .map((id) => getCertificateById(id).catch(() => null)),
+      );
+      viaRegistrations = extra.filter((c): c is NonNullable<typeof c> => !!c);
+    }
+  }
+  const base = origin.replace(/\/$/, "");
+  return [...direct, ...viaRegistrations]
+    .map((c) => ({
+      id: c.id,
+      verificationCode: c.verificationCode,
+      certificateNumber: c.certificateNumber,
+      status: c.status,
+      recipientName: c.data?.recipient_name || "",
+      eventId: c.eventId,
+      eventTitle: c.data?.event_title || "",
+      role: c.data?.role || null,
+      award: c.data?.award || null,
+      issuedAt: c.issuedAt,
+      verifyUrl: `${base}/verify/${encodeURIComponent(c.verificationCode)}`,
+      downloadUrl: `${base}/certificate/${encodeURIComponent(c.verificationCode)}/download`,
+    }))
+    .sort((a, b) => String(b.issuedAt || "").localeCompare(String(a.issuedAt || "")));
 }

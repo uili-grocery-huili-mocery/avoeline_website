@@ -3,3 +3,7 @@
  * Mobile API v1 — public types and plain (isomorphic) logic.
  * Other modules and app/ pages import mobileApi only through index.ts / server.ts / actions.ts / ui.ts.
  */
+export { toAppPublicEvent } from "./publicEvent.logic";
+export type { AppPublicEvent } from "./publicEvent.logic";
+export { toAppEventList, MAX_PAGE } from "./eventList.logic";
+export type { AppEventList, AppEventCard } from "./eventList.logic";

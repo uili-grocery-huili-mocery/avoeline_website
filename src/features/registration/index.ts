@@ -18,7 +18,12 @@ export {
   registrationCountsTowardCapacity,
 } from "./occupancy";
 export { generateAndHostQr, generateQrPng } from "./qr";
-export { mapProofUploadClientError, UPLOAD_FILE_HELP } from "./registrationErrors";
+export {
+  mapProofUploadClientError,
+  UPLOAD_FILE_HELP,
+  REGISTRATION_REFUSAL_MESSAGE,
+} from "./registrationErrors";
+export { isOwnRegistrationUpload } from "./registrationUpload.logic";
 export {
   shortCodeMatchesNeedle,
   generateShortCode,
@@ -32,3 +37,11 @@ export {
   ticketShowsQr,
   whatHappensNextLine,
 } from "./ticketPage.logic";
+export {
+  appRegistrationBodySchema,
+  buildAppAnswers,
+  ticketStage,
+  stageHasQr,
+} from "./appRegistration.logic";
+export type { TicketStage, AppRegistrationBody } from "./appRegistration.logic";
+export { splitSystemAnswers } from "./forms/answers.logic";

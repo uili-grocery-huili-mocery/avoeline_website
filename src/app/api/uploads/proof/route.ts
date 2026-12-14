@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { logger } from "@/src/lib/logger";
-import { fileStore } from "@/src/features/files/server";
-import { validateAndNormalizeProof } from "@/src/features/files";
-import { assertPublicRegistrationEvent } from "@/src/features/registration/server";
+import { storeRegistrationUpload } from "@/src/features/registration/server";
 import { mapProofUploadClientError, UPLOAD_FILE_HELP } from "@/src/features/registration";
 
 export const runtime = "nodejs";
@@ -67,14 +65,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const gate = await assertPublicRegistrationEvent(eventId);
-  if (!gate.ok) {
-    return NextResponse.json(
-      { ok: false, error: gate.message, code: gate.code },
-      { status: gate.status },
-    );
-  }
-
+  // Rate limit before any database or storage work.
   const ip = clientIp(req);
   const limited = rateLimit(`uploads-proof:${eventId}:${ip}`, 15, 60);
   if (!limited.ok) {
@@ -89,44 +80,15 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const normalized = await validateAndNormalizeProof({
-    bytes,
-    fileName,
-    declaredMime,
-  });
-  if (!normalized.ok) {
+  const stored = await storeRegistrationUpload({ eventId, bytes, fileName, declaredMime });
+  if (!stored.ok) {
+    if (stored.code === "UPLOAD_FAILED") {
+      logger.warn("[uploads/proof] store failed", { eventId });
+    }
     return NextResponse.json(
-      {
-        ok: false,
-        error: mapProofUploadClientError(normalized.error),
-        code: normalized.code,
-      },
-      { status: 400 },
+      { ok: false, error: stored.message, code: stored.code },
+      { status: stored.status },
     );
   }
-
-  try {
-    const put = await fileStore.put({
-      name: normalized.name,
-      mime: normalized.mime,
-      bytes: normalized.bytes,
-      checksum: normalized.checksum,
-      category: "payment_proof",
-      entityType: "event",
-      entityId: eventId,
-      organizerId: gate.event.organizerId,
-      eventId,
-      folderKind: "payment_proofs",
-      allowFallback: true,
-      linkLibrary: false,
-    });
-
-    return NextResponse.json({ ok: true, fileId: put.fileId });
-  } catch (err) {
-    logger.error("[uploads/proof]", { err: err instanceof Error ? err.message : "unknown" });
-    return NextResponse.json(
-      { ok: false, error: UPLOAD_FILE_HELP, code: "UPLOAD_FAILED" },
-      { status: 502 },
-    );
-  }
+  return NextResponse.json({ ok: true, fileId: stored.fileId });
 }
