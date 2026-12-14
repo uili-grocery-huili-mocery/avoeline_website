@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requestOrigin } from "@/src/lib/appUrl";
 import { AuthService } from "@/src/features/auth/server";
 import { handleOAuthCallback } from "@/src/features/connections/server";
 import { logger } from "@/src/lib/logger";
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
   if (!user) {
     const next = `/api/connections/${provider}/callback?${req.nextUrl.searchParams.toString()}`;
     return NextResponse.redirect(
-      new URL(`/auth/signin?next=${encodeURIComponent(next)}`, req.nextUrl.origin),
+      new URL(`/auth/signin?next=${encodeURIComponent(next)}`, requestOrigin(req)),
     );
   }
 
@@ -28,9 +29,9 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
       oauthError,
       oauthErrorDescription,
       userId: user.userId,
-      origin: req.nextUrl.origin,
+      origin: requestOrigin(req),
     });
-    return NextResponse.redirect(new URL(redirectTo, req.nextUrl.origin));
+    return NextResponse.redirect(new URL(redirectTo, requestOrigin(req)));
   } catch (err) {
     logger.error("[connections/callback]", {
       err: err instanceof Error ? err.message : "unknown",
@@ -40,7 +41,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
         `/organizer/${user.userId}/settings/connections?e=${encodeURIComponent(
           err instanceof Error ? err.message : "Connect failed",
         )}`,
-        req.nextUrl.origin,
+        requestOrigin(req),
       ),
     );
   }

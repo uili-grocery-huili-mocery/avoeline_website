@@ -8,12 +8,12 @@ import { WORKSPACE_OAUTH_CAPABILITY } from "@/src/features/connections";
 import { parseSignupIntentCookie, SIGNUP_INTENT_COOKIE } from "@/src/features/auth/server";
 import { resolvePostAuthDestination } from "@/src/features/auth/server";
 import { oauthRoleUpgrade } from "@/src/features/auth";
-import { safeNextPath } from "@/src/lib/appUrl";
+import { safeNextPath, requestOrigin } from "@/src/lib/appUrl";
 
 export const runtime = "nodejs";
 
 function appOrigin(req: NextRequest): string {
-  return req.nextUrl.origin;
+  return requestOrigin(req);
 }
 
 function copyCookies(from: NextResponse, to: NextResponse) {

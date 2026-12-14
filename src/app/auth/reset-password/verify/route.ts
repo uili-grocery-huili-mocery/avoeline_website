@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requestOrigin } from "@/src/lib/appUrl";
 import { createServerClient } from "@supabase/ssr";
 import { logger } from "@/src/lib/logger";
 
@@ -16,7 +17,7 @@ export const runtime = "nodejs";
  * why this is not done in the page itself.
  */
 export async function GET(req: NextRequest) {
-  const origin = req.nextUrl.origin;
+  const origin = requestOrigin(req);
   const tokenHash = req.nextUrl.searchParams.get("token_hash");
   const type = req.nextUrl.searchParams.get("type");
   const code = req.nextUrl.searchParams.get("code");
