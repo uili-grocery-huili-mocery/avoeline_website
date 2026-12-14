@@ -20,6 +20,34 @@ const csp = [
   "object-src 'none'",
 ].join("; ");
 
+/**
+ * Supabase Storage host for next/image, from the project URL baked in at build time
+ * (Docker build arg / .env). It used to be a hard-coded project ref, so moving the
+ * project (Seoul → Sydney, Dec 2026) silently broke optimized images.
+ */
+function supabaseImagePattern(): {
+  protocol: "http" | "https";
+  hostname: string;
+  port?: string;
+  pathname: string;
+} {
+  const pathname = "/storage/v1/object/public/**";
+  try {
+    const url = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || "");
+    if (url.hostname) {
+      return {
+        protocol: url.protocol === "http:" ? "http" : "https",
+        hostname: url.hostname,
+        ...(url.port ? { port: url.port } : {}),
+        pathname,
+      };
+    }
+  } catch {
+    // not set or not a URL — fall through
+  }
+  return { protocol: "https", hostname: "yeeamedashfyurzoguqs.supabase.co", pathname };
+}
+
 const nextConfig: NextConfig = {
   // Noto fonts for certificate text the PDF standard fonts cannot draw (Urdu etc.),
   // read by path in textRaster.server.ts — not traced automatically.
@@ -48,11 +76,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "pfepncjkjamukhvsfwkx.supabase.co",
-        pathname: "/storage/v1/object/public/**",
-      },
+      supabaseImagePattern(),
       {
         protocol: "https",
         hostname: "images.unsplash.com",
