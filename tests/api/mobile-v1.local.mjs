@@ -13,6 +13,7 @@
  */
 import { execSync } from "node:child_process";
 import { createHmac, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 // ── Local-only guard ────────────────────────────────────────────────────────────
 const BASE = process.env.BASE_URL || "http://127.0.0.1:3000";
@@ -35,6 +36,17 @@ const ANON = status.ANON_KEY;
 const SERVICE = status.SERVICE_ROLE_KEY;
 const JWT_SECRET = status.JWT_SECRET;
 const DEMO_PASSWORD = process.env.DEMO_SEED_PASSWORD || "AvoelineDemo1!";
+// The dev server reads CONNECTIONS_ENCRYPTION_KEY from .env.local; hash fixtures with the
+// same key (value never printed). Mirrors src/lib/eventAccessCode.logic.ts.
+const ENC_SECRET =
+  process.env.CONNECTIONS_ENCRYPTION_KEY ||
+  (
+    readFileSync(".env.local", "utf8").match(/^CONNECTIONS_ENCRYPTION_KEY=(.*)$/m)?.[1] || ""
+  ).trim();
+function hashCode(code) {
+  const key = createHmac("sha256", ENC_SECRET).update("avoeline:event-access-code:v1").digest();
+  return createHmac("sha256", key).update(code.trim(), "utf8").digest("hex");
+}
 
 // ── Tiny test harness ───────────────────────────────────────────────────────────
 let passed = 0;
@@ -190,15 +202,23 @@ async function main() {
   const PRIVATE = await eventByTitle("Ushers Orientation");
   const PAID = await eventByTitle("Blood Drive Volunteer Day");
   const HACK = await eventByTitle("Demo Spring Hackathon");
+  const LEGACY = await eventByTitle("Business Career Fair");
   await setForm(FREE.id, BASIC_FORM);
   await setForm(FREE_B.id, BASIC_FORM);
   await setForm(PRIVATE.id, BASIC_FORM);
   const CODE = "AVO-E2E-" + randomUUID().slice(0, 6).toUpperCase();
   // A private event = visibility "private" + an access code (a code on a public event
-  // only unlocks tiers on hybrid events).
+  // only unlocks tiers on hybrid events). Codes are stored as a keyed hash
+  // (src/lib/eventAccessCode.ts); the plain column stays empty.
   await rest("PATCH", "events", {
     query: `?id=eq.${PRIVATE.id}`,
-    body: { access_code: CODE, visibility: "private" },
+    body: { access_code: null, access_code_hash: hashCode(CODE), visibility: "private" },
+  });
+  // A row saved before hashing (plain code only) must keep working.
+  const LEGACY_CODE = "LEGACY-" + randomUUID().slice(0, 6).toUpperCase();
+  await rest("PATCH", "events", {
+    query: `?id=eq.${LEGACY.id}`,
+    body: { access_code: LEGACY_CODE, access_code_hash: null, visibility: "private" },
   });
   // The public directory hides demo events (seeded ones are demo): list the fixtures.
   for (const ev of [FREE, FREE_B, PAID]) {
@@ -289,6 +309,23 @@ async function main() {
   await check("unknown / malformed event id → 404", async () => {
     expect((await api("GET", `/public/events/${randomUUID()}`)).status === 404, "random uuid");
     expect((await api("GET", "/public/events/not-an-id")).status === 404, "bad id");
+  });
+  await check("legacy plain-code event still gates and opens with its code", async () => {
+    const none = await api("GET", `/public/events/${LEGACY.id}`);
+    expect(none.json.data.access === "gated", "no code should gate");
+    const wrong = await api("GET", `/public/events/${LEGACY.id}?code=WRONG`);
+    expect(wrong.json.data.access === "gated", "wrong code should gate");
+    const right = await api("GET", `/public/events/${LEGACY.id}?code=${LEGACY_CODE}`);
+    expect(right.json.data.access === "open", "right code should open");
+  });
+  await check("hashed code is case-sensitive and trimmed like before", async () => {
+    const lower = await api("GET", `/public/events/${PRIVATE.id}?code=${CODE.toLowerCase()}`);
+    expect(lower.json.data.access === "gated", "lower-case code should not open");
+    const spaced = await api(
+      "GET",
+      `/public/events/${PRIVATE.id}?code=${encodeURIComponent("  " + CODE + " ")}`,
+    );
+    expect(spaced.json.data.access === "open", "surrounding spaces should be ignored");
   });
   await check("private event: gated without code, wrong code, open with right code", async () => {
     const none = await api("GET", `/public/events/${PRIVATE.id}`);
@@ -715,7 +752,14 @@ async function main() {
 
   console.log("Database exposure (direct REST with the public key)");
   await check("anon can't read events.access_code / meeting_password", async () => {
-    for (const col of ["access_code", "meeting_password", "payment_instructions", "revenue"]) {
+    for (const col of [
+      "access_code",
+      "access_code_hash",
+      "access_code_enc",
+      "meeting_password",
+      "payment_instructions",
+      "revenue",
+    ]) {
       const res = await fetch(`${SUPA}/rest/v1/events?select=${col}&limit=1`, {
         headers: { apikey: ANON, authorization: `Bearer ${ANON}` },
       });

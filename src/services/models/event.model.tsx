@@ -304,7 +304,10 @@ export class EventModel {
   visibility: EventVisibility;
   accessType: "public" | "private" | "invite_only" | "hybrid" | "vip_tiered";
   whitelistEmails: string[];
+  /** Legacy plain code (rows saved before hashing); new codes live in accessCodeHash. */
   accessCode: string | null;
+  /** HMAC of the access code (src/lib/eventAccessCode.ts). Server-side checks only. */
+  accessCodeHash: string | null;
   capacityCount?: number;
   waitlistEnabled: boolean;
   approvalRequired: boolean;
@@ -533,6 +536,10 @@ export class EventModel {
       : [];
     this.accessCode =
       raw.accessCode || raw.access_code ? String(raw.accessCode || raw.access_code).trim() : null;
+    this.accessCodeHash =
+      raw.accessCodeHash || raw.access_code_hash
+        ? String(raw.accessCodeHash || raw.access_code_hash).trim()
+        : null;
     this.waitlistEnabled =
       raw.waitlistEnabled !== undefined
         ? Boolean(raw.waitlistEnabled)

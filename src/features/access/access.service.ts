@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { eventAccessCodeMatches, eventHasAccessCode } from "@/src/lib/eventAccessCode";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
 import { UserService } from "@/src/services/user.service";
@@ -131,7 +132,7 @@ export async function resolveEventAccess(
   if (!event) return { allowed: false, reason: "not_found", entry: null };
 
   const type = accessTypeOf(event);
-  const requiredCode = String(event.accessCode ?? "").trim();
+  const hasCode = eventHasAccessCode(event);
   const submittedCode = String(attempt.code ?? "").trim();
   const { verifyAccessUnlockToken } = await import("./lib/accessUnlock");
   const unlockedByCookie = verifyAccessUnlockToken(event.id, attempt.unlockToken);
@@ -155,14 +156,16 @@ export async function resolveEventAccess(
     type === "private" && !!email && !entry ? await hasGuestList(event.id) : false;
   const suspended = await UserService.suspendedOrganizerIds();
 
-  const codeMatches = unlockedByCookie || (!!requiredCode && submittedCode === requiredCode);
+  const codeMatches =
+    unlockedByCookie ||
+    (hasCode && !!submittedCode && eventAccessCodeMatches(event, submittedCode));
 
   const decision = decideAccess({
     type,
     open:
       isActiveLifecycle(eventLifecycle(event.status, event.schedule)) &&
       !suspended.has(String(event.organizerId)),
-    hasCode: !!requiredCode,
+    hasCode,
     codeMatches,
     codeSubmitted: !!submittedCode || unlockedByCookie,
     entry,
