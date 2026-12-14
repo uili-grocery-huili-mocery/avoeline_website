@@ -108,6 +108,35 @@ function verifyLink(
   return `${base}/auth/v1/verify?${params.toString()}`;
 }
 
+/**
+ * Password-reset link straight to the app (`/auth/reset-password/verify`), which calls
+ * `verifyOtp({ type: "recovery", token_hash })` server-side. Unlike the Supabase verify →
+ * PKCE `?code=` round trip, this needs no code-verifier cookie, so the link works when the
+ * email is opened on a different device or browser than the one that asked for it.
+ * Falls back to the Supabase verify link when the app origin is unknown.
+ */
+function recoveryLink(
+  supabaseUrl: string,
+  tokenHash: string,
+  redirectTo: string,
+  siteUrl: string,
+): string {
+  let origin = "";
+  for (const candidate of [redirectTo, siteUrl]) {
+    try {
+      if (candidate) {
+        origin = new URL(candidate).origin;
+        break;
+      }
+    } catch {
+      // not an absolute URL; try the next one
+    }
+  }
+  if (!origin) return verifyLink(supabaseUrl, tokenHash, "recovery", redirectTo);
+  const params = new URLSearchParams({ token_hash: tokenHash, type: "recovery" });
+  return `${origin}/auth/reset-password/verify?${params.toString()}`;
+}
+
 function displayName(user: AuthEmailHookPayload["user"]): string | undefined {
   const meta = user.user_metadata ?? {};
   const name = meta.full_name ?? meta.name;
@@ -197,9 +226,14 @@ export function buildAuthEmails(
           preview: "Choose a new password for your Avoeline account.",
           intro:
             "We received a request to reset your password. Use the button below to choose a new one.",
-          actionUrl: link(need(data.token_hash, "token_hash")),
+          actionUrl: recoveryLink(
+            supabaseUrl,
+            need(data.token_hash, "token_hash"),
+            redirectTo,
+            data.site_url || "",
+          ),
           actionLabel: "Reset password",
-          code: data.token,
+          // No code: the reset page has nowhere to type one, and the link works on any device.
           name,
         },
       ];
