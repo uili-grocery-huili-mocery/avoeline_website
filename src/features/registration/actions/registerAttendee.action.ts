@@ -13,7 +13,8 @@ import { joinCodeTaken } from "@/src/features/hackathon/server";
 import { makeJoinCode } from "@/src/features/hackathon";
 import { trackDueAmount } from "@/src/features/hackathon";
 import { maybeAutoEventEmail } from "@/src/features/event_attendee/server";
-import type { RegistrationRefusal } from "@/src/features/registration/types";
+import { REGISTRATION_REFUSAL_MESSAGE } from "../registrationErrors";
+import { splitSystemAnswers } from "../forms/answers.logic";
 import { AuthService } from "@/src/features/auth/server";
 import {
   attachRegistrationsToGroup,
@@ -31,26 +32,7 @@ import { supabaseAdmin } from "@/data/supabase";
 import type { EventFormField } from "../forms/formFields.types";
 import { assertOrganizerGmail } from "@/src/features/connections/server";
 
-const REFUSAL_MESSAGE: Record<RegistrationRefusal, string> = {
-  event_not_found: "This event is no longer open for registration.",
-  event_closed: "Registration for this event has closed.",
-  event_full: "This event is fully booked.",
-  plan_limit:
-    "Registration is temporarily unavailable for this event. Please contact the organizer.",
-  already_registered: "That email address is already registered for this event.",
-  needs_code: "This is a private event. Enter the access code to register.",
-  bad_code: "That access code is not right.",
-  needs_invite: "This event is invite only. Please use the link you were sent.",
-  invite_expired: "That invitation has expired.",
-  invite_used: "That invitation has already been used.",
-  not_whitelisted: "That email address cannot register for this event.",
-  tier_locked: "That ticket tier needs the access code for this event.",
-  tier_unavailable: "That ticket tier is sold out or no longer available.",
-  track_required: "Choose a competition to enter.",
-  track_ended: "That competition has ended. Choose another one.",
-};
-
-const SYSTEM_KEYS = new Set(["name", "email", "phone", "payment_screenshot"]);
+const REFUSAL_MESSAGE = REGISTRATION_REFUSAL_MESSAGE;
 
 function readFieldValue(formData: FormData, field: EventFormField, prefix = ""): unknown {
   const name = `${prefix}${field.key}`;
@@ -90,33 +72,6 @@ function answersFromFields(
     out[field.key] = readFieldValue(formData, field, prefix);
   }
   return out;
-}
-
-function splitSystemAnswers(answers: Record<string, unknown>) {
-  const name = String(answers.name ?? "").trim();
-  const email = String(answers.email ?? "").trim();
-  const phone = String(answers.phone ?? "").trim();
-  const custom: Record<string, string | number | boolean> = {};
-  let proofPath: string | null = null;
-  for (const [key, value] of Object.entries(answers)) {
-    if (SYSTEM_KEYS.has(key) && key !== "payment_screenshot") continue;
-    if (key === "website") continue;
-    if (key === "payment_screenshot") {
-      if (value && typeof value === "object" && "path" in value) {
-        proofPath = String((value as { path: string }).path);
-      }
-      continue;
-    }
-    if (value === undefined || value === null || value === "") continue;
-    if (typeof value === "object" && value !== null && "path" in value) {
-      custom[key] = String((value as { path: string }).path);
-      continue;
-    }
-    if (typeof value === "boolean" || typeof value === "number") custom[key] = value;
-    else if (Array.isArray(value)) custom[key] = value.join(", ");
-    else custom[key] = String(value);
-  }
-  return { name, email, phone, custom, proofPath };
 }
 
 async function verifyFileAnswers(answers: Record<string, unknown>, fields: EventFormField[]) {

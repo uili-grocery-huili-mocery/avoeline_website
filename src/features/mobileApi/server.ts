@@ -11,5 +11,6 @@ export {
   eventCounts,
   toMobileEvent,
   myTickets,
+  myCertificates,
 } from "./mobile.service";
-export { v1, ApiError, readJson } from "./v1";
+export { v1, v1Public, ApiError, readJson, clientIp } from "./v1";

@@ -87,3 +87,63 @@ export async function readJson<T = Record<string, unknown>>(req: NextRequest): P
     throw new ApiError(400, "BAD_REQUEST", "Send a JSON body.");
   }
 }
+
+/** The visitor's IP as forwarded by the reverse proxy (Caddy replaces client-sent values). */
+export function clientIp(req: NextRequest): string {
+  return (
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip")?.trim() ||
+    "anon"
+  );
+}
+
+export type PublicApiContext<P> = {
+  req: NextRequest;
+  params: P;
+  /** Set when a valid Bearer token was sent; public endpoints work without one. */
+  bearer: BearerUser | null;
+  user: CurrentUserData | null;
+};
+
+/**
+ * Like `v1` for endpoints that also work signed out (event discovery and detail).
+ * A sent-but-invalid token is still a 401, so the app refreshes it instead of silently
+ * browsing as a guest. Rate limit: per user when signed in, else per IP.
+ */
+export function v1Public<P = Record<string, string>>(
+  handler: (ctx: PublicApiContext<P>) => Promise<unknown>,
+  opts: { limit?: number; windowSec?: number; name: string },
+) {
+  return async (req: NextRequest, route: { params: Promise<P> }) => {
+    const authorization = req.headers.get("authorization");
+    const bearer = authorization ? await verifyBearer(authorization) : null;
+    if (authorization && !bearer) return fail(401, "UNAUTHORIZED", "Sign in again.");
+
+    const who = bearer ? `u:${bearer.userId}` : `ip:${clientIp(req)}`;
+    const limited = rateLimit(`v1:${opts.name}:${who}`, opts.limit ?? 120, opts.windowSec ?? 60);
+    if (!limited.ok) {
+      return fail(
+        429,
+        "RATE_LIMITED",
+        `Too many requests. Try again in ${limited.retryAfterSec}s.`,
+        { "Retry-After": String(limited.retryAfterSec) },
+      );
+    }
+
+    const run = async () => {
+      const user = bearer ? await AuthService.getCurrentUser() : null;
+      try {
+        const params = (await route.params) ?? ({} as P);
+        const data = await handler({ req, params, bearer, user });
+        return NextResponse.json({ ok: true, data });
+      } catch (err) {
+        if (err instanceof ApiError) return fail(err.status, err.code, err.message);
+        logger.error(`[api/v1/${opts.name}]`, {
+          err: err instanceof Error ? err.message : "unknown",
+        });
+        return fail(500, "SERVER_ERROR", "Something went wrong. Please try again.");
+      }
+    };
+    return bearer ? runAsBearer(bearer, run) : run();
+  };
+}

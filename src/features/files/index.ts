@@ -33,3 +33,5 @@ export {
   LARGE_UPLOAD_THRESHOLD,
   PROOF_MAX_BYTES,
 } from "./validateUpload";
+
+export { fileIdFromStorageRef, storageRefForFileId } from "./fileRefs.logic";

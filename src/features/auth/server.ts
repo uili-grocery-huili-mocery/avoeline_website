@@ -6,6 +6,7 @@
 import "server-only";
 
 export { AuthService } from "./authService";
+export { deleteAttendeeAccount } from "./server/deleteAttendeeAccount";
 export { currentBearerUser, runAsBearer, verifyBearer } from "./bearerActor";
 export { RequireRole } from "./components/RequireRole";
 export { resolvePostAuthDestination } from "./postAuthDestination";

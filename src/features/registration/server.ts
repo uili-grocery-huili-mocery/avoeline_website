@@ -25,3 +25,5 @@ export {
   getEventForVisitor,
 } from "./registration.service";
 export { sendAccessCodeEmail } from "./registrationEmail";
+export { storeRegistrationUpload, verifyOwnRegistrationUpload } from "./registrationUpload.service";
+export { registerSignedInAttendee, attachPaymentProof } from "./appRegistration.service";

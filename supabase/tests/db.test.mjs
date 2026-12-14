@@ -350,6 +350,26 @@ describe("role matrix (temporary users)", () => {
   it("events: anon sees only published public events", async () => {
     assert.deepEqual(titles(await read(null, "select title from events")), ["A public"]);
   });
+  it("events: client roles can't read secret columns (access code, meeting password, money)", async () => {
+    for (const user of [null, U.orgA, U.outsider]) {
+      for (const col of [
+        "access_code",
+        "meeting_password",
+        "meeting_link",
+        "payment_instructions",
+        "extra",
+        "revenue",
+        "budget_total",
+        "pricing",
+      ]) {
+        const r = await as(user, `select ${col} from events`);
+        assert.match(String(r.error), /permission denied/, `${user ?? "anon"} read ${col}`);
+      }
+      // Display columns still work.
+      const ok = await as(user, "select id, title, city, start_date from events");
+      assert.equal(ok.error, undefined, ok.error);
+    }
+  });
   it("events: organizers are isolated; owner sees all own", async () => {
     const b = titles(await read(U.orgB, "select title from events"));
     assert.ok(!b.includes("A draft") && !b.includes("A private") && b.includes("B draft"));
