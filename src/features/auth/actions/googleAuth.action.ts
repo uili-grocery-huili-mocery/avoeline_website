@@ -4,10 +4,6 @@ import { headers } from "next/headers";
 import { createSupabaseServer } from "@/data/supabase";
 import { absoluteUrl, safeNextPath } from "@/src/lib/appUrl";
 import { rateLimit } from "@/src/lib/rateLimit";
-import {
-  shouldBootstrapGoogleWorkspace,
-  WORKSPACE_GOOGLE_SCOPES,
-} from "@/src/features/connections";
 import { mergeSignupIntent } from "@/src/features/auth/signupIntent";
 
 export async function startGoogleAuthAction(input: {
@@ -41,18 +37,15 @@ export async function startGoogleAuthAction(input: {
   const q = params.toString();
   const redirectTo = await absoluteUrl(`/auth/callback${q ? `?${q}` : ""}`);
 
-  const wantWorkspace = shouldBootstrapGoogleWorkspace(userType);
+  // Sign-in asks only for identity. Gmail / Calendar / Drive are requested later,
+  // when the organizer clicks "Connect Google" (incremental authorization), so
+  // creating an account never shows Google's sensitive-scope consent screen.
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
       redirectTo,
-      scopes: wantWorkspace ? WORKSPACE_GOOGLE_SCOPES.join(" ") : "openid email profile",
-      queryParams: {
-        access_type: "offline",
-        // consent so Google returns a refresh token we can store in Connections
-        prompt: wantWorkspace ? "consent" : "select_account",
-        include_granted_scopes: "true",
-      },
+      scopes: "openid email profile",
+      queryParams: { prompt: "select_account" },
       ...(roleOk ? { data: { user_type: userType } } : {}),
     },
   });

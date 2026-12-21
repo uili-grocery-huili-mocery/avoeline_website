@@ -1,3 +1,8 @@
+import {
+  moduleCheckout as _mcCheckout,
+  buildModuleCards as _mcBuild,
+  type CatalogModule as _McModule,
+} from "../modulesCatalog.logic";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -178,5 +183,79 @@ describe("activeInstalledKeys — paid term expiry", () => {
       ).has("x"),
       true,
     );
+  });
+});
+
+function ckMod(key: string, price: number | null, depends: string[] = [], sort = 10): _McModule {
+  return {
+    key,
+    name: key,
+    description: null,
+    audience: "organizer",
+    depends_on: depends,
+    price_monthly_pkr: price,
+    price_yearly_pkr: price == null ? null : price * 10,
+    price_monthly_usd: null,
+    price_yearly_usd: null,
+    is_active: true,
+    coming_soon: false,
+    sort_order: sort,
+  };
+}
+
+const ckCatalog = [
+  ckMod("registrations", 2000, [], 20),
+  ckMod("teams_basic", 1000, [], 50),
+  ckMod("hackathon_ops", 5000, ["registrations", "teams_basic"], 60),
+  ckMod("certificates", 1500, ["registrations"], 70),
+  ckMod("sponsors_basic", null, [], 80),
+];
+
+function ckCards(included: string[] = [], period: "month" | "year" = "month") {
+  return _mcBuild({
+    catalog: ckCatalog,
+    audience: "organizer",
+    includedKeys: new Set(included),
+    installs: [],
+    currency: "PKR",
+    period,
+    nowIso: "2026-12-21T00:00:00.000Z",
+  });
+}
+
+describe("moduleCheckout", () => {
+  it("adds missing dependencies and totals the order", () => {
+    const r = _mcCheckout(ckCards(), ["hackathon_ops"]);
+    assert.ok(r.ok);
+    if (!r.ok) return;
+    assert.deepEqual(
+      r.items.map((c) => c.module.key),
+      ["registrations", "teams_basic", "hackathon_ops"],
+    );
+    assert.deepEqual(r.added.sort(), ["registrations", "teams_basic"]);
+    assert.equal(r.total, 8000);
+  });
+
+  it("skips dependencies the plan already includes", () => {
+    const r = _mcCheckout(ckCards(["registrations"]), ["certificates"]);
+    assert.ok(r.ok);
+    if (!r.ok) return;
+    assert.deepEqual(
+      r.items.map((c) => c.module.key),
+      ["certificates"],
+    );
+    assert.equal(r.total, 1500);
+  });
+
+  it("uses yearly prices for a yearly order", () => {
+    const r = _mcCheckout(ckCards([], "year"), ["registrations"]);
+    assert.ok(r.ok && r.total === 20000 && r.period === "year");
+  });
+
+  it("refuses empty, unpriced and already-owned selections", () => {
+    assert.equal(_mcCheckout(ckCards(), []).ok, false);
+    assert.equal(_mcCheckout(ckCards(), ["sponsors_basic"]).ok, false);
+    assert.equal(_mcCheckout(ckCards(["registrations"]), ["registrations"]).ok, false);
+    assert.equal(_mcCheckout(ckCards(), ["nope"]).ok, false);
   });
 });

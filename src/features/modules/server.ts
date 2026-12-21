@@ -17,5 +17,11 @@ export {
   activateModuleFromPayment,
   rejectModulePayment,
   moduleNamesByInstallId,
+  moduleNamesByKey,
+  activateModuleBundleFromPayment,
+  requestModuleBundle,
+  getModulesPageData,
+  userTenant,
+  MODULE_BUNDLE_REFERENCE,
   listModuleCatalog,
 } from "./tenantModules.service";

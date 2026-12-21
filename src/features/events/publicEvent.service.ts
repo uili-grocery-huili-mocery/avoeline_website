@@ -7,6 +7,7 @@ import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { absoluteUrl } from "@/src/lib/appUrl";
 import { formatCurrency } from "@/src/lib/money";
+import { activeTicketDeal } from "@/src/lib/ticketPricing";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { eventLifecycle } from "@/src/lib/eventState";
 import { publicEventPresentation } from "@/src/lib/publicEventStatus";
@@ -359,14 +360,20 @@ async function buildDto(
   // carry prices the headline must say so — not "Free" from the event's own flag.
   const tierPrices = pricingTiers.map((t) => Number(t.price) || 0);
   const pricedTiers = tierPrices.filter((n) => n > 0);
+  // The base (General) fee is the headline; a cheaper dated tier is the deal.
+  const basePrice = competitions.length ? 0 : Number(event.PriceOfTicket) || 0;
+  const deal = activeTicketDeal(basePrice, pricingTiers);
+  const admissionDeal = deal ? { ...deal, priceLabel: formatCurrency(deal.price, currency) } : null;
   const admissionLabel =
-    competitions.length || !pricedTiers.length
-      ? baseAdmissionLabel
-      : Math.min(...tierPrices) === Math.max(...tierPrices)
-        ? formatCurrency(pricedTiers[0]!, currency)
-        : Math.min(...tierPrices) === 0
-          ? `Free – ${formatCurrency(Math.max(...pricedTiers), currency)}`
-          : `From ${formatCurrency(Math.min(...pricedTiers), currency)}`;
+    basePrice > 0
+      ? formatCurrency(basePrice, currency)
+      : competitions.length || !pricedTiers.length
+        ? baseAdmissionLabel
+        : Math.min(...tierPrices) === Math.max(...tierPrices)
+          ? formatCurrency(pricedTiers[0]!, currency)
+          : Math.min(...tierPrices) === 0
+            ? `Free – ${formatCurrency(Math.max(...pricedTiers), currency)}`
+            : `From ${formatCurrency(Math.min(...pricedTiers), currency)}`;
 
   const discounts: PublicDiscount[] = [];
   if (event.pricing?.studentDiscount?.enabled && event.pricing.studentDiscount.percentage > 0) {
@@ -522,6 +529,7 @@ async function buildDto(
     registerState,
     registerOpensAt,
     admissionLabel,
+    admissionDeal,
     sharePath: shareUrl,
     organizerConnectionsReady: connections.ready,
     organizerConnectionsMessage: connections.message,
@@ -555,7 +563,7 @@ export const getPublicEventView = cache(
     if (lifecycle === "draft" || lifecycle === "archived" || lifecycle === "cancelled") {
       if (!preview) return { kind: "unavailable" };
       const dto = await buildDto(event, { preview: true, lockedTiers: [], attempt });
-      return { kind: "full", dto, preview: true };
+      return { kind: "full", dto, preview: true, notPublic: true };
     }
 
     // Published but not active lifecycle (e.g. completed) — still show full page with ended state.

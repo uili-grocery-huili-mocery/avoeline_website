@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import type { ActionResult } from "@/src/lib/action";
 import { MediaUploadField } from "@/src/features/media/ui";
+import { DateField } from "@/src/shared_components/DateField";
 import { saveOrganization } from "../actions/organizations.action";
 import { BenefitChips } from "./BenefitChips";
 import {
@@ -31,6 +32,7 @@ export function OrganizationForm({
   formId,
   hideSubmit = false,
   onSuccess,
+  onSettled,
 }: {
   eventId: string;
   sponsorTiers: string[];
@@ -42,11 +44,16 @@ export function OrganizationForm({
   formId?: string;
   hideSubmit?: boolean;
   onSuccess?: () => void;
+  /** Called after every save attempt (success or error). */
+  onSettled?: () => void;
 }) {
   const [state, formAction] = useActionState<ActionResult | null, FormData>(saveOrganization, null);
   useEffect(() => {
-    if (state?.success) onSuccess?.();
-  }, [state?.success, onSuccess]);
+    if (!state) return;
+    onSettled?.();
+    if (state.success) onSuccess?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per action result
+  }, [state]);
   const [type, setType] = useState<OrganizationType>(editing?.type ?? "sponsor");
   const [contribution, setContribution] = useState(
     editing?.contributionKind || CONTRIBUTION_KINDS[0],
@@ -68,7 +75,16 @@ export function OrganizationForm({
   ];
 
   return (
-    <form id={formId} action={formAction} className="flex flex-col gap-5">
+    <form
+      id={formId}
+      // onSubmit, not action: a rejected save must not reset what was typed.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => formAction(fd));
+      }}
+      className="flex flex-col gap-5"
+    >
       <input type="hidden" name="eventId" value={eventId} />
       {editing ? <input type="hidden" name="id" value={editing.id} /> : null}
 
@@ -164,7 +180,7 @@ export function OrganizationForm({
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="org-contact-name" className={labelClass}>
-            Contact
+            Contact person
           </label>
           <input
             id="org-contact-name"
@@ -268,12 +284,10 @@ export function OrganizationForm({
               <label htmlFor="org-received-on" className={labelClass}>
                 Received on
               </label>
-              <input
+              <DateField
                 id="org-received-on"
                 name="receivedOn"
-                type="date"
                 defaultValue={editing?.receivedOn ?? ""}
-                className={fieldClass}
               />
             </div>
           </div>

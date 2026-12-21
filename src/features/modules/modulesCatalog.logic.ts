@@ -160,3 +160,61 @@ export function canRequestInstall(
       return { ok: false, error: "This module is coming soon." };
   }
 }
+
+export type ModuleCheckout =
+  | {
+      ok: true;
+      /** Cards to install, in catalog order (selected + required dependencies). */
+      items: ModuleCard[];
+      /** Keys added only because a selected module depends on them. */
+      added: string[];
+      total: number;
+      currency: ModuleCurrency;
+      period: ModuleBillingPeriod;
+    }
+  | { ok: false; error: string };
+
+const OWNED: ReadonlySet<ModuleCardStatus> = new Set(["included", "active", "grace"]);
+
+/**
+ * Several modules in one order (sign-up "Pick modules", Modules page basket).
+ * Dependencies the tenant does not have yet are added automatically; anything
+ * not on sale, coming soon, already owned or already pending is refused.
+ */
+export function moduleCheckout(cards: ModuleCard[], selected: readonly string[]): ModuleCheckout {
+  const byKey = new Map(cards.map((c) => [c.module.key, c]));
+  const wanted = [...new Set(selected.map(String).filter(Boolean))];
+  if (!wanted.length) return { ok: false, error: "Choose at least one module." };
+
+  const take = new Set<string>();
+  const added: string[] = [];
+  const queue = wanted.map((key) => ({ key, viaDependency: false }));
+  while (queue.length) {
+    const { key, viaDependency } = queue.shift()!;
+    if (take.has(key)) continue;
+    const card = byKey.get(key);
+    if (!card) return { ok: false, error: `“${key}” is not available for your account.` };
+    if (OWNED.has(card.status)) {
+      if (viaDependency) continue; // already have it
+      return { ok: false, error: `${card.module.name} is already on your account.` };
+    }
+    if (card.status === "pending") {
+      return {
+        ok: false,
+        error: `A payment for ${card.module.name} is already waiting for approval.`,
+      };
+    }
+    if (card.status === "coming_soon")
+      return { ok: false, error: `${card.module.name} is coming soon.` };
+    if (card.status === "unpriced")
+      return { ok: false, error: `${card.module.name} is not on sale yet.` };
+    take.add(key);
+    if (viaDependency) added.push(key);
+    for (const dep of card.module.depends_on ?? []) queue.push({ key: dep, viaDependency: true });
+  }
+
+  const items = cards.filter((c) => take.has(c.module.key));
+  const total = items.reduce((sum, c) => sum + (c.price ?? 0), 0);
+  const first = items[0]!;
+  return { ok: true, items, added, total, currency: first.currency, period: first.period };
+}

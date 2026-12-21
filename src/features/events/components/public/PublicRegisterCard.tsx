@@ -6,6 +6,7 @@ import type { PublicEventDto } from "@/src/features/events/types";
 import { whatHappensNextLine } from "./publicPage.logic";
 import { RegistrationReminderButton } from "./RegistrationReminderButton";
 import { PublicRegisterFormBlock } from "./PublicRegisterFormBlock";
+import { AdmissionPrice } from "./AdmissionPrice";
 
 type Props = {
   dto: PublicEventDto;
@@ -41,7 +42,9 @@ export function PublicRegisterCard({
       <h2 className="font-display text-xl font-semibold text-[var(--mkt-ink)]">
         {reserveCardTitle(dto)}
       </h2>
-      <p className="mt-1 text-sm text-[var(--mkt-muted)]">{dto.admissionLabel}</p>
+      <p className="mt-1 text-sm text-[var(--mkt-muted)]">
+        <AdmissionPrice dto={dto} />
+      </p>
 
       <div className="mt-6">
         <RegisterBody

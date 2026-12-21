@@ -256,7 +256,8 @@ export function deriveAnalyticsTiles(opts: {
   for (const e of eventsInScope) {
     const s = String(e.status || "").toLowerCase();
     if (s === "draft") draft += 1;
-    else if (["published", "registration_open", "ongoing", "active"].includes(s)) published += 1;
+    else if (["published", "upcoming", "registration_open", "ongoing", "active"].includes(s))
+      published += 1;
     else if (s === "completed" || s === "archived") completed += 1;
   }
 

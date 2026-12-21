@@ -5,7 +5,7 @@ import { listPendingSubscriptionPayments } from "@/src/features/onboarding/serve
 import { TABLES } from "@/data/collections";
 import { getSignedUrlsByPath, PAYMENT_SCREENSHOTS_BUCKET, supabaseAdmin } from "@/data/supabase";
 import { PendingPaymentsClient } from "./PendingPaymentsClient";
-import { moduleNamesByInstallId } from "@/src/features/modules/server";
+import { moduleNamesByInstallId, moduleNamesByKey } from "@/src/features/modules/server";
 import { Heading } from "@/src/shared_components/ui/Text";
 
 export const metadata = { title: "Pending payments — Admin — Avoeline" };
@@ -41,6 +41,13 @@ export default async function AdminPendingBillingPage() {
     getSignedUrlsByPath(PAYMENT_SCREENSHOTS_BUCKET, paths),
     moduleNamesByInstallId(moduleInstallIds),
   ]);
+  const bundleKeys = payments
+    .filter((p) => p.reference_type === "module_bundle")
+    .flatMap((p) => {
+      const d = (p.payment_method_details ?? {}) as { module_keys?: string[] };
+      return Array.isArray(d.module_keys) ? d.module_keys.map(String) : [];
+    });
+  const bundleNames = await moduleNamesByKey(bundleKeys);
 
   const userMap = new Map((usersResult.data ?? []).map((u) => [u.id, u]));
 
@@ -54,7 +61,13 @@ export default async function AdminPendingBillingPage() {
       planKey:
         p.reference_type === "module"
           ? `module: ${moduleNames.get(String(p.reference_id)) || "?"}`
-          : u?.pending_plan_key || "—",
+          : p.reference_type === "module_bundle"
+            ? `modules: ${(
+                ((p.payment_method_details ?? {}) as { module_keys?: string[] }).module_keys ?? []
+              )
+                .map((k) => bundleNames.get(String(k)) || String(k))
+                .join(", ")}`
+            : u?.pending_plan_key || "—",
       amount: Number(p.total_amount ?? 0),
       currency: p.currency || "PKR",
       screenshotUrl: p.screenshot_url ? signed.get(String(p.screenshot_url)) || null : null,

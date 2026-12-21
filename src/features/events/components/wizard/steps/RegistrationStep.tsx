@@ -1,6 +1,6 @@
 "use client";
 
-import { DateField } from "@/src/shared_components/DateField";
+import { DateTimeLocalField } from "@/src/shared_components/DateTimeLocalField";
 import type { CustomField, EventFormData } from "@/src/services/models/event.model";
 import { EventFormFieldsEditor } from "@/src/features/registration/ui";
 import type { FormFieldDraft } from "@/src/features/registration";
@@ -152,17 +152,25 @@ export function RegistrationStep({
         <>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <label className="mb-2 block text-xs text-ink-soft">Registration opens</label>
-              <DateField
+              <label htmlFor="wiz-reg-opens" className="mb-2 block text-xs text-ink-soft">
+                Registration opens (date and time, event timezone)
+              </label>
+              <DateTimeLocalField
+                id="wiz-reg-opens"
                 value={formData.registrationOpenDate}
-                onChange={(e) => updateForm("registrationOpenDate", e.target.value)}
+                defaultTime="00:00"
+                onChange={(v) => updateForm("registrationOpenDate", v)}
               />
             </div>
             <div>
-              <label className="mb-2 block text-xs text-ink-soft">Registration closes</label>
-              <DateField
+              <label htmlFor="wiz-reg-closes" className="mb-2 block text-xs text-ink-soft">
+                Registration closes (date and time, event timezone)
+              </label>
+              <DateTimeLocalField
+                id="wiz-reg-closes"
                 value={formData.registrationCloseDate}
-                onChange={(e) => updateForm("registrationCloseDate", e.target.value)}
+                defaultTime="23:59"
+                onChange={(v) => updateForm("registrationCloseDate", v)}
               />
             </div>
           </div>
@@ -198,16 +206,18 @@ export function RegistrationStep({
                 Unlimited seats
               </label>
             </div>
-            <label className="text-xs text-ink-soft">
-              Max tickets / person
-              <input
-                type="number"
-                min={1}
-                value={formData.maxTicketsPerPerson}
-                onChange={(e) => updateForm("maxTicketsPerPerson", Number(e.target.value) || 1)}
-                className="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm"
-              />
-            </label>
+            {hackathon ? null : (
+              <label className="text-xs text-ink-soft">
+                Max tickets / person
+                <input
+                  type="number"
+                  min={1}
+                  value={formData.maxTicketsPerPerson}
+                  onChange={(e) => updateForm("maxTicketsPerPerson", Number(e.target.value) || 1)}
+                  className="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm"
+                />
+              </label>
+            )}
             <label className="flex items-center gap-2 text-xs text-ink-soft">
               <input
                 type="checkbox"
@@ -252,8 +262,9 @@ export function RegistrationStep({
                 className="w-full rounded-xl border border-line px-3 py-2 text-sm"
               />
               <p className="text-xs text-ink-soft">
-                Base registration price. Optional tiers below can offer other prices (early bird,
-                VIP). Leave tiers empty to use only this fee.
+                The regular (General) ticket price. Tiers below are optional extras, such as an
+                early-bird price until a date, or VIP. The General ticket stays on sale next to
+                them.
               </p>
             </div>
           ) : null}
@@ -275,6 +286,7 @@ export function RegistrationStep({
             onPromosChange={(promos) => updateForm("promoCodes", promos)}
             isHackathon={hackathon}
             tracks={(formData.wizardTracks ?? []).map((t) => ({ id: t.id, name: t.name }))}
+            basePrice={Number(formData.PriceOfTicket) || 0}
           />
 
           <EventFormFieldsEditor

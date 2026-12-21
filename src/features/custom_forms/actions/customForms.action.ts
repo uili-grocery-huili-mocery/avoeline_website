@@ -17,7 +17,7 @@ import {
 
 const fieldSchema = z.object({
   id: z.string().min(1).max(80),
-  label: z.string().min(1).max(200),
+  label: z.string().trim().min(1, "Every question needs text.").max(200),
   type: z.enum([
     "text",
     "long_text",

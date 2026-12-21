@@ -6,6 +6,8 @@ import { EditBasicsForm } from "@/src/features/events/ui";
 import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
 import { buttonClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { registrationBoundInstant } from "@/src/lib/registrationState";
+import { toEventLocalInput } from "@/src/lib/datetime";
 
 export const metadata = { title: "Edit" };
 
@@ -27,10 +29,21 @@ export default async function EditEventPage({
     redirect(`/organizer/${organizer_id}/events/${eventId}`);
   }
 
-  const tierPrice = owned.pricing?.tiers?.[0]?.price;
+  // Base (General) fee — not the first tier, which may be a cheaper Early Bird.
+  const tiers = owned.pricing?.tiers ?? [];
+  const generalTier =
+    tiers.find((t) => /^\s*general\s*$/i.test(t.name || "")) ??
+    (tiers.length === 1 && !tiers[0]!.availableUntil ? tiers[0] : undefined);
   const ticketPrice =
-    typeof tierPrice === "number" && tierPrice > 0 ? tierPrice : Number(owned.PriceOfTicket) || 0;
+    Number(owned.PriceOfTicket) ||
+    Number(generalTier?.price) ||
+    Math.max(0, ...tiers.map((t) => Number(t.price) || 0));
   const isFree = owned.pricing?.isFree !== false && ticketPrice <= 0;
+  const tz = owned.schedule?.timezone;
+  const localBound = (raw: string | undefined, edge: "start" | "end") => {
+    const instant = registrationBoundInstant(raw, edge, tz);
+    return instant ? toEventLocalInput(instant, tz || "UTC") : "";
+  };
 
   return (
     <div className="space-y-6">
@@ -40,7 +53,8 @@ export default async function EditEventPage({
             Edit event
           </Heading>
           <p className="mt-1 text-sm text-ink-soft">
-            Update title, schedule, media, capacity, and ticket basics.
+            Update title, schedule, location, registration window, media, capacity and the regular
+            ticket price.
           </p>
         </div>
         <Link
@@ -70,6 +84,13 @@ export default async function EditEventPage({
           ticketType: isFree ? "free" : "paid",
           ticketPrice,
           paymentInstructions: owned.paymentInstructions || "",
+          venueName: owned.location?.venueName || "",
+          address: owned.location?.address || "",
+          city: owned.location?.city || "",
+          mapsUrl: owned.mapsUrl || owned.mapUrl || "",
+          registrationOpens: localBound(owned.registration?.registrationOpenDate, "start"),
+          registrationCloses: localBound(owned.registration?.registrationCloseDate, "end"),
+          takesRegistrations: owned.requiresRegistration !== false,
         }}
       />
     </div>

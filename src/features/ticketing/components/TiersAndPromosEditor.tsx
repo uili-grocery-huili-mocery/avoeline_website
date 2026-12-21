@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/src/shared_components/DateField";
 import type { TicketTier, WizardPromoDraft } from "@/src/services/models/event.model";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 
@@ -144,15 +145,13 @@ export function TierFieldGrid({
         <label className={labelClass} htmlFor={`${idPrefix}-from`}>
           Available from
         </label>
-        <input
+        <DateField
           id={`${idPrefix}-from`}
           name="availableFrom"
-          type="date"
-          className={fieldClass}
           {...(controlled
             ? {
                 value: value.availableFrom || "",
-                onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+                onChange: (e: { target: { value: string } }) =>
                   onChange({ availableFrom: e.target.value }),
               }
             : {})}
@@ -162,15 +161,13 @@ export function TierFieldGrid({
         <label className={labelClass} htmlFor={`${idPrefix}-until`}>
           Available until
         </label>
-        <input
+        <DateField
           id={`${idPrefix}-until`}
           name="availableUntil"
-          type="date"
-          className={fieldClass}
           {...(controlled
             ? {
                 value: value.availableUntil || "",
-                onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+                onChange: (e: { target: { value: string } }) =>
                   onChange({ availableUntil: e.target.value }),
               }
             : {})}
@@ -343,15 +340,13 @@ export function PromoFieldGrid({
         <label className={labelClass} htmlFor={`${idPrefix}-expires`}>
           Expiry
         </label>
-        <input
+        <DateField
           id={`${idPrefix}-expires`}
           name="expiresAt"
-          type="date"
-          className={fieldClass}
           {...(controlled
             ? {
                 value: value.expiresAt || "",
-                onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+                onChange: (e: { target: { value: string } }) =>
                   onChange({ expiresAt: e.target.value }),
               }
             : {})}
@@ -389,6 +384,8 @@ type DraftProps = {
   onPromosChange: (promos: WizardPromoDraft[]) => void;
   isHackathon?: boolean;
   tracks?: TrackOption[];
+  /** Base entry fee; a new tier starts at this price instead of 0. */
+  basePrice?: number;
 };
 
 type AccessCreateProps = {
@@ -464,7 +461,15 @@ export function TiersAndPromosEditor(props: TiersAndPromosEditorProps) {
             <h3 className="text-lg font-bold text-ink">Ticket tiers</h3>
             <button
               type="button"
-              onClick={() => onTiersChange([...tiers, emptyTierDraft()])}
+              onClick={() =>
+                onTiersChange([
+                  ...tiers,
+                  emptyTierDraft({
+                    name: tiers.length ? "" : "Early bird",
+                    price: Math.max(0, Number(props.basePrice) || 0),
+                  }),
+                ])
+              }
               className="text-xs font-semibold text-ink underline"
             >
               Add tier
@@ -472,7 +477,8 @@ export function TiersAndPromosEditor(props: TiersAndPromosEditorProps) {
           </div>
           {tiers.length === 0 ? (
             <p className="rounded-xl border border-dashed border-line bg-muted px-4 py-3 text-sm text-ink-soft">
-              Add at least one ticket tier for a paid event.
+              Optional. Without tiers everyone pays the entry fee. Add a tier for an early-bird
+              price (set an end date) or a separate ticket such as VIP.
             </p>
           ) : null}
           {tiers.map((tier) => (

@@ -3,8 +3,23 @@ import { formatTime } from "@/src/lib/datetime";
 import { SpeakerPhoto } from "./SpeakerPhoto";
 import { Heading } from "@/src/shared_components/ui/Text";
 import { Card } from "@/src/shared_components/ui/Card";
+import Link from "next/link";
+import { buttonClass } from "@/src/lib/ui";
+import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";
+import { deleteSpeakerAction } from "../actions";
 
-export function SpeakerCard({ speaker, sessions = [] }: { speaker: Speaker; sessions?: string[] }) {
+export function SpeakerCard({
+  speaker,
+  sessions = [],
+  editHref,
+  eventId,
+}: {
+  speaker: Speaker;
+  sessions?: string[];
+  /** Organizer view: shows Edit and Remove. */
+  editHref?: string;
+  eventId?: string;
+}) {
   const initials = speaker.name
     ?.split(" ")
     .map((n) => n[0])
@@ -105,9 +120,9 @@ export function SpeakerCard({ speaker, sessions = [] }: { speaker: Speaker; sess
               </dd>
             </div>
           )}
-          {!speaker.isContactPublic && (speaker.email || speaker.phone) && (
+          {(speaker.email || speaker.phone) && (
             <p className="pt-1 text-xs text-ink-faint">
-              The speaker asked for their contact details not to be shown publicly.
+              Email and phone are for your team only, never shown publicly.
             </p>
           )}
         </dl>
@@ -123,6 +138,26 @@ export function SpeakerCard({ speaker, sessions = [] }: { speaker: Speaker; sess
               {title}
             </span>
           ))}
+        </div>
+      ) : null}
+
+      {editHref && eventId ? (
+        <div className="mt-4 flex w-full justify-center gap-2 border-t border-line pt-4">
+          <Link href={editHref} className={buttonClass("secondary", "sm")}>
+            Edit
+          </Link>
+          <form action={deleteSpeakerAction}>
+            <input type="hidden" name="eventId" value={eventId} />
+            <input type="hidden" name="speakerId" value={speaker.speakerId} />
+            <ConfirmSubmit
+              title={`Remove ${speaker.name}?`}
+              description="They are removed from this event and unlinked from agenda sessions."
+              confirmLabel="Remove"
+              className={buttonClass("destructive", "sm")}
+            >
+              Remove
+            </ConfirmSubmit>
+          </form>
         </div>
       ) : null}
     </Card>

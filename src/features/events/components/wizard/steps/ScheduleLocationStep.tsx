@@ -17,8 +17,8 @@ export function ScheduleLocationStep({
 }) {
   const [hour12, setHour12] = useState(true);
   const [sameAsStart, setSameAsStart] = useState(false);
-  const physical = formData.locationType !== "virtual";
-  const virtual = formData.locationType !== "physical";
+  // Online mode was removed from the product (CLAUDE.md rule 9): events are in person.
+  const physical = true;
 
   const startDate = String(formData.startDate || "").trim();
   const endDate = String(formData.endDate || formData.startDate || "").trim();
@@ -103,21 +103,6 @@ export function ScheduleLocationStep({
 
       <div className="space-y-6">
         <h3 className="text-lg font-bold text-ink">Location</h3>
-        <div className="flex flex-wrap gap-2">
-          {(["physical", "virtual", "hybrid"] as const).map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              onClick={() => updateForm("locationType", kind)}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
-                formData.locationType === kind ? "bg-ink text-ink-invert" : "bg-muted text-ink-soft"
-              }`}
-            >
-              {kind}
-            </button>
-          ))}
-        </div>
-
         {physical ? (
           <>
             <input
@@ -166,22 +151,6 @@ export function ScheduleLocationStep({
               <MapPreview mapUrl={formData.mapsUrl || formData.mapUrl || ""} />
             </div>
           </>
-        ) : null}
-
-        {virtual ? (
-          <div>
-            <label htmlFor="wiz-meet" className="mb-2 block text-xs text-ink-soft">
-              Meeting link
-            </label>
-            <input
-              id="wiz-meet"
-              type="url"
-              value={formData.meetingLink}
-              onChange={(e) => updateForm("meetingLink", e.target.value)}
-              placeholder="https://meet.google.com/..."
-              className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none"
-            />
-          </div>
         ) : null}
       </div>
     </div>

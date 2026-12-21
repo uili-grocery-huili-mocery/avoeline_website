@@ -8,7 +8,11 @@ import { fail, ok } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
 import { logger } from "@/src/lib/logger";
 import { rateLimit } from "@/src/lib/rateLimit";
-import { removeModule, requestModuleInstall } from "@/src/features/modules/tenantModules.service";
+import {
+  removeModule,
+  requestModuleBundle,
+  requestModuleInstall,
+} from "@/src/features/modules/tenantModules.service";
 import { resolveModuleTenant } from "@/src/features/modules/moduleTenant.server";
 
 const MIME_BY_EXT: Record<string, string> = {
@@ -85,6 +89,61 @@ export async function installModuleAction(formData: FormData): Promise<void> {
     result.ok ? ok() : fail(result.error),
     result.ok ? result.message : undefined,
   );
+}
+
+/** Store a payment screenshot; returns the storage path or an error. */
+async function storeScreenshot(
+  file: File,
+  actorId: string,
+): Promise<{ path: string } | { error: string }> {
+  if (file.size > MAX_BYTES) return { error: "File must be 8MB or smaller." };
+  const mime = uploadMime(file);
+  if (!mime) return { error: "Upload a JPEG, PNG, WebP, or PDF only." };
+  const path = `modules/${actorId}/${randomUUID()}.${EXT_BY_MIME[mime]}`;
+  const { error } = await supabaseAdmin.storage
+    .from(PAYMENT_SCREENSHOTS_BUCKET)
+    .upload(path, file, { contentType: mime, upsert: false });
+  if (error) {
+    logger.error("[orderModulesAction] upload", { err: error.message });
+    return { error: "Could not upload the screenshot." };
+  }
+  return { path };
+}
+
+/**
+ * Order several modules with one payment (sign-up "Pick modules" and the
+ * Modules page). Prices, dependencies and the total are decided on the server.
+ */
+export async function orderModulesAction(
+  formData: FormData,
+): Promise<{ success: boolean; error?: string; message?: string }> {
+  const scope = await currentTenant(formData);
+  if (!scope) return { success: false, error: "Sign in to choose modules." };
+  const { tenant, path: back } = scope;
+  const actorId = tenant.kind === "user" ? tenant.userId : tenant.actorId;
+  const limited = rateLimit(`modules:order:${actorId}`, 10, 600);
+  if (!limited.ok) return { success: false, error: "Too many attempts. Try again shortly." };
+
+  const moduleKeys = formData
+    .getAll("moduleKeys")
+    .map((v) => String(v).trim())
+    .filter(Boolean)
+    .slice(0, 30);
+  const period = String(formData.get("period") ?? "month") === "year" ? "year" : "month";
+
+  let screenshotPath: string | null = null;
+  const file = formData.get("screenshot");
+  if (file instanceof File && file.size > 0) {
+    const stored = await storeScreenshot(file, actorId);
+    if ("error" in stored) return { success: false, error: stored.error };
+    screenshotPath = stored.path;
+  }
+
+  const result = await requestModuleBundle({ tenant, moduleKeys, period, screenshotPath });
+  revalidatePath(back);
+  return result.ok
+    ? { success: true, message: result.message }
+    : { success: false, error: result.error };
 }
 
 export async function removeModuleAction(formData: FormData): Promise<void> {

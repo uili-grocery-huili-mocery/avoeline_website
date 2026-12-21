@@ -294,7 +294,19 @@ export async function saveHackathonConfigRow(formData: FormData): Promise<void> 
   }
 
   const enabled = formData.get("enabled") === "on";
-  if (all) {
+  // An event-wide row (track_id null) applies to every competition, so it is only
+  // safe when every competition is in scope. "All competitions (CTF only)" used to
+  // write one and switched CTF settings on for BuildFest and PixelPush too (H-03).
+  const eventWide = all && scoped.length === tracks.length;
+  if (all && !eventWide) {
+    await supabaseAdmin
+      .from(TABLES.HACKATHON_CONFIG)
+      .delete()
+      .eq("event_id", event.id)
+      .eq("config_key", configKey)
+      .is("track_id", null);
+  }
+  if (eventWide) {
     // One event-wide row (track_id null); remove prior per-track duplicates for this key among scoped tracks.
     await supabaseAdmin
       .from(TABLES.HACKATHON_CONFIG)

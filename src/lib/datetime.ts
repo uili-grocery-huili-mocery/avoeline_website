@@ -275,6 +275,46 @@ export function timeAgo(value: unknown): string {
   return formatDate(d);
 }
 
+function isValidIanaTimeZone(timeZone: string): boolean {
+  try {
+    Intl.DateTimeFormat("en-US", { timeZone }).format(new Date());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Display labels the event wizard used to store, mapped to IANA zones. */
+const TIMEZONE_LABEL_HINTS: Array<[RegExp, string]> = [
+  [/pakistan|\bpkt\b|karachi/i, "Asia/Karachi"],
+  [/pacific|\bp[ds]t\b/i, "America/Los_Angeles"],
+  [/eastern|\be[ds]t\b/i, "America/New_York"],
+  [/central european|\bcet\b|\bcest\b/i, "Europe/Berlin"],
+];
+
+/**
+ * Coerce a stored timezone into an IANA zone `Intl` accepts. Older events store
+ * wizard labels like "Pakistan Standard Time (PKT, UTC+5)", which make
+ * `Intl.DateTimeFormat` throw "Invalid time zone" and crashed every save that
+ * converted a time (phases, competition registration close, agenda).
+ */
+export function resolveIanaTimeZone(raw: string | null | undefined): string {
+  const value = String(raw || "").trim();
+  if (!value) return "UTC";
+  if (isValidIanaTimeZone(value)) return value;
+  for (const [re, zone] of TIMEZONE_LABEL_HINTS) if (re.test(value)) return zone;
+  const off = value.match(/UTC\s*([+-])\s*(\d{1,2})(?::00)?\b/i);
+  if (off) {
+    const hours = Number(off[2]);
+    if (hours === 0) return "UTC";
+    // Etc/GMT zones have inverted signs: UTC+5 is Etc/GMT-5.
+    const zone = `Etc/GMT${off[1] === "+" ? "-" : "+"}${hours}`;
+    if (isValidIanaTimeZone(zone)) return zone;
+  }
+  // "Greenwich Mean Time", "GMT", "UTC" and anything unknown.
+  return "UTC";
+}
+
 /** Parts of an instant as wall-clock numbers in `timeZone`. */
 function zonedParts(
   date: Date,
@@ -288,7 +328,7 @@ function zonedParts(
   second: number;
 } {
   const dtf = new Intl.DateTimeFormat("en-US", {
-    timeZone,
+    timeZone: resolveIanaTimeZone(timeZone),
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -334,7 +374,7 @@ export function fromEventLocalInput(local: string, timeZone = "UTC"): string | n
   const mi = Number(m[5]);
   const s = Number(m[6] ?? 0);
   if (![y, mo, d, h, mi, s].every((n) => Number.isFinite(n))) return null;
-  const tz = timeZone.trim() || "UTC";
+  const tz = resolveIanaTimeZone(timeZone);
   let utc = Date.UTC(y, mo - 1, d, h, mi, s);
   const off1 = tzOffsetMs(utc, tz);
   utc = Date.UTC(y, mo - 1, d, h, mi, s) - off1;
@@ -350,7 +390,7 @@ export function fromEventLocalInput(local: string, timeZone = "UTC"): string | n
 export function toEventLocalInput(value: unknown, timeZone = "UTC"): string {
   const d = toDate(value);
   if (!d) return "";
-  const tz = timeZone.trim() || "UTC";
+  const tz = resolveIanaTimeZone(timeZone);
   const p = zonedParts(d, tz);
   return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}T${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`;
 }
@@ -361,7 +401,7 @@ export function toEventLocalInput(value: unknown, timeZone = "UTC"): string {
 export function formatExactSecond(value: unknown, timeZone = "UTC"): string {
   const d = toDate(value);
   if (!d) return EMPTY;
-  const tz = timeZone.trim() || "UTC";
+  const tz = resolveIanaTimeZone(timeZone);
   try {
     return new Intl.DateTimeFormat("en-GB", {
       timeZone: tz,

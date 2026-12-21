@@ -11,6 +11,7 @@ import { CalendarSyncControls } from "@/src/features/connections/components/Cale
 import { parseScheduleDateTime } from "@/src/lib/datetime";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { DateTimeLocalField } from "@/src/shared_components/DateTimeLocalField";
 
 export type EditBasicsInitial = {
   eventId: string;
@@ -28,6 +29,14 @@ export type EditBasicsInitial = {
   ticketType: "free" | "paid";
   ticketPrice: number;
   paymentInstructions: string;
+  venueName: string;
+  address: string;
+  city: string;
+  mapsUrl: string;
+  /** Event-local datetime-local values ("YYYY-MM-DDTHH:mm") or "". */
+  registrationOpens: string;
+  registrationCloses: string;
+  takesRegistrations: boolean;
 };
 
 export function EditBasicsForm({ initial }: { initial: EditBasicsInitial }) {
@@ -48,6 +57,12 @@ export function EditBasicsForm({ initial }: { initial: EditBasicsInitial }) {
   const [ticketType, setTicketType] = useState<"free" | "paid">(initial.ticketType);
   const [ticketPrice, setTicketPrice] = useState(initial.ticketPrice);
   const [paymentInstructions, setPaymentInstructions] = useState(initial.paymentInstructions || "");
+  const [venueName, setVenueName] = useState(initial.venueName);
+  const [address, setAddress] = useState(initial.address);
+  const [city, setCity] = useState(initial.city);
+  const [mapsUrl, setMapsUrl] = useState(initial.mapsUrl);
+  const [registrationOpens, setRegistrationOpens] = useState(initial.registrationOpens);
+  const [registrationCloses, setRegistrationCloses] = useState(initial.registrationCloses);
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -69,6 +84,12 @@ export function EditBasicsForm({ initial }: { initial: EditBasicsInitial }) {
         ticketType,
         ticketPrice,
         paymentInstructions: ticketType === "paid" ? paymentInstructions : "",
+        venueName,
+        address,
+        city,
+        mapsUrl,
+        registrationOpens,
+        registrationCloses,
       });
       if (!result.ok) {
         setError(result.error.message);
@@ -241,6 +262,80 @@ export function EditBasicsForm({ initial }: { initial: EditBasicsInitial }) {
 
       <section className="space-y-4">
         <Heading level={2} size="lg">
+          Location
+        </Heading>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className={labelClass}>Venue name</span>
+            <input
+              className={`${fieldClass} mt-1`}
+              value={venueName}
+              onChange={(e) => setVenueName(e.target.value)}
+              maxLength={200}
+            />
+          </label>
+          <label className="block">
+            <span className={labelClass}>City</span>
+            <input
+              className={`${fieldClass} mt-1`}
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              maxLength={120}
+            />
+          </label>
+        </div>
+        <label className="block">
+          <span className={labelClass}>Street address</span>
+          <input
+            className={`${fieldClass} mt-1`}
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            maxLength={300}
+          />
+        </label>
+        <label className="block">
+          <span className={labelClass}>Google Maps link</span>
+          <input
+            className={`${fieldClass} mt-1`}
+            value={mapsUrl}
+            onChange={(e) => setMapsUrl(e.target.value)}
+            type="url"
+            placeholder="https://maps.google.com/..."
+          />
+        </label>
+      </section>
+
+      {initial.takesRegistrations ? (
+        <section className="space-y-4">
+          <Heading level={2} size="lg">
+            Registration window
+          </Heading>
+          <p className="text-sm text-ink-soft">Times are in the event&apos;s timezone.</p>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className={labelClass}>Registration opens</span>
+              <DateTimeLocalField
+                className="mt-1"
+                value={registrationOpens}
+                defaultTime="00:00"
+                onChange={setRegistrationOpens}
+              />
+            </label>
+            <label className="block">
+              <span className={labelClass}>Registration closes</span>
+              <DateTimeLocalField
+                className="mt-1"
+                value={registrationCloses}
+                defaultTime="23:59"
+                onChange={setRegistrationCloses}
+              />
+            </label>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="space-y-4">
+        <Heading level={2} size="lg">
           Capacity & tickets
         </Heading>
         <label className="flex items-center gap-2 text-sm text-ink">
@@ -280,7 +375,7 @@ export function EditBasicsForm({ initial }: { initial: EditBasicsInitial }) {
         {ticketType === "paid" ? (
           <>
             <label className="block max-w-xs">
-              <span className={labelClass}>Ticket price (PKR)</span>
+              <span className={labelClass}>Regular ticket price (PKR)</span>
               <input
                 type="number"
                 min={0}
@@ -289,6 +384,16 @@ export function EditBasicsForm({ initial }: { initial: EditBasicsInitial }) {
                 onChange={(e) => setTicketPrice(Number(e.target.value) || 0)}
               />
             </label>
+            <p className="text-xs text-ink-soft">
+              Early-bird and VIP tiers and promo codes are managed on the{" "}
+              <a
+                className="underline"
+                href={`/organizer/${initial.organizerId}/events/${initial.eventId}/tickets`}
+              >
+                Tickets tab
+              </a>
+              . The regular price stays on sale next to them.
+            </p>
             <label className="block">
               <span className={labelClass}>Payment instructions</span>
               <textarea

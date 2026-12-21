@@ -3,7 +3,9 @@
  * Date-only bounds use the event timezone: open 00:00:00, close 23:59:59.
  */
 
-import { fromEventLocalInput } from "@/src/lib/datetime";
+import { fromEventLocalInput, resolveIanaTimeZone, toIsoDate } from "@/src/lib/datetime";
+
+export { resolveIanaTimeZone };
 
 export const CLOSING_SOON_MS = 48 * 60 * 60 * 1000;
 
@@ -66,35 +68,6 @@ export type GetRegistrationStateInput = {
   eventTitle?: string | null;
 };
 
-/**
- * Coerce stored schedule labels into an IANA zone.
- * Windows / display strings like "Pakistan Standard Time (PKT, UTC+5)" crash Intl.
- */
-export function resolveIanaTimeZone(raw: string | null | undefined): string {
-  const value = String(raw || "").trim();
-  if (!value) return "UTC";
-  if (isValidIanaTimeZone(value)) return value;
-  const lower = value.toLowerCase();
-  if (
-    lower.includes("pakistan") ||
-    lower.includes("pkt") ||
-    lower === "karachi" ||
-    lower.includes("asia/karachi")
-  ) {
-    return "Asia/Karachi";
-  }
-  return "UTC";
-}
-
-function isValidIanaTimeZone(timeZone: string): boolean {
-  try {
-    Intl.DateTimeFormat("en-US", { timeZone }).format(new Date());
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /** Instant for a date-only or local datetime bound in the event timezone. */
 export function registrationBoundInstant(
   raw: string | null | undefined,
@@ -114,8 +87,50 @@ export function registrationBoundInstant(
     const iso = fromEventLocalInput(local, tz);
     return iso ? new Date(iso) : null;
   }
+  // Legacy display dates ("10 Feb 2027", "10/02/2027") carry no time. new Date()
+  // read them as midnight UTC, so registration closed early on the close day.
+  if (!/\d{1,2}:\d{2}/.test(value)) {
+    const day = toIsoDate(value);
+    if (day) return registrationBoundInstant(day, edge, tz);
+  }
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+/** UTC ISO for the registration_open_date / registration_close_date columns. */
+export function registrationBoundIso(
+  raw: string | null | undefined,
+  edge: "start" | "end",
+  timeZone?: string | null,
+): string | null {
+  return registrationBoundInstant(raw, edge, timeZone)?.toISOString() ?? null;
+}
+
+/**
+ * "10 Feb 2027, 11:59 PM" in the event timezone, or just the date when the
+ * organizer set no time.
+ */
+export function formatRegistrationBound(
+  raw: string | null | undefined,
+  edge: "start" | "end",
+  timeZone?: string | null,
+): string {
+  const instant = registrationBoundInstant(raw, edge, timeZone);
+  if (!instant) return "";
+  const tz = resolveIanaTimeZone(timeZone);
+  const date = new Intl.DateTimeFormat("en-GB", {
+    timeZone: tz,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(instant);
+  if (!/\d{1,2}:\d{2}/.test(String(raw))) return date;
+  const time = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz,
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(instant);
+  return `${date}, ${time}`;
 }
 
 export function getRegistrationState(input: GetRegistrationStateInput): RegistrationStateResult {
@@ -339,12 +354,12 @@ function pack(args: {
     message = "Registration is not open yet";
   } else if (args.state === "open" || args.state === "closing_soon") {
     message = args.closes
-      ? `Closes ${formatWhen(args.closes, args.tz, false)} (${inPhrase(args.now, args.closes)})${inheritedNote}`
+      ? `Closes ${formatWhen(args.closes, args.tz, true)} (${inPhrase(args.now, args.closes)})${inheritedNote}`
       : "Registration is open";
     ctaLabel = "Register";
   } else if (args.state === "closed") {
     message = args.closes
-      ? `Registration closed on ${formatWhen(args.closes, args.tz, false)}`
+      ? `Registration closed on ${formatWhen(args.closes, args.tz, true)}`
       : "Registration closed";
   } else if (args.state === "full") {
     message = "Sold out";

@@ -228,7 +228,9 @@ export function TaskSubmissionsPanel({
                 <option value="none">No phase</option>
                 {filteredPhases.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name}
+                    {trackId === "all"
+                      ? `${p.name} · ${tracks.find((t) => t.id === p.trackId)?.name ?? "Competition"}`
+                      : p.name}
                   </option>
                 ))}
               </select>

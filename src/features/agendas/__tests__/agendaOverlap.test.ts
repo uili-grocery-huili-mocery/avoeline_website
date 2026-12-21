@@ -67,3 +67,60 @@ describe("findAgendaOverlaps", () => {
     assert.equal(warnings.length, 0);
   });
 });
+
+describe("agendaSlotError (C-03 / C-04)", () => {
+  const event = { startDate: "13/02/2027", endDate: "14/02/2027" };
+  const keynote = {
+    id: "k",
+    title: "Keynote",
+    date: "13 Feb 2027",
+    startTime: "9:20 AM",
+    endTime: "10:00 AM",
+    location: "Main Hall",
+    speakerIds: ["s1"],
+  };
+  const cand = { ...keynote, id: "", title: "New", speakerIds: [] as string[] };
+
+  it("rejects a date outside the event", async () => {
+    const { agendaSlotError } = await import("../agendaOverlap");
+    assert.match(
+      agendaSlotError({ ...cand, date: "2027-02-15" }, [], event) || "",
+      /after the event/,
+    );
+    assert.match(
+      agendaSlotError({ ...cand, date: "2027-02-12" }, [], event) || "",
+      /before the event/,
+    );
+    assert.equal(agendaSlotError({ ...cand, date: "2027-02-14" }, [], event), null);
+  });
+
+  it("rejects the same location at the same time across date/clock formats", async () => {
+    const { agendaSlotError } = await import("../agendaOverlap");
+    const err = agendaSlotError(
+      { ...cand, date: "2027-02-13", startTime: "09:30", endTime: "10:30" },
+      [keynote],
+      event,
+    );
+    assert.match(err || "", /Keynote/);
+    assert.equal(
+      agendaSlotError(
+        { ...cand, date: "2027-02-13", startTime: "10:00", endTime: "11:00" },
+        [keynote],
+        event,
+      ),
+      null,
+    );
+  });
+
+  it("rejects end before start", async () => {
+    const { agendaSlotError } = await import("../agendaOverlap");
+    assert.match(
+      agendaSlotError(
+        { ...cand, date: "2027-02-13", startTime: "11:00", endTime: "10:00" },
+        [],
+        event,
+      ) || "",
+      /after the start/,
+    );
+  });
+});

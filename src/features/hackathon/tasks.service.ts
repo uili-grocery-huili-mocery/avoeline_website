@@ -1,5 +1,11 @@
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+import { CTF_CONFIG_KEYS, isCtfKind } from "./kinds";
+
+/** Event-wide rows never switch CTF-only settings on for a non-CTF competition. */
+function globalRowApplies(row: Record<string, unknown>, trackKind: unknown): boolean {
+  return !CTF_CONFIG_KEYS.has(String(row.config_key)) || isCtfKind(trackKind);
+}
 
 export { hashFlag, flagsMatch } from "./flagCrypto";
 
@@ -177,8 +183,9 @@ export async function getHackathonConfigsForTracks(trackIds: string[]) {
 
   const { data: tracks } = await supabaseAdmin
     .from(TABLES.HACKATHON_TRACKS)
-    .select("id, event_id")
+    .select("id, event_id, kind")
     .in("id", unique);
+  const trackKind = new Map((tracks ?? []).map((t) => [String(t.id), t.kind]));
   const eventIds = [...new Set((tracks ?? []).map((t) => String(t.event_id)).filter(Boolean))];
   const trackEvent = new Map((tracks ?? []).map((t) => [String(t.id), String(t.event_id)]));
 
@@ -206,7 +213,7 @@ export async function getHackathonConfigsForTracks(trackIds: string[]) {
     const byKey = new Map<string, Record<string, unknown>>();
     const eid = trackEvent.get(id);
     for (const row of (eid ? globalByEvent.get(eid) : undefined) ?? []) {
-      byKey.set(String(row.config_key), row);
+      if (globalRowApplies(row, trackKind.get(id))) byKey.set(String(row.config_key), row);
     }
     for (const row of (perTrack ?? []).filter((r) => String(r.track_id) === id)) {
       byKey.set(String(row.config_key), row as Record<string, unknown>);
@@ -262,7 +269,7 @@ export function trackConfigFromRows(rows: Record<string, unknown>[]): TrackConfi
 export async function getEffectiveConfig(trackId: string): Promise<TrackConfig> {
   const { data: track } = await supabaseAdmin
     .from(TABLES.HACKATHON_TRACKS)
-    .select("id, event_id")
+    .select("id, event_id, kind")
     .eq("id", trackId)
     .maybeSingle();
   if (!track) return configFromRows([]);
@@ -278,8 +285,10 @@ export async function getEffectiveConfig(trackId: string): Promise<TrackConfig> 
   ]);
 
   const byKey = new Map<string, Record<string, unknown>>();
-  for (const row of globalRows ?? [])
-    byKey.set(String(row.config_key), row as Record<string, unknown>);
+  for (const row of globalRows ?? []) {
+    const r = row as Record<string, unknown>;
+    if (globalRowApplies(r, track.kind)) byKey.set(String(r.config_key), r);
+  }
   for (const row of trackRows ?? [])
     byKey.set(String(row.config_key), row as Record<string, unknown>);
   return configFromRows([...byKey.values()]);

@@ -40,7 +40,7 @@ const INITIAL_FORM: EventFormData = {
   startTime: "10:00",
   endTime: "17:00",
   isAllDay: false,
-  timezone: "Pakistan Standard Time (PKT, UTC+5)",
+  timezone: "Asia/Karachi",
   isRecurring: false,
   recurrenceType: "daily",
   locationType: "physical",

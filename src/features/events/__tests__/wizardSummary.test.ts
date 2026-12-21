@@ -46,10 +46,44 @@ function base(
 }
 
 describe("formatRegistrationSummary", () => {
+  it("shows the entry fee with an Early Bird tier as an extra (C-13)", () => {
+    const summary = formatRegistrationSummary(
+      base({
+        PriceOfTicket: 5000,
+        ticketTiers: [
+          {
+            id: "eb",
+            name: "Early Bird",
+            price: 3500,
+            seatsAvailable: null,
+            availableFrom: "",
+            availableUntil: "2027-01-10",
+            description: "",
+            active: true,
+            isEarlyBird: true,
+          },
+        ],
+      }),
+    );
+    assert.match(summary, /^Registration: Entry fee \(Rs 5000\) \+ Early Bird Rs 3500/);
+  });
+
+  it("hackathon uses competition fees even when the toggle says free (H-07)", () => {
+    const summary = formatRegistrationSummary(
+      base({
+        ticketType: "free",
+        isHackathon: true,
+        multiTrack: true,
+        wizardTracks: [{ fee: 2000 }, { fee: 4000 }] as never,
+      }),
+    );
+    assert.match(summary, /2 competition fees \(Rs 2000–4000\)/);
+  });
+
   it("formats paid unlimited with approval and one question", () => {
     assert.equal(
       formatRegistrationSummary(base()),
-      "Registration: 1 paid tier (Rs 100) · Unlimited seats · Approval required · 1 extra question",
+      "Registration: Entry fee (Rs 100) · Unlimited seats · Approval required · 1 extra question",
     );
   });
 

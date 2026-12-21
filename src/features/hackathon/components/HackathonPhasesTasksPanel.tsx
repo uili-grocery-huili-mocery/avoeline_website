@@ -1,5 +1,7 @@
 "use client";
 
+import { DateTimeLocalField } from "@/src/shared_components/DateTimeLocalField";
+import { formatExactSecond, toEventLocalInput } from "@/src/lib/datetime";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";
@@ -21,17 +23,20 @@ import {
 } from "../actions/tasks.action";
 import { CtfAttachmentFields } from "./CtfAttachmentFields";
 
-function toLocalInput(iso: unknown): string {
-  const t = Date.parse(String(iso ?? ""));
-  if (!Number.isFinite(t) || Number.isNaN(t)) return "";
-  const d = new Date(t);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+/**
+ * Phase times in the EVENT timezone. The server reads the form in the event
+ * timezone, so showing browser-local times shifted a phase on every re-save
+ * from a browser in another timezone.
+ */
+function toLocalInput(iso: unknown, timeZone: string): string {
+  return iso ? toEventLocalInput(iso, timeZone) : "";
 }
 
-function rangeLabel(phase: PhaseRow): string {
-  const open = toLocalInput(phase.opens_at || phase.starts_at);
-  const close = toLocalInput(phase.closes_at || phase.ends_at);
+function rangeLabel(phase: PhaseRow, timeZone: string): string {
+  const fmt = (v: unknown) =>
+    v ? formatExactSecond(v, timeZone).replace(/:\d{2}(\s?[AP]M)/, "$1") : "";
+  const open = fmt(phase.opens_at || phase.starts_at);
+  const close = fmt(phase.closes_at || phase.ends_at);
   if (!open && !close) return "No window set";
   return `${open || "Open"} → ${close || "Open-ended"}`;
 }
@@ -109,6 +114,7 @@ export function HackathonPhasesTasksPanel({
   initialTrackFilter = "all",
   initialTaskId = "",
   submittedByTrack = {},
+  timeZone = "UTC",
 }: {
   eventId: string;
   organizerId: string;
@@ -121,6 +127,8 @@ export function HackathonPhasesTasksPanel({
   initialTrackFilter?: string;
   initialTaskId?: string;
   submittedByTrack?: Record<string, number>;
+  /** Event timezone: phase times are shown and entered in it. */
+  timeZone?: string;
 }) {
   const tasksPath = `/organizer/${organizerId}/events/${eventId}/tasks`;
   const [trackFilter, setTrackFilter] = useState(initialTrackFilter || "all");
@@ -374,7 +382,7 @@ export function HackathonPhasesTasksPanel({
         >
           <span>
             <span className="block text-sm font-medium text-ink">{phase.name}</span>
-            <span className="text-xs text-ink-soft">{rangeLabel(phase)}</span>
+            <span className="text-xs text-ink-soft">{rangeLabel(phase, timeZone)}</span>
           </span>
           <span className="text-xs tabular-nums text-ink-soft">
             {inPhase.length}/{tasks.filter((t) => t.track_id === phase.track_id).length} tasks
@@ -540,33 +548,31 @@ export function HackathonPhasesTasksPanel({
             />
             <div>
               <label htmlFor="phase-opens" className={labelClass}>
-                Opens
+                Opens <span className="normal-case text-ink-faint">({timeZone})</span>
               </label>
-              <input
+              <DateTimeLocalField
                 id="phase-opens"
                 name="opensAt"
-                type="datetime-local"
-                className={fieldClass}
+                defaultTime="00:00"
                 defaultValue={
                   phaseModal === "add"
                     ? ""
-                    : toLocalInput(phaseModal.opens_at || phaseModal.starts_at)
+                    : toLocalInput(phaseModal.opens_at || phaseModal.starts_at, timeZone)
                 }
               />
             </div>
             <div>
               <label htmlFor="phase-closes" className={labelClass}>
-                Closes
+                Closes <span className="normal-case text-ink-faint">({timeZone})</span>
               </label>
-              <input
+              <DateTimeLocalField
                 id="phase-closes"
                 name="closesAt"
-                type="datetime-local"
-                className={fieldClass}
+                defaultTime="23:59"
                 defaultValue={
                   phaseModal === "add"
                     ? ""
-                    : toLocalInput(phaseModal.closes_at || phaseModal.ends_at)
+                    : toLocalInput(phaseModal.closes_at || phaseModal.ends_at, timeZone)
                 }
               />
             </div>

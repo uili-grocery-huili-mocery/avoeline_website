@@ -229,6 +229,8 @@ export type PublicEventDto = {
   registerState: RegisterButtonState;
   registerOpensAt: string | null;
   admissionLabel: string;
+  /** Running Early Bird style offer below the base price, shown as a cut price. */
+  admissionDeal?: { name: string; price: number; until: string; priceLabel: string } | null;
   sharePath: string;
   /** Phase A: organizer has active Drive + Gmail for proofs / registration mail. */
   organizerConnectionsReady: boolean;
@@ -267,6 +269,8 @@ export type PublicEventView =
       kind: "full";
       dto: PublicEventDto;
       preview: boolean;
+      /** True only when guests cannot see this page (draft, archived, cancelled). */
+      notPublic?: boolean;
       gate?: { reason: PublicEventGateReason; inviteToken?: string };
     };
 

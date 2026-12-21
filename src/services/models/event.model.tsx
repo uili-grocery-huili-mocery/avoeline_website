@@ -1,5 +1,5 @@
 import type { DbRow, DbValue } from "@/src/lib/dbRow";
-import { parseScheduleDateTime } from "@/src/lib/datetime";
+import { parseScheduleDateTime, resolveIanaTimeZone } from "@/src/lib/datetime";
 
 // `category` and `eventType` are plain strings because the vocabulary lives in
 // Postgres (`event_categories`) and an admin can add to it
@@ -110,6 +110,8 @@ export interface PriceTier {
 export interface EventPricing {
   isFree: boolean;
   currency: string;
+  /** Base "General" entry fee. Tiers (Early Bird, VIP) are offered next to it. */
+  basePrice?: number;
   tiers: PriceTier[];
   studentDiscount: {
     enabled: boolean;
@@ -374,7 +376,8 @@ export class EventModel {
           .map((c) => ({ label: String(c.label), done: !!c.done }))
       : [];
     this.language = raw.language || "en";
-    this.PriceOfTicket = raw?.PriceOfTicket || 0;
+    // The base fee lives in pricing.basePrice (PriceOfTicket was never a column).
+    this.PriceOfTicket = Number(raw?.PriceOfTicket) || Number(raw?.pricing?.basePrice) || 0;
     this.mapsUrl = raw.mapsUrl || raw.maps_url || raw.mapUrl || raw.map_url || "";
     this.mapUrl = this.mapsUrl;
     this.requiresRegistration =
@@ -391,7 +394,8 @@ export class EventModel {
       endDate: raw.schedule?.endDate || raw.end_date || "",
       startTime: raw.schedule?.startTime || raw.start_time || "",
       endTime: raw.schedule?.endTime || raw.end_time || "",
-      timezone: raw.schedule?.timezone || raw.timezone || "UTC",
+      // Older events stored wizard labels ("Pakistan Standard Time (PKT, UTC+5)").
+      timezone: resolveIanaTimeZone(raw.schedule?.timezone || raw.timezone || "UTC"),
       isRecurring: !!(raw.schedule?.isRecurring ?? raw.is_recurring),
       recurrencePattern: raw.schedule?.recurrencePattern || raw.recurrence_pattern || null,
     };
@@ -460,6 +464,7 @@ export class EventModel {
     this.pricing = {
       isFree: !!(raw.pricing?.isFree ?? raw.is_free),
       currency: raw.pricing?.currency || raw.currency || "PKR",
+      basePrice: Number(raw.pricing?.basePrice) || 0,
       tiers: Array.isArray(raw.pricing?.tiers) ? raw.pricing.tiers : [],
       studentDiscount: {
         enabled: !!raw.pricing?.studentDiscount?.enabled,

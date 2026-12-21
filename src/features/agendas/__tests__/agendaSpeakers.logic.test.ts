@@ -1,3 +1,4 @@
+import { PHONE_INPUT_PATTERN, speakerPhoneError } from "../../event_speakers/speakerForm.logic";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
@@ -39,5 +40,23 @@ describe("agendaSpeakers.logic", () => {
     assert.deepEqual(map.get("s1"), ["Opening", "Panel"]);
     assert.deepEqual(map.get("s2"), ["Opening"]);
     assert.deepEqual(map.get("s3"), []);
+  });
+});
+
+describe("speakerPhoneError (C-21)", () => {
+  it("accepts empty and real numbers", () => {
+    assert.equal(speakerPhoneError(""), null);
+    assert.equal(speakerPhoneError("+92 300 1234567"), null);
+    assert.equal(speakerPhoneError("(042) 3571-1234"), null);
+  });
+  it("rejects letters and too few digits", () => {
+    assert.ok(speakerPhoneError("abc"));
+    assert.ok(speakerPhoneError("12-34"));
+    assert.ok(speakerPhoneError("+1 (555) 000-0000 ext 2"));
+  });
+  it("browser pattern agrees for the QA value", () => {
+    const re = new RegExp(`^(?:${PHONE_INPUT_PATTERN})$`);
+    assert.equal(re.test("abc"), false);
+    assert.equal(re.test("+92 300 1234567"), true);
   });
 });

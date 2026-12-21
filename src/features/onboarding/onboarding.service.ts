@@ -201,10 +201,14 @@ export async function approveSubscriptionPayment(opts: {
     return { ok: false, error: "Payment not found." };
   if (payment.status !== "pending") return { ok: false, error: "Already processed." };
 
-  // P4: module purchase → activate the install; never touches plan or onboarding.
-  if (payment.reference_type === "module") {
-    const { activateModuleFromPayment } = await import("@/src/features/modules/server");
-    const r = await activateModuleFromPayment(payment);
+  // P4: module purchase → activate the install(s); never touches plan or onboarding.
+  if (payment.reference_type === "module" || payment.reference_type === "module_bundle") {
+    const { activateModuleFromPayment, activateModuleBundleFromPayment } =
+      await import("@/src/features/modules/server");
+    const r =
+      payment.reference_type === "module_bundle"
+        ? await activateModuleBundleFromPayment(payment)
+        : await activateModuleFromPayment(payment);
     if (!r.ok) return r;
     await logModeration({
       admin: opts.admin,
@@ -344,7 +348,7 @@ export async function rejectSubscriptionPayment(opts: {
   if (payment.status !== "pending") return { ok: false, error: "Already processed." };
 
   // P4: module purchase rejection must not reset onboarding (would lock the tenant out).
-  if (payment.reference_type === "module") {
+  if (payment.reference_type === "module" || payment.reference_type === "module_bundle") {
     const { rejectModulePayment } = await import("@/src/features/modules/server");
     await rejectModulePayment(payment, opts.reason);
     await logModeration({

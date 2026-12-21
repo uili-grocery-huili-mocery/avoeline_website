@@ -9,7 +9,13 @@ import { getUserOnboarding } from "@/src/features/onboarding/server";
 import { logger } from "@/src/lib/logger";
 import { ConsentFlushClient } from "@/src/features/website/ui";
 import { readSignupIntent } from "@/src/features/auth/server";
-import { listEventTypeOptions, saveOrganizerEventTypes } from "@/src/features/modules/server";
+import {
+  getModulesPageData,
+  listEventTypeOptions,
+  saveOrganizerEventTypes,
+  userTenant,
+} from "@/src/features/modules/server";
+import { orderModulesAction } from "@/src/features/modules/actions";
 
 export default async function SignUpOrganizerPage() {
   const user = await AuthService.getCurrentUser();
@@ -42,11 +48,14 @@ export default async function SignUpOrganizerPage() {
   }
 
   const { verified: initialVerified } = await AuthService.getEmailVerificationStatus();
-  const [plans, billing, signupIntent, eventTypes] = await Promise.all([
+  const tenant = userTenant(user.userId, "organizer");
+  const [plans, billing, signupIntent, eventTypes, monthCards, yearCards] = await Promise.all([
     listPlansForAudience("organizer"),
     getPlatformBillingSettings(),
     readSignupIntent(),
     listEventTypeOptions(),
+    getModulesPageData({ tenant, period: "month" }),
+    getModulesPageData({ tenant, period: "year" }),
   ]);
   const initialPlanKey =
     signupIntent?.plan && plans.some((p) => p.key === signupIntent.plan)
@@ -120,6 +129,14 @@ export default async function SignUpOrganizerPage() {
     return submitPaidPlanAction("organizer", planKey, formData);
   };
 
+  const handleOrderModules = async (formData: FormData) => {
+    "use server";
+    const status = await AuthService.getEmailVerificationStatus();
+    if (!status.verified) return { success: false, error: "Verify your email first." };
+    formData.set("tenant", "user");
+    return orderModulesAction(formData);
+  };
+
   return (
     <>
       <ConsentFlushClient email={user.email || ""} userId={user.userId} role="organizer" />
@@ -135,6 +152,8 @@ export default async function SignUpOrganizerPage() {
         onSubmitPaidPlan={handleSubmitPaid}
         initialPlanKey={initialPlanKey}
         billingPeriod={billingPeriod}
+        moduleCards={{ month: monthCards.cards, year: yearCards.cards }}
+        onOrderModules={handleOrderModules}
         eventTypes={eventTypes}
         onSaveEventTypes={handleSaveEventTypes}
       />

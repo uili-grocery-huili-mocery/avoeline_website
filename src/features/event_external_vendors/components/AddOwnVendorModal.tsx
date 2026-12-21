@@ -17,7 +17,7 @@ export function AddOwnVendorModal({
   editing?: EventExternalVendor | null;
 }) {
   const [open, setOpen] = useState(false);
-  const [state, action] = useActionState<ActionResult | null, FormData>(
+  const [state, action, saving] = useActionState<ActionResult | null, FormData>(
     saveExternalVendorAction,
     null,
   );
@@ -46,7 +46,11 @@ export function AddOwnVendorModal({
             >
               Cancel
             </button>
-            <SubmitButton form="own-vendor-form" className={buttonClass("primary", "sm")}>
+            <SubmitButton
+              form="own-vendor-form"
+              pending={saving}
+              className={buttonClass("primary", "sm")}
+            >
               Save
             </SubmitButton>
           </div>

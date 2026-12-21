@@ -8,3 +8,5 @@ export type { EventTypeOption } from "./recommendations.logic";
 export type { ModuleAccessLevel } from "./tenantModules.logic";
 export { bestFitPlan, recommendedFor } from "./recommendations.logic";
 export { activeInstalledKeys, readOnlyInstalledKeys } from "./tenantModules.logic";
+export type { ModuleCard, ModuleBillingPeriod, ModuleCheckout } from "./modulesCatalog.logic";
+export { moduleCheckout } from "./modulesCatalog.logic";

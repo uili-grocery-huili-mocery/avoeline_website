@@ -45,6 +45,8 @@ export function MediaUploadField({
   return (
     <div className="flex flex-wrap items-center gap-3">
       <MediaUpload
+        // Single mode: remount when the value is removed so the button preview clears.
+        key={multiple ? "multi" : (urls[0] ?? "empty")}
         kind={kind}
         folder={folder}
         accept={accept}
@@ -57,7 +59,16 @@ export function MediaUploadField({
         value={!multiple ? (urls[0] ?? null) : null}
         onUploaded={(url) => setUrls((prev) => (multiple ? [...prev, url] : [url]))}
       />
-      {urls.map((u, i) => (
+      {!multiple && urls[0] ? (
+        <button
+          type="button"
+          onClick={() => setUrls([])}
+          className="text-xs font-medium text-ink-soft hover:text-ink"
+        >
+          Remove
+        </button>
+      ) : null}
+      {(multiple ? urls : []).map((u, i) => (
         <div key={u + i} className="relative h-20 w-20 overflow-hidden rounded-xl group">
           {isVideoUrl(u) ? (
             <video src={u} muted className="h-full w-full object-cover" />

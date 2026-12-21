@@ -14,10 +14,6 @@ export {
 } from "./server/assertOrganizerDriveAndGmail";
 export { writeConnectionAudit } from "./server/audit.service";
 export { enqueueBatch, previewSend, listBatches } from "./server/batch.service";
-export {
-  maybeBootstrapGoogleWorkspaceFromAuth,
-  hasActiveGoogleConnection,
-} from "./server/bootstrapFromAuth.service";
 export { listCalendarLinksForOwner } from "./server/calendarSync.service";
 export { getCapacity } from "./server/capacity.service";
 export {

@@ -2,6 +2,7 @@ import { Calendar, Clock, MapPin, Ticket, Users } from "lucide-react";
 import { formatDateMedium, formatTime } from "@/src/lib/datetime";
 import type { PublicEventDto } from "@/src/features/events/types";
 import { capacityPercent, showSeatsFact } from "./publicPage.logic";
+import { AdmissionPrice } from "./AdmissionPrice";
 
 export function PublicEventQuickBar({ dto }: { dto: PublicEventDto }) {
   const startDate = formatDateMedium(dto.schedule.startDate);
@@ -32,7 +33,7 @@ export function PublicEventQuickBar({ dto }: { dto: PublicEventDto }) {
         <QuickItem
           icon={<Ticket className="h-4 w-4" />}
           label="Admission"
-          value={dto.admissionLabel || "—"}
+          value={<AdmissionPrice dto={dto} />}
         />
         {showCapacity ? (
           <div className="flex items-start gap-3">
@@ -80,7 +81,7 @@ function QuickItem({
 }: {
   icon: React.ReactNode;
   label: string;
-  value: string;
+  value: React.ReactNode;
 }) {
   return (
     <div className="flex items-start gap-3">

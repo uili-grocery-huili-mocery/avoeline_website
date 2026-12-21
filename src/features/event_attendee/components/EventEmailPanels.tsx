@@ -158,6 +158,10 @@ export function RegistrationEmailsModal({
   );
   const [previewHtml, setPreviewHtml] = useState<string>("");
   const [previewSubject, setPreviewSubject] = useState<string>("");
+  const [, saveTemplate, savingTemplate] = useActionState(async (_prev: null, fd: FormData) => {
+    await saveEventEmailTemplateAction(fd);
+    return null;
+  }, null);
   const [previewPending, startPreview] = useTransition();
   const [senderConnectionId, setSenderConnectionId] = useState<string | null>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
@@ -228,17 +232,17 @@ export function RegistrationEmailsModal({
             >
               Close
             </button>
-            <SubmitButton form="reg-email-template-form" className={buttonClass("primary", "sm")}>
+            <SubmitButton
+              form="reg-email-template-form"
+              pending={savingTemplate}
+              className={buttonClass("primary", "sm")}
+            >
               Save template
             </SubmitButton>
           </div>
         }
       >
-        <form
-          id="reg-email-template-form"
-          action={saveEventEmailTemplateAction}
-          className="space-y-4"
-        >
+        <form id="reg-email-template-form" action={saveTemplate} className="space-y-4">
           <input type="hidden" name="eventId" value={eventId} />
           <input type="hidden" name="organizerId" value={organizerId} />
           <input
@@ -365,10 +369,10 @@ export function BulkAttendeeEmailModal({
   const [selectionCap, setSelectionCap] = useState<number | null>(null);
   const [senderConnectionId, setSenderConnectionId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const [state, action] = useActionState<(ActionResult & { sent?: number }) | null, FormData>(
-    sendBulkAttendeeEmailAction,
-    null,
-  );
+  const [state, action, sending] = useActionState<
+    (ActionResult & { sent?: number }) | null,
+    FormData
+  >(sendBulkAttendeeEmailAction, null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   function filterHiddens() {
@@ -529,6 +533,7 @@ export function BulkAttendeeEmailModal({
               ) : (
                 <SubmitButton
                   form="bulk-email-form"
+                  pending={sending}
                   className={buttonClass("primary", "sm")}
                   disabled={!previewMeta || previewMeta.count < 1}
                 >

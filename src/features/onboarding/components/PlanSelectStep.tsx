@@ -10,6 +10,8 @@ import {
   formatPlanPrice,
   type PlanBillingPeriod,
 } from "@/src/features/website/marketingData.logic";
+import type { ModuleCard } from "@/src/features/modules";
+import { ModuleOrderPanel } from "./ModuleOrderPanel";
 
 export function PlanSelectStep({
   plans,
@@ -19,6 +21,8 @@ export function PlanSelectStep({
   bestFitKey,
   onSelectFree,
   onSubmitPaid,
+  moduleCards,
+  onOrderModules,
 }: {
   plans: PlanRow[];
   billing: PlatformBillingSettings;
@@ -31,7 +35,17 @@ export function PlanSelectStep({
     planKey: string;
     file: File;
   }) => Promise<{ success: boolean; error?: string } | void>;
+  /** "Pick modules": per-module prices for both billing periods. */
+  moduleCards?: { month: ModuleCard[]; year: ModuleCard[] };
+  onOrderModules?: (input: {
+    moduleKeys: string[];
+    period: "month" | "year";
+    file: File | null;
+  }) => Promise<{ success: boolean; error?: string } | void>;
 }) {
+  const freePlan = plans.find((p) => planIsFree(p)) ?? null;
+  const canPick = Boolean(moduleCards && onOrderModules && freePlan);
+  const [mode, setMode] = useState<"bundles" | "modules">("bundles");
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [paidKey, setPaidKey] = useState<string | null>(null);
@@ -50,8 +64,8 @@ export function PlanSelectStep({
       <div>
         <h2 className="font-display text-xl font-semibold text-[var(--mkt-ink)]">Choose a plan</h2>
         <p className="mt-1 text-sm text-[var(--mkt-muted)]">
-          Free plans open your dashboard after profile review. Paid plans need a bank transfer and
-          platform approval.
+          Pick a bundle, or pick only the modules you need. Free choices open your dashboard after
+          profile review; paid ones need a bank transfer and platform approval.
         </p>
         {period === "year" ? (
           <p className="mt-2 text-xs font-medium text-[var(--mkt-accent-deep)]">
@@ -61,7 +75,44 @@ export function PlanSelectStep({
       </div>
       {error ? <p className="text-sm text-danger">{error}</p> : null}
 
-      {!paidPlan ? (
+      {canPick && !paidPlan ? (
+        <div className="inline-flex rounded-xl border border-[var(--mkt-line)] p-1 text-xs font-semibold">
+          {(
+            [
+              ["bundles", "Bundles"],
+              ["modules", "Pick modules"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setMode(value)}
+              aria-pressed={mode === value}
+              className={`rounded-lg px-3 py-1.5 ${
+                mode === value
+                  ? "bg-[var(--mkt-ink)] text-[var(--mkt-canvas)]"
+                  : "text-[var(--mkt-muted)]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {canPick && mode === "modules" && !paidPlan ? (
+        <ModuleOrderPanel
+          cardsByPeriod={moduleCards!}
+          initialPeriod={period}
+          billing={billing}
+          onOrder={async (input) => {
+            const r = await onOrderModules!(input);
+            if (r && !r.success) return r;
+            // The modules sit on top of the free base plan.
+            return onSelectFree(freePlan!.key);
+          }}
+        />
+      ) : !paidPlan ? (
         <ul className="grid gap-4 sm:grid-cols-1">
           {plans.map((plan) => {
             const free = planIsFree(plan);

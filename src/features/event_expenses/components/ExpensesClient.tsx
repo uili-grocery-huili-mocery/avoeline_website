@@ -65,7 +65,7 @@ export function ExpensesClient({
   const [sourceFilter, setSourceFilter] = useState("all");
   const [open, setOpen] = useState(Boolean(prefillVendorId));
   const [editing, setEditing] = useState<EventExpense | null>(null);
-  const [saveState, saveAction] = useActionState<ActionResult | null, FormData>(
+  const [saveState, saveAction, saving] = useActionState<ActionResult | null, FormData>(
     saveEventExpenseAction,
     null,
   );
@@ -347,7 +347,11 @@ export function ExpensesClient({
             >
               Cancel
             </button>
-            <SubmitButton form="expense-form" className={buttonClass("primary", "sm")}>
+            <SubmitButton
+              form="expense-form"
+              pending={saving}
+              className={buttonClass("primary", "sm")}
+            >
               Save
             </SubmitButton>
           </div>

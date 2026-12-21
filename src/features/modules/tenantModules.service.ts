@@ -14,6 +14,7 @@ import {
   buildModuleCards,
   canRequestInstall,
   currencyForCountry,
+  moduleCheckout,
   nextPeriodEnd,
   type CatalogModule,
   type InstallRow,
@@ -373,6 +374,125 @@ export async function removeModule(opts: {
   };
 }
 
+/**
+ * Order several modules at once (sign-up "Pick modules" and the Modules page).
+ * Required dependencies are added. Free ones switch on now; the priced ones wait
+ * on ONE payment for the total, and the owner's approval activates them all.
+ */
+export async function requestModuleBundle(opts: {
+  tenant: ModuleTenant;
+  moduleKeys: string[];
+  period: ModuleBillingPeriod;
+  screenshotPath?: string | null;
+}): Promise<Result> {
+  const actorId = tenantActor(opts.tenant);
+  const { cards } = await getModulesPageData({ tenant: opts.tenant, period: opts.period });
+  const order = moduleCheckout(cards, opts.moduleKeys);
+  if (!order.ok) return order;
+  if (order.total > 0 && !opts.screenshotPath) {
+    return { ok: false, error: "Upload your payment screenshot." };
+  }
+  const now = new Date().toISOString();
+
+  const paidIds: string[] = [];
+  const paidKeys: string[] = [];
+  const freeNames: string[] = [];
+  for (const card of order.items) {
+    const free = !card.price;
+    const existingId = card.install?.id ?? null;
+    const values = {
+      status: free ? "active" : "pending_payment",
+      billing_period: opts.period,
+      currency: card.currency,
+      source: "purchase",
+      installed_by: actorId,
+      removed_at: null,
+      grace_until: null,
+      ...(free ? { activated_at: now, current_period_end: null } : {}),
+      updated_at: now,
+    };
+    let rowId = existingId;
+    if (rowId) {
+      await supabaseAdmin.from(TABLES.TENANT_MODULES).update(values).eq("id", rowId);
+    } else {
+      const { data: inserted, error } = await supabaseAdmin
+        .from(TABLES.TENANT_MODULES)
+        .insert({ ...tenantColumn(opts.tenant), module_key: card.module.key, ...values })
+        .select("id")
+        .single();
+      if (error || !inserted?.id) {
+        logger.error("[modules] bundle insert failed", { err: error?.message });
+        return { ok: false, error: "Could not start the order. Please try again." };
+      }
+      rowId = String(inserted.id);
+    }
+    if (free) freeNames.push(card.module.name);
+    else {
+      paidIds.push(rowId);
+      paidKeys.push(card.module.key);
+    }
+  }
+
+  if (!paidIds.length) {
+    return { ok: true, message: `Installed: ${freeNames.join(", ")}.` };
+  }
+
+  const { error: payErr } = await supabaseAdmin.from(TABLES.PAYMENTS).insert({
+    payer_id: actorId,
+    purpose: "subscription",
+    reference_type: MODULE_BUNDLE_REFERENCE,
+    reference_id: paidIds[0],
+    total_amount: order.total,
+    currency: order.currency,
+    status: "pending",
+    screenshot_url: opts.screenshotPath,
+    screenshot_uploaded_at: now,
+    payment_method_details: {
+      install_ids: paidIds,
+      module_keys: paidKeys,
+      billing_period: opts.period,
+      ...(opts.tenant.kind === "org"
+        ? { org_id: opts.tenant.orgId, org_type: opts.tenant.orgType }
+        : {}),
+    },
+  });
+  if (payErr) {
+    logger.error("[modules] bundle payment insert failed", { err: payErr.message });
+    return { ok: false, error: "Could not record the payment. Please try again." };
+  }
+
+  const names = order.items
+    .filter((c) => c.price)
+    .map((c) => c.module.name)
+    .join(", ");
+  const amount = formatCurrency(order.total, order.currency);
+  const periodLabel = opts.period === "year" ? "yearly" : "monthly";
+  await Promise.all([
+    emailUser(
+      actorId,
+      "Payment received — modules pending approval",
+      "Payment screenshot received",
+      `We received your payment of ${amount} (${periodLabel}) for: ${names}. They switch on once approved, usually within 1–2 business days.`,
+    ),
+    notifyOwners(
+      "Module order pending",
+      `${opts.tenant.kind === "org" ? `A ${opts.tenant.orgType}` : "A tenant"} paid ${amount} (${periodLabel}) for: ${names}. Review it under Admin → Billing pending.`,
+    ),
+  ]);
+  return {
+    ok: true,
+    message: `${names} will switch on once your payment of ${amount} is approved.`,
+  };
+}
+
+/** Labels for bundle payments in the admin pending list. */
+export async function moduleNamesByKey(keys: string[]): Promise<Map<string, string>> {
+  const unique = [...new Set(keys.filter(Boolean))];
+  if (!unique.length) return new Map();
+  const { data } = await supabaseAdmin.from(TABLES.MODULES).select("key, name").in("key", unique);
+  return new Map((data ?? []).map((m) => [String(m.key), String(m.name)]));
+}
+
 // ---------------------------------------------------------------------------
 // Admin approval (called from onboarding.service approve/reject for module payments)
 // ---------------------------------------------------------------------------
@@ -381,11 +501,81 @@ type ModulePayment = {
   id: string;
   payer_id: string | null;
   reference_id: string | null;
-  payment_method_details?: { module_key?: string; billing_period?: string } | null;
+  reference_type?: string | null;
+  payment_method_details?: {
+    module_key?: string;
+    billing_period?: string;
+    /** module_bundle payments: every install row the one transfer pays for. */
+    install_ids?: string[];
+    module_keys?: string[];
+  } | null;
 };
+
+/** Payment reference type for one transfer covering several modules. */
+export const MODULE_BUNDLE_REFERENCE = "module_bundle";
 
 export async function activateModuleFromPayment(payment: ModulePayment): Promise<Result> {
   const rowId = String(payment.reference_id || "");
+  const activated = await activateInstall(rowId, payment.payment_method_details?.billing_period);
+  if (!activated.ok) return activated;
+  const now = new Date().toISOString();
+  await supabaseAdmin
+    .from(TABLES.PAYMENTS)
+    .update({ status: "verified", screenshot_verified: true, updated_at: now })
+    .eq("id", payment.id);
+  if (activated.notifyId) {
+    await emailUser(
+      activated.notifyId,
+      `${activated.name} is active`,
+      `${activated.name} is active`,
+      `Your payment was approved. ${activated.name} is switched on until ${new Date(activated.end).toDateString()}.`,
+    );
+  }
+  return { ok: true, message: `${activated.name} activated.` };
+}
+
+/** Approve one transfer that pays for several modules: activate every install in it. */
+export async function activateModuleBundleFromPayment(payment: ModulePayment): Promise<Result> {
+  const ids = (payment.payment_method_details?.install_ids ?? []).map(String).filter(Boolean);
+  if (!ids.length) return { ok: false, error: "This payment lists no modules." };
+  const results = [];
+  for (const id of ids) {
+    results.push(await activateInstall(id, payment.payment_method_details?.billing_period));
+  }
+  const failed = results.filter((r) => !r.ok);
+  if (failed.length === results.length) {
+    return { ok: false, error: "None of the modules in this payment could be activated." };
+  }
+  const now = new Date().toISOString();
+  await supabaseAdmin
+    .from(TABLES.PAYMENTS)
+    .update({ status: "verified", screenshot_verified: true, updated_at: now })
+    .eq("id", payment.id);
+  const done = results.filter((r): r is Extract<typeof r, { ok: true }> => r.ok);
+  const names = done.map((r) => r.name).join(", ");
+  const notifyId = done.find((r) => r.notifyId)?.notifyId;
+  if (notifyId) {
+    await emailUser(
+      notifyId,
+      "Your modules are active",
+      "Your modules are active",
+      `Your payment was approved. These modules are switched on until ${new Date(done[0]!.end).toDateString()}: ${names}.`,
+    );
+  }
+  return {
+    ok: true,
+    message: failed.length
+      ? `Activated ${names}; ${failed.length} could not be activated.`
+      : `Activated ${names}.`,
+  };
+}
+
+async function activateInstall(
+  rowId: string,
+  paidPeriod: string | undefined,
+): Promise<
+  { ok: true; name: string; end: string; notifyId: string | null } | { ok: false; error: string }
+> {
   const { data: row } = await supabaseAdmin
     .from(TABLES.TENANT_MODULES)
     .select("id, user_id, installed_by, module_key, status, current_period_end, billing_period")
@@ -394,9 +584,7 @@ export async function activateModuleFromPayment(payment: ModulePayment): Promise
   if (!row) return { ok: false, error: "Install record not found." };
 
   const period: ModuleBillingPeriod =
-    (payment.payment_method_details?.billing_period ?? row.billing_period) === "year"
-      ? "year"
-      : "month";
+    (paidPeriod ?? row.billing_period) === "year" ? "year" : "month";
   const now = new Date().toISOString();
   const end = nextPeriodEnd(
     now,
@@ -418,27 +606,18 @@ export async function activateModuleFromPayment(payment: ModulePayment): Promise
     .eq("id", row.id);
   if (error) return { ok: false, error: "Could not activate the module." };
 
-  await supabaseAdmin
-    .from(TABLES.PAYMENTS)
-    .update({ status: "verified", screenshot_verified: true, updated_at: now })
-    .eq("id", payment.id);
-
   const { data: mod } = await supabaseAdmin
     .from(TABLES.MODULES)
     .select("name")
     .eq("key", row.module_key)
     .maybeSingle();
-  const name = mod?.name || row.module_key;
   const notifyId = row.user_id || row.installed_by;
-  if (notifyId) {
-    await emailUser(
-      String(notifyId),
-      `${name} is active`,
-      `${name} is active`,
-      `Your payment was approved. ${name} is switched on until ${new Date(end).toDateString()}.`,
-    );
-  }
-  return { ok: true, message: `${name} activated.` };
+  return {
+    ok: true,
+    name: String(mod?.name || row.module_key),
+    end,
+    notifyId: notifyId ? String(notifyId) : null,
+  };
 }
 
 export async function rejectModulePayment(
@@ -453,7 +632,10 @@ export async function rejectModulePayment(
   // Install row stays as it was (pending_payment, or active for a renewal) so the
   // tenant can upload a new screenshot. Onboarding status is never touched.
   if (payment.payer_id) {
-    const name = payment.payment_method_details?.module_key || "module";
+    const name =
+      payment.reference_type === MODULE_BUNDLE_REFERENCE
+        ? (payment.payment_method_details?.module_keys ?? []).join(", ") || "modules"
+        : payment.payment_method_details?.module_key || "module";
     await emailUser(
       String(payment.payer_id),
       "Module payment needs attention",

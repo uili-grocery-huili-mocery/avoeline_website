@@ -6,7 +6,9 @@ import { EventFormData, EventModel } from "./models/event.model";
 import type { RecentRegistration } from "@/src/features/dashboard";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { formatDate, formatTime, toIsoDate } from "@/src/lib/datetime";
+import { formatDate, formatTime, resolveIanaTimeZone, toIsoDate } from "@/src/lib/datetime";
+import { withGeneralTier } from "@/src/lib/ticketPricing";
+import { registrationBoundIso } from "@/src/lib/registrationState";
 import { ensureTemplateForEvent } from "@/src/features/certificates/server";
 import { listTaxonomy } from "@/src/features/taxonomy/server";
 import {
@@ -101,7 +103,7 @@ function mapFormDataToEventModel(formData: EventFormData): EventModel {
     endDate: formData.endDate ? formatDate(formData.endDate) : "",
     startTime: formatTime(formData.startTime),
     endTime: formatTime(formData.endTime),
-    timezone: formData.timezone,
+    timezone: resolveIanaTimeZone(formData.timezone),
     isRecurring: formData.isRecurring,
     recurrencePattern: formData.isRecurring ? formData.recurrenceType : null,
   };
@@ -146,12 +148,10 @@ function mapFormDataToEventModel(formData: EventFormData): EventModel {
 
   // 5. Structure the registration limits and setups
   const registration = {
-    registrationOpenDate: formData.registrationOpenDate
-      ? formatDate(formData.registrationOpenDate)
-      : "",
-    registrationCloseDate: formData.registrationCloseDate
-      ? formatDate(formData.registrationCloseDate)
-      : "",
+    // Event-local "YYYY-MM-DD" or "YYYY-MM-DDTHH:mm" (C-11). The UTC instant goes
+    // into the registration_*_date columns; this keeps what the organizer typed.
+    registrationOpenDate: String(formData.registrationOpenDate || "").trim(),
+    registrationCloseDate: String(formData.registrationCloseDate || "").trim(),
     requiresApproval: formData.requiresApproval,
     customForm: customForm,
     groupRegistrationEnabled: !!formData.groupRegistration,
@@ -163,18 +163,26 @@ function mapFormDataToEventModel(formData: EventFormData): EventModel {
 
   // 6. Map TicketTiers from form to the expected pricing structures
   const resolvedTicketPrice = resolveWizardEntryPrice(formData);
+  const basePrice =
+    formData.ticketType === "free" || formData.isHackathon
+      ? 0
+      : Math.max(0, Number(formData.PriceOfTicket) || 0);
   const pricingTiers =
     formData.ticketType === "free"
       ? []
       : (formData.ticketTiers ?? []).length > 0
-        ? (formData.ticketTiers ?? []).map((tier) => ({
-            name: tier.name,
-            price: tier.price,
-            availableUntil: tier.availableUntil ? formatDate(tier.availableUntil) : "",
-            seats:
-              tier.seatsAvailable == null || tier.seatsAvailable <= 0 ? 0 : tier.seatsAvailable,
-            description: tier.description,
-          }))
+        ? withGeneralTier(
+            (formData.ticketTiers ?? []).map((tier) => ({
+              name: tier.name,
+              price: tier.price,
+              availableUntil: tier.availableUntil ? formatDate(tier.availableUntil) : "",
+              seats:
+                tier.seatsAvailable == null || tier.seatsAvailable <= 0 ? 0 : tier.seatsAvailable,
+              description: tier.description,
+            })),
+            basePrice,
+            (price) => ({ name: "General", price, availableUntil: "", seats: 0, description: "" }),
+          )
         : resolvedTicketPrice > 0 && !formData.isHackathon
           ? [
               {
@@ -189,6 +197,7 @@ function mapFormDataToEventModel(formData: EventFormData): EventModel {
   const pricing = {
     isFree: formData.ticketType === "free",
     currency: "PKR", // Default application currency
+    basePrice,
     tiers: pricingTiers,
     studentDiscount: {
       enabled: formData.studentDiscount,
@@ -662,8 +671,16 @@ export const EventService = {
           requiresApproval: event_to_be_added.approvalRequired,
         },
       },
-      registration_open_date: asIsoDate(formdata.registrationOpenDate),
-      registration_close_date: asIsoDate(formdata.registrationCloseDate),
+      registration_open_date: registrationBoundIso(
+        formdata.registrationOpenDate,
+        "start",
+        event_to_be_added.schedule.timezone,
+      ),
+      registration_close_date: registrationBoundIso(
+        formdata.registrationCloseDate,
+        "end",
+        event_to_be_added.schedule.timezone,
+      ),
       custom_form:
         formdata.requiresRegistration === false ? [] : event_to_be_added.registration.customForm,
       allow_group_registration:
@@ -780,9 +797,24 @@ export const EventService = {
       formdata.ticketType === "paid" &&
       !formdata.isHackathon
     ) {
+      const generalSku = (price: number) => ({
+        name: "General",
+        price,
+        seatsAvailable: null as number | null,
+        availableFrom: "",
+        availableUntil: "",
+        description: "",
+        active: true,
+        isEarlyBird: false,
+      });
       const draftTiers =
         Array.isArray(formdata.ticketTiers) && formdata.ticketTiers.length > 0
-          ? formdata.ticketTiers
+          ? // Keep the base fee on sale next to Early Bird / VIP tiers.
+            withGeneralTier<(typeof formdata.ticketTiers)[number] | ReturnType<typeof generalSku>>(
+              formdata.ticketTiers,
+              Math.max(0, Number(formdata.PriceOfTicket) || 0),
+              generalSku,
+            )
           : Number(event_to_be_added.PriceOfTicket) > 0
             ? [
                 {

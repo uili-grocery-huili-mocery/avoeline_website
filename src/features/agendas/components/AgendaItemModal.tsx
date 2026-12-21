@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { startTransition, useActionState, useEffect, useMemo, useState } from "react";
 import { useKeyChange } from "@/src/lib/useKeyChange";
 import { Modal } from "@/src/shared_components/ui/Modal";
 import { DateField } from "@/src/shared_components/DateField";
@@ -36,7 +36,7 @@ export function AgendaItemModal({
   editing: Session | null;
   attendeeTiers?: string[];
 }) {
-  const [state, formAction] = useActionState<AgendaActionResult | null, FormData>(
+  const [state, formAction, saving] = useActionState<AgendaActionResult | null, FormData>(
     saveAgendaItemAction,
     null,
   );
@@ -66,9 +66,13 @@ export function AgendaItemModal({
     }
   }
 
+  // Close once per successful save. Depending on onClose (a new function every
+  // render) re-ran this with the old success result and closed the modal as soon
+  // as it reopened, so "Add item" looked dead after the first item.
   useEffect(() => {
     if (state?.success) onClose();
-  }, [state?.success, onClose]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per action result
+  }, [state]);
 
   const warnings = useMemo(() => {
     if (!date || !startTime || !endTime) return [];
@@ -106,6 +110,7 @@ export function AgendaItemModal({
           </button>
           <SubmitButton
             form="agenda-item-form"
+            pending={saving}
             pendingText="Saving…"
             className={buttonClass("primary")}
           >
@@ -114,7 +119,18 @@ export function AgendaItemModal({
         </div>
       }
     >
-      <form id="agenda-item-form" action={formAction} className="flex flex-col gap-4">
+      <form
+        id="agenda-item-form"
+        // Not action={...}: React resets a form after its action runs, which wiped
+        // the title and date whenever the server refused a session (clash, date
+        // outside the event). Dispatching from onSubmit keeps what was typed.
+        onSubmit={(e) => {
+          e.preventDefault();
+          const fd = new FormData(e.currentTarget);
+          startTransition(() => formAction(fd));
+        }}
+        className="flex flex-col gap-4"
+      >
         <input type="hidden" name="eventId" value={eventId} />
         <input type="hidden" name="organizerId" value={organizerId} />
         {editing ? <input type="hidden" name="itemId" value={editing.id} /> : null}

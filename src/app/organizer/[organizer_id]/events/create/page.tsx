@@ -5,7 +5,7 @@ import { CategoryEngineService } from "@/src/features/taxonomy/server";
 import { listTaxonomy } from "@/src/features/taxonomy/server";
 import { selectable } from "@/src/features/taxonomy";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { AuthService } from "@/src/features/auth/server";
 import { hasModuleAccess, hasModuleAccessMany } from "@/src/features/permissions/server";
 import { listEventTypeOptions, moduleNames } from "@/src/features/modules/server";
@@ -57,7 +57,8 @@ export default async function EventWiz({
       const new_id = await EventService.create_event(formData, organizer_id);
 
       // ONLY triggers if create_event succeeded
-      redirect(`/organizer/${organizer_id}/events/${new_id}/pub-succ`);
+      // Replace, so Back from the success page does not reopen an empty create form.
+      redirect(`/organizer/${organizer_id}/events/${new_id}/pub-succ`, RedirectType.replace);
     } catch (error) {
       // Re-throw Next.js internal redirect error so navigation works on success
       if (isRedirectError(error)) {
