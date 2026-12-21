@@ -11,8 +11,4 @@ export { buildIcs, googleCalendarTemplateUrl, sanitizeHeaderValue } from "./lib/
 export { sanitizePickerTokenResponse } from "./lib/linkedFiles.logic";
 export { formatPickerUserError } from "./lib/pickerErrors";
 export { sanitizeSheetMatrix, sanitizeSheetCell } from "./lib/sheetSanitize";
-export {
-  shouldBootstrapGoogleWorkspace,
-  WORKSPACE_GOOGLE_SCOPES,
-  WORKSPACE_OAUTH_CAPABILITY,
-} from "./lib/workspaceScopes.logic";
+export { WORKSPACE_GOOGLE_SCOPES, WORKSPACE_OAUTH_CAPABILITY } from "./lib/workspaceScopes.logic";

@@ -44,6 +44,16 @@ export async function setSpeakerSessions(
   }
 }
 
+/** Agenda item ids a speaker is linked to (to pre-tick the edit form). */
+export async function sessionIdsForSpeaker(speakerId: string): Promise<string[]> {
+  if (!speakerId) return [];
+  const { data } = await supabaseAdmin
+    .from(TABLES.EVENT_AGENDA_SPEAKERS)
+    .select("agenda_item_id")
+    .eq("speaker_id", speakerId);
+  return (data ?? []).map((r) => String(r.agenda_item_id)).filter(Boolean);
+}
+
 export async function sessionsForSpeaker(speakerId: string): Promise<string[]> {
   const bySpeaker = await sessionsBySpeakerIds([speakerId]);
   return bySpeaker.get(speakerId) ?? [];

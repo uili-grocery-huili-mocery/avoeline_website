@@ -31,6 +31,15 @@ export function FormEditorClient({
   const responsesHref = `/organizer/${ownerId}/forms/${form.id}/responses`;
 
   const save = (patch?: { status?: CustomFormStatus }) => {
+    if (!title.trim()) {
+      setError("Give the form a title.");
+      return;
+    }
+    const blank = fields.findIndex((f) => !String(f.label || "").trim());
+    if (blank >= 0) {
+      setError(`Question ${blank + 1} has no text. Type the question or remove it.`);
+      return;
+    }
     start(async () => {
       const r = await saveCustomFormAction({
         ownerId,
@@ -122,10 +131,13 @@ export function FormEditorClient({
 
       <Card title="Questions">
         <CardBody>
-          <p className="mb-3 text-xs text-ink-soft">
-            File and image fields are omitted from the public form for now.
-          </p>
-          <FormBuilder fields={fields} onChange={setFields} />
+          <FormBuilder
+            fields={fields}
+            onChange={setFields}
+            heading="Questions"
+            emptyText="No questions yet. Add the first question people will answer."
+            allowFileFields={false}
+          />
         </CardBody>
       </Card>
 

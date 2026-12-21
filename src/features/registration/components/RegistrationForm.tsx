@@ -456,7 +456,7 @@ export function RegistrationForm({
         <div className="flex flex-col gap-1.5 border-t border-line pt-5">
           {amountLabel ? (
             <p className="text-sm text-ink">
-              Original price: <span className="font-medium">{amountLabel}</span>
+              Price: <span className="font-medium">{amountLabel}</span>
             </p>
           ) : null}
           {publicPromos.length ? (

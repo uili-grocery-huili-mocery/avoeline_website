@@ -13,7 +13,6 @@ export async function CertificateOverviewCard({ eventId }: OverviewCardProps) {
       <div className="space-y-5">
         <InfoRow label="Issue certificates" value={config.issueCertificates ? "Yes" : "No"} />
         <InfoRow label="Type" value={config.certificateType} />
-        <InfoRow label="Template ID" value={config.templateId} />
       </div>
     </DetailCard>
   );

@@ -29,11 +29,21 @@ export function FormBuilder({
   fields,
   onChange,
   showAskOnce = false,
+  heading = "Registration questions",
+  emptyText = "No extra questions yet. Attendees will only enter name and email unless you add fields.",
+  allowFileFields = true,
 }: {
   fields: CustomField[];
   onChange: (next: CustomField[]) => void;
   showAskOnce?: boolean;
+  heading?: string;
+  emptyText?: string;
+  /** Library forms have no upload path, so File / Image are not offered there. */
+  allowFileFields?: boolean;
 }) {
+  const fieldTypes = allowFileFields
+    ? FIELD_TYPES
+    : FIELD_TYPES.filter((t) => t.value !== "file" && t.value !== "image");
   const update = (id: string, patch: Partial<CustomField>) =>
     onChange(fields.map((f) => (f.id === id ? { ...f, ...patch } : f)));
 
@@ -65,7 +75,7 @@ export function FormBuilder({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-bold text-ink">Registration questions</h3>
+          <h3 className="text-lg font-bold text-ink">{heading}</h3>
           <p className="text-sm text-ink-soft">
             Google Forms-style questions. Multiple choice uses one radio per line; checkboxes let
             people pick several.
@@ -78,7 +88,7 @@ export function FormBuilder({
               ...fields,
               {
                 id: `field-${Date.now()}`,
-                label: "Untitled question",
+                label: "",
                 type: "text",
                 required: false,
                 options: [],
@@ -93,7 +103,7 @@ export function FormBuilder({
 
       {fields.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line bg-muted px-4 py-6 text-sm text-ink-soft">
-          No extra questions yet. Attendees will only enter name and email unless you add fields.
+          {emptyText}
         </p>
       ) : null}
 
@@ -104,6 +114,8 @@ export function FormBuilder({
               value={field.label}
               onChange={(e) => update(field.id, { label: e.target.value })}
               aria-label="Question label"
+              placeholder="Type the question"
+              aria-invalid={!field.label.trim()}
               className="rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink outline-none focus:ring-2 focus:ring-line"
             />
             <select
@@ -122,7 +134,7 @@ export function FormBuilder({
               aria-label="Question type"
               className="rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink outline-none"
             >
-              {FIELD_TYPES.map((t) => (
+              {fieldTypes.map((t) => (
                 <option key={t.value} value={t.value}>
                   {t.label}
                 </option>

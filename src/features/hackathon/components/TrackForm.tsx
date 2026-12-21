@@ -1,5 +1,6 @@
 "use client";
 
+import { DateTimeLocalField } from "@/src/shared_components/DateTimeLocalField";
 import { useActionState, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { DateField } from "@/src/shared_components/DateField";
@@ -44,12 +45,11 @@ function DateTimeField({
       <label htmlFor={id} className={labelClass}>
         {label} <span className="normal-case text-ink-faint">({timeZone})</span>
       </label>
-      <input
+      <DateTimeLocalField
         id={id}
         name={name}
-        type="datetime-local"
+        defaultTime="23:59"
         defaultValue={toEventLocalInput(defaultIso || "", timeZone)}
-        className={fieldClass}
       />
     </div>
   );
@@ -124,8 +124,19 @@ export function TrackForm({
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="track-image" className={labelClass}>
-            Image
+            {track?.imageUrl ? "Image (choose a file only to replace it)" : "Image"}
           </label>
+          {track?.imageUrl ? (
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={track.imageUrl}
+                alt={`Current image for ${track.name}`}
+                className="aspect-video w-40 rounded-lg border border-line object-cover"
+              />
+              <span className="text-xs text-ink-soft">Current image</span>
+            </div>
+          ) : null}
           <input
             id="track-image"
             name="image"
@@ -133,10 +144,7 @@ export function TrackForm({
             accept="image/*"
             className="w-full rounded-lg border border-line-loud bg-paper px-3 py-2 text-sm text-ink file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-ink"
           />
-          {track?.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={track.imageUrl} alt="" className="h-16 w-16 rounded-lg object-cover" />
-          ) : null}
+          <p className="text-xs text-ink-soft">16:9, e.g. 1920 × 1080 px.</p>
         </div>
         <label className="flex items-center gap-2 text-sm text-ink">
           <input type="checkbox" name="isCtf" value="true" defaultChecked={isCtf} />

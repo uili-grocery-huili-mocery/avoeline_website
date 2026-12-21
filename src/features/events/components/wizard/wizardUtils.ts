@@ -17,18 +17,27 @@ export function formatRegistrationSummary(
     | "isHackathon"
     | "multiTrack"
     | "wizardTracks"
-  >,
+  > &
+    Partial<Pick<EventFormData, "eventFormatId" | "eventType" | "categoryFormatId">>,
 ): string {
+  // Hackathon fees live on competitions, so the Free/Paid toggle must not decide
+  // the summary (the Review step said "Free" for Rs 2,000–4,000 competitions, H-07).
+  const hackathon = isHackathonForm({
+    isHackathon: form.isHackathon,
+    eventFormatId: form.eventFormatId ?? "",
+    eventType: form.eventType ?? "",
+    categoryFormatId: form.categoryFormatId ?? "",
+  });
   if (form.requiresRegistration === false) return "Registration: No registration";
 
   const parts: string[] = [];
-  if (form.ticketType === "free") {
+  if (form.ticketType === "free" && !hackathon) {
     parts.push("Free");
-  } else if (form.isHackathon) {
+  } else if (hackathon) {
     const fees = (form.wizardTracks ?? []).map((t) => Number(t.fee) || 0);
     const priced = fees.filter((n) => n > 0);
     if (form.multiTrack) {
-      if (!priced.length) parts.push("Paid competitions");
+      if (!priced.length) parts.push("Free competitions");
       else if (priced.length === 1) parts.push(`Competition fee (Rs ${priced[0]})`);
       else {
         const min = Math.min(...priced);
@@ -41,13 +50,19 @@ export function formatRegistrationSummary(
       }
     } else {
       const fee = priced[0] ?? fees[0] ?? 0;
-      parts.push(fee > 0 ? `Entry fee (Rs ${fee})` : "Paid");
+      parts.push(fee > 0 ? `Entry fee (Rs ${fee})` : "Free");
     }
   } else {
     const entry = Number(form.PriceOfTicket) || 0;
     const tiers = (form.ticketTiers ?? []).filter((t) => t.active !== false);
     const allTiers = tiers.length ? tiers : (form.ticketTiers ?? []);
-    if (allTiers.length) {
+    if (entry > 0) {
+      // The entry fee is the regular price; tiers are extras next to it.
+      const extras = allTiers
+        .filter((t) => !/^\s*general\s*$/i.test(t.name || ""))
+        .map((t) => `${t.name || "Tier"} Rs ${Number(t.price) || 0}`);
+      parts.push(`Entry fee (Rs ${entry})${extras.length ? ` + ${extras.join(", ")}` : ""}`);
+    } else if (allTiers.length) {
       const prices = allTiers.map((t) => Number(t.price) || 0);
       const price = prices.length ? Math.min(...prices) : 0;
       const n = allTiers.length;
@@ -73,14 +88,6 @@ export function formatRegistrationSummary(
 
   return `Registration: ${parts.join(" · ")}`;
 }
-
-export const TIMEZONES = [
-  "Pakistan Standard Time (PKT, UTC+5)",
-  "Pacific Daylight Time (PDT, UTC-7)",
-  "Eastern Daylight Time (EDT, UTC-4)",
-  "Greenwich Mean Time (GMT, UTC+0)",
-  "Central European Time (CET, UTC+1)",
-];
 
 export function isHackathonForm(
   form: Pick<EventFormData, "eventFormatId" | "eventType" | "categoryFormatId" | "isHackathon">,
@@ -121,8 +128,10 @@ export function durationLabel(
   startTime: string,
   endTime: string,
 ): string {
+  // No end date yet means no duration to show (C-28), rather than assuming one day.
+  if (!String(endDate || "").trim()) return "Set start and end to see duration";
   const start = parseLocal(startDate, startTime);
-  const end = parseLocal(endDate || startDate, endTime);
+  const end = parseLocal(endDate, endTime);
   if (!start || !end || end <= start) return "Set start and end to see duration";
   const minutes = Math.round((end.getTime() - start.getTime()) / 60000);
   const hours = Math.floor(minutes / 60);

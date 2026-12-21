@@ -30,12 +30,13 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
       testIgnore:
-        /auth\.setup\.ts|google-auth\.setup\.ts|organizer-tabs\.spec\.ts|certificates-editor\.spec\.ts|t8\/|t9\/|smoke\.spec\.ts/,
+        /auth\.setup\.ts|google-auth\.setup\.ts|organizer-tabs\.spec\.ts|certificates-editor\.spec\.ts|qa-organizer-fixes\.spec\.ts|t8\/|t9\/|smoke\.spec\.ts/,
     },
     {
       name: "chromium-auth",
       dependencies: ["setup"],
-      testMatch: /organizer-tabs\.spec\.ts|certificates-editor\.spec\.ts/,
+      testMatch:
+        /organizer-tabs\.spec\.ts|certificates-editor\.spec\.ts|qa-organizer-fixes\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         storageState: AUTH_STATE_PATH,

@@ -95,16 +95,8 @@ export default async function ChooseRolePage() {
     }
     const setupPath =
       role === "organizer" ? "/auth/signup/organizerSetup" : "/auth/signup/vendorSetup";
-    const { hasActiveGoogleConnection } = await import("@/src/features/connections/server");
-    const { googleConnectionsConfigured } = await import("@/src/features/connections/server");
-    if (googleConnectionsConfigured() && !(await hasActiveGoogleConnection(current.userId))) {
-      const { WORKSPACE_OAUTH_CAPABILITY } = await import("@/src/features/connections");
-      const returnTo = encodeURIComponent(setupPath);
-      const hint = encodeURIComponent(current.email || "");
-      redirect(
-        `/api/connections/google/start?capability=${WORKSPACE_OAUTH_CAPABILITY}&ownerType=user&ownerId=${encodeURIComponent(current.userId)}&returnTo=${returnTo}&loginHint=${hint}`,
-      );
-    }
+    // Google workspace (Gmail / Calendar / Drive) is connected later from
+    // Settings → Connections, never forced during sign-up.
     redirect(setupPath);
   }
 

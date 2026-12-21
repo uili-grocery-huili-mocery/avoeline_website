@@ -3,3 +3,4 @@
  * Speakers — public types and plain (isomorphic) logic.
  * Other modules and app/ pages import event_speakers only through index.ts / server.ts / actions.ts / ui.ts.
  */
+export { speakerPhoneError, PHONE_INPUT_PATTERN } from "./speakerForm.logic";

@@ -10,4 +10,5 @@ export {
   setSpeakerSessions,
   listAgendaItemOptions,
   sessionsBySpeakerIds,
+  sessionIdsForSpeaker,
 } from "./agendaSpeakers.service";

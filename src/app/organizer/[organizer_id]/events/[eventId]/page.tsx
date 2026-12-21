@@ -25,6 +25,7 @@ import { isVideoUrl } from "@/src/features/media";
 import { toggleChecklistItem } from "@/src/features/events/actions";
 import { RegService } from "@/src/services/registeration.service";
 import { formatDate, formatTime, formatDateTime } from "@/src/lib/datetime";
+import { formatRegistrationBound } from "@/src/lib/registrationState";
 import { formatCurrency } from "@/src/lib/money";
 import { ShareRow } from "@/src/features/events/ui";
 import { absoluteUrl, registrationPath } from "@/src/lib/appUrl";
@@ -342,7 +343,6 @@ export default async function EventDetailsPage({
                 <InfoRow label="Address" value={event.location?.address} />
                 <InfoRow label="City" value={event.location?.city} />
                 <InfoRow label="Country" value={event.location?.country} />
-                <InfoRow label="Platform" value={event.location?.meetingPlatform} />
                 {(() => {
                   const mapsHref = openInMapsHref(event.mapsUrl || event.mapUrl);
                   if (!mapsHref) return null;
@@ -404,9 +404,16 @@ export default async function EventDetailsPage({
                       .join(" · ") || "Not set"
                   }
                 />
-                <InfoRow label="Format" value={event.format || "—"} />
+                <InfoRow
+                  label="Format"
+                  value={
+                    event.format
+                      ? event.format.charAt(0).toUpperCase() + event.format.slice(1)
+                      : "—"
+                  }
+                />
                 <InfoRow label="Category" value={event.category || "—"} />
-                <InfoRow label="Visibility" value={visibilityLabel} />
+                <InfoRow label="Access" value={visibilityLabel} />
                 <InfoRow label="Description" value={descriptionSnippet || "Not set"} />
                 <InfoRow
                   label={hackathon ? "Competitions" : "Tickets"}
@@ -436,15 +443,29 @@ export default async function EventDetailsPage({
                 <div className="space-y-5">
                   <InfoRow
                     label="Opens"
-                    value={formatDate(event.registration?.registrationOpenDate)}
+                    value={formatRegistrationBound(
+                      event.registration?.registrationOpenDate,
+                      "start",
+                      event.schedule?.timezone,
+                    )}
                   />
                   <InfoRow
                     label="Closes"
-                    value={formatDate(event.registration?.registrationCloseDate)}
+                    value={formatRegistrationBound(
+                      event.registration?.registrationCloseDate,
+                      "end",
+                      event.schedule?.timezone,
+                    )}
                   />
                   <InfoRow
-                    label="Requires approval"
-                    value={event.registration?.requiresApproval ? "Yes" : "No"}
+                    label="Organizer approves each registration"
+                    value={
+                      event.registration?.requiresApproval
+                        ? "Yes"
+                        : event.pricing?.isFree
+                          ? "No"
+                          : "No (paid registrations still wait for payment verification)"
+                    }
                   />
                 </div>
               </DetailCard>

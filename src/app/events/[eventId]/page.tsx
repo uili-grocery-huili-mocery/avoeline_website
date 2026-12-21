@@ -175,7 +175,9 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
           role="status"
           className="border-b border-warning-line bg-warning-soft px-4 py-3 text-center text-sm font-medium text-[var(--mkt-ink)]"
         >
-          Admin preview — this event is not published publicly.
+          {"notPublic" in view && view.notPublic
+            ? "Preview — this event is not published, so guests cannot see this page."
+            : "You are viewing your own event. Guests see this page; the registration form here is a preview only."}
         </p>
       ) : null}
 

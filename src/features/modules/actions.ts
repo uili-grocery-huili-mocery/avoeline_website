@@ -7,3 +7,4 @@ export {
   saveEventTypeRecommendationsAction,
   saveModuleCatalogAction,
 } from "./actions/adminModules.action";
+export { orderModulesAction } from "./actions/modules.action";

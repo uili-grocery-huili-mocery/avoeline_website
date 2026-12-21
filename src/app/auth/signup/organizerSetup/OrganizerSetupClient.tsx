@@ -14,6 +14,7 @@ import { Check } from "lucide-react";
 import type { OrganizerSetupProfileData } from "@/src/features/auth";
 import type { PlanRow } from "@/src/features/saas";
 import type { PlatformBillingSettings } from "@/src/features/billing";
+import type { ModuleCard } from "@/src/features/modules";
 
 type ActionResult = { success: boolean; error?: string };
 
@@ -36,6 +37,9 @@ interface OrganizerSetupClientProps {
   /** P5 onboarding "Your events" step. */
   eventTypes?: EventTypeOption[];
   onSaveEventTypes?: (typeIds: string[]) => Promise<ActionResult>;
+  /** "Pick modules" on the plan step. */
+  moduleCards?: { month: ModuleCard[]; year: ModuleCard[] };
+  onOrderModules?: (formData: FormData) => Promise<ActionResult | void>;
 }
 
 const STEPS = [
@@ -57,6 +61,8 @@ export default function OrganizerSetupClient({
   onSubmitPaidPlan,
   initialPlanKey,
   billingPeriod = "month",
+  moduleCards,
+  onOrderModules,
   eventTypes = [],
   onSaveEventTypes,
 }: OrganizerSetupClientProps) {
@@ -159,6 +165,18 @@ export default function OrganizerSetupClient({
               fd.set("screenshot", file);
               return onSubmitPaidPlan(planKey, fd);
             }}
+            moduleCards={moduleCards}
+            onOrderModules={
+              onOrderModules
+                ? async ({ moduleKeys, period, file }) => {
+                    const fd = new FormData();
+                    for (const k of moduleKeys) fd.append("moduleKeys", k);
+                    fd.set("period", period);
+                    if (file) fd.set("screenshot", file);
+                    return onOrderModules(fd);
+                  }
+                : undefined
+            }
           />
         )}
       </div>

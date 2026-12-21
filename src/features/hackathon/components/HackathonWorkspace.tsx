@@ -318,6 +318,7 @@ export default async function HackathonWorkspace({
           phases={taskPhases}
           tasks={eventTasks.map(({ flag_hash: _flagHash, ...rest }) => rest)}
           maxAttachmentMb={settings.maxAttachmentMb}
+          timeZone={eventTimeZone}
           initialTrackFilter={requestedTrack || "all"}
           initialTaskId={deepTask || ""}
           submittedByTrack={submittedByTrack}

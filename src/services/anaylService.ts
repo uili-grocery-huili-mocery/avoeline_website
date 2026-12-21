@@ -16,6 +16,7 @@ import { chunked } from "@/src/lib/concurrency";
 import { selectAllPages } from "@/src/lib/pagedSelect";
 import { supabaseAdmin } from "@/data/supabase";
 import { formatCurrencyCompact } from "@/src/lib/money";
+import { eventLifecycle } from "@/src/lib/eventState";
 import { UserService } from "@/src/services/user.service";
 import { fetchOrganizerEventReviewRows } from "@/src/services/feedback.service";
 import { hydrateRegistrationRow, mapToRegistration } from "@/src/services/registeration.service";
@@ -348,7 +349,8 @@ function toEventDocs(eventDocs: Docs): EventDocLite[] {
       title: data.title || "Untitled Event",
       eventType: data.eventType || data.category || undefined,
       bannerUrl: data.bannerImage || null,
-      status: data.status,
+      // Same lifecycle My Events shows: a published event whose dates passed is completed.
+      status: eventLifecycle(data.status, data.schedule),
       startMs: start.getTime(),
     };
   });

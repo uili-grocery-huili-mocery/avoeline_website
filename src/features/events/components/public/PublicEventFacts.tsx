@@ -1,5 +1,5 @@
 import { Calendar, MapPin, Wifi } from "lucide-react";
-import { formatDateMedium } from "@/src/lib/datetime";
+import { formatRegistrationBound } from "@/src/lib/registrationState";
 import { isGoogleEmbedUrl, openInMapsHref } from "@/src/lib/mapsUrl";
 import type { PublicEventDto } from "@/src/features/events/types";
 
@@ -9,8 +9,12 @@ export function PublicEventFacts({ dto }: { dto: PublicEventDto }) {
     .filter(Boolean)
     .join(", ");
   const regWindow = [
-    dto.registrationOpenDate ? `Opens ${formatDateMedium(dto.registrationOpenDate)}` : null,
-    dto.registrationCloseDate ? `Closes ${formatDateMedium(dto.registrationCloseDate)}` : null,
+    dto.registrationOpenDate
+      ? `Opens ${formatRegistrationBound(dto.registrationOpenDate, "start", dto.timezone)}`
+      : null,
+    dto.registrationCloseDate
+      ? `Closes ${formatRegistrationBound(dto.registrationCloseDate, "end", dto.timezone)}`
+      : null,
   ]
     .filter(Boolean)
     .join(" · ");

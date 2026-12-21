@@ -75,7 +75,13 @@ export default async function SpeakerPage({
       {count_of_speakers > 0 ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {withSessions.map(({ speaker, sessions }) => (
-            <SpeakerCard key={speaker.speakerId} speaker={speaker} sessions={sessions} />
+            <SpeakerCard
+              key={speaker.speakerId}
+              speaker={speaker}
+              sessions={sessions}
+              eventId={eventId}
+              editHref={`/organizer/${organizer_id}/events/${eventId}/speakers/${speaker.speakerId}/edit`}
+            />
           ))}
         </div>
       ) : (

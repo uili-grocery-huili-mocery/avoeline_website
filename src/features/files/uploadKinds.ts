@@ -144,7 +144,7 @@ export const ASSET_SPEC: Record<
   competition_image: {
     kind: "competition_image",
     title: "Track / Competition Image",
-    recommended: "1600 × 900 px",
+    recommended: "1600 × 900 px or 1920 × 1080 px (16:9)",
     aspect: "16:9",
     formats: "WebP, JPG / PNG",
     maxLabel: "< 800 KB",

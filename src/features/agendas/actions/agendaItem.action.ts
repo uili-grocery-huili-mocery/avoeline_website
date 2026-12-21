@@ -7,6 +7,7 @@ import { setAgendaSpeakers } from "@/src/features/agendas/agendaSpeakers.service
 import { SpeakerService } from "@/src/features/event_speakers/server";
 import { normalizeAgendaType, isAgendaSessionType } from "@/src/features/agendas/agendaTypes";
 import type { AgendaItem } from "@/src/services/models/event.model";
+import { agendaSlotError } from "@/src/features/agendas/agendaOverlap";
 
 export type AgendaActionResult = {
   success: boolean;
@@ -87,6 +88,33 @@ export async function saveAgendaItemAction(
     if ("error" in parsed && parsed.error) return { success: false, error: parsed.error };
 
     const data = parsed as Exclude<Awaited<ReturnType<typeof readForm>>, { error: string }>;
+
+    const grouped = await AgendaService.getSessionsGroupedByDate(eventId);
+    const others = Object.values(grouped)
+      .flat()
+      .map((s) => ({
+        id: s.id,
+        title: s.title,
+        date: s.date,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        location: s.location || "",
+        speakerIds: s.speakerIds ?? s.speakers.map((x) => x.id),
+      }));
+    const slotErr = agendaSlotError(
+      {
+        id: itemId,
+        title: data.title,
+        date: data.date,
+        startTime: data.startTime,
+        endTime: data.endTime,
+        location: data.location,
+        speakerIds: data.speakerIds,
+      },
+      others,
+      { startDate: owned.schedule?.startDate, endDate: owned.schedule?.endDate },
+    );
+    if (slotErr) return { success: false, error: slotErr };
 
     let id = itemId;
     if (itemId) {

@@ -1,7 +1,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import {
+  createElement,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { useKeyChange } from "@/src/lib/useKeyChange";
 import {
   CERT_TOKENS,
@@ -33,17 +41,39 @@ import {
 import { buttonClass, fieldClass } from "@/src/lib/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
 
-const Stage = dynamic(() => import("react-konva").then((m) => m.Stage), { ssr: false });
-const Layer = dynamic(() => import("react-konva").then((m) => m.Layer), { ssr: false });
-const Rect = dynamic(() => import("react-konva").then((m) => m.Rect), { ssr: false });
-const Text = dynamic(() => import("react-konva").then((m) => m.Text), { ssr: false });
-const Line = dynamic(() => import("react-konva").then((m) => m.Line), { ssr: false });
-const Ellipse = dynamic(() => import("react-konva").then((m) => m.Ellipse), { ssr: false });
-const KonvaImage = dynamic(() => import("react-konva").then((m) => m.Image), { ssr: false });
-const Group = dynamic(() => import("react-konva").then((m) => m.Group), { ssr: false });
-const Transformer = dynamic(() => import("react-konva").then((m) => m.Transformer), {
-  ssr: false,
-});
+/**
+ * react-konva exports most shapes as plain strings ("Layer", "Rect"…) that its
+ * own reconciler renders. next/dynamic and React.lazy both need a function or
+ * class, so a bare string crashed the whole editor ("Cannot use 'in' operator…
+ * in Layer", then React error #306). Each export is wrapped in a tiny component
+ * that renders it; `ref` is an ordinary prop in React 19, so refs still land
+ * on the Konva node.
+ */
+type KonvaExports = typeof import("react-konva");
+function konva<K extends keyof KonvaExports>(name: K) {
+  return dynamic(
+    () =>
+      import("react-konva").then((m) => {
+        const Inner = m[name] as unknown as React.ElementType;
+        function KonvaPart(props: Record<string, unknown>) {
+          return createElement(Inner, props);
+        }
+        KonvaPart.displayName = `Konva${String(name)}`;
+        return { default: KonvaPart };
+      }),
+    { ssr: false },
+  ) as unknown as KonvaExports[K];
+}
+
+const Stage = konva("Stage");
+const Layer = konva("Layer");
+const Rect = konva("Rect");
+const Text = konva("Text");
+const Line = konva("Line");
+const Ellipse = konva("Ellipse");
+const KonvaImage = konva("Image");
+const Group = konva("Group");
+const Transformer = konva("Transformer");
 
 function hydrateLayout(raw: CertificateLayout | null | undefined): CertificateLayout {
   // An imported design may legitimately have no elements yet (P10).
@@ -123,6 +153,22 @@ export default function CertificateEditor({
   const history = useRef<CertificateLayout[]>([hydrateLayout(initial.layout)]);
   const future = useRef<CertificateLayout[]>([]);
   const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // What the server already has. Autosave only runs when the draft differs, so
+  // opening the editor (or the refresh a save triggers) no longer saves in a loop.
+  const draftSnapshot = (d: {
+    name: string;
+    layout: unknown;
+    assets: unknown;
+    emailAttachPdf: boolean;
+  }) => JSON.stringify([d.name, d.layout, d.assets, d.emailAttachPdf]);
+  const savedSnapshot = useRef<string>(
+    draftSnapshot({
+      name: initial.name,
+      layout: hydrateLayout(initial.layout),
+      assets: initial.assets || {},
+      emailAttachPdf: initial.emailAttachPdf,
+    }),
+  );
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const trRef = useRef<any>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -148,7 +194,21 @@ export default function CertificateEditor({
   useEffect(() => {
     history.current = [cloneLayout(hydrateLayout(initial.layout))];
     future.current = [];
-  }, [initial.id, initial.updatedAt, initial.layout]);
+    // Runs before the autosave effect below, so fresh server data never re-saves.
+    savedSnapshot.current = draftSnapshot({
+      name: initial.name,
+      layout: hydrateLayout(initial.layout),
+      assets: initial.assets || {},
+      emailAttachPdf: initial.emailAttachPdf,
+    });
+  }, [
+    initial.id,
+    initial.updatedAt,
+    initial.layout,
+    initial.assets,
+    initial.name,
+    initial.emailAttachPdf,
+  ]);
 
   useEffect(() => {
     const tr = trRef.current;
@@ -220,7 +280,10 @@ export default function CertificateEditor({
   // Autosave draft (debounced)
   useEffect(() => {
     if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
+    const snapshot = draftSnapshot({ name, layout, assets, emailAttachPdf });
+    if (snapshot === savedSnapshot.current) return;
     autosaveTimer.current = setTimeout(() => {
+      savedSnapshot.current = snapshot;
       startTransition(async () => {
         const result = await saveDraftAction({
           eventId,
@@ -340,7 +403,7 @@ export default function CertificateEditor({
   const scale = Math.min(1, 720 / layout.page.width);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-testid="certificate-editor">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Heading level={1} size="xl">
@@ -569,7 +632,10 @@ export default function CertificateEditor({
 
       <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
         <div className="overflow-auto rounded-lg border border-line bg-muted/40 p-3">
-          <div style={{ width: layout.page.width * scale, height: layout.page.height * scale }}>
+          <div
+            data-testid="certificate-canvas"
+            style={{ width: layout.page.width * scale, height: layout.page.height * scale }}
+          >
             <Stage
               width={layout.page.width * scale}
               height={layout.page.height * scale}

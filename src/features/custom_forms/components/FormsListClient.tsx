@@ -31,10 +31,14 @@ export function FormsListClient({
             className="flex flex-wrap items-end gap-3"
             onSubmit={(e) => {
               e.preventDefault();
+              if (!title.trim()) {
+                setError("Give the form a title.");
+                return;
+              }
               start(async () => {
                 const r = await createCustomFormAction({
                   ownerId,
-                  title: title.trim() || "Untitled form",
+                  title: title.trim(),
                   kind,
                 });
                 if (!r.ok) {
@@ -52,6 +56,8 @@ export function FormsListClient({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Feedback after demo day"
+                required
+                maxLength={200}
               />
             </label>
             <label className={labelClass}>

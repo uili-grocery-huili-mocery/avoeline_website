@@ -205,7 +205,8 @@ function CreateAdminWizard({
 
   useEffect(() => {
     if (state?.success) onClose();
-  }, [state?.success, onClose]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per action result
+  }, [state]);
 
   return (
     <Modal

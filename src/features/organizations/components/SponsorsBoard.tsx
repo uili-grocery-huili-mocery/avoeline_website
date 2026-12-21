@@ -65,20 +65,40 @@ export function SponsorsBoard({
   currency: string;
 }) {
   const [formOpen, setFormOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [step, setStep] = useState<"form" | "preview">("form");
   const [editing, setEditing] = useState<EventOrganization | null>(null);
   const [draftName, setDraftName] = useState("");
   const [draftType, setDraftType] = useState("sponsor");
   const [draftLogo, setDraftLogo] = useState("");
+  const [draftTier, setDraftTier] = useState("");
+
+  /** Read the live form (including uploaded logo hidden inputs) for the preview card. */
+  const showPreview = () => {
+    const form = document.getElementById("org-form") as HTMLFormElement | null;
+    if (form) {
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      setDraftName(String(fd.get("name") ?? "").trim());
+      setDraftType(String(fd.get("type") ?? "sponsor"));
+      setDraftLogo(
+        String(fd.get("logoUrl") ?? "").trim() || String(fd.get("logoUrlPaste") ?? "").trim(),
+      );
+      setDraftTier(String(fd.get("tier") ?? "").trim());
+    }
+    setStep("preview");
+  };
 
   const openAdd = () => {
     setEditing(null);
+    setSaving(false);
     setStep("form");
     setFormOpen(true);
   };
   const openEdit = (o: EventOrganization) => {
     setEditing(o);
+    setSaving(false);
     setStep("form");
     setFormOpen(true);
   };
@@ -244,11 +264,7 @@ export function SponsorsBoard({
               >
                 Cancel
               </button>
-              <button
-                type="button"
-                className={buttonClass("primary")}
-                onClick={() => setStep("preview")}
-              >
+              <button type="button" className={buttonClass("primary")} onClick={showPreview}>
                 Preview card
               </button>
             </div>
@@ -262,42 +278,43 @@ export function SponsorsBoard({
                 Back
               </button>
               <button
-                type="submit"
-                form="org-form"
+                type="button"
                 className={buttonClass("primary")}
+                disabled={saving}
+                aria-busy={saving}
                 onClick={() => {
-                  /* submit via form attribute */
+                  const form = document.getElementById("org-form") as HTMLFormElement | null;
+                  if (!form) return;
+                  setSaving(true);
+                  form.requestSubmit();
                 }}
               >
-                Save
+                {saving ? "Saving…" : "Save"}
               </button>
             </div>
           )
         }
       >
-        {step === "form" ? (
-          <div
-            onChange={(e) => {
-              const t = e.target as HTMLInputElement | HTMLSelectElement;
-              if (t.name === "name") setDraftName(t.value);
-              if (t.name === "type") setDraftType(t.value);
-              if (t.name === "logoUrl") setDraftLogo(t.value);
+        {/* The form stays mounted during preview so Save can submit it. */}
+        <div className={step === "form" ? "" : "hidden"}>
+          <OrganizationForm
+            key={editing?.id ?? "new"}
+            eventId={eventId}
+            sponsorTiers={sponsorTiers}
+            editing={editing ?? undefined}
+            tracks={tracks}
+            isHackathon={isHackathon}
+            partnerTypes={partnerTypes}
+            formId="org-form"
+            hideSubmit
+            onSuccess={() => {
+              setSaving(false);
+              setFormOpen(false);
             }}
-          >
-            <OrganizationForm
-              key={editing?.id ?? "new"}
-              eventId={eventId}
-              sponsorTiers={sponsorTiers}
-              editing={editing ?? undefined}
-              tracks={tracks}
-              isHackathon={isHackathon}
-              partnerTypes={partnerTypes}
-              formId="org-form"
-              hideSubmit
-              onSuccess={() => setFormOpen(false)}
-            />
-          </div>
-        ) : (
+            onSettled={() => setSaving(false)}
+          />
+        </div>
+        {step === "preview" ? (
           <div className="rounded-xl border border-line p-6 text-center">
             <p className="text-xs text-ink-soft">Public card preview</p>
             {draftLogo || editing?.logoUrl ? (
@@ -318,9 +335,10 @@ export function SponsorsBoard({
             <p className="text-sm text-ink-soft">
               {(ORGANIZATION_TYPE_META as Record<string, { label: string }>)[draftType]?.label ||
                 draftType}
+              {draftType === "sponsor" && draftTier ? ` · ${draftTier}` : ""}
             </p>
           </div>
-        )}
+        ) : null}
       </Modal>
 
       <Modal
