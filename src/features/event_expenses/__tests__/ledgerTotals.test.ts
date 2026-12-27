@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { applySupersededFlags, computeLedgerTotals } from "../ledgerTotals";
+import { applySupersededFlags, computeLedgerTotals, freeLevelLedger } from "../ledgerTotals";
 import type { LedgerLine } from "../types";
 
 function line(
@@ -21,6 +21,41 @@ function line(
     ...partial,
   };
 }
+
+describe("free Expenses level (doc 30 §6 item 1)", () => {
+  it("shows manual lines only and reports the hidden automatic income", () => {
+    const res = freeLevelLedger([
+      line({ lineId: "m", source: "manual", direction: "expense", status: "paid", amount: 500 }),
+      line({
+        lineId: "t",
+        source: "auto_ticket",
+        direction: "income",
+        status: "received",
+        amount: 3000,
+      }),
+      line({
+        lineId: "s",
+        source: "auto_sponsor_expected",
+        direction: "income",
+        status: "expected",
+        amount: 2000,
+      }),
+      line({
+        lineId: "b",
+        source: "auto_booking",
+        direction: "expense",
+        status: "planned",
+        amount: 900,
+      }),
+    ]);
+    assert.deepEqual(
+      res.lines.map((l) => l.lineId),
+      ["m"],
+    );
+    assert.equal(res.hiddenCount, 3);
+    assert.equal(res.hiddenIncome, 5000);
+  });
+});
 
 describe("ledgerTotals", () => {
   it("sums auto + manual income and expenses", () => {

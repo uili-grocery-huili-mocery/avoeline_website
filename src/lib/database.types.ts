@@ -23,6 +23,37 @@ export type Database = {
   };
   public: {
     Tables: {
+      ai_usage: {
+        Row: {
+          event_id: string | null;
+          feature: string;
+          id: string;
+          organizer_id: string;
+          period_start: string;
+          updated_at: string;
+          used: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          event_id?: string | null;
+          feature: string;
+          id?: string;
+          organizer_id: string;
+          period_start: string;
+          updated_at?: string;
+          used?: number;
+        };
+        Update: {
+          event_id?: string | null;
+          feature?: string;
+          id?: string;
+          organizer_id?: string;
+          period_start?: string;
+          updated_at?: string;
+          used?: number;
+        };
+        Relationships: [];
+      };
       access_grants: {
         Row: {
           created_at: string;
@@ -5174,6 +5205,53 @@ export type Database = {
         };
         Relationships: [];
       };
+      module_limits: {
+        Row: {
+          id: string;
+          limit_value: number | null;
+          metric: string;
+          module_key: string;
+          period: string;
+          plan_key: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          limit_value?: number | null;
+          metric: string;
+          module_key: string;
+          period: string;
+          plan_key?: string | null;
+        };
+        Update: {
+          id?: string;
+          limit_value?: number | null;
+          metric?: string;
+          module_key?: string;
+          period?: string;
+          plan_key?: string | null;
+        };
+        Relationships: [];
+      };
+      module_usage: {
+        Row: {
+          scope_key: string;
+          updated_at: string;
+          used: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          scope_key: string;
+          updated_at?: string;
+          used?: number;
+        };
+        Update: {
+          scope_key?: string;
+          updated_at?: string;
+          used?: number;
+        };
+        Relationships: [];
+      };
       modules: {
         Row: {
           audience: string;
@@ -8555,6 +8633,15 @@ export type Database = {
       };
     };
     Functions: {
+      consume_ai_usage: {
+        Args: { p_event: string; p_feature: string; p_limit: number; p_organizer: string; p_period: string };
+        Returns: number;
+      };
+      release_module_quota: { Args: { p_amount: number; p_scope: string }; Returns: undefined };
+      reserve_module_quota: {
+        Args: { p_amount: number; p_limit: number; p_scope: string; p_seed: number };
+        Returns: number;
+      };
       add_storage_usage: { Args: { p_delta: number; p_user: string }; Returns: number };
       admin_purge_event: { Args: { target: string }; Returns: undefined };
       admin_purge_org: { Args: { target: string }; Returns: undefined };

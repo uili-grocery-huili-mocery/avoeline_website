@@ -14,15 +14,21 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { redirect } from "next/navigation";
 import { hasModuleAccess } from "@/src/features/permissions/server";
 import { PageShell } from "@/src/shared_components/ui/PageShell";
+import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
+import { getModuleQuota } from "@/src/features/plans/server";
+import { QuotaNotice } from "@/src/features/plans/ui";
 
 export const metadata = { title: "Request a quote" };
 
 export default async function ReqQuotePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ organizer_id: string; vendor_id: string }>;
+  searchParams: Promise<{ e?: string }>;
 }) {
   const { organizer_id, vendor_id } = await params;
+  const { e } = await searchParams;
 
   if (!(await hasModuleAccess(organizer_id, "vendor_store"))) {
     const { LockedModulePanel } = await import("@/src/features/permissions/ui");
@@ -51,14 +57,20 @@ export default async function ReqQuotePage({
       if (isRedirectError(error)) {
         throw error;
       }
-
+      const msg = error instanceof Error ? error.message : "";
+      if (msg.startsWith("LIMIT: ")) {
+        redirect(
+          `/organizer/${organizer_id}/view-vendor/${vendor_id}/req-quote?e=${encodeURIComponent(msg.slice(7))}`,
+        );
+      }
       console.error("booking creation failed:", error);
     }
   };
 
-  const [vendor, all_events_of_organizer] = await Promise.all([
+  const [vendor, all_events_of_organizer, quoteQuota] = await Promise.all([
     EventVendorService.getVendorById(vendor_id),
     EventService.getAllEventsByOrganizer(organizer_id),
+    getModuleQuota({ organizerId: organizer_id, kind: "vendor_quotes" }),
   ]);
 
   const activeEvents: EventModel[] = all_events_of_organizer.filter((x) =>
@@ -73,6 +85,8 @@ export default async function ReqQuotePage({
         title="Request a quote"
         description={`Tell ${vendor?.businessName ?? "this vendor"} what you need and they will price it.`}
       />
+      <FormFeedback error={e} />
+      <QuotaNotice quota={quoteQuota} modulesHref={`/organizer/${organizer_id}/modules`} />
 
       {activeEvents.length === 0 ? (
         // The select used to render zero options here, so the form posted an

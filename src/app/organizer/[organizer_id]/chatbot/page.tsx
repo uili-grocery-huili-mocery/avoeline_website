@@ -3,6 +3,7 @@ import { hasModuleAccess } from "@/src/features/permissions/server";
 import { LockedModulePanel } from "@/src/features/permissions/ui";
 import { PageShell } from "@/src/shared_components/ui/PageShell";
 import OrganizerChatBotClient from "./ChatBotClient";
+import { getModuleQuota } from "@/src/features/plans/server";
 
 export const metadata = { title: "AI assistant" };
 
@@ -20,5 +21,6 @@ export default async function OrganizerChatBot({
       </PageShell>
     );
   }
-  return <OrganizerChatBotClient ask={askPlannerAction} />;
+  const quota = await getModuleQuota({ organizerId: organizer_id, kind: "ai_messages" });
+  return <OrganizerChatBotClient ask={askPlannerAction} initialUsage={quota.line} />;
 }

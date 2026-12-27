@@ -30,10 +30,14 @@ const MARKDOWN =
 
 export default function OrganizerChatBotClient({
   ask,
+  initialUsage,
 }: {
   ask: (prompt: string) => Promise<AskPlannerResult>;
+  /** "20 of 20 AI Planner messages left this month" (null = no monthly limit). */
+  initialUsage?: string | null;
 }) {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [usage, setUsage] = useState<string | null>(initialUsage ?? null);
   const [input, SetInput] = useState("");
   const [loading, SetLoading] = useState(false);
 
@@ -53,6 +57,7 @@ export default function OrganizerChatBotClient({
       error: "Something went wrong. Try again.",
     }));
     const content = res.ok ? res.text : res.error;
+    if (res.ok && res.usage !== undefined) setUsage(res.usage);
     setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "ai", content }]);
     SetLoading(false);
   };
@@ -66,6 +71,7 @@ export default function OrganizerChatBotClient({
     <div className="px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <PageHeader title="Avoeline AI" description="Your AI event planning assistant" />
+        {usage ? <p className="mb-3 text-sm text-ink-soft">{usage}.</p> : null}
 
         <Card radius="2xl" className="flex h-[70vh] flex-col">
           {/* Messages Area */}

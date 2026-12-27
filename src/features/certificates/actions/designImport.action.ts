@@ -26,8 +26,12 @@ import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 async function gate(eventId: string) {
   const event = await assertOwnedEvent(eventId);
   if (!event) return { error: "You cannot edit that event's certificate template." } as const;
-  const allowed = await hasModuleAccess(event.organizerId, "certificates");
-  if (!allowed) return { error: "Certificates module is not enabled for this organizer." } as const;
+  // Design import is part of the full level (doc 30 §2.2).
+  const allowed = await hasModuleAccess(event.organizerId, "certificates_full");
+  if (!allowed)
+    return {
+      error: "Design import is part of the full Certificates module. Upgrade on the Modules page.",
+    } as const;
   return { event } as const;
 }
 

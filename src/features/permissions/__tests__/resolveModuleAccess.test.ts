@@ -25,7 +25,8 @@ import { overrideLive } from "../overrideLive.logic";
 import { FREE_MODULE_KEYS, PAID_MODULE_KEYS } from "../moduleKeys";
 
 const FREE = [...FREE_MODULE_KEYS];
-const PARTIAL = [...FREE, "certificates", "hackathon_ops", "teams_advanced_roles"];
+// Phase 2: certificates and vendor_store are free levels; their full levels are paid.
+const PARTIAL = [...FREE, "certificates_full", "hackathon_ops", "teams_advanced_roles"];
 const FULL = [...FREE, ...PAID_MODULE_KEYS];
 const NOW = "2026-11-15T12:00:00.000Z";
 
@@ -48,8 +49,13 @@ function resolve(
 }
 
 describe("resolveModuleAccessFromRows — plan matrix", () => {
-  it("Social Lite denies vendor_store / ushers_ops / ai_designer", () => {
-    for (const key of ["vendor_store", "ushers_ops", "ai_designer"] as const) {
+  it("Social Lite denies full levels / ushers_ops / ai_designer", () => {
+    for (const key of [
+      "vendor_store_full",
+      "certificates_full",
+      "ushers_ops",
+      "ai_designer",
+    ] as const) {
       assert.equal(resolve({ moduleKey: key, planIncludedModules: FREE }), false);
     }
   });
@@ -60,13 +66,13 @@ describe("resolveModuleAccessFromRows — plan matrix", () => {
   });
 
   it("Partial Ops allows listed paid keys only", () => {
-    assert.equal(resolve({ moduleKey: "certificates", planIncludedModules: PARTIAL }), true);
+    assert.equal(resolve({ moduleKey: "certificates_full", planIncludedModules: PARTIAL }), true);
     assert.equal(resolve({ moduleKey: "hackathon_ops", planIncludedModules: PARTIAL }), true);
     assert.equal(
       resolve({ moduleKey: "teams_advanced_roles", planIncludedModules: PARTIAL }),
       true,
     );
-    assert.equal(resolve({ moduleKey: "vendor_store", planIncludedModules: PARTIAL }), false);
+    assert.equal(resolve({ moduleKey: "vendor_store_full", planIncludedModules: PARTIAL }), false);
     assert.equal(resolve({ moduleKey: "ai_designer", planIncludedModules: PARTIAL }), false);
     assert.equal(resolve({ moduleKey: "ushers_ops", planIncludedModules: PARTIAL }), false);
   });
@@ -118,7 +124,7 @@ describe("resolveModuleAccessFromRows — overrides", () => {
   it("expired grant is ignored", () => {
     assert.equal(
       resolve({
-        moduleKey: "certificates",
+        moduleKey: "certificates_full",
         planIncludedModules: FREE,
         personalOverrides: [{ denied: false, expires_at: "2020-01-01T00:00:00.000Z" }],
       }),

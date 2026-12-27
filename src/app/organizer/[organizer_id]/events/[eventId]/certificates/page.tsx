@@ -32,7 +32,12 @@ export default async function CertificateIssuancePage({
     return <LockedModulePanel moduleKey="certificates" />;
   }
 
-  const regs = await RegService.getRegsOfEvent(eventId);
+  const { getModuleQuota } = await import("@/src/features/plans/server");
+  const { QuotaNotice } = await import("@/src/features/plans/ui");
+  const [regs, certQuota] = await Promise.all([
+    RegService.getRegsOfEvent(eventId),
+    getModuleQuota({ organizerId: organizer_id, kind: "certificates", eventId }),
+  ]);
 
   const rankByReg = new Map<string, { teamName: string; competitionName?: string; rank: number }>();
   try {
@@ -180,6 +185,7 @@ export default async function CertificateIssuancePage({
         </p>
       </div>
       <StorageUsageBanner organizerId={organizer_id} />
+      <QuotaNotice quota={certQuota} modulesHref={`/organizer/${organizer_id}/modules`} />
       {certLevel === "read" ? (
         <ReadOnlyModuleBanner
           moduleName="Certificates"

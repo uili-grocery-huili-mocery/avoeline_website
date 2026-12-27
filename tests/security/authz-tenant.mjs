@@ -155,15 +155,26 @@ function supabaseAuthCookie(session) {
 }
 
 async function fetchAuthed(session, pathname, opts = {}) {
-  const res = await fetch(`${target.baseUrl}${pathname}`, {
-    ...opts,
-    redirect: "manual",
-    headers: {
-      ...(opts.headers || {}),
-      cookie: supabaseAuthCookie(session),
-      Authorization: `Bearer ${session.access_token}`,
-    },
-  });
+  const once = (p) =>
+    fetch(new URL(p, target.baseUrl), {
+      ...opts,
+      redirect: "manual",
+      headers: {
+        ...(opts.headers || {}),
+        cookie: supabaseAuthCookie(session),
+        Authorization: `Bearer ${session.access_token}`,
+      },
+    });
+  let res = await once(pathname);
+  // Readable URLs: id paths redirect to /organizer/{handle}/… on the same site. Follow
+  // those (up to 3 hops); sign-in redirects are returned as they are.
+  for (let hop = 0; hop < 3; hop++) {
+    const loc = res.headers.get("location") || "";
+    if (![307, 308].includes(res.status) || !loc || /auth|signin/i.test(loc)) break;
+    const next = new URL(loc, target.baseUrl);
+    if (next.origin !== new URL(target.baseUrl).origin) break;
+    res = await once(next.pathname + next.search);
+  }
   const text = await res.text();
   return { status: res.status, text, location: res.headers.get("location") };
 }

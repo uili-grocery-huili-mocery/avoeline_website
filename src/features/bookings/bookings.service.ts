@@ -507,6 +507,10 @@ export const BookingServices = {
     if (!allowed) {
       throw new Error("MODULE: Vendor Marketplace is not enabled for this organizer.");
     }
+    // Free Vendor Marketplace level: 3 open quote requests (doc 30 §2.2).
+    const { checkModuleQuota } = await import("@/src/features/plans/server");
+    const quota = await checkModuleQuota({ organizerId, kind: "vendor_quotes" });
+    if (!quota.allowed) throw new Error(`LIMIT: ${quota.message}`);
 
     const id_generated = randomUUID();
     const now = new Date();

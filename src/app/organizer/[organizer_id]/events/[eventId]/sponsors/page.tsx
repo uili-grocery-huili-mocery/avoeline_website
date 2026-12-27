@@ -6,6 +6,8 @@ import { getEventOrganizations, listPartnerTypes } from "@/src/features/organiza
 import { publicOrder } from "@/src/features/organizations";
 import { SponsorsBoard } from "@/src/features/organizations/ui";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { getModuleQuota } from "@/src/features/plans/server";
+import { QuotaNotice } from "@/src/features/plans/ui";
 
 export const metadata = { title: "Sponsors" };
 
@@ -23,9 +25,10 @@ export default async function EventSponsorsPage({
 
   const isHackathon = await eventIsHackathon(event);
   const tracks = isHackathon ? await listTracks(eventId) : [];
-  const [orgsRaw, partnerTypes] = await Promise.all([
+  const [orgsRaw, partnerTypes, sponsorQuota] = await Promise.all([
     getEventOrganizations(eventId),
     listPartnerTypes(event.organizerId),
+    getModuleQuota({ organizerId: event.organizerId, kind: "sponsors", eventId }),
   ]);
   const orgs = publicOrder(orgsRaw, event.sponsorTiers);
   const currency = event.pricing?.currency || "PKR";
@@ -41,6 +44,7 @@ export default async function EventSponsorsPage({
           Organizations supporting this event — tiers, benefits, and public visibility.
         </p>
       </div>
+      <QuotaNotice quota={sponsorQuota} modulesHref={`/organizer/${organizer_id}/modules`} />
       <SponsorsBoard
         eventId={eventId}
         organizerId={organizer_id}

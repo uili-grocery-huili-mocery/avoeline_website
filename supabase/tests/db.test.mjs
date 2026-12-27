@@ -457,3 +457,60 @@ describe("role matrix (temporary users)", () => {
     }
   });
 });
+
+describe("module quotas (doc 30 Phase 2)", () => {
+  it("reserve_module_quota never grants past the limit, even when requests race", async () => {
+    // 49 certificates exist; ten concurrent single issues against a limit of 50.
+    const scope = `certificates:${crypto.randomUUID()}`;
+    const grants = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        q("select public.reserve_module_quota($1, 49, 50, 1) as g", [scope]),
+      ),
+    );
+    const total = grants.reduce((sum, rows) => sum + Number(rows[0].g), 0);
+    assert.equal(total, 1);
+    // A later reservation sees the real count even if the counter lagged behind.
+    const [{ g }] = await q("select public.reserve_module_quota($1, 60, 50, 5) as g", [scope]);
+    assert.equal(Number(g), 0);
+  });
+
+  it("consume_ai_usage counts up to the limit and then refuses", async () => {
+    const [{ id }] = await q("select id from users limit 1");
+    const period = "2026-12-01";
+    const used = [];
+    for (let i = 0; i < 4; i++) {
+      const [{ n }] = await q(
+        "select public.consume_ai_usage($1, null, 'planner', $2::date, 3) as n",
+        [id, period],
+      );
+      used.push(n);
+    }
+    assert.deepEqual(used, [1, 2, 3, null]);
+  });
+
+  it("every organizer key in the code has a modules row (prices live in the database)", async () => {
+    const keys = [
+      "sponsors_full",
+      "expenses_full",
+      "certificates_full",
+      "vendor_store_full",
+      "ai_planner_full",
+      "expenses_basic",
+    ];
+    const rows = await q("select key from modules where key = any($1)", [keys]);
+    assert.equal(rows.length, keys.length);
+    const priced = await q(
+      "select key from modules where key = any($1) and price_monthly_pkr is not null",
+      [
+        [
+          "sponsors_full",
+          "expenses_full",
+          "certificates_full",
+          "vendor_store_full",
+          "ai_planner_full",
+        ],
+      ],
+    );
+    assert.equal(priced.length, 5);
+  });
+});

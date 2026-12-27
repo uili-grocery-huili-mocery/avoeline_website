@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/data/supabase";
 import { assertOwnedEvent, eventPassesModuleGate } from "@/src/features/events/server";
 import { AuthService } from "@/src/features/auth/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
+import { checkModuleQuota } from "@/src/features/plans/server";
 import { absoluteUrl } from "@/src/lib/appUrl";
 import { escapeHtml, sendEmail } from "@/src/lib/email";
 import { getEventOrganizations, findCollaboratorByToken } from "../organizations.service";
@@ -159,6 +160,17 @@ export async function saveOrganization(
       collaboration_terms: type === "collaborator" ? collaborationTerms : null,
       updated_at: now,
     };
+
+    // Free Sponsors level: 3 sponsors per event (doc 30 §2.2). Collaborators and partners
+    // stay unlimited; editing an existing sponsor never counts.
+    if (type === "sponsor" && existing?.type !== "sponsor") {
+      const quota = await checkModuleQuota({
+        organizerId: event.organizerId,
+        kind: "sponsors",
+        eventId,
+      });
+      if (!quota.allowed) return fail(quota.message);
+    }
 
     if (existing) {
       const { error } = await supabaseAdmin
