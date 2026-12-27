@@ -23,6 +23,8 @@ import { PublicTiersAndDiscounts } from "@/src/features/events/ui";
 import { PublicTrackSwitcher } from "@/src/features/events/ui";
 import { absoluteUrl } from "@/src/lib/appUrl";
 import { eventPath } from "@/src/lib/readableUrls.server";
+import { eventInstantIso } from "@/src/lib/datetime";
+import { registrationBoundIso } from "@/src/lib/registrationState";
 
 export const revalidate = 60;
 
@@ -124,45 +126,55 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
   const qs = [invite ? `invite=${encodeURIComponent(invite)}` : ""].filter(Boolean).join("&");
   const qsSuffix = qs ? `?${qs}` : "";
 
+  // Event JSON-LD (doc 27 §2.4): real times with the event timezone, the regular ticket
+  // price, full address, and the readable page URL as the offer URL.
+  const tz = dto.schedule.timezone || dto.timezone;
+  const availability =
+    dto.registerState === "full"
+      ? "https://schema.org/SoldOut"
+      : dto.registerState === "not_open"
+        ? "https://schema.org/PreOrder"
+        : dto.registerState === "closed" || dto.registerState === "event_ended"
+          ? "https://schema.org/SoldOut"
+          : "https://schema.org/InStock";
+  const validFrom = registrationBoundIso(dto.registrationOpenDate, "start", tz);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Event",
     name: dto.title,
     description: dto.shortDescription || undefined,
-    image: dto.bannerImage || undefined,
+    image: dto.bannerImage ? [dto.bannerImage] : undefined,
     eventStatus:
       dto.lifecycle === "cancelled"
         ? "https://schema.org/EventCancelled"
-        : dto.lifecycle === "completed"
-          ? "https://schema.org/EventScheduled"
-          : "https://schema.org/EventScheduled",
-    eventAttendanceMode:
-      dto.schedule.formatLabel === "Online"
-        ? "https://schema.org/OnlineEventAttendanceMode"
-        : dto.schedule.formatLabel === "Hybrid"
-          ? "https://schema.org/MixedEventAttendanceMode"
-          : "https://schema.org/OfflineEventAttendanceMode",
-    startDate: dto.schedule.startDate || undefined,
-    endDate: dto.schedule.endDate || undefined,
+        : "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    startDate: eventInstantIso(dto.schedule.startDate, dto.schedule.startTime, tz) ?? undefined,
+    endDate:
+      eventInstantIso(dto.schedule.endDate || dto.schedule.startDate, dto.schedule.endTime, tz) ??
+      undefined,
     location: dto.location.venueName
       ? {
           "@type": "Place",
           name: dto.location.venueName,
-          address:
-            [dto.location.address, dto.location.city].filter(Boolean).join(", ") || undefined,
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: dto.location.address || undefined,
+            addressLocality: dto.location.city || undefined,
+            addressCountry: "PK",
+          },
         }
       : undefined,
-    organizer: {
-      "@type": "Organization",
-      name: dto.organizerChip.name,
-    },
+    organizer: dto.organizerChip.name
+      ? { "@type": "Organization", name: dto.organizerChip.name }
+      : undefined,
     offers: {
       "@type": "Offer",
-      price: dto.isFree ? 0 : undefined,
-      priceCurrency: dto.currency,
-      availability:
-        dto.registerState === "full" ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
       url: dto.sharePath,
+      price: String(dto.isFree ? 0 : dto.basePrice || 0),
+      priceCurrency: dto.currency || "PKR",
+      availability,
+      ...(validFrom ? { validFrom } : {}),
     },
   };
 

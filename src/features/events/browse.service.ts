@@ -101,7 +101,11 @@ function matchesWhen(event: EventModel, when: BrowseWhen, now = new Date()): boo
   return true;
 }
 
-function toCard(event: EventModel, websiteFeatured: boolean): BrowseEventCard {
+function toCard(
+  event: EventModel,
+  websiteFeatured: boolean,
+  slug?: string | null,
+): BrowseEventCard {
   const { price } = ticketFor(event);
   const seats = event.capacity?.availableSeats;
   const total = event.capacity?.totalSeats;
@@ -120,14 +124,15 @@ function toCard(event: EventModel, websiteFeatured: boolean): BrowseEventCard {
     priceLabel:
       price > 0 ? formatCurrency(price, event.pricing?.currency || "PKR", "Free") : "Free",
     isPaid: isPaidEvent(event),
-    href: `/events/${event.id}`,
+    // Readable link (doc: architecture/readable-urls.md); the id still works via redirect.
+    href: `/events/${slug || event.id}`,
     websiteFeatured,
     availableSeats: typeof seats === "number" ? seats : null,
     capacityTotal: typeof total === "number" ? total : null,
   };
 }
 
-type ListedRow = { event: EventModel; websiteFeatured: boolean };
+type ListedRow = { event: EventModel; websiteFeatured: boolean; slug: string | null };
 
 async function loadListedEvents(): Promise<ListedRow[]> {
   const [{ data }, suspended] = await Promise.all([
@@ -146,6 +151,7 @@ async function loadListedEvents(): Promise<ListedRow[]> {
       return {
         event,
         websiteFeatured: Boolean((d as { website_featured?: boolean }).website_featured),
+        slug: (d as { slug?: string | null }).slug ?? null,
       };
     })
     .filter(({ event }) => !suspended.has(String(event.organizerId)))
@@ -225,7 +231,9 @@ export const getEventsDirectory = cache(
       ].sort((a, b) => a.localeCompare(b));
 
       const filtered = sortByStart(applyFilters(listed, filters));
-      const cards = filtered.map(({ event, websiteFeatured }) => toCard(event, websiteFeatured));
+      const cards = filtered.map(({ event, websiteFeatured, slug }) =>
+        toCard(event, websiteFeatured, slug),
+      );
 
       const spotlightIdx = cards.findIndex((c) => c.websiteFeatured);
       const spotlight =

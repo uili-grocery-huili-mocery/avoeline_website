@@ -229,6 +229,8 @@ export type PublicEventDto = {
   registerState: RegisterButtonState;
   registerOpensAt: string | null;
   admissionLabel: string;
+  /** Regular ticket price (0 = free or priced per competition); for Event JSON-LD. */
+  basePrice: number;
   /** Running Early Bird style offer below the base price, shown as a cut price. */
   admissionDeal?: { name: string; price: number; until: string; priceLabel: string } | null;
   sharePath: string;

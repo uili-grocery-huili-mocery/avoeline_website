@@ -172,7 +172,7 @@ export function PublicMedia({ dto }: { dto: PublicEventDto }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={items[lightbox].src}
-            alt=""
+            alt={`${dto.title} photo ${lightbox + 1}`}
             className="max-h-[90vh] max-w-full rounded-lg object-contain"
             onClick={(e) => e.stopPropagation()}
           />

@@ -303,7 +303,7 @@ async function fetchMarketingEvents(limit: number): Promise<MarketingEvent[]> {
 
     const primary = await supabaseAdmin
       .from(TABLES.EVENTS)
-      .select(`${baseSelect}, website_featured`)
+      .select(`${baseSelect}, website_featured, slug`)
       .in("visibility", ["public", "hybrid"])
       .eq("is_demo", false)
       .is("deleted_at", null)
@@ -343,9 +343,10 @@ async function fetchMarketingEvents(limit: number): Promise<MarketingEvent[]> {
       const venue = row.venue_name ? String(row.venue_name) : "";
       const location = [venue, city].filter(Boolean).join(", ");
       const dateLabel = startDate
-        ? new Date(`${startDate}T00:00:00`).toLocaleDateString("en", {
-            month: "short",
+        ? // One date style across the site: "7 Jan 2027" (doc 27 §1.3 #11).
+          new Date(`${startDate}T00:00:00`).toLocaleDateString("en-GB", {
             day: "numeric",
+            month: "short",
             year: "numeric",
           })
         : "";
@@ -353,9 +354,9 @@ async function fetchMarketingEvents(limit: number): Promise<MarketingEvent[]> {
       return {
         id: String(row.id),
         title: String(row.title ?? ""),
-        href: `/events/${row.id}`,
+        href: `/events/${row.slug || row.id}`,
         imageUrl: publicStorageUrl(row.banner_image as string | null),
-        imageAlt: String(row.title ?? ""),
+        imageAlt: row.title ? `${String(row.title)} banner` : "Event banner",
         meta: metaParts.join(" · "),
         location,
         dateLabel,

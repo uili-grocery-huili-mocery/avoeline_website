@@ -98,7 +98,7 @@ export function PublicTrackSwitcher({
           <div className="relative aspect-[21/9] w-full bg-[var(--mkt-surface-low)]">
             <Image
               src={active.imageUrl}
-              alt=""
+              alt={`${active.name} image`}
               fill
               sizes="(max-width: 1024px) 100vw, 60vw"
               className="object-contain object-center"
@@ -153,21 +153,21 @@ export function PublicTrackSwitcher({
               <h4 className="text-sm font-semibold text-[var(--mkt-ink)]">
                 Prizes &amp; deadlines
               </h4>
-              {active.prizes.length ? (
-                <ul className="mt-2 space-y-1.5 text-sm text-[var(--mkt-muted)]">
-                  {active.prizes.slice(0, 5).map((p) => (
-                    <li key={`${p.positionLabel}-${p.amount}`}>
-                      <span className="font-medium text-[var(--mkt-ink)]">{p.positionLabel}</span>
-                      {p.amount ? ` — ${p.amount}` : null}
-                      {p.description ? `: ${p.description}` : null}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-2 text-sm text-[var(--mkt-muted)]">
-                  {active.prizePool || "Prize details announced by the organizer."}
-                </p>
-              )}
+              {
+                active.prizes.length ? (
+                  <ul className="mt-2 space-y-1.5 text-sm text-[var(--mkt-muted)]">
+                    {active.prizes.slice(0, 5).map((p) => (
+                      <li key={`${p.positionLabel}-${p.amount}`}>
+                        <span className="font-medium text-[var(--mkt-ink)]">{p.positionLabel}</span>
+                        {p.amount ? ` — ${p.amount}` : null}
+                        {p.description ? `: ${p.description}` : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : active.prizePool ? (
+                  <p className="mt-2 text-sm text-[var(--mkt-muted)]">{active.prizePool}</p>
+                ) : null /* No prize set: leave the line out (doc 27 §3.5). */
+              }
               {active.effectiveRegistrationClosesAt ? (
                 <p className="mt-3 text-xs text-[var(--mkt-muted)]">
                   Registration closes{" "}
