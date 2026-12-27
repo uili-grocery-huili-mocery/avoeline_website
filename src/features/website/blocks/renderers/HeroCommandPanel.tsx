@@ -30,9 +30,10 @@ export function HeroCommandPanel({ command }: { command: Command }) {
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--mkt-accent)]" />
                 </span>
               ) : null}
-              <h3 className="font-display text-base font-semibold tracking-tight text-[var(--mkt-ink)]">
+              {/* A sample card, not a page section: no heading, so H1 → H2 order holds. */}
+              <p className="font-display text-base font-semibold tracking-tight text-[var(--mkt-ink)]">
                 {title}
-              </h3>
+              </p>
             </div>
             {eventName ? (
               <p className="mt-1 truncate text-sm text-[var(--mkt-muted)]">{eventName}</p>

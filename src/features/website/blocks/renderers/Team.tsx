@@ -14,7 +14,13 @@ export function TeamRenderer({ data }: { data: BlockDataMap["team"] }) {
           <li key={`${m.name}-${i}`} className="mkt-card rounded-2xl p-6">
             {hasText(m.photoUrl) ? (
               <div className="relative mb-4 h-24 w-24 overflow-hidden rounded-full bg-[var(--mkt-surface)]">
-                <Image src={m.photoUrl.trim()} alt="" fill className="object-cover" sizes="96px" />
+                <Image
+                  src={m.photoUrl.trim()}
+                  alt={m.name || "Team member"}
+                  fill
+                  className="object-cover"
+                  sizes="96px"
+                />
               </div>
             ) : (
               <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--mkt-accent-tint)] font-display text-lg font-bold text-[var(--mkt-accent-deep)]">

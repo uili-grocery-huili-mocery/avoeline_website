@@ -362,6 +362,29 @@ function tzOffsetMs(utcMs: number, timeZone: string): number {
  * Convert a `datetime-local` value (`YYYY-MM-DDTHH:mm`) in the event timezone to a UTC ISO string.
  * Empty / invalid → null. Never returns slash dates.
  */
+/**
+ * ISO instant for an event date + clock time ("14:30" or "2:30 PM") in the event's timezone.
+ * Null when the date is missing; date-only when there is no usable time.
+ */
+export function eventInstantIso(
+  date: string | null | undefined,
+  time: string | null | undefined,
+  timeZone?: string | null,
+): string | null {
+  const day = toIsoDate(String(date ?? ""));
+  if (!day) return null;
+  const m = String(time ?? "")
+    .trim()
+    .match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]\.?m\.?)?$/i);
+  if (!m) return day;
+  let hour = Number(m[1]);
+  const pm = m[3]?.toLowerCase().startsWith("p");
+  if (m[3]) hour = (hour % 12) + (pm ? 12 : 0);
+  if (hour > 23) return day;
+  const local = `${day}T${String(hour).padStart(2, "0")}:${m[2]}`;
+  return fromEventLocalInput(local, resolveIanaTimeZone(timeZone)) ?? day;
+}
+
 export function fromEventLocalInput(local: string, timeZone = "UTC"): string | null {
   const raw = String(local || "").trim();
   if (!raw) return null;

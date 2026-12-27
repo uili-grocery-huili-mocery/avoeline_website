@@ -530,6 +530,7 @@ async function buildDto(
     registerState,
     registerOpensAt,
     admissionLabel,
+    basePrice,
     admissionDeal,
     sharePath: shareUrl,
     organizerConnectionsReady: connections.ready,

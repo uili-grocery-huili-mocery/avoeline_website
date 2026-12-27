@@ -1,6 +1,28 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { fromEventLocalInput, resolveIanaTimeZone, toEventLocalInput } from "../datetime";
+import {
+  eventInstantIso,
+  fromEventLocalInput,
+  resolveIanaTimeZone,
+  toEventLocalInput,
+} from "../datetime";
+
+describe("eventInstantIso (Event JSON-LD times)", () => {
+  it("uses the event timezone, 24h or 12h clock", () => {
+    assert.equal(
+      eventInstantIso("2027-03-06", "09:00", "Asia/Karachi"),
+      "2027-03-06T04:00:00.000Z",
+    );
+    assert.equal(
+      eventInstantIso("2027-03-07", "9:00 PM", "Pakistan Standard Time (PKT, UTC+5)"),
+      "2027-03-07T16:00:00.000Z",
+    );
+  });
+  it("falls back to the date, or null without one", () => {
+    assert.equal(eventInstantIso("2027-03-06", "", "Asia/Karachi"), "2027-03-06");
+    assert.equal(eventInstantIso("", "09:00", "Asia/Karachi"), null);
+  });
+});
 import { competitionDatesFromForm } from "../../features/hackathon/competitionDates";
 import { activeTicketDeal, withGeneralTier } from "../ticketPricing";
 import { findSlots, isSlug, isUuid, mayRedirect, replaceSlots } from "../readableUrls.logic";

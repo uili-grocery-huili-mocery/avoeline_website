@@ -88,3 +88,35 @@ test.describe("public site tells the truth (Phase 0)", () => {
     expect(text).not.toMatch(/for example Vercel/);
   });
 });
+
+test.describe("SEO basics (doc 27 §1.1)", () => {
+  test("each legal document has its own page and H1", async ({ page }) => {
+    for (const path of ["/privacy", "/terms"]) {
+      await page.goto(path, nav);
+      const h1 = page.locator("h1");
+      await expect(h1).toHaveCount(1);
+      await expect(h1).not.toHaveText(/Compliance & Governance Suite/);
+    }
+  });
+
+  test("sitemap lists public events by readable URL, without changefreq", async ({ request }) => {
+    const xml = await (await request.get("/sitemap.xml")).text();
+    expect(xml).toContain("/events</loc>");
+    expect(xml).not.toContain("<changefreq>");
+    expect(xml).not.toMatch(/\/events\/[0-9a-f]{8}-[0-9a-f]{4}-/);
+  });
+
+  test("event JSON-LD has a price, a readable URL and real times", async ({ page }) => {
+    await page.goto("/events", nav);
+    const first = page.locator('a[href^="/events/"]').first();
+    test.skip((await first.count()) === 0, "no public events in this database");
+    await page.goto((await first.getAttribute("href")) ?? "/events", nav);
+    const ld = (await page.locator('script[type="application/ld+json"]').allInnerTexts())
+      .map((t) => JSON.parse(t) as Record<string, unknown>)
+      .find((n) => n["@type"] === "Event") as
+      { offers: { price?: string; url?: string }; startDate?: string } | undefined;
+    expect(ld).toBeTruthy();
+    expect(ld!.offers.price).toBeDefined();
+    expect(ld!.offers.url ?? "").not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
+  });
+});

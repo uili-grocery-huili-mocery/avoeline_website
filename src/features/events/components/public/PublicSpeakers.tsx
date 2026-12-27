@@ -20,7 +20,7 @@ export function PublicSpeakers({
           <li key={s.id} className="mkt-card flex gap-4 rounded-2xl p-4">
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-[var(--mkt-surface-low)]">
               {s.photoUrl ? (
-                <Image src={s.photoUrl} alt="" fill sizes="64px" className="object-cover" />
+                <Image src={s.photoUrl} alt={s.name} fill sizes="64px" className="object-cover" />
               ) : (
                 <span className="flex h-full w-full items-center justify-center font-display text-lg text-[var(--mkt-muted)]">
                   {s.name.slice(0, 1) || "?"}

@@ -7,11 +7,20 @@ import { EventsBrowseToolbar } from "@/src/features/events/ui";
 import { EventsSpotlight } from "@/src/features/events/ui";
 import { EventsBrowseCard } from "@/src/features/events/ui";
 import { EventsBrowseCtas } from "@/src/features/events/ui";
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/src/features/website";
+import { getPublishedPage } from "@/src/features/website/server";
 
-export const metadata = {
-  title: "Discover events — Avoeline",
-  description: "Find conferences, hackathons, and campus events on Avoeline.",
-};
+/** SEO is editable in Admin → Website → Pages → events; filtered views canonicalise to /events. */
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedPage("events");
+  return buildPageMetadata(page?.seo, {
+    title: "Upcoming Events in Pakistan — Avoeline",
+    description:
+      "Browse conferences, hackathons and campus events. Register in minutes and keep your QR ticket and certificates in one place.",
+    path: "/events",
+  });
+}
 
 /**
  * Public events discovery — live catalog + URL filters (no mock events).
@@ -42,21 +51,18 @@ export default async function BrowseEventsPage({
               <span className="rounded-full border border-[var(--mkt-line)] bg-[var(--mkt-accent-tint)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--mkt-accent-deep)]">
                 Live discovery portal
               </span>
-              <span className="rounded-full border border-[var(--mkt-line)] bg-[var(--mkt-panel)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--mkt-muted)]">
-                Open schedule
-              </span>
             </div>
             <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-[var(--mkt-ink)] sm:text-4xl lg:text-5xl">
               Discover conferences, hackathons, and campus events.
             </h1>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--mkt-muted)]">
-              Register for experiences on Avoeline, or sign in later to collect tickets and
+              Register for events run on Avoeline. Sign in later to collect your tickets and
               certificates.
             </p>
           </div>
           <p className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-[var(--mkt-line)] bg-[var(--mkt-panel)] px-4 py-2 text-sm font-semibold text-[var(--mkt-ink)] shadow-[var(--mkt-card-shadow)] lg:self-auto">
             <span className="h-2 w-2 rounded-full bg-[var(--mkt-accent)]" aria-hidden />
-            {total} verified event{total === 1 ? "" : "s"}
+            {total} event{total === 1 ? "" : "s"}
           </p>
         </div>
       </section>

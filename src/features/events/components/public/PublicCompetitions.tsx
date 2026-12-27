@@ -74,7 +74,7 @@ export function PublicCompetitions({
                 {track.imageUrl ? (
                   <Image
                     src={track.imageUrl}
-                    alt=""
+                    alt={`${track.name} image`}
                     fill
                     sizes="(max-width: 640px) 100vw, 33vw"
                     className="object-contain object-center p-2 transition group-hover:opacity-95"

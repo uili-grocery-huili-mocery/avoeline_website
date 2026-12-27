@@ -6,7 +6,7 @@ import {
   type LegalSuiteSlug,
 } from "../legalSuite.logic";
 import { LegalDocumentCard } from "./LegalDocumentCard";
-import { LegalSuitePrintButton, LegalSuiteScrollToActive } from "./LegalSuiteActions";
+import { LegalSuitePrintButton } from "./LegalSuiteActions";
 
 export function LegalSuiteView({
   settings,
@@ -18,23 +18,26 @@ export function LegalSuiteView({
   activeSlug?: LegalSuiteSlug | null;
 }) {
   const bySlug = new Map(documents.map((d) => [d.slug, d]));
-  const ordered = LEGAL_SUITE_SLUGS.map((slug) => bySlug.get(slug)).filter(
+  const all = LEGAL_SUITE_SLUGS.map((slug) => bySlug.get(slug)).filter(
     (d): d is LegalDocumentView => !!d,
   );
+  // One URL per document (doc 27 §1.1 #8): /privacy shows only the privacy policy, with
+  // its own H1. /legal is the hub that lists all of them.
+  const single = activeSlug ? (bySlug.get(activeSlug) ?? null) : null;
+  const ordered = single ? [single] : all;
   const releaseLine = formatLegalReleaseLine(ordered);
   const mailLegal = `mailto:${settings.contactEmail}?subject=${encodeURIComponent("Avoeline legal desk")}`;
   const mailDpa = `mailto:${settings.contactEmail}?subject=${encodeURIComponent(settings.dpa.mailtoSubject)}`;
 
   return (
     <main className="relative flex-1 bg-[var(--mkt-surface-low)] print:bg-white">
-      <LegalSuiteScrollToActive activeSlug={activeSlug} />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_top,_var(--mkt-accent-tint),_transparent_70%)] print:hidden" />
 
       <div className="relative mx-auto grid w-full max-w-[var(--mkt-max,80rem)] gap-8 px-6 py-12 lg:grid-cols-[minmax(16rem,20rem)_minmax(0,1fr)] lg:gap-10 lg:px-10 lg:py-16">
         <aside className="print:hidden lg:sticky lg:top-24 lg:self-start">
           <p className="text-xs font-medium text-[var(--mkt-muted)]">{settings.eyebrow}</p>
           <h1 className="mt-2 font-display text-3xl tracking-tight text-[var(--mkt-ink)] sm:text-4xl">
-            {settings.title}
+            {single ? single.title : settings.title}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[var(--mkt-muted)]">{settings.intro}</p>
 
@@ -48,7 +51,7 @@ export function LegalSuiteView({
                 return (
                   <a
                     key={slug}
-                    href={`#${slug}`}
+                    href={`/${slug}`}
                     aria-current={active ? "true" : undefined}
                     className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm transition ${
                       active

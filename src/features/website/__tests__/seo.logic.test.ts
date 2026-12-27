@@ -5,8 +5,8 @@ import {
   MARKETING_ROBOTS_DISALLOW,
   MARKETING_SITEMAP_PATHS,
   buildFaqPageJsonLd,
+  staticSitemapEntries,
 } from "../seo.logic";
-import sitemap from "@/src/app/sitemap";
 import robots from "@/src/app/robots";
 
 describe("buildPageMetadata", () => {
@@ -34,8 +34,10 @@ describe("buildPageMetadata", () => {
 
 describe("sitemap + robots", () => {
   it("sitemap includes marketing paths and excludes app / unsubscribe", () => {
-    const entries = sitemap();
+    const entries = staticSitemapEntries("https://avoeline.test");
     const urls = entries.map((e) => e.url);
+    assert.ok(urls.includes("https://avoeline.test/events"));
+    assert.ok(urls.includes("https://avoeline.test/verify"));
     for (const path of MARKETING_SITEMAP_PATHS) {
       if (path === "/") {
         assert.ok(
