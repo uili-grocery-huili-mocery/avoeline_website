@@ -10,3 +10,20 @@ export { bestFitPlan, recommendedFor } from "./recommendations.logic";
 export { activeInstalledKeys, readOnlyInstalledKeys } from "./tenantModules.logic";
 export type { ModuleCard, ModuleBillingPeriod, ModuleCheckout } from "./modulesCatalog.logic";
 export { moduleCheckout } from "./modulesCatalog.logic";
+export type { DisplayModule, KeyGroup } from "./displayCatalog";
+export {
+  DISPLAY_MODULES,
+  HIDDEN_KEYS,
+  displayModuleFor,
+  displayName,
+  isHiddenKey,
+  keyDisplayLabel,
+  levelOf,
+  moduleKeysOf,
+  nameKey,
+  purchaseKey,
+  organizerKeyGroups,
+  unclassifiedOrganizerKeys,
+} from "./displayCatalog";
+export { groupModuleCards, type ModuleCardGroup } from "./moduleCardGroups.logic";
+export { cardOwned } from "./moduleCardGroups.logic";

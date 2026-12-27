@@ -17,6 +17,7 @@ import {
 } from "./marketingData.logic";
 import { getPublicStats } from "./siteContent.service";
 import { isComingSoonModule } from "@/src/features/permissions";
+import { DISPLAY_MODULES, displayName, moduleKeysOf, nameKey } from "@/src/features/modules";
 
 type PlanRow = Database["public"]["Tables"]["subscription_plans"]["Row"];
 type PartnerRow = Database["public"]["Tables"]["site_partners"]["Row"];
@@ -226,7 +227,39 @@ async function fetchModuleComparison(): Promise<ModuleComparison> {
   try {
     const [plans, registry] = await Promise.all([fetchPublicPlans(), fetchPublicModules()]);
 
-    const modules: ModuleComparisonRow[] = registry.map((mod) => {
+    // Organizer rows: one per public module (doc 30 §2), both levels folded together.
+    const rowByKey = new Map(registry.map((mod) => [String(mod.key), mod]));
+    const dbNames = new Map(
+      registry.filter((m) => m.name).map((m) => [String(m.key), String(m.name)]),
+    );
+    const organizerRows: ModuleComparisonRow[] = DISPLAY_MODULES.flatMap((dm, index) => {
+      const keys = moduleKeysOf(dm);
+      const base = rowByKey.get(nameKey(dm)) ?? keys.map((k) => rowByKey.get(k)).find(Boolean);
+      if (!base) return []; // hidden by the owner (show_on_site off) or not in the registry
+      const includedByPlanKey: Record<string, boolean> = {};
+      for (const plan of plans) {
+        includedByPlanKey[plan.key] = keys.some((k) => (plan.included_modules ?? []).includes(k));
+      }
+      const comingSoon = dm.comingSoon || keys.some((k) => isComingSoonModule(k));
+      const description = base.description ?? "";
+      return [
+        {
+          key: nameKey(dm),
+          label: displayName(dm, dbNames),
+          description,
+          tagline: base.tagline || description,
+          highlights: comingSoon ? [] : (base.highlights ?? []),
+          category: base.category || FALLBACK_CATEGORY.organizer,
+          audience: "organizer" as const,
+          sort: index,
+          comingSoon,
+          includedByPlanKey,
+        },
+      ];
+    });
+
+    const vendorRegistry = registry.filter((mod) => mod.audience === "vendor");
+    const vendorRows: ModuleComparisonRow[] = vendorRegistry.map((mod) => {
       const key = String(mod.key);
       const includedByPlanKey: Record<string, boolean> = {};
       for (const plan of plans) {
@@ -248,6 +281,7 @@ async function fetchModuleComparison(): Promise<ModuleComparison> {
         includedByPlanKey,
       };
     });
+    const modules = [...organizerRows, ...vendorRows];
 
     const dailyByPlanKey: Record<string, number | null> = {};
     const monthlyByPlanKey: Record<string, number | null> = {};

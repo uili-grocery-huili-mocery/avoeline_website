@@ -6,6 +6,7 @@ import type { ModuleKey } from "@/src/features/permissions";
 export const EVENT_TAB_GATES: Readonly<Record<string, readonly ModuleKey[]>> = {
   access: ["access_control"],
   certificates: ["certificates"],
+  expenses: ["expenses_basic"],
   competitions: ["hackathon_ops"],
   scoreboard: ["hackathon_ops"],
   settings: ["hackathon_ops"],

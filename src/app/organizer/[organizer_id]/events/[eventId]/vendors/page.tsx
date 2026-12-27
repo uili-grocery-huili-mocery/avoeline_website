@@ -35,7 +35,7 @@ export default async function Vendors({
   const event_id = resolvedParams.eventId;
   const organizer_id = resolvedParams.organizer_id;
 
-  // S9: a lapsed Vendor Store stays readable; vendor actions still need full access.
+  // S9: a lapsed Vendor Marketplace stays readable; vendor actions still need full access.
   if (!(await assertEventViewer(event_id, "vendors"))) notFound();
 
   const vendorLevel = await getModuleAccessLevel(organizer_id, "vendor_store");
@@ -73,7 +73,7 @@ export default async function Vendors({
     <div className="mx-auto max-w-5xl space-y-6">
       {vendorLevel === "read" ? (
         <ReadOnlyModuleBanner
-          moduleName="Vendor Store"
+          moduleName="Vendor Marketplace"
           modulesHref={`/organizer/${organizer_id}/modules`}
           what="this event's vendors and bookings"
         />

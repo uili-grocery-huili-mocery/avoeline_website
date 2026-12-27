@@ -505,7 +505,7 @@ export const BookingServices = {
     const { hasModuleAccess } = await import("@/src/features/permissions/server");
     const allowed = await hasModuleAccess(organizerId, "vendor_store");
     if (!allowed) {
-      throw new Error("MODULE: Vendor Store is not enabled for this organizer.");
+      throw new Error("MODULE: Vendor Marketplace is not enabled for this organizer.");
     }
 
     const id_generated = randomUUID();

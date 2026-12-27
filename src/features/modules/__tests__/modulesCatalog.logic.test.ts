@@ -6,6 +6,58 @@ import {
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  DISPLAY_MODULES,
+  HIDDEN_KEYS,
+  displayModuleFor,
+  keyDisplayLabel,
+  levelOf,
+  organizerKeyGroups,
+  unclassifiedOrganizerKeys,
+} from "../displayCatalog";
+import { groupModuleCards } from "../moduleCardGroups.logic";
+
+describe("display catalog (doc 30 §2, Phase 1)", () => {
+  it("has exactly the 11 public modules in order", () => {
+    assert.deepEqual(
+      DISPLAY_MODULES.map((m) => m.name),
+      [
+        "Registration & Ticketing",
+        "Invites & Access",
+        "Teams",
+        "Sponsors",
+        "Expenses",
+        "Certificates",
+        "Hackathon & CTF",
+        "Vendor Marketplace",
+        "AI Planner",
+        "Ushers",
+        "AI Designer",
+      ],
+    );
+    assert.deepEqual(
+      DISPLAY_MODULES.filter((m) => m.comingSoon).map((m) => m.slug),
+      ["ushers", "ai-designer"],
+    );
+  });
+  it("every organizer key is in the list or explicitly hidden", () => {
+    assert.deepEqual(unclassifiedOrganizerKeys(), []);
+    for (const k of HIDDEN_KEYS) assert.equal(displayModuleFor(k), null);
+  });
+  it("Teams folds two levels into one module", () => {
+    assert.equal(displayModuleFor("teams_advanced_roles")?.slug, "teams");
+    assert.equal(levelOf("teams_basic"), "free");
+    assert.equal(levelOf("teams_advanced_roles"), "full");
+    assert.equal(keyDisplayLabel("teams_advanced_roles"), "Teams (full level)");
+    assert.equal(keyDisplayLabel("vendor_store"), "Vendor Marketplace");
+  });
+  it("admin key groups cover every organizer key once", () => {
+    const keys = organizerKeyGroups().flatMap((g) => g.keys.map((k) => k.key));
+    assert.equal(new Set(keys).size, keys.length);
+    assert.ok(keys.includes("expenses_basic"));
+    assert.ok(keys.includes("events_dashboard"));
+  });
+});
+import {
   buildModuleCards,
   canRequestInstall,
   currencyForCountry,
@@ -75,6 +127,53 @@ describe("currencyForCountry / modulePrice", () => {
     assert.equal(modulePrice(mod("x"), "PKR", "year"), 10000);
     assert.equal(modulePrice(mod("x"), "USD", "month"), 5);
     assert.equal(modulePrice(mod("x", { price_monthly_usd: null }), "USD", "month"), null);
+  });
+});
+
+describe("groupModuleCards (one card per module)", () => {
+  const mod = (key: string, name: string, audience = "organizer"): _McModule => ({
+    key,
+    name,
+    description: null,
+    audience,
+    depends_on: [],
+    price_monthly_pkr: 999,
+    price_yearly_pkr: 9990,
+    price_monthly_usd: null,
+    price_yearly_usd: null,
+    is_active: true,
+    coming_soon: false,
+    sort_order: 1,
+  });
+  it("no screen shows more than 11 organizer modules; hidden keys never show", () => {
+    const catalog = [
+      mod("events_dashboard", "Event Dashboard"),
+      mod("analytics_basic", "Analytics"),
+      mod("api_access", "API"),
+      mod("teams_basic", "Teams"),
+      mod("teams_advanced_roles", "Advanced Team Roles"),
+      mod("registrations", "Registration & Ticketing"),
+      mod("vendor_quotes", "Quotes", "vendor"),
+    ];
+    const cards = _mcBuild({
+      catalog,
+      audience: "organizer",
+      includedKeys: new Set(["teams_basic", "registrations", "events_dashboard"]),
+      installs: [],
+      currency: "PKR",
+      period: "month",
+      nowIso: "2026-12-27T00:00:00.000Z",
+    });
+    const groups = groupModuleCards(cards);
+    assert.deepEqual(
+      groups.map((g) => g.slug),
+      ["registration", "teams"],
+    );
+    const teams = groups[1];
+    assert.equal(teams.name, "Teams");
+    assert.equal(teams.free?.status, "included");
+    assert.equal(teams.full?.status, "available");
+    assert.ok(groups.length <= 11);
   });
 });
 

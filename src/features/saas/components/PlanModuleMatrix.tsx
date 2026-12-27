@@ -5,6 +5,7 @@ import { Card } from "@/src/shared_components/ui/Card";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { savePlanModuleMatrix } from "../actions/plans.action";
 import { cellName, planAcceptsModule } from "../planMatrix.logic";
+import { organizerKeyGroups } from "@/src/features/modules";
 
 export type MatrixPlanView = {
   id: string;
@@ -35,8 +36,23 @@ export function PlanModuleMatrix({
   modules: MatrixModuleView[];
 }) {
   if (!plans.length || !modules.length) return null;
+  // Organizer rows follow the 11 public modules (doc 30 §2): one group per module with
+  // its levels, then Event Workspace keys. Vendor rows keep their categories.
+  const byKey = new Map(modules.map((m) => [m.key, m]));
   const groups = new Map<string, MatrixModuleView[]>();
+  const placed = new Set<string>();
+  for (const g of organizerKeyGroups()) {
+    const rows = g.keys
+      .map(({ key, label }) => {
+        const m = byKey.get(key);
+        return m ? { ...m, name: label === m.name ? m.name : `${label}` } : null;
+      })
+      .filter((m): m is MatrixModuleView => Boolean(m));
+    rows.forEach((r) => placed.add(r.key));
+    if (rows.length) groups.set(g.title, rows);
+  }
   for (const m of modules) {
+    if (placed.has(m.key)) continue;
     const g = m.category?.trim() || (m.audience === "vendor" ? "For vendors" : "Organizer modules");
     groups.set(g, [...(groups.get(g) ?? []), m]);
   }

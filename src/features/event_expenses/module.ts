@@ -6,7 +6,7 @@ export const manifest: ModuleManifest = {
   folder: "event_expenses",
   label: "Expenses",
   kind: "product",
-  gates: ["events_dashboard"],
+  gates: ["expenses_basic"],
   family: "events",
   owns: ["event_expenses"],
   note: null,
@@ -16,6 +16,7 @@ export const manifest: ModuleManifest = {
       label: "Expenses",
       path: "/expenses",
       order: 80,
+      gated: true,
     },
   ],
 };
