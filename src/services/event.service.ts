@@ -23,6 +23,7 @@ import { parseHackathonKind } from "@/src/features/hackathon";
 import { setEventModule } from "@/src/features/modules/server";
 import { checkPlanLimit } from "@/src/features/plans/server";
 import { isValidMapsUrl } from "@/src/lib/mapsUrl";
+import { isUuid } from "@/src/lib/readableUrls.logic";
 import {
   FormFieldsService,
   fieldsToCustomForm,
@@ -314,7 +315,8 @@ export const EventService = {
    */
   getEventCore: cache(async (id: string) => {
     const eventId = String(id ?? "").trim();
-    if (!eventId) return null;
+    // A readable slug that matched nothing reaches here as-is: that is "not found".
+    if (!eventId || !isUuid(eventId)) return null;
     try {
       const { data, error } = await supabaseAdmin
         .from(TABLES.EVENTS)
@@ -341,6 +343,8 @@ export const EventService = {
       console.warn("[getEventByID] called with empty id");
       return null;
     }
+    // Unknown readable slug (or any non-id): not found, not a database error.
+    if (!isUuid(eventId)) return null;
     try {
       const { data, error } = await supabaseAdmin
         .from(TABLES.EVENTS)

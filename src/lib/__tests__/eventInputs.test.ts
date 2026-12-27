@@ -3,6 +3,67 @@ import { describe, it } from "node:test";
 import { fromEventLocalInput, resolveIanaTimeZone, toEventLocalInput } from "../datetime";
 import { competitionDatesFromForm } from "../../features/hackathon/competitionDates";
 import { activeTicketDeal, withGeneralTier } from "../ticketPricing";
+import { findSlots, isSlug, isUuid, mayRedirect, replaceSlots } from "../readableUrls.logic";
+
+const U = "561d94b1-5e3b-452a-9851-47d5eef38701";
+const E = "7300c794-cf37-4f7d-83ff-9619cbe494a4";
+const T = "22031952-badd-4193-8537-932c538a31b4";
+
+describe("readable URLs", () => {
+  it("finds the user, event and competition segments", () => {
+    assert.deepEqual(
+      findSlots(`/organizer/${U}/events/${E}/attendees`).map((s) => [s.index, s.kind]),
+      [
+        [1, "user"],
+        [3, "event"],
+      ],
+    );
+    assert.deepEqual(
+      findSlots(`/events/codestorm-2027/tracks/${T}`).map((s) => [s.kind, s.value]),
+      [
+        ["event", "codestorm-2027"],
+        ["track", T],
+      ],
+    );
+    assert.equal(findSlots(`/vendor/${U}/quotes`)[0].kind, "user");
+  });
+  it("leaves static routes and other ids alone", () => {
+    // /events/create is a page, not an event called "create".
+    assert.deepEqual(
+      findSlots(`/organizer/${U}/events/create`).map((s) => s.kind),
+      ["user"],
+    );
+    assert.deepEqual(findSlots("/events"), []);
+    // Ticket links keep their long random registration code.
+    assert.deepEqual(
+      findSlots(`/events/${E}/ticket/${T}`).map((s) => s.index),
+      [1],
+    );
+    assert.deepEqual(findSlots("/admin/orgs/x"), []);
+  });
+  it("rebuilds paths; /e/ becomes /events/", () => {
+    assert.equal(
+      replaceSlots(
+        `/organizer/${U}/events/${E}/attendees`,
+        new Map([
+          [1, "aroxes"],
+          [3, "summit"],
+        ]),
+      ),
+      "/organizer/aroxes/events/summit/attendees",
+    );
+    assert.equal(replaceSlots(`/e/${E}`, new Map([[1, "summit"]])), "/events/summit");
+  });
+  it("slug and id shapes, and only GET/HEAD redirect", () => {
+    assert.equal(isUuid(E), true);
+    assert.equal(isSlug("codestorm-hackathon-2027"), true);
+    assert.equal(isSlug(E), false);
+    assert.equal(isSlug("Bad Slug"), false);
+    assert.equal(isSlug("create"), false);
+    assert.equal(mayRedirect("GET"), true);
+    assert.equal(mayRedirect("POST"), false);
+  });
+});
 
 describe("resolveIanaTimeZone", () => {
   it("keeps valid IANA zones", () => {

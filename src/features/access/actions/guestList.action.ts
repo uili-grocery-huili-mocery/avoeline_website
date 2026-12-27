@@ -6,6 +6,7 @@ import { TABLES } from "@/data/collections";
 import { assertEventActor } from "@/src/features/events/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 import { absoluteUrl } from "@/src/lib/appUrl";
+import { eventPath } from "@/src/lib/readableUrls.server";
 import { sendInviteEmail, sendWhitelistEmail } from "../guestEmails";
 import { formatDate } from "@/src/lib/datetime";
 import { getEventGuestList } from "../access.service";
@@ -79,14 +80,14 @@ export async function addGuests(
         mailedGuests.push({
           email: guest.email,
           name: guest.name || undefined,
-          url: await absoluteUrl(`/events/${eventId}?invite=${token}`),
+          url: await absoluteUrl(`${await eventPath(eventId)}?invite=${token}`),
           invite: true,
         });
       } else {
         mailedGuests.push({
           email: guest.email,
           name: guest.name || undefined,
-          url: await absoluteUrl(`/events/${eventId}`),
+          url: await absoluteUrl(await eventPath(eventId)),
           invite: false,
         });
       }

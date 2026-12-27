@@ -9,6 +9,7 @@ import { ConfirmSubmit } from "@/src/shared_components/ui/ConfirmDialog";
 import { buttonClass } from "@/src/lib/ui";
 import { formatDate } from "@/src/lib/datetime";
 import { absoluteUrl } from "@/src/lib/appUrl";
+import { eventPath } from "@/src/lib/readableUrls.server";
 import { assertEventViewer, assertOwnedEvent } from "@/src/features/events/server";
 import { LockedModulePanel } from "@/src/features/permissions/ui";
 import { getEventGuestList, accessTypeOf } from "@/src/features/access/server";
@@ -70,7 +71,7 @@ export default async function EventAccessPage({
 
   const [guests, origin, sender] = await Promise.all([
     getEventGuestList(eventId),
-    absoluteUrl(`/events/${eventId}`),
+    eventPath(eventId).then((p) => absoluteUrl(p)),
     requireConnectedSender(event.organizerId, { eventId }),
   ]);
 

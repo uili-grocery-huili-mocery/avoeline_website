@@ -8,6 +8,7 @@ import { assertEventActor } from "@/src/features/events/server";
 import { AuthService } from "@/src/features/auth/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 import { absoluteUrl } from "@/src/lib/appUrl";
+import { eventPath } from "@/src/lib/readableUrls.server";
 import { escapeHtml } from "@/src/lib/email";
 import { RegService } from "@/src/services/registeration.service";
 import type { Registration, RegistrationStatus } from "@/src/services/models/reg.type";
@@ -107,7 +108,9 @@ async function promoteWaitlistTransaction(eventId: string): Promise<{
     };
 
     if (result.attendeeEmail && result.registrationId && event.organizer_id) {
-      const ticketUrl = await absoluteUrl(`/events/${eventId}/ticket/${result.registrationId}`);
+      const ticketUrl = await absoluteUrl(
+        await eventPath(eventId, `/ticket/${result.registrationId}`),
+      );
       const subject = `A place has opened up at ${result.eventTitle}`;
       const owes = promotedStatus === "awaiting_payment";
       const next = owes
