@@ -13,6 +13,7 @@ import {
 import { resendConfigured, sendPlatformEmail } from "./email/resend";
 import { renderNotificationEmail } from "./email/renderNotification";
 import { absoluteUrl } from "./appUrl";
+import { eventPath } from "./readableUrls.server";
 
 export { DEFAULT_NOTIFICATION_TEMPLATES };
 export type { NotificationChannel, NotificationStatus, NotificationDoc, NotificationTemplateDoc };
@@ -107,7 +108,7 @@ async function recipientEmail(userId: string): Promise<string | null> {
 async function eventActionUrl(eventId: string | null | undefined): Promise<string | undefined> {
   if (!eventId) return undefined;
   try {
-    return await absoluteUrl(`/events/${eventId}`);
+    return await absoluteUrl(await eventPath(eventId));
   } catch {
     return undefined;
   }

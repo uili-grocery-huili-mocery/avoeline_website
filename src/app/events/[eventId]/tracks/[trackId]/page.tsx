@@ -10,6 +10,7 @@ import { formatDateMedium } from "@/src/lib/datetime";
 import { formatCurrency } from "@/src/lib/money";
 import { CERTIFICATES_BUCKET, getSignedUrl } from "@/data/supabase";
 import { absoluteUrl } from "@/src/lib/appUrl";
+import { eventPath, trackSlug } from "@/src/lib/readableUrls.server";
 import { accessUnlockCookieName } from "@/src/features/access";
 import { getEventForVisitor } from "@/src/features/registration/server";
 import { getEventOrganizations } from "@/src/features/organizations/server";
@@ -119,7 +120,9 @@ export default async function PublicTrackDetailPage({
     getEventOrganizations(eventId),
     listPrizesForTracks([track.id]),
     listTeams(track.id),
-    absoluteUrl(`/events/${eventId}/tracks/${track.id}`),
+    Promise.all([eventPath(eventId), trackSlug(track.id)]).then(([p, t]) =>
+      absoluteUrl(`${p}/tracks/${t}`),
+    ),
     track.rulesPath
       ? getSignedUrl(
           CERTIFICATES_BUCKET,

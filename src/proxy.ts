@@ -3,6 +3,8 @@ import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { TABLES } from "@/data/collections";
+import { mayRedirect } from "@/src/lib/readableUrls.logic";
+import { decideReadableUrl } from "@/src/lib/readableUrls.resolve";
 
 const all_possible_roles = ["organizer", "vendor", "attendee"];
 
@@ -82,6 +84,11 @@ async function mayOpenOrganizerEvent(
   return (grants ?? []).length > 0;
 }
 
+/** Public event pages: readable-URL handling only, never a sign-in gate. */
+function isPublicEventPath(pathname: string): boolean {
+  return pathname.startsWith("/events/") || pathname.startsWith("/e/");
+}
+
 export async function proxy(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") || crypto.randomUUID();
 
@@ -91,11 +98,39 @@ export async function proxy(request: NextRequest) {
     return res;
   }
 
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-pathname", request.nextUrl.pathname);
-  requestHeaders.set("x-request-id", requestId);
+  // Readable URLs: an id link is redirected to its readable form; a readable path is
+  // served from the id route (pages, actions and the ownership check below use ids).
+  const readable = await decideReadableUrl(service(), request.nextUrl.pathname, {
+    allowRedirect: mayRedirect(request.method),
+  });
+  if (readable.action === "redirect") {
+    const to = new URL(readable.pathname + request.nextUrl.search, request.url);
+    const res = NextResponse.redirect(to, 307);
+    res.headers.set("x-request-id", requestId);
+    return res;
+  }
+  const rewriteTo =
+    readable.action === "rewrite"
+      ? new URL(readable.pathname + request.nextUrl.search, request.url)
+      : null;
+  /** Path the app serves (ids), used for every authorization decision below. */
+  const effectivePath = rewriteTo ? rewriteTo.pathname : request.nextUrl.pathname;
 
-  let response = NextResponse.next({ request: { headers: requestHeaders } });
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", effectivePath);
+  requestHeaders.set("x-request-id", requestId);
+  const pass = () =>
+    rewriteTo
+      ? NextResponse.rewrite(rewriteTo, { request: { headers: requestHeaders } })
+      : NextResponse.next({ request: { headers: requestHeaders } });
+
+  if (isPublicEventPath(request.nextUrl.pathname)) {
+    const res = pass();
+    res.headers.set("x-request-id", requestId);
+    return res;
+  }
+
+  let response = pass();
   response.headers.set("x-request-id", requestId);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -107,7 +142,7 @@ export async function proxy(request: NextRequest) {
       },
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request: { headers: requestHeaders } });
+        response = pass();
         cookiesToSet.forEach(({ name, value, options }) =>
           response.cookies.set(name, value, options),
         );
@@ -129,10 +164,7 @@ export async function proxy(request: NextRequest) {
     .maybeSingle();
   if (profileErr) return unavailable(request, requestId);
 
-  if (
-    profile?.must_reset_password &&
-    !request.nextUrl.pathname.startsWith("/auth/change-password")
-  ) {
+  if (profile?.must_reset_password && !effectivePath.startsWith("/auth/change-password")) {
     return NextResponse.redirect(new URL("/auth/change-password", request.url));
   }
 
@@ -150,7 +182,7 @@ export async function proxy(request: NextRequest) {
 
   // Organizer/vendor onboarding gates (setup + payment pending + profile review).
   if (userType === "organizer" || userType === "vendor") {
-    const path = request.nextUrl.pathname;
+    const path = effectivePath;
     const onboardingOk =
       path.startsWith("/auth/signup/organizerSetup") ||
       path.startsWith("/auth/signup/vendorSetup") ||
@@ -214,7 +246,7 @@ export async function proxy(request: NextRequest) {
   // data by the URL id, so the URL owner is enforced here, on every request (client-side
   // navigations included) — not left to each page. The only way into someone else's area
   // is an organizer event page the viewer is staff on or holds a live grant for.
-  const path = request.nextUrl.pathname;
+  const path = effectivePath;
   const area = /^\/(organizer|vendor|attendee)(?:\/([^/]+))?/.exec(path);
   if (area) {
     const [, role, urlId] = area;
@@ -253,5 +285,8 @@ export const config = {
     "/clubs/:path*",
     "/auth/change-password",
     "/auth/signup/awaiting-approval",
+    // Readable URLs only (no sign-in gate): see isPublicEventPath.
+    "/events/:path+",
+    "/e/:path+",
   ],
 };

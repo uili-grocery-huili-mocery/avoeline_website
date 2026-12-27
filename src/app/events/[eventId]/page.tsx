@@ -22,6 +22,7 @@ import { PublicSponsorsStrip } from "@/src/features/events/ui";
 import { PublicTiersAndDiscounts } from "@/src/features/events/ui";
 import { PublicTrackSwitcher } from "@/src/features/events/ui";
 import { absoluteUrl } from "@/src/lib/appUrl";
+import { eventPath } from "@/src/lib/readableUrls.server";
 
 export const revalidate = 60;
 
@@ -37,17 +38,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "Event — Avoeline", robots: { index: false, follow: false } };
   }
   const title = `${meta.title} — Avoeline`;
+  const canonical = await absoluteUrl(await eventPath(eventId));
   const description = meta.description || `Register for ${meta.title} on Avoeline.`;
   const ogImage = meta.bannerImage || DEFAULT_OG_IMAGE;
   return {
     title,
     description,
     robots: meta.indexable ? { index: true, follow: true } : { index: false, follow: false },
+    alternates: { canonical },
     openGraph: {
       title: meta.title,
       description,
       type: "website",
-      url: await absoluteUrl(`/e/${eventId}`),
+      url: canonical,
       siteName: "Avoeline",
       images: [{ url: ogImage }],
     },

@@ -6,6 +6,7 @@ import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { absoluteUrl } from "@/src/lib/appUrl";
+import { eventPath } from "@/src/lib/readableUrls.server";
 import { formatCurrency } from "@/src/lib/money";
 import { activeTicketDeal } from "@/src/lib/ticketPricing";
 import { rateLimit } from "@/src/lib/rateLimit";
@@ -211,7 +212,7 @@ async function buildDto(
     !hackathon && eventAllowsGroups(event) ? listRegistrationGroups(event.id) : Promise.resolve([]),
     TicketingService.listTiers(event.id).catch(() => []),
     organizerChipFor(event),
-    absoluteUrl(`/e/${event.id}`),
+    eventPath(event.id).then((p) => absoluteUrl(p)),
     TicketingService.listPublicPromoChips(event.id).catch(() => []),
   ]);
 

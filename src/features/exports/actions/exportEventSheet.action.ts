@@ -28,6 +28,7 @@ import {
 import { listTeamsOfEvent, listTracks } from "@/src/features/hackathon/server";
 import { listRegistrationGroups } from "@/src/features/registration_groups/server";
 import { absoluteUrl } from "@/src/lib/appUrl";
+import { eventPath } from "@/src/lib/readableUrls.server";
 import { answerText } from "@/src/lib/customFields";
 import { isCheckedIn } from "@/src/features/event_attendee";
 import type { CsvColumn } from "@/src/lib/csv";
@@ -222,7 +223,7 @@ export async function exportEventSheetAction(request: SheetRequest): Promise<Exp
       await import("@/src/features/registration/server");
     const allFields = await listAllFields(eventId).catch(() => []);
     const ticketUrlFor = async (registrationId: string) =>
-      absoluteUrl(`/events/${eventId}/ticket/${registrationId}`);
+      eventPath(eventId, `/ticket/${registrationId}`).then((p) => absoluteUrl(p));
 
     const [hackTeams, tracks, groups] = await Promise.all([
       listTeamsOfEvent(eventId),

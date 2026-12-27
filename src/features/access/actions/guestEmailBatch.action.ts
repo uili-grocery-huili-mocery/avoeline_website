@@ -7,6 +7,7 @@ import { assertEventActor } from "@/src/features/events/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { absoluteUrl } from "@/src/lib/appUrl";
+import { eventPath } from "@/src/lib/readableUrls.server";
 import { AuthService } from "@/src/features/auth/server";
 import { requireConnectedSender, sendViaOrganizerConnection } from "@/src/features/email/server";
 import { getCapacity } from "@/src/features/connections/server";
@@ -118,7 +119,7 @@ export async function sendGuestEmailBatchAction(
     const targets = filterGuestRecipients(withStatus, filterRaw, selectedIds).slice(0, cap);
     if (!targets.length) return fail("Nobody matched that filter.");
 
-    const eventUrl = await absoluteUrl(`/events/${eventId}`);
+    const eventUrl = await absoluteUrl(await eventPath(eventId));
     let sent = 0;
     let skipped = 0;
 

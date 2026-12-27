@@ -3,6 +3,7 @@ import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { regStatusToDb } from "@/data/statusMaps";
 import { absoluteUrl } from "@/src/lib/appUrl";
+import { eventPath } from "@/src/lib/readableUrls.server";
 import { EventService } from "@/src/services/event.service";
 import {
   hydrateRegistrationRow,
@@ -103,7 +104,7 @@ export async function maybeRevealHackathonAccessCodes(registrationId: string): P
   if (!teamPaid || !teamAdmitted) return;
 
   const event = await EventService.getEventByID(seed.eventId);
-  const enterUrl = event ? await absoluteUrl(`/events/${event.id}/enter`) : "";
+  const enterUrl = event ? await absoluteUrl(await eventPath(event.id, "/enter")) : "";
 
   for (const member of cohort) {
     if (
