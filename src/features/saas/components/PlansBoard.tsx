@@ -256,6 +256,11 @@ function PlanForm({
         />
         Active (selectable at signup)
       </label>
+      <label className="flex items-center gap-2 text-sm text-ink">
+        <input type="checkbox" name="priceFrom" defaultChecked={Boolean(plan?.price_from)} />
+        Show the price as a starting price (&ldquo;From PKR …&rdquo;). Leave the price empty to show
+        &ldquo;Custom quote&rdquo;.
+      </label>
       {plan?.key === "free" || plan?.key === "vendor_free" ? (
         <input type="hidden" name="isActive" value="true" />
       ) : null}

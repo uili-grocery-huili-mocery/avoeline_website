@@ -8,6 +8,7 @@ import "server-only";
 export { LegalSuitePage } from "./components/LegalSuitePage";
 export {
   MarketingPageBlocks,
+  getPageFaqItems,
   loadLiveMarketingData,
   modulesToBlock,
 } from "./components/MarketingPageBlocks";
@@ -29,6 +30,7 @@ export {
   listPublicPlans,
 } from "./marketingData.service";
 export { listSiteMedia, siteMediaPublicUrl } from "./mediaCms.service";
+export { getPlansPageCopy, PLANS_PAGE_LAYOUT_BLOCKS } from "./plansPageCopy.service";
 export { listPartnersAdmin } from "./partnersCms.service";
 export { listPlansForDisplay, listSiteSettings, listStatsSettings } from "./settingsCms.service";
 export {

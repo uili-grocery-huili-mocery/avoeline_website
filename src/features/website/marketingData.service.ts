@@ -13,6 +13,7 @@ import {
   withBillingPeriod,
   sortPublicPlans,
   type FilteredStatItem,
+  type PlanLimitFacts,
 } from "./marketingData.logic";
 import { getPublicStats } from "./siteContent.service";
 import { isComingSoonModule } from "@/src/features/permissions";
@@ -85,44 +86,72 @@ export function getStatsStrip(): Promise<FilteredStatItem[]> {
 
 // ── Public plans ─────────────────────────────────────────────────────────────
 
-export type PublicPlan = PlanRow;
+export type PublicPlan = PlanRow & {
+  /** "From PKR x" starting price (Campus). Column added 2026-12-27; absent on older DBs. */
+  price_from?: boolean | null;
+  /** Enforced limits from plan_limits + email caps; undefined when no row exists. */
+  limits?: PlanLimitFacts;
+};
+
+type PlanLimitRow = {
+  plan_key: string;
+  max_active_events: number | null;
+  max_attendees_per_event: number | null;
+  storage_mb: number | null;
+  staff_seats: number | null;
+};
+
+async function limitsByPlanKey(keys: string[]): Promise<Map<string, PlanLimitRow>> {
+  const map = new Map<string, PlanLimitRow>();
+  if (!keys.length) return map;
+  const { data, error } = await supabaseAdmin
+    .from(TABLES.PLAN_LIMITS)
+    .select("plan_key, max_active_events, max_attendees_per_event, storage_mb, staff_seats")
+    .in("plan_key", keys);
+  if (error) {
+    console.error("[listPublicPlans] plan_limits", error.message);
+    return map;
+  }
+  for (const row of (data as PlanLimitRow[] | null) ?? []) map.set(row.plan_key, row);
+  return map;
+}
 
 async function fetchPublicPlans(): Promise<PublicPlan[]> {
-  const selectCols =
-    "id, key, name, description, tagline, badge_text, billing_note, cta_label, cta_href, currency, price_monthly, price_yearly, highlight_features, included_modules, is_active, is_public, is_recommended, sort_order, audience, updated_at, created_at, email_daily_cap, email_monthly_cap";
-
   try {
+    // "*" so newer optional columns (price_from) are read when present.
     const { data, error } = await supabaseAdmin
       .from(TABLES.SUBSCRIPTION_PLANS)
-      .select(selectCols)
+      .select("*")
       .eq("is_public", true)
       .eq("is_active", true)
       .order("sort_order", { ascending: true });
-
     if (error) {
-      // Seed migration may lag: retry without email cap columns.
-      if (
-        isMissingColumnError(error.message, "email_daily_cap") ||
-        isMissingColumnError(error.message, "email_monthly_cap")
-      ) {
-        const fallback = await supabaseAdmin
-          .from(TABLES.SUBSCRIPTION_PLANS)
-          .select(
-            "id, key, name, description, tagline, badge_text, billing_note, cta_label, cta_href, currency, price_monthly, price_yearly, highlight_features, included_modules, is_active, is_public, is_recommended, sort_order, audience, updated_at, created_at",
-          )
-          .eq("is_public", true)
-          .eq("is_active", true)
-          .order("sort_order", { ascending: true });
-        if (fallback.error) {
-          console.error("[listPublicPlans]", fallback.error.message);
-          return [];
-        }
-        return sortPublicPlans((fallback.data as PublicPlan[] | null) ?? []);
-      }
       console.error("[listPublicPlans]", error.message);
       return [];
     }
-    return sortPublicPlans((data as PublicPlan[] | null) ?? []);
+    const plans = (data as PublicPlan[] | null) ?? [];
+    const limits = await limitsByPlanKey(plans.map((p) => p.key));
+    return sortPublicPlans(
+      plans.map((plan) => {
+        const row = limits.get(plan.key);
+        const facts: PlanLimitFacts | undefined = row
+          ? {
+              max_active_events: row.max_active_events,
+              max_attendees_per_event: row.max_attendees_per_event,
+              storage_mb: row.storage_mb,
+              staff_seats: row.staff_seats,
+              email_daily_cap: plan.email_daily_cap ?? null,
+              email_monthly_cap: plan.email_monthly_cap ?? null,
+            }
+          : plan.email_daily_cap != null
+            ? {
+                email_daily_cap: plan.email_daily_cap,
+                email_monthly_cap: plan.email_monthly_cap ?? null,
+              }
+            : undefined;
+        return { ...plan, limits: facts };
+      }),
+    );
   } catch (err) {
     console.error("[listPublicPlans]", err);
     return [];

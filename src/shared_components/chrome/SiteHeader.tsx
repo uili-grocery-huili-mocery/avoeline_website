@@ -84,9 +84,11 @@ export function SiteHeader(_props?: { variant?: "marketing" | "public" }) {
               </Link>
               <Link
                 href="/auth/signup"
-                className="mkt-btn inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium transition"
+                className="mkt-btn inline-flex h-10 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium transition sm:px-4"
               >
-                Get started free
+                {/* Short label on phones so the button never wraps out of its pill. */}
+                <span className="sm:hidden">Start free</span>
+                <span className="hidden sm:inline">Get started free</span>
               </Link>
             </>
           )}

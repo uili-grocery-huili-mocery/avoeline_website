@@ -4,6 +4,7 @@ import { AuthService } from "@/src/features/auth/server";
 import { hasModuleAccess } from "@/src/features/permissions/server";
 import { logger } from "@/src/lib/logger";
 import { rateLimit } from "@/src/lib/rateLimit";
+import { geminiApiKey, geminiGenerateUrl } from "@/src/lib/gemini";
 import { PLANNER_PROMPT } from "../prompt";
 
 export type AskPlannerResult = { ok: true; text: string } | { ok: false; error: string };
@@ -31,12 +32,12 @@ export async function askPlannerAction(prompt: string): Promise<AskPlannerResult
   if (!rl.ok)
     return { ok: false, error: `Too many questions — try again in ${rl.retryAfterSec}s.` };
 
-  const base = process.env.AI_URL;
-  const key = process.env.AI_API_KEY;
-  if (!base || !key) return { ok: false, error: "The AI Planner is not configured." };
+  const key = geminiApiKey();
+  if (!key) return { ok: false, error: "The AI Planner is not configured." };
 
   try {
-    const response = await fetch(`${base}${key}`, {
+    // Key in the header only: a key in the URL ends up in proxy and error logs.
+    const response = await fetch(geminiGenerateUrl(), {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({ contents: [{ parts: [{ text: `${text}.\n${PLANNER_PROMPT}` }] }] }),

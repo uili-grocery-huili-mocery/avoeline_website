@@ -1,5 +1,15 @@
 # Google Cloud verification notes (Connections)
 
+## Verification status (check before every release)
+
+- **Status on 27 Dec 2026: not confirmed.** Check Google Cloud → Google Auth Platform → Verification
+  center. Until Google verifies the app for `gmail.send` and `calendar.events` (sensitive scopes),
+  new users who connect Google see the "Google hasn't verified this app" screen, and the app is
+  capped at **100 users** who have granted those scopes, counted over its lifetime.
+- Sign-in only asks for `openid email profile`, so signing in is not affected by this cap; only
+  Settings → Connections → Connect Google is.
+- Do not promise "send from your own Gmail" for large launches until verification is done.
+
 ## Scopes and justifications
 
 | Scope | Capability | Sensitivity | User-facing reason |
