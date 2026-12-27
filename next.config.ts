@@ -84,6 +84,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    // /pricing was a 404 (doc 30 §9.4); the price page lives at /plans.
+    return [{ source: "/pricing", destination: "/plans", statusCode: 301 }];
+  },
   async headers() {
     const securityHeaders = [
       { key: "Content-Security-Policy", value: csp },

@@ -4,6 +4,7 @@ import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { logger } from "@/src/lib/logger";
+import { geminiApiKey, geminiGenerateUrl, geminiModel } from "@/src/lib/gemini";
 import {
   buildFallbackAnalysis,
   buildGeminiPrompt,
@@ -32,13 +33,11 @@ export type GeminiAnalysisResult = FallbackAnalysis & {
 };
 
 function geminiEnv(): { key: string | null; model: string } {
-  const key = (process.env.GEMINI_API_KEY || "").trim() || null;
-  const model = (process.env.GEMINI_MODEL || "").trim() || "gemini-2.0-flash";
-  return { key, model };
+  return { key: geminiApiKey(), model: geminiModel() };
 }
 
 async function callGeminiJson(prompt: string, model: string, key: string): Promise<unknown> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const url = geminiGenerateUrl(model);
   const body = {
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     generationConfig: {

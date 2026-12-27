@@ -17,7 +17,7 @@ import {
   type PublicPlan,
 } from "../marketingData.service";
 import type { FilteredStatItem } from "../marketingData.logic";
-import { shouldHideEmptySection } from "../marketingData.logic";
+import { fillPlanTokensDeep, planLimitLines, shouldHideEmptySection } from "../marketingData.logic";
 import type { BlockDataMap } from "../blocks/schemas";
 import { parseBlockDraft } from "../blocks/schemas";
 
@@ -156,9 +156,9 @@ function plansToBlock(
       tagline: p.tagline ?? "",
       price: formatPlanPrice(p),
       href: p.cta_href || `/auth/signup?plan=${encodeURIComponent(p.key)}`,
-      ctaLabel: p.cta_label || (p.is_recommended ? "Upgrade Now" : "Start Free"),
+      ctaLabel: p.cta_label || `Choose ${p.name}`,
       recommended: Boolean(p.is_recommended),
-      features: p.highlight_features ?? [],
+      features: [...planLimitLines(p.limits), ...(p.highlight_features ?? [])],
     })),
   };
 }
@@ -202,6 +202,25 @@ function testimonialsToBlock(
       avatarUrl: t.avatarUrl,
     })),
   };
+}
+
+/** Visible FAQ items of a CMS page's first FAQ block, tokens filled (for FAQ JSON-LD). */
+export async function getPageFaqItems(
+  slug: string,
+  plans: PublicPlan[],
+): Promise<{ question: string; answer: string }[]> {
+  const page = await getPublishedPage(slug);
+  if (!page) return [];
+  const blocks = await getPublishedBlocks(page.id);
+  for (const block of blocks) {
+    if (block.type !== "faq" || block.visible === false) continue;
+    const parsed = parseBlockDraft(block.type, block.published);
+    if (!parsed.ok || parsed.type !== "faq") continue;
+    return fillPlanTokensDeep(parsed.data.items ?? [], plans)
+      .map((i) => ({ question: (i.question ?? "").trim(), answer: (i.answer ?? "").trim() }))
+      .filter((i) => i.question && i.answer);
+  }
+  return [];
 }
 
 /**
@@ -281,6 +300,9 @@ export async function MarketingPageBlocks({
           default:
             break;
         }
+
+        // Owner text may carry {{price:…}} / {{limit:…}} tokens; fill them from the plan rows.
+        data = fillPlanTokensDeep(data, live.plans);
 
         return (
           <BlockRenderer key={block.id} type={block.type} data={data} visible={block.visible} />

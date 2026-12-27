@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getPublishedPage } from "@/src/features/website/server";
-import { MarketingPageBlocks, loadLiveMarketingData } from "@/src/features/website/server";
-import { buildPageMetadata, getSiteOrigin } from "@/src/features/website";
-import { shouldHideEmptySection } from "@/src/features/website";
-import { listVisibleFaqs } from "@/src/features/website/server";
-import { buildFaqPageJsonLd } from "@/src/features/website";
+import {
+  getPageFaqItems,
+  getPublishedPage,
+  loadLiveMarketingData,
+  MarketingPageBlocks,
+} from "@/src/features/website/server";
+import {
+  buildFaqPageJsonLd,
+  buildPageMetadata,
+  buildPlanOffers,
+  getSiteOrigin,
+} from "@/src/features/website";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPublishedPage("home");
@@ -18,10 +24,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 function HomeJsonLd({
-  statsLine,
+  offers,
   faqLd,
 }: {
-  statsLine?: string;
+  offers: Record<string, unknown>[];
   faqLd: Record<string, unknown> | null;
 }) {
   const origin = getSiteOrigin();
@@ -47,7 +53,8 @@ function HomeJsonLd({
         url: origin,
         description:
           "Event operations platform for organizers and vendors — registrations, vendors, hackathons, and certificates.",
-        ...(statsLine ? { disambiguatingDescription: statsLine } : {}),
+        // Offers come from the public plan rows, so JSON-LD prices match the cards.
+        ...(offers.length ? { offers } : {}),
       },
       ...(faqLd ? [faqLd] : []),
     ],
@@ -90,23 +97,16 @@ function MinimalHomeFallback() {
 }
 
 export default async function HomePage() {
-  const [page, live, faqs] = await Promise.all([
-    getPublishedPage("home"),
-    loadLiveMarketingData(),
-    listVisibleFaqs(),
-  ]);
+  const [page, live] = await Promise.all([getPublishedPage("home"), loadLiveMarketingData()]);
   const hasCms = Boolean(page);
-  const statsLine = !shouldHideEmptySection(live.stats)
-    ? live.stats.map((s) => `${s.value} ${s.label}`).join(" · ")
-    : undefined;
-  const faqLd = buildFaqPageJsonLd(
-    getSiteOrigin(),
-    faqs.map((f) => ({ question: f.question, answer: f.answer })),
-  );
+  // FAQ JSON-LD must match the FAQ visitors see on this page (doc 27 §1.1 #5).
+  const faqItems = hasCms ? await getPageFaqItems("home", live.plans) : [];
+  const faqLd = buildFaqPageJsonLd(getSiteOrigin(), faqItems);
+  const offers = buildPlanOffers(live.plans.filter((p) => p.audience !== "vendor"));
 
   return (
     <main className="flex-1">
-      <HomeJsonLd statsLine={statsLine} faqLd={faqLd} />
+      <HomeJsonLd offers={offers} faqLd={faqLd} />
       {hasCms ? <MarketingPageBlocks slug="home" live={live} /> : <MinimalHomeFallback />}
     </main>
   );

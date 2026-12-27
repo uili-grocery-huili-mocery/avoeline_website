@@ -49,6 +49,8 @@ export type PlanRow = {
   sort_order: number;
   included_modules: string[] | null;
   audience?: string | null;
+  /** Show the price as "From PKR x" on the public site. */
+  price_from?: boolean | null;
   email_daily_cap?: number | null;
   email_monthly_cap?: number | null;
   /** plan_email_limits.max_per_send (loaded by withPlanLimits). */
@@ -103,11 +105,10 @@ export async function withPlanLimits(plans: PlanRow[]): Promise<PlanRow[]> {
 }
 
 export async function listPlans(opts: { activeOnly?: boolean } = {}): Promise<PlanRow[]> {
+  // "*" so the optional price_from column is read when the migration has run.
   let q = supabaseAdmin
     .from(TABLES.SUBSCRIPTION_PLANS)
-    .select(
-      "id, key, name, description, price_monthly, price_yearly, currency, is_active, sort_order, included_modules, audience, email_daily_cap, email_monthly_cap",
-    )
+    .select("*")
     .order("sort_order")
     .order("price_monthly");
   if (opts.activeOnly) q = q.eq("is_active", true);

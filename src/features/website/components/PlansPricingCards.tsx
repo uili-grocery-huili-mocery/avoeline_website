@@ -4,9 +4,10 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import {
+  annualMonthsFree,
+  annualSavingsLabel,
   formatAnnualEffectiveMonthly,
   formatPlanPrice,
-  planHasAnnualSavings,
   withBillingPeriod,
   type PlanBillingPeriod,
 } from "../marketingData.logic";
@@ -23,37 +24,33 @@ export type PlansCardPlan = {
   currency: string;
   priceMonthly: number | null;
   priceYearly: number | null;
+  /** Owner switch: show the price as a starting price ("From PKR x"). */
+  priceFrom: boolean;
   isRecommended: boolean;
+  /** Generated from the enforced plan limits — never typed by hand. */
+  limitLines: string[];
+  /** Owner-written highlights from the plan editor. */
   features: string[];
 };
 
-function tierLabel(plan: PlansCardPlan): string {
-  if (plan.badgeText && !plan.isRecommended) return plan.badgeText;
-  if (plan.key === "free") return "Starter tier";
-  if (plan.key === "enterprise" || plan.key === "campus") return "Institutional scale";
-  if (plan.isRecommended) return "Most popular";
-  return plan.tagline || "Plan";
-}
-
+/**
+ * Public plan cards. Every price, badge, limit and button comes from the plan rows
+ * (Admin → Plans); nothing here is a hard-coded price or promise.
+ */
 export function PlansPricingCards({ plans }: { plans: PlansCardPlan[] }) {
   const [period, setPeriod] = useState<PlanBillingPeriod>("month");
   const showAnnual = useMemo(
     () => plans.some((p) => p.priceYearly != null && Number(p.priceYearly) > 0),
     [plans],
   );
-  const annualSavings = useMemo(
-    () =>
-      plans.some((p) =>
-        planHasAnnualSavings({
-          price_monthly: p.priceMonthly,
-          price_yearly: p.priceYearly,
-        }),
-      ),
-    [plans],
-  );
-  const hasEnterprise = plans.some(
-    (p) => p.key === "enterprise" || p.key === "campus" || /enterprise|campus/i.test(p.name),
-  );
+  // Smallest saving across paid plans, so the badge never over-promises.
+  const savingsLabel = useMemo(() => {
+    const months = plans
+      .map((p) => annualMonthsFree({ price_monthly: p.priceMonthly, price_yearly: p.priceYearly }))
+      .filter((m): m is number => m != null);
+    return months.length ? annualSavingsLabel(Math.min(...months)) : null;
+  }, [plans]);
+  const columns = plans.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3";
 
   return (
     <>
@@ -63,27 +60,29 @@ export function PlansPricingCards({ plans }: { plans: PlansCardPlan[] }) {
             <button
               type="button"
               onClick={() => setPeriod("month")}
+              aria-pressed={period === "month"}
               className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                 period === "month"
                   ? "bg-[var(--mkt-btn)] text-[var(--mkt-btn-fg)]"
                   : "text-[var(--mkt-muted)] hover:text-[var(--mkt-ink)]"
               }`}
             >
-              Monthly billing
+              Monthly
             </button>
             <button
               type="button"
               onClick={() => setPeriod("year")}
+              aria-pressed={period === "year"}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
                 period === "year"
                   ? "bg-[var(--mkt-btn)] text-[var(--mkt-btn-fg)]"
                   : "text-[var(--mkt-muted)] hover:text-[var(--mkt-ink)]"
               }`}
             >
-              Annual billing
-              {annualSavings ? (
+              Yearly
+              {savingsLabel ? (
                 <span className="rounded-full bg-[var(--mkt-accent-tint)] px-2 py-0.5 text-xs font-medium text-[var(--mkt-accent-deep)]">
-                  Save 20%
+                  {savingsLabel}
                 </span>
               ) : null}
             </button>
@@ -91,42 +90,44 @@ export function PlansPricingCards({ plans }: { plans: PlansCardPlan[] }) {
         </div>
       ) : null}
 
-      <div className="mx-auto grid max-w-[var(--mkt-max,80rem)] gap-6 lg:grid-cols-3 lg:items-stretch">
+      <div
+        className={`mx-auto grid max-w-[var(--mkt-max,80rem)] gap-6 md:grid-cols-2 ${columns} lg:items-stretch`}
+      >
         {plans.map((plan) => {
           const recommended = plan.isRecommended;
-          const isEnterprise = plan.key === "enterprise" || plan.key === "campus";
           const priceFields = {
             currency: plan.currency,
             price_monthly: plan.priceMonthly,
             price_yearly: plan.priceYearly,
+            price_from: plan.priceFrom,
           };
-          const priceLabel = isEnterprise ? "Custom Quote" : formatPlanPrice(priceFields, period);
+          const quoted = (period === "year" ? plan.priceYearly : plan.priceMonthly) == null;
+          const priceLabel = formatPlanPrice(priceFields, period);
           const annualSubline =
-            !isEnterprise && period === "year" ? formatAnnualEffectiveMonthly(priceFields) : null;
-          const baseHref =
-            plan.ctaHref ||
-            (isEnterprise
-              ? "/contact?topic=enterprise"
-              : `/auth/signup?plan=${encodeURIComponent(plan.key)}`);
-          const href = isEnterprise ? baseHref : withBillingPeriod(baseHref, period);
-          const cta = plan.ctaLabel || (recommended ? "Upgrade to Pro" : "Get started free");
+            period === "year" && !quoted && !plan.priceFrom
+              ? formatAnnualEffectiveMonthly(priceFields)
+              : null;
+          const baseHref = plan.ctaHref || `/auth/signup?plan=${encodeURIComponent(plan.key)}`;
+          const href = withBillingPeriod(baseHref, period);
+          const cta = plan.ctaLabel || `Choose ${plan.name}`;
+          const lines = [...plan.limitLines, ...plan.features];
 
           return (
             <article
               key={plan.id}
               className={`mkt-card relative flex flex-col rounded-2xl p-6 sm:p-7 ${
                 recommended
-                  ? "border-[var(--mkt-accent)] lg:-translate-y-1 lg:shadow-[0_20px_50px_-24px_rgba(6,78,59,0.45)]"
+                  ? "border-[var(--mkt-accent)] lg:-translate-y-1 lg:shadow-[var(--mkt-card-shadow)]"
                   : ""
               }`}
             >
-              {recommended ? (
+              {recommended && plan.badgeText ? (
                 <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[var(--mkt-btn)] px-3 py-1 text-xs font-medium text-[var(--mkt-btn-fg)]">
-                  {plan.badgeText || "Recommended"} · Most popular
+                  {plan.badgeText}
                 </span>
-              ) : (
-                <p className="text-xs font-medium text-[var(--mkt-muted)]">{tierLabel(plan)}</p>
-              )}
+              ) : plan.badgeText ? (
+                <p className="text-xs font-medium text-[var(--mkt-muted)]">{plan.badgeText}</p>
+              ) : null}
 
               <h2
                 className={`font-display text-2xl font-semibold text-[var(--mkt-ink)] ${
@@ -149,9 +150,9 @@ export function PlansPricingCards({ plans }: { plans: PlansCardPlan[] }) {
                 <p className="mt-2 text-xs text-[var(--mkt-muted)]">{plan.billingNote}</p>
               ) : null}
 
-              {plan.features.length > 0 ? (
+              {lines.length > 0 ? (
                 <ul className="mt-6 flex-1 space-y-2.5 text-sm text-[var(--mkt-muted)]">
-                  {plan.features.map((f) => (
+                  {lines.map((f) => (
                     <li key={f} className="flex gap-2.5">
                       <Check
                         className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mkt-accent)]"
@@ -178,45 +179,6 @@ export function PlansPricingCards({ plans }: { plans: PlansCardPlan[] }) {
             </article>
           );
         })}
-
-        {!hasEnterprise ? (
-          <article className="mkt-card flex flex-col rounded-2xl p-6 sm:p-7">
-            <p className="text-xs font-medium text-[var(--mkt-muted)]">Institutional scale</p>
-            <h2 className="mt-2 font-display text-2xl font-semibold text-[var(--mkt-ink)]">
-              Enterprise &amp; Campus
-            </h2>
-            <p className="mt-2 text-sm text-[var(--mkt-muted)]">
-              Multi-department tenancy, custom modules, and volume procurement.
-            </p>
-            <p className="mt-5 font-display text-3xl font-bold tracking-tight text-[var(--mkt-ink)]">
-              Custom Quote
-            </p>
-            <ul className="mt-6 flex-1 space-y-2.5 text-sm text-[var(--mkt-muted)]">
-              {[
-                "Department and club hierarchy",
-                "Custom module bundles",
-                "Priority onboarding",
-                "Volume email & storage",
-                "SSO / campus SSO options",
-                "Dedicated success contact",
-              ].map((f) => (
-                <li key={f} className="flex gap-2.5">
-                  <Check
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--mkt-accent)]"
-                    aria-hidden="true"
-                  />
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/contact?topic=enterprise"
-              className="mt-7 inline-flex h-11 w-full items-center justify-center rounded-xl border border-[var(--mkt-line)] bg-[var(--mkt-panel)] px-4 text-sm font-semibold text-[var(--mkt-ink)] transition hover:border-[var(--mkt-accent)] hover:bg-[var(--mkt-accent-tint)]"
-            >
-              Contact Enterprise Sales
-            </Link>
-          </article>
-        ) : null}
       </div>
     </>
   );

@@ -109,6 +109,27 @@ Permissions: `website:view`, `website:edit`, `website:publish`, `legal:publish`,
 | **Community (opt-in only)** | People who ticked the optional updates box, grouped by scope (product updates, community), with consent date and source, search, export and a "withdrawn" filter. **Only consented records appear. Attendee registration data is never exported here.** |
 | **Insights** | Aggregate, non-personal numbers only (events by month, category, city, registrations, certificates), no names or emails |
 
+### 4.1 Live prices and limits in page text (27 Dec 2026)
+
+Never type a price, limit or saving into page text, an FAQ or SEO fields. Write a token instead;
+the site fills it from Admin → Plans when the page renders, so text and plan rows cannot drift:
+
+| Token | Shows |
+| --- | --- |
+| `{{price:pro}}`, `{{price:pro:year}}` | "PKR 4,999", "PKR 49,999" (any plan key: free, pro, enterprise…) |
+| `{{limit:free:registrations}}` | registrations per event; also `events`, `storage`, `seats` ("unlimited" when empty) |
+| `{{email:pro:day}}`, `{{email:pro:month}}` | email caps |
+| `{{monthsfree:pro}}` | "2 months" (yearly saving, calculated) |
+
+Plan cards show the limit lines automatically from `plan_limits` and the email caps; the owner
+writes only the extra highlights. The yearly badge ("N months free") is calculated. Tick
+**Show the price as a starting price** in Admin → Plans for a "From PKR …" price; leave the price
+empty for "Custom quote". The /plans heading, FAQ title and closing banner are the hero, FAQ and
+CTA blocks of the **plans** page in Website → Pages; plan FAQs are the FAQ tab with scope "plans".
+
+After a plan or content change made directly in the database (a migration), publish any page in
+Website → Pages or redeploy: the public site caches CMS data until a publish clears it.
+
 ---
 
 ## 5. Data model (reuse existing tables; add what is missing)

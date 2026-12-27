@@ -7530,6 +7530,7 @@ export type Database = {
           is_test: boolean;
           key: string;
           name: string;
+          price_from: boolean;
           price_monthly: number | null;
           price_yearly: number | null;
           sort_order: number;
@@ -7557,6 +7558,7 @@ export type Database = {
           is_test?: boolean;
           key: string;
           name: string;
+          price_from?: boolean;
           price_monthly?: number | null;
           price_yearly?: number | null;
           sort_order?: number;
@@ -7583,6 +7585,7 @@ export type Database = {
           is_test?: boolean;
           key?: string;
           name?: string;
+          price_from?: boolean;
           price_monthly?: number | null;
           price_yearly?: number | null;
           sort_order?: number;

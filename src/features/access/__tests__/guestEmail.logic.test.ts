@@ -7,6 +7,46 @@ import {
   previewGuestEmailHtml,
   type GuestEmailRow,
 } from "../guestEmail.logic";
+import { owesPayment, waitlistPromotionStatus } from "../waitlistPromotion.logic";
+
+describe("waitlist promotion (doc 30 §6.2)", () => {
+  it("a person who still owes money becomes awaiting payment, never confirmed", () => {
+    assert.equal(
+      waitlistPromotionStatus({
+        finalPrice: 3500,
+        paymentStatus: "pending",
+        approvalRequired: false,
+      }),
+      "awaiting_payment",
+    );
+    assert.equal(
+      waitlistPromotionStatus({
+        finalPrice: "3500.00",
+        paymentStatus: "pending",
+        approvalRequired: true,
+      }),
+      "awaiting_payment",
+    );
+  });
+  it("free or already-paid tickets follow the approval setting", () => {
+    assert.equal(
+      waitlistPromotionStatus({ finalPrice: 0, paymentStatus: "free", approvalRequired: false }),
+      "confirmed",
+    );
+    assert.equal(
+      waitlistPromotionStatus({ finalPrice: 0, paymentStatus: "free", approvalRequired: true }),
+      "pending",
+    );
+    assert.equal(
+      waitlistPromotionStatus({ finalPrice: 3500, paymentStatus: "paid", approvalRequired: false }),
+      "confirmed",
+    );
+  });
+  it("a failed payment still owes", () => {
+    assert.equal(owesPayment({ finalPrice: 1000, paymentStatus: "failed" }), true);
+    assert.equal(owesPayment({ finalPrice: null, paymentStatus: "pending" }), false);
+  });
+});
 
 const rows: GuestEmailRow[] = [
   {

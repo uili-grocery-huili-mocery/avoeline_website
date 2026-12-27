@@ -19,6 +19,7 @@ import {
 } from "@/src/features/certificates/designImport.logic";
 import type { PageSize } from "@/src/features/certificates/layout.types";
 import { logger } from "@/src/lib/logger";
+import { geminiApiKey, geminiGenerateUrl, geminiModel } from "@/src/lib/gemini";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 
@@ -157,7 +158,7 @@ export const detectCertificateFieldsAction = safeAction({
   run: async (input) => {
     const g = await gate(input.eventId);
     if ("error" in g) return safeFail("FORBIDDEN", g.error!);
-    const key = (process.env.GEMINI_API_KEY || "").trim();
+    const key = geminiApiKey() ?? "";
     if (!key) {
       return safeFail("UNAVAILABLE", "Field detection isn't set up yet. Place the fields by hand.");
     }
@@ -179,8 +180,7 @@ export const detectCertificateFieldsAction = safeAction({
       .jpeg({ quality: 80 })
       .toBuffer();
 
-    const model = (process.env.GEMINI_MODEL || "").trim() || "gemini-2.0-flash";
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const url = geminiGenerateUrl(geminiModel());
     let detections: FieldDetection[] = [];
     try {
       const resp = await fetch(url, {

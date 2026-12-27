@@ -82,20 +82,21 @@ async function savePlanImpl(formData: FormData): Promise<ActionResult> {
   const emailMonthly = toNumberOrNull(formData.get("emailMonthlyCap"));
   const maxPerSend = toNumberOrNull(formData.get("emailMaxPerSend"));
 
-  const { error } = id
-    ? await supabaseAdmin
-        .from(TABLES.SUBSCRIPTION_PLANS)
-        .update({
-          ...row,
-          email_daily_cap: emailDaily,
-          email_monthly_cap: emailMonthly,
-        })
-        .eq("id", id)
-    : await supabaseAdmin.from(TABLES.SUBSCRIPTION_PLANS).insert({
-        ...row,
-        email_daily_cap: emailDaily,
-        email_monthly_cap: emailMonthly,
-      });
+  const write = (extra: Record<string, unknown>) => {
+    const values = {
+      ...row,
+      email_daily_cap: emailDaily,
+      email_monthly_cap: emailMonthly,
+      ...extra,
+    };
+    return id
+      ? supabaseAdmin.from(TABLES.SUBSCRIPTION_PLANS).update(values).eq("id", id)
+      : supabaseAdmin.from(TABLES.SUBSCRIPTION_PLANS).insert(values);
+  };
+  const priceFrom = formData.get("priceFrom") === "on" || formData.get("priceFrom") === "true";
+  let { error } = await write({ price_from: priceFrom });
+  // price_from arrives with migration 20261227093437; save the rest if it has not run yet.
+  if (error && /price_from/i.test(error.message ?? "")) ({ error } = await write({}));
   if (error) {
     if (error.code === "23505") return fail("Another plan already uses that key.");
     console.error("[savePlan]", error);
