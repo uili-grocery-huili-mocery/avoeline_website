@@ -10,6 +10,8 @@ import {
   removeModuleAction,
 } from "@/src/features/modules/actions/modules.action";
 import type { ModuleCard, ModuleCardStatus } from "@/src/features/modules/modulesCatalog.logic";
+import { cardOwned, groupModuleCards } from "@/src/features/modules/moduleCardGroups.logic";
+import { keyDisplayLabel } from "@/src/features/modules/displayCatalog";
 import type { ModulesPageData } from "@/src/features/modules/tenantModules.service";
 
 const STATUS: Record<ModuleCardStatus, { label: string; variant: BadgeVariant }> = {
@@ -140,6 +142,99 @@ function RemoveForm({
   );
 }
 
+/** Price, dates and buttons for one level (one key) of a module. */
+function LevelDetails({
+  card,
+  names,
+  billing,
+  returnTo,
+  tenantScope,
+  upgradeLabel,
+}: {
+  card: ModuleCard;
+  names: Map<string, string>;
+  billing: PlatformBillingSettings;
+  returnTo: string;
+  tenantScope: string;
+  upgradeLabel?: boolean;
+}) {
+  return (
+    <>
+      {card.price != null && card.status !== "included" ? (
+        <p className="text-sm text-ink">
+          {upgradeLabel ? "Upgrade to full: " : ""}
+          {card.price === 0
+            ? "Free"
+            : `${formatCurrency(card.price, card.currency)} / ${card.period === "year" ? "year" : "month"}`}
+        </p>
+      ) : null}
+      {upgradeLabel && card.status !== "available" && card.status !== "pending" ? (
+        <p className="text-xs text-ink-soft">{STATUS[card.status].label}.</p>
+      ) : null}
+      {card.status === "active" && card.install?.current_period_end ? (
+        <p className="text-xs text-ink-soft">
+          Paid until {shortDate(card.install.current_period_end)}.
+        </p>
+      ) : null}
+      {card.status === "grace" ? (
+        <p className="text-xs text-ink-soft">
+          Switches off after {shortDate(card.install?.grace_until)}. Your data is kept.
+        </p>
+      ) : null}
+      {card.status === "needs_dependency" ? (
+        <p className="text-xs text-ink-soft">
+          Install first: {card.missing.map((k) => names.get(k) || keyDisplayLabel(k)).join(", ")}.
+        </p>
+      ) : null}
+      {card.status === "pending" ? (
+        <p className="text-xs text-ink-soft">
+          We&apos;ll email you when it&apos;s approved (usually 1–2 business days).
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-start gap-2">
+        {card.status === "available" ? (
+          <InstallForm
+            tenantScope={tenantScope}
+            card={card}
+            billing={billing}
+            returnTo={returnTo}
+          />
+        ) : null}
+        {card.status === "active" ? (
+          <>
+            {card.price ? (
+              <InstallForm
+                tenantScope={tenantScope}
+                card={card}
+                billing={billing}
+                returnTo={returnTo}
+                renew
+              />
+            ) : null}
+            <RemoveForm tenantScope={tenantScope} card={card} returnTo={returnTo} label="Remove" />
+          </>
+        ) : null}
+        {card.status === "grace" ? (
+          <InstallForm
+            tenantScope={tenantScope}
+            card={{ ...card, price: 0 }}
+            billing={billing}
+            returnTo={returnTo}
+          />
+        ) : null}
+        {card.status === "pending" ? (
+          <RemoveForm
+            tenantScope={tenantScope}
+            card={card}
+            returnTo={returnTo}
+            label="Cancel request"
+          />
+        ) : null}
+      </div>
+    </>
+  );
+}
+
 export function ModulesBoard({
   data,
   billing,
@@ -175,95 +270,62 @@ export function ModulesBoard({
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {data.cards.map((card) => {
-          const s = STATUS[card.status];
+        {groupModuleCards(data.cards).map((group) => {
+          // One card per module (doc 30 §2.1): the free level you have, then the full level.
+          const twoLevels = Boolean(group.free && group.full);
+          const main = group.full ?? group.free!;
+          const badgeCard = twoLevels && !cardOwned(group.full) ? group.free! : main;
+          const s = STATUS[badgeCard.status];
           return (
-            <Card key={card.module.key}>
+            <Card key={group.slug}>
               <CardBody className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="font-medium text-ink">{card.module.name}</h3>
-                    {card.module.description ? (
-                      <p className="mt-1 text-sm text-ink-soft">{card.module.description}</p>
+                    <h3 className="font-medium text-ink">{group.name}</h3>
+                    {(group.free ?? main).module.description ? (
+                      <p className="mt-1 text-sm text-ink-soft">
+                        {(group.free ?? main).module.description}
+                      </p>
                     ) : null}
                   </div>
                   <Badge variant={s.variant}>{s.label}</Badge>
                 </div>
-
-                {card.price != null && card.status !== "included" ? (
+                {twoLevels ? (
                   <p className="text-sm text-ink">
-                    {card.price === 0
-                      ? "Free"
-                      : `${formatCurrency(card.price, card.currency)} / ${card.period === "year" ? "year" : "month"}`}
+                    You have:{" "}
+                    <strong>
+                      {cardOwned(group.full)
+                        ? "Full level"
+                        : cardOwned(group.free)
+                          ? "Free level"
+                          : "Not included"}
+                    </strong>
                   </p>
                 ) : null}
-
-                {card.status === "active" && card.install?.current_period_end ? (
-                  <p className="text-xs text-ink-soft">
-                    Paid until {shortDate(card.install.current_period_end)}.
-                  </p>
-                ) : null}
-                {card.status === "grace" ? (
-                  <p className="text-xs text-ink-soft">
-                    Switches off after {shortDate(card.install?.grace_until)}. Your data is kept.
-                  </p>
-                ) : null}
-                {card.status === "needs_dependency" ? (
-                  <p className="text-xs text-ink-soft">
-                    Install first: {card.missing.map((k) => names.get(k) || k).join(", ")}.
-                  </p>
-                ) : null}
-                {card.status === "pending" ? (
-                  <p className="text-xs text-ink-soft">
-                    We&apos;ll email you when it&apos;s approved (usually 1–2 business days).
-                  </p>
-                ) : null}
-
-                <div className="flex flex-wrap items-start gap-2">
-                  {card.status === "available" ? (
-                    <InstallForm
-                      tenantScope={tenantScope}
-                      card={card}
+                {twoLevels && !cardOwned(group.full) ? (
+                  <div className="space-y-2 rounded-lg border border-line p-3">
+                    <p className="text-sm font-medium text-ink">
+                      Full level
+                      {group.full!.module.description ? `: ${group.full!.module.description}` : ""}
+                    </p>
+                    <LevelDetails
+                      card={group.full!}
+                      names={names}
                       billing={billing}
                       returnTo={returnTo}
-                    />
-                  ) : null}
-                  {card.status === "active" ? (
-                    <>
-                      {card.price ? (
-                        <InstallForm
-                          tenantScope={tenantScope}
-                          card={card}
-                          billing={billing}
-                          returnTo={returnTo}
-                          renew
-                        />
-                      ) : null}
-                      <RemoveForm
-                        tenantScope={tenantScope}
-                        card={card}
-                        returnTo={returnTo}
-                        label="Remove"
-                      />
-                    </>
-                  ) : null}
-                  {card.status === "grace" ? (
-                    <InstallForm
                       tenantScope={tenantScope}
-                      card={{ ...card, price: 0 }}
-                      billing={billing}
-                      returnTo={returnTo}
+                      upgradeLabel
                     />
-                  ) : null}
-                  {card.status === "pending" ? (
-                    <RemoveForm
-                      tenantScope={tenantScope}
-                      card={card}
-                      returnTo={returnTo}
-                      label="Cancel request"
-                    />
-                  ) : null}
-                </div>
+                  </div>
+                ) : (
+                  <LevelDetails
+                    card={main}
+                    names={names}
+                    billing={billing}
+                    returnTo={returnTo}
+                    tenantScope={tenantScope}
+                  />
+                )}
               </CardBody>
             </Card>
           );

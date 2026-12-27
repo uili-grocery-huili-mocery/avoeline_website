@@ -1,7 +1,13 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { moduleCheckout, type ModuleCard } from "@/src/features/modules";
+import {
+  cardOwned,
+  groupModuleCards,
+  keyDisplayLabel,
+  moduleCheckout,
+  type ModuleCard,
+} from "@/src/features/modules";
 import type { PlatformBillingSettings } from "@/src/features/billing";
 import { formatCurrency } from "@/src/lib/money";
 
@@ -39,7 +45,15 @@ export function ModuleOrderPanel({
   );
   const inOrder = new Set(order?.ok ? order.items.map((c) => c.module.key) : []);
   const names = new Map(cards.map((c) => [c.module.key, c.module.name]));
-  const shown = cards.filter((c) => PICKABLE.has(c.status) || c.status === "included");
+  // One row per public module (doc 30 §2): the full level when the free level is owned.
+  const shown = groupModuleCards(cards)
+    .map((g) => {
+      const twoLevels = Boolean(g.free && g.full);
+      const upgrade = twoLevels && cardOwned(g.free) && !cardOwned(g.full);
+      const card = upgrade ? g.full! : (g.full ?? g.free)!;
+      return { card, label: upgrade ? `${g.name} — full level` : g.name };
+    })
+    .filter(({ card }) => PICKABLE.has(card.status) || card.status === "included");
   const total = order?.ok ? order.total : 0;
   const currency = order?.ok ? order.currency : (cards[0]?.currency ?? "PKR");
 
@@ -84,12 +98,14 @@ export function ModuleOrderPanel({
       {!paying ? (
         <>
           <ul className="space-y-2">
-            {shown.map((card) => {
+            {shown.map(({ card, label }) => {
               const key = card.module.key;
               const included = card.status === "included";
               const auto = !picked.includes(key) && inOrder.has(key);
               const checked = included || picked.includes(key) || auto;
-              const deps = (card.module.depends_on ?? []).map((d) => names.get(d) || d);
+              const deps = (card.module.depends_on ?? []).map(
+                (d) => names.get(d) || keyDisplayLabel(d),
+              );
               return (
                 <li key={key}>
                   <label
@@ -108,9 +124,7 @@ export function ModuleOrderPanel({
                     />
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="font-semibold text-[var(--mkt-ink)]">
-                          {card.module.name}
-                        </span>
+                        <span className="font-semibold text-[var(--mkt-ink)]">{label}</span>
                         <span className="text-sm font-semibold tabular-nums text-[var(--mkt-ink)]">
                           {included
                             ? "Included"

@@ -1,6 +1,26 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { resolveModuleAccessFromRows } from "../resolveModuleAccess.logic";
+import { resolveModuleAccessFromRows, withFreeLevelFallback } from "../resolveModuleAccess.logic";
+
+describe("expenses_basic fallback (Phase 1: nobody loses Expenses)", () => {
+  it("anyone with events_dashboard keeps Expenses", () => {
+    const out = withFreeLevelFallback({ expenses_basic: false, events_dashboard: true });
+    assert.equal(out.expenses_basic, true);
+  });
+  it("an explicit deny on expenses_basic still wins", () => {
+    const out = withFreeLevelFallback(
+      { expenses_basic: false, events_dashboard: true },
+      new Set(["expenses_basic"]),
+    );
+    assert.equal(out.expenses_basic, false);
+  });
+  it("no events_dashboard, no plan key: no Expenses", () => {
+    assert.equal(
+      withFreeLevelFallback({ expenses_basic: false, events_dashboard: false }).expenses_basic,
+      false,
+    );
+  });
+});
 import { overrideLive } from "../overrideLive.logic";
 import { FREE_MODULE_KEYS, PAID_MODULE_KEYS } from "../moduleKeys";
 

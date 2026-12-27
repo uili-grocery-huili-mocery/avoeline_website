@@ -78,6 +78,8 @@ describe("module shell — event tabs from manifests", () => {
                         vendor_store: vl,
                         access_control: al,
                         sponsors_basic: sl,
+                        // Phase 1: every plan has expenses_basic (or its events_dashboard fallback).
+                        expenses_basic: "full",
                       },
                     },
                     ev,
@@ -102,6 +104,7 @@ describe("module shell — event tabs from manifests", () => {
     assert.deepEqual(eventShellGateKeys(MODULE_MANIFESTS), [
       "access_control",
       "certificates",
+      "expenses_basic",
       "hackathon_ops",
       "sponsors_basic",
       "vendor_store",

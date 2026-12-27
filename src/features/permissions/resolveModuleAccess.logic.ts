@@ -1,4 +1,21 @@
 /** Pure plan + override resolution (docs/04 / T9). Mirrors hasModuleAccess. */
+import { FREE_LEVEL_FALLBACK, type ModuleKey } from "./moduleKeys";
+
+/**
+ * Apply FREE_LEVEL_FALLBACK to resolved results: a new free-level key is also granted when
+ * the key that used to gate its screens is granted, unless the new key is explicitly denied.
+ */
+export function withFreeLevelFallback(
+  resolved: Record<string, boolean>,
+  deniedKeys: ReadonlySet<string> = new Set(),
+): Record<string, boolean> {
+  const out = { ...resolved };
+  for (const [key, fallback] of Object.entries(FREE_LEVEL_FALLBACK) as [ModuleKey, ModuleKey][]) {
+    if (!(key in out) || out[key] || deniedKeys.has(key)) continue;
+    if (out[fallback]) out[key] = true;
+  }
+  return out;
+}
 
 export type OverrideRow = {
   expires_at?: string | null;

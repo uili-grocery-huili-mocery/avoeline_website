@@ -1,5 +1,5 @@
 {
-  "total": 211,
+  "total": 209,
   "files": {
     "src/app/(marketing)/about/page.tsx": {
       "heading": 2
@@ -369,9 +369,6 @@
     "src/features/website/blocks/renderers/Hero.tsx": {
       "heading": 1
     },
-    "src/features/website/blocks/renderers/HeroCommandPanel.tsx": {
-      "heading": 1
-    },
     "src/features/website/blocks/renderers/Lineage.tsx": {
       "heading": 2
     },
@@ -410,9 +407,6 @@
     },
     "src/features/website/components/PlansComparison.tsx": {
       "heading": 3
-    },
-    "src/features/website/components/PlansPricingCards.tsx": {
-      "heading": 1
     },
     "src/shared_components/NotificationBell.tsx": {
       "card": 1

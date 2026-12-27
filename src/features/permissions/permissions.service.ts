@@ -1,9 +1,9 @@
 import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { isModuleKey, type ModuleKey } from "./moduleKeys";
+import { FREE_LEVEL_FALLBACK, isModuleKey, type ModuleKey } from "./moduleKeys";
 import { overrideLive } from "./overrideLive.logic";
-import { resolveModuleAccessFromRows } from "./resolveModuleAccess.logic";
+import { resolveModuleAccessFromRows, withFreeLevelFallback } from "./resolveModuleAccess.logic";
 import {
   activeInstalledKeys,
   readOnlyInstalledKeys,
@@ -95,7 +95,14 @@ export const hasModuleAccessMany = cache(
     organizerId: string,
     moduleKeys: readonly ModuleKey[],
   ): Promise<Record<string, boolean>> => {
-    const keys = [...new Set(moduleKeys.filter(Boolean))] as ModuleKey[];
+    const requested = [...new Set(moduleKeys.filter(Boolean))] as ModuleKey[];
+    // Also resolve the fallback key of any new free-level key (FREE_LEVEL_FALLBACK).
+    const keys = [
+      ...new Set([
+        ...requested,
+        ...requested.map((k) => FREE_LEVEL_FALLBACK[k]).filter((k): k is ModuleKey => Boolean(k)),
+      ]),
+    ];
     const out: Record<string, boolean> = {};
     if (!organizerId || !keys.length) {
       for (const k of keys) out[k] = false;
@@ -175,7 +182,13 @@ export const hasModuleAccessMany = cache(
         overrideLive,
       });
     }
-    return out;
+    const denied = new Set(
+      (personalOverrides ?? [])
+        .filter((r) => r.denied && overrideLive(r, nowIso))
+        .map((r) => String(r.module_key)),
+    );
+    const resolved = withFreeLevelFallback(out, denied);
+    return Object.fromEntries(requested.map((k) => [k, Boolean(resolved[k])]));
   },
 );
 

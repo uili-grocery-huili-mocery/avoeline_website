@@ -8,18 +8,29 @@ import { Modal } from "@/src/shared_components/ui/Modal";
 import { SubmitButton } from "@/src/shared_components/SubmitButton";
 import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import { formatCurrency } from "@/src/lib/money";
-import {
-  ALL_MODULE_KEYS,
-  isFreeModule,
-  isOrganizerModule,
-  isVendorModule,
-  ORGANIZER_MODULE_KEYS,
-  VENDOR_MODULE_KEYS,
-  moduleDisplayLabel,
-} from "@/src/features/permissions";
+import { isFreeModule, VENDOR_MODULE_KEYS, moduleDisplayLabel } from "@/src/features/permissions";
+import { keyDisplayLabel, organizerKeyGroups } from "@/src/features/modules";
 import { deletePlan, savePlan, togglePlanActive } from "@/src/features/saas/actions/plans.action";
 import type { PlanRow } from "@/src/features/saas/saas.service";
 import { Heading } from "@/src/shared_components/ui/Text";
+
+/** One module checkbox in the plan editor. */
+function ModuleCheck({
+  value,
+  checked,
+  children,
+}: {
+  value: string;
+  checked: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="flex items-center gap-2 rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink">
+      <input type="checkbox" name="modules" value={value} defaultChecked={checked} />
+      {children}
+    </label>
+  );
+}
 
 const PLAN_CURRENCIES = ["PKR", "USD", "EUR", "GBP", "AED", "SAR"] as const;
 
@@ -45,12 +56,6 @@ function PlanForm({
       : "PKR";
   const audience =
     plan?.audience === "vendor" || plan?.audience === "both" ? plan.audience : "organizer";
-  const moduleKeys =
-    audience === "vendor"
-      ? VENDOR_MODULE_KEYS
-      : audience === "both"
-        ? ALL_MODULE_KEYS
-        : ORGANIZER_MODULE_KEYS;
 
   return (
     <form
@@ -222,30 +227,42 @@ function PlanForm({
           Every module is optional, including the usual free set. Untick one to take it off this
           plan.
         </p>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {moduleKeys.map((k) => (
-            <label
-              key={k}
-              className="flex items-center gap-2 rounded-lg border border-line bg-paper px-3 py-2 text-sm text-ink"
-            >
-              <input
-                type="checkbox"
-                name="modules"
+        {audience !== "vendor" ? (
+          <div className="space-y-3">
+            {organizerKeyGroups().map((g) => (
+              <div key={g.title}>
+                <p className="mb-1 text-xs font-medium text-ink-soft">{g.title}</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {g.keys.map(({ key, label }) => (
+                    <ModuleCheck
+                      key={key}
+                      value={key}
+                      checked={plan ? included.has(key) : isFreeModule(key)}
+                    >
+                      {label}
+                      <span className="text-xs text-ink-faint">{key}</span>
+                    </ModuleCheck>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {audience !== "organizer" ? (
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {VENDOR_MODULE_KEYS.map((k) => (
+              <ModuleCheck
+                key={k}
                 value={k}
-                defaultChecked={
-                  plan
-                    ? included.has(k)
-                    : isFreeModule(k) ||
-                      (isVendorModule(k) && !k.includes("analytics") && !k.includes("portfolio"))
+                checked={
+                  plan ? included.has(k) : !k.includes("analytics") && !k.includes("portfolio")
                 }
-              />
-              {moduleDisplayLabel(k)}
-              {isOrganizerModule(k) && audience === "both" ? (
-                <span className="text-xs text-ink-soft">org</span>
-              ) : null}
-            </label>
-          ))}
-        </div>
+              >
+                {moduleDisplayLabel(k)}
+              </ModuleCheck>
+            ))}
+          </div>
+        ) : null}
       </fieldset>
       <label className="flex items-center gap-2 text-sm text-ink">
         <input
@@ -332,7 +349,7 @@ export function PlansBoard({
                   ) : (
                     included.map((k) => (
                       <Badge key={k} size="sm" variant="success">
-                        {moduleDisplayLabel(k)}
+                        {keyDisplayLabel(k)}
                       </Badge>
                     ))
                   )}

@@ -20,7 +20,7 @@ describe("module gate source regressions (T9)", () => {
       "utf8",
     );
     assert.match(src, /hasModuleAccess\(organizerId,\s*"vendor_store"\)/);
-    assert.match(src, /MODULE:\s*Vendor Store/);
+    assert.match(src, /MODULE:\s*Vendor Marketplace/);
   });
 
   it("assertEventActor gates hackathon, vendors, certificates, access and sponsors tabs", async () => {

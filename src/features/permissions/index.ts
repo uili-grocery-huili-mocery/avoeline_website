@@ -16,4 +16,10 @@ export {
 } from "./moduleKeys";
 
 // ── curated (kept by the generator) ──
-export { COMING_SOON_MODULE_KEYS, isComingSoonModule, moduleDisplayLabel } from "./moduleKeys";
+export {
+  COMING_SOON_MODULE_KEYS,
+  FREE_LEVEL_FALLBACK,
+  isComingSoonModule,
+  moduleDisplayLabel,
+} from "./moduleKeys";
+export { withFreeLevelFallback } from "./resolveModuleAccess.logic";

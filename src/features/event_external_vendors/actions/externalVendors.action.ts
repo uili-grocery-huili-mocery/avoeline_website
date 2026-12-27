@@ -19,7 +19,7 @@ export async function saveExternalVendorAction(
     const event = await assertEventActor(eventId, "vendors");
     if (!event) return fail("You cannot manage vendors for that event.");
     if (!(await hasModuleAccess(event.organizerId, "vendor_store"))) {
-      return fail("Vendor Store is not enabled for this organizer.");
+      return fail("Vendor Marketplace is not enabled for this organizer.");
     }
     const name = String(formData.get("name") ?? "").trim();
     if (!name) return fail("Vendor name is required.");

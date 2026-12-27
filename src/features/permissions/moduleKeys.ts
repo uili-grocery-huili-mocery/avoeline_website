@@ -8,6 +8,8 @@ export const FREE_MODULE_KEYS = [
   "access_control",
   "sponsors_basic",
   "teams_basic",
+  /** Expenses free level (doc 30 §2). Every plan includes it; see FREE_LEVEL_FALLBACK. */
+  "expenses_basic",
 ] as const;
 
 export const PAID_MODULE_KEYS = [
@@ -53,18 +55,19 @@ export const MODULE_LABELS: Record<ModuleKey, string> = {
   events_dashboard: "Event Dashboard",
   ai_planner: "AI Planner",
   analytics_basic: "Analytics",
-  registrations: "Registrations",
-  access_control: "Access control",
+  registrations: "Registration & Ticketing",
+  access_control: "Invites & Access",
   sponsors_basic: "Sponsors",
   teams_basic: "Teams",
+  expenses_basic: "Expenses",
   teams_advanced_roles: "Advanced team roles",
-  vendor_store: "Vendor Store",
+  vendor_store: "Vendor Marketplace",
   certificates: "Certificates",
   api_access: "API access",
   website_builder: "Website Builder",
   ai_designer: "AI Designer",
-  ushers_ops: "Ushers / on-ground ops",
-  hackathon_ops: "Hackathon",
+  ushers_ops: "Ushers",
+  hackathon_ops: "Hackathon & CTF",
   sponsors_invoicing_templates: "Sponsor invoicing",
   vendor_dashboard: "Vendor dashboard",
   vendor_quotes: "Quotes",
@@ -114,11 +117,21 @@ export const COMING_SOON_MODULE_KEYS: readonly ModuleKey[] = [
   "vendor_analytics",
 ];
 
+/**
+ * A free-level key that is new to existing accounts falls back to the key that gated the
+ * same screens before, so nobody loses a screen when it moves to its own key (doc 30
+ * Phase 1: Expenses was gated by events_dashboard). A personal deny on the new key
+ * still wins.
+ */
+export const FREE_LEVEL_FALLBACK: Readonly<Partial<Record<ModuleKey, ModuleKey>>> = {
+  expenses_basic: "events_dashboard",
+};
+
 export function isComingSoonModule(key: string): boolean {
   return (COMING_SOON_MODULE_KEYS as readonly string[]).includes(key);
 }
 
-/** Label for lists of modules (plans, profile): "Ushers / on-ground ops (coming soon)". */
+/** Label for lists of modules (plans, profile): "Ushers (coming soon)". */
 export function moduleDisplayLabel(key: string): string {
   const label = isModuleKey(key) ? MODULE_LABELS[key] : key;
   return isComingSoonModule(key) ? `${label} (coming soon)` : label;
