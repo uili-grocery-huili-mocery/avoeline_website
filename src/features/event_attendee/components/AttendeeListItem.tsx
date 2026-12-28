@@ -8,6 +8,44 @@ import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { registrantIdentity } from "@/src/features/event_attendee/registrantIdentity";
 import { approveDisabledReason } from "@/src/features/event_attendee/approveDisabledReason";
 import { isCheckedIn as rosterCheckedIn } from "@/src/features/event_attendee/roster";
+import Link from "next/link";
+import { duplicateProofLabel, type DuplicateProofHit } from "@/src/features/registration";
+
+/**
+ * F1: amber "Possible duplicate" label. Links to the other registration; never blocks
+ * approval — the organizer decides.
+ */
+function DuplicateProofNote({
+  hits,
+  organizerId,
+}: {
+  hits: DuplicateProofHit[];
+  organizerId?: string;
+}) {
+  const first = hits[0];
+  const href =
+    organizerId && first
+      ? `/organizer/${organizerId}/events/${first.eventId}/attendees?value=${encodeURIComponent(first.shortCode || first.name)}`
+      : null;
+  const label = duplicateProofLabel(hits);
+  const why = first?.reason === "same_transaction" ? "Same transaction ID" : "Same proof file";
+  return (
+    <span
+      className="mt-1 inline-flex max-w-full items-center gap-1 rounded-md border border-warning-line bg-warning-soft px-1.5 py-0.5 font-sans text-2xs font-medium text-ink"
+      title={`${why}. ${label}`}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      {href ? (
+        <Link href={href} className="truncate underline-offset-2 hover:underline">
+          {label}
+        </Link>
+      ) : (
+        <span className="truncate">{label}</span>
+      )}
+    </span>
+  );
+}
 
 function AttendeeListItemBase({
   attendee_user,
@@ -19,6 +57,8 @@ function AttendeeListItemBase({
   competitionName = "",
   selected = false,
   onToggleSelect,
+  duplicateProof,
+  organizerId,
 }: {
   attendee_user: User;
   attendee_reg: Registration;
@@ -29,6 +69,8 @@ function AttendeeListItemBase({
   competitionName?: string;
   selected?: boolean;
   onToggleSelect?: (registrationId: string, next: boolean) => void;
+  duplicateProof?: DuplicateProofHit[];
+  organizerId?: string;
 }) {
   const identity = registrantIdentity(attendee_reg, attendee_user);
   const checkedIn = rosterCheckedIn(attendee_reg);
@@ -91,6 +133,9 @@ function AttendeeListItemBase({
             <span className="mt-0.5 block truncate font-mono text-2xs tracking-wide text-ink-soft">
               {attendee_reg.shortCode}
             </span>
+          ) : null}
+          {duplicateProof?.length ? (
+            <DuplicateProofNote hits={duplicateProof} organizerId={organizerId} />
           ) : null}
         </span>
       </span>

@@ -21,7 +21,11 @@ import {
   CERTIFICATES_BUCKET,
   PAYMENT_SCREENSHOTS_BUCKET,
 } from "@/data/supabase";
-import { fieldsToCustomForm, listAllFields } from "@/src/features/registration/server";
+import {
+  duplicateProofsForEvent,
+  fieldsToCustomForm,
+  listAllFields,
+} from "@/src/features/registration/server";
 import { exportEventSheetAction } from "@/src/features/exports/actions";
 import { promoteFromWaitlist } from "@/src/features/access/actions";
 import { maybeRevealHackathonAccessCodes } from "@/src/features/hackathon/server";
@@ -255,6 +259,8 @@ export default async function AttendeesPage({
     if (Object.keys(map).length) answerFilesByReg.set(r.registrationId, map);
   }
 
+  // F1: same proof file or transaction ID on another registration of this organizer.
+  const duplicateProofs = await duplicateProofsForEvent(eventForAccess.organizerId, event_id);
   const attendeesWithUsers: AttendeeClientSideProp[] = regs.map((register) => ({
     a:
       attendeesByUser.get(String(register.userId)) ?? emptyAttendeeForUser(String(register.userId)),
@@ -263,6 +269,7 @@ export default async function AttendeesPage({
     proofUrl: proofUrls.get(register.registrationId) ?? null,
     proofDriveUrl: proofDriveUrls.get(register.registrationId) ?? null,
     answerFileUrls: answerFilesByReg.get(register.registrationId) ?? null,
+    duplicateProof: duplicateProofs.get(register.registrationId),
   }));
 
   const checkInByNames: Record<string, string> = {};

@@ -35,6 +35,7 @@ export function GroupedAttendeeList({
   isPaid = false,
   selectedIds,
   onToggleSelect,
+  organizerId,
 }: {
   groups: GroupedAttendeeGroup[];
   leftover: AttendeeClientSideProp[];
@@ -47,6 +48,8 @@ export function GroupedAttendeeList({
   isPaid?: boolean;
   selectedIds?: Set<string>;
   onToggleSelect?: (registrationId: string, next: boolean) => void;
+  /** F1: for links on the duplicate-proof label. */
+  organizerId?: string;
 }) {
   const visible = useMemo(() => groups.filter((g) => g.members.length), [groups]);
 
@@ -142,6 +145,8 @@ export function GroupedAttendeeList({
                       competitionName={group.subtitle || ""}
                       selected={selectedIds?.has(acs.register.registrationId) ?? false}
                       onToggleSelect={onToggleSelect}
+                      duplicateProof={acs.duplicateProof}
+                      organizerId={organizerId}
                     />
                   ))}
                 </div>
@@ -167,6 +172,8 @@ export function GroupedAttendeeList({
                 isPaid={isPaid}
                 selected={selectedIds?.has(acs.register.registrationId) ?? false}
                 onToggleSelect={onToggleSelect}
+                duplicateProof={acs.duplicateProof}
+                organizerId={organizerId}
               />
             ))}
           </div>

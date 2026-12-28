@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { eventLifecycle, isActiveLifecycle } from "@/src/lib/eventState";
+import { duplicateProofLabel, findDuplicateProofs } from "../duplicateProof.logic";
+import { normalizeTransactionRef, splitSystemAnswers } from "../forms/answers.logic";
 
 /**
  * Mirrors assertPublicRegistrationEvent lifecycle rules without hitting Supabase.
@@ -29,5 +31,72 @@ describe("public registration eligibility lifecycle", () => {
     });
     assert.equal(life, "completed");
     assert.equal(isActiveLifecycle(life), false);
+  });
+});
+
+// ── F1 (doc 30 §7): repeated payment-proof warning ──────────────────────────
+
+describe("F1 duplicate proof warning", () => {
+  const base = { groupId: null, transactionRef: null };
+  const cand = (id: string, extra: Partial<Parameters<typeof findDuplicateProofs>[1][number]>) => ({
+    id,
+    groupId: null,
+    proofChecksum: null,
+    transactionRef: null,
+    name: `Person ${id}`,
+    eventId: "ev-1",
+    eventTitle: "Summit",
+    shortCode: `AVO-${id}`,
+    ...extra,
+  });
+
+  it("flags the same file on two registrations, on both sides", () => {
+    const a = { ...base, id: "a", proofChecksum: "abc" };
+    const b = { ...base, id: "b", proofChecksum: "abc" };
+    const hits = findDuplicateProofs(
+      [a, b],
+      [cand("a", { proofChecksum: "abc" }), cand("b", { proofChecksum: "abc" })],
+    );
+    assert.equal(hits.get("a")?.[0].registrationId, "b");
+    assert.equal(hits.get("b")?.[0].registrationId, "a");
+    assert.equal(hits.get("a")?.[0].reason, "same_file");
+    assert.equal(
+      duplicateProofLabel(hits.get("a")!),
+      "Possible duplicate: also used by Person b, Summit",
+    );
+  });
+
+  it("does not flag members of one group sharing a proof", () => {
+    const a = { id: "a", groupId: "g1", proofChecksum: "abc", transactionRef: null };
+    const hits = findDuplicateProofs(
+      [a],
+      [
+        cand("a", { groupId: "g1", proofChecksum: "abc" }),
+        cand("b", { groupId: "g1", proofChecksum: "abc" }),
+      ],
+    );
+    assert.equal(hits.size, 0);
+  });
+
+  it("flags a repeated transaction ID; no proof means nothing to compare", () => {
+    const a = { id: "a", groupId: null, proofChecksum: null, transactionRef: "TXN123" };
+    const hits = findDuplicateProofs(
+      [a],
+      [cand("c", { transactionRef: "TXN123", eventTitle: "Other event" })],
+    );
+    assert.equal(hits.get("a")?.[0].reason, "same_transaction");
+    assert.match(duplicateProofLabel(hits.get("a")!), /Other event$/);
+    assert.equal(
+      findDuplicateProofs([{ ...base, id: "x", proofChecksum: null }], [cand("y", {})]).size,
+      0,
+    );
+  });
+
+  it("normalizes transaction IDs: trimmed, no spaces, one letter case", () => {
+    assert.equal(normalizeTransactionRef("  txn 12 ab "), "TXN12AB");
+    assert.equal(normalizeTransactionRef("   "), null);
+    assert.equal(normalizeTransactionRef(42), null);
+    assert.equal(splitSystemAnswers({ name: "A", transaction_id: "ab c" }).transactionRef, "ABC");
+    assert.equal("transaction_id" in splitSystemAnswers({ transaction_id: "x" }).custom, false);
   });
 });

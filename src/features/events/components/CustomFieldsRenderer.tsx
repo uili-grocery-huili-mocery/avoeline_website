@@ -175,7 +175,7 @@ export function CustomFieldsRenderer({
 
         if (type === "file" || type === "image") {
           if (eventId) {
-            return (
+            const upload = (
               <RegistrationFileInput
                 key={id}
                 eventId={eventId}
@@ -186,6 +186,31 @@ export function CustomFieldsRenderer({
                 label={field.label}
                 disabled={previewOnly}
               />
+            );
+            // F1: an optional bank transaction ID beside the payment screenshot, so the
+            // organizer can spot the same transfer used twice.
+            if (key !== "payment_screenshot" || !useKeyAsName) return upload;
+            return (
+              <div key={id} className="space-y-4">
+                {upload}
+                <div>
+                  <label className={labelClass} htmlFor={`${id}_txn`}>
+                    Transaction ID (optional)
+                  </label>
+                  <input
+                    id={`${id}_txn`}
+                    name="transaction_id"
+                    type="text"
+                    maxLength={64}
+                    autoComplete="off"
+                    disabled={previewOnly}
+                    className={fieldClass}
+                  />
+                  <p className="mt-1 text-xs text-ink-soft">
+                    The reference number on your bank or wallet receipt.
+                  </p>
+                </div>
+              </div>
             );
           }
           return (
