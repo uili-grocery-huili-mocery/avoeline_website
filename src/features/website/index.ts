@@ -11,6 +11,7 @@ export { parseBlockDraft } from "./blocks/schemas";
 export { SITE_ALL, SITE_PLANS } from "./cacheTags";
 export { assertStaffPiiReason, EVENT_PUBLISH_LEGAL_SLUGS, hashIp } from "./consent.logic";
 export {
+  buildLlmsTxt,
   buildPlanOffers,
   fillPlanTokens,
   fillPlanTokensDeep,

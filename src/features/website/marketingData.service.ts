@@ -12,8 +12,10 @@ import {
   planHasAnnualSavings,
   withBillingPeriod,
   sortPublicPlans,
+  moduleLevelCell,
   type FilteredStatItem,
   type PlanLimitFacts,
+  type PublicModuleLimit,
 } from "./marketingData.logic";
 import { getPublicStats } from "./siteContent.service";
 import { isComingSoonModule } from "@/src/features/permissions";
@@ -165,6 +167,57 @@ export function listPublicPlans(): Promise<PublicPlan[]> {
   })();
 }
 
+// ── Module limits (doc 30 §4.2) — feed {{mlimit:…}} tokens and the compare table ──
+
+async function fetchModuleLimits(): Promise<PublicModuleLimit[]> {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from(TABLES.MODULE_LIMITS)
+      .select("module_key, plan_key, metric, period, limit_value");
+    if (error) {
+      console.error("[listModuleLimits]", error.message);
+      return [];
+    }
+    return (data as PublicModuleLimit[] | null) ?? [];
+  } catch (err) {
+    console.error("[listModuleLimits]", err);
+    return [];
+  }
+}
+
+export function listModuleLimits(): Promise<PublicModuleLimit[]> {
+  return unstable_cache(() => fetchModuleLimits(), ["site-module-limits"], {
+    tags: [SITE_PLANS, SITE_ALL],
+  })();
+}
+
+/** Full-level module rows (price and "what full adds"), even when hidden from the site. */
+async function fetchFullLevelRows(
+  keys: string[],
+): Promise<Map<string, { description: string; priceMonthly: number | null }>> {
+  const map = new Map<string, { description: string; priceMonthly: number | null }>();
+  if (!keys.length) return map;
+  const { data, error } = await supabaseAdmin
+    .from(TABLES.MODULES)
+    .select("key, description, price_monthly_pkr")
+    .in("key", keys);
+  if (error) {
+    console.error("[modules] full level", error.message);
+    return map;
+  }
+  for (const row of (data as Array<{
+    key: string;
+    description: string | null;
+    price_monthly_pkr: number | null;
+  }> | null) ?? []) {
+    map.set(row.key, {
+      description: row.description ?? "",
+      priceMonthly: row.price_monthly_pkr == null ? null : Number(row.price_monthly_pkr),
+    });
+  }
+  return map;
+}
+
 // ── Module comparison ────────────────────────────────────────────────────────
 
 export type ModuleComparisonRow = {
@@ -181,11 +234,20 @@ export type ModuleComparisonRow = {
   /** Not built yet — shown as "Coming soon", never as included. */
   comingSoon: boolean;
   includedByPlanKey: Record<string, boolean>;
+  /** Cell text per plan in words: "Full", "50 per event", "Up to 3", "Soon", "—". */
+  levelByPlanKey: Record<string, string>;
+  freeKey: string | null;
+  fullKey: string | null;
+  /** What the full level adds (modules.description of the full key). */
+  fullDescription: string;
+  /** Price a month of the full level (modules.price_monthly_pkr); null = not sold alone. */
+  fullPriceMonthly: number | null;
 };
 
 export type ModuleComparison = {
   plans: PublicPlan[];
   modules: ModuleComparisonRow[];
+  moduleLimits: PublicModuleLimit[];
   emailCaps: {
     dailyByPlanKey: Record<string, number | null>;
     monthlyByPlanKey: Record<string, number | null>;
@@ -225,7 +287,14 @@ const FALLBACK_CATEGORY: Record<string, string> = {
 
 async function fetchModuleComparison(): Promise<ModuleComparison> {
   try {
-    const [plans, registry] = await Promise.all([fetchPublicPlans(), fetchPublicModules()]);
+    const [plans, registry, moduleLimits] = await Promise.all([
+      fetchPublicPlans(),
+      fetchPublicModules(),
+      fetchModuleLimits(),
+    ]);
+    const fullRows = await fetchFullLevelRows(
+      DISPLAY_MODULES.map((dm) => dm.fullKey).filter((k): k is NonNullable<typeof k> => Boolean(k)),
+    );
 
     // Organizer rows: one per public module (doc 30 §2), both levels folded together.
     const rowByKey = new Map(registry.map((mod) => [String(mod.key), mod]));
@@ -236,11 +305,18 @@ async function fetchModuleComparison(): Promise<ModuleComparison> {
       const keys = moduleKeysOf(dm);
       const base = rowByKey.get(nameKey(dm)) ?? keys.map((k) => rowByKey.get(k)).find(Boolean);
       if (!base) return []; // hidden by the owner (show_on_site off) or not in the registry
+      const comingSoon = dm.comingSoon || keys.some((k) => isComingSoonModule(k));
       const includedByPlanKey: Record<string, boolean> = {};
+      const levelByPlanKey: Record<string, string> = {};
       for (const plan of plans) {
         includedByPlanKey[plan.key] = keys.some((k) => (plan.included_modules ?? []).includes(k));
+        levelByPlanKey[plan.key] = moduleLevelCell(
+          { freeKey: dm.freeKey, fullKey: dm.fullKey, comingSoon },
+          plan,
+          moduleLimits,
+        );
       }
-      const comingSoon = dm.comingSoon || keys.some((k) => isComingSoonModule(k));
+      const full = dm.fullKey ? fullRows.get(dm.fullKey) : undefined;
       const description = base.description ?? "";
       return [
         {
@@ -254,6 +330,11 @@ async function fetchModuleComparison(): Promise<ModuleComparison> {
           sort: index,
           comingSoon,
           includedByPlanKey,
+          levelByPlanKey,
+          freeKey: dm.freeKey,
+          fullKey: dm.fullKey,
+          fullDescription: full?.description ?? "",
+          fullPriceMonthly: comingSoon ? null : (full?.priceMonthly ?? null),
         },
       ];
     });
@@ -262,8 +343,10 @@ async function fetchModuleComparison(): Promise<ModuleComparison> {
     const vendorRows: ModuleComparisonRow[] = vendorRegistry.map((mod) => {
       const key = String(mod.key);
       const includedByPlanKey: Record<string, boolean> = {};
+      const levelByPlanKey: Record<string, string> = {};
       for (const plan of plans) {
         includedByPlanKey[plan.key] = (plan.included_modules ?? []).includes(key);
+        levelByPlanKey[plan.key] = includedByPlanKey[plan.key] ? "Included" : "—";
       }
       const audience = mod.audience === "vendor" ? "vendor" : "organizer";
       const comingSoon = Boolean(mod.coming_soon) || isComingSoonModule(key);
@@ -279,6 +362,13 @@ async function fetchModuleComparison(): Promise<ModuleComparison> {
         sort: mod.sort_order ?? 0,
         comingSoon,
         includedByPlanKey,
+        levelByPlanKey: comingSoon
+          ? Object.fromEntries(plans.map((p) => [p.key, "Soon"]))
+          : levelByPlanKey,
+        freeKey: key,
+        fullKey: null,
+        fullDescription: "",
+        fullPriceMonthly: null,
       };
     });
     const modules = [...organizerRows, ...vendorRows];
@@ -294,12 +384,18 @@ async function fetchModuleComparison(): Promise<ModuleComparison> {
       if (daily != null || monthly != null) hasCaps = true;
     }
 
-    return { plans, modules, emailCaps: { dailyByPlanKey, monthlyByPlanKey, hasCaps } };
+    return {
+      plans,
+      modules,
+      moduleLimits,
+      emailCaps: { dailyByPlanKey, monthlyByPlanKey, hasCaps },
+    };
   } catch (err) {
     console.error("[getModuleComparison]", err);
     return {
       plans: [],
       modules: [],
+      moduleLimits: [],
       emailCaps: { dailyByPlanKey: {}, monthlyByPlanKey: {}, hasCaps: false },
     };
   }

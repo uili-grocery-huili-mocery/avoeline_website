@@ -120,12 +120,19 @@ the site fills it from Admin → Plans when the page renders, so text and plan r
 | `{{limit:free:registrations}}` | registrations per event; also `events`, `storage`, `seats` ("unlimited" when empty) |
 | `{{email:pro:day}}`, `{{email:pro:month}}` | email caps |
 | `{{monthsfree:pro}}` | "2 months" (yearly saving, calculated) |
+| `{{price:event_pass}}` | a one-time plan's `price_once` ("PKR 7,999") |
+| `{{mlimit:certificates}}`, `{{mlimit:ai_planner_full:enterprise}}` | a module limit from `module_limits` (the every-plan row, or that plan's own row) |
 
 Plan cards show the limit lines automatically from `plan_limits` and the email caps; the owner
 writes only the extra highlights. The yearly badge ("N months free") is calculated. Tick
 **Show the price as a starting price** in Admin → Plans for a "From PKR …" price; leave the price
 empty for "Custom quote". The /plans heading, FAQ title and closing banner are the hero, FAQ and
 CTA blocks of the **plans** page in Website → Pages; plan FAQs are the FAQ tab with scope "plans".
+The plans page also reads its **text blocks in order**: the 1st is the summary under the hero,
+the 2nd is the title and intro of "Or pick only the modules you need", the 3rd is the email note
+under the compare table. The compare table and module price table come from the plan rows,
+`module_limits` and Admin → Modules (description and monthly price of each full-level key).
+Home's pricing section uses the same plan cards as /plans; `/llms.txt` is built from the same rows.
 
 After a plan or content change made directly in the database (a migration), publish any page in
 Website → Pages or redeploy: the public site caches CMS data until a publish clears it.

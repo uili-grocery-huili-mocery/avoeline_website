@@ -7,6 +7,7 @@ import { getConnectionById } from "./connections.service";
 import {
   computeReserve,
   DEFAULT_TZ,
+  isPlanCapExemptKind,
   isTimeSensitiveKind,
   nextFreeAtFromTimestamps,
   nextMonthStartInTz,
@@ -137,13 +138,16 @@ export async function getCapacity(opts: {
   const plans = await resolvePlanLimits(opts.ownerId);
   const monthUsed = await usedThisMonth(conn.id, opts.ownerId, timeZone, now);
   // Plan daily: approximate with rolling window count (same as provider window for fairness)
+  // Tickets, confirmations, payment decisions, waitlist moves: never stopped by the plan's
+  // caps, only by Google's own limit (doc 30 §4.5).
+  const exempt = isPlanCapExemptKind(opts.kind);
   const planDailyRemaining = Math.max(0, plans.dailyCap - used24);
   const planMonthlyRemaining = Math.max(0, plans.monthlyCap - monthUsed);
 
   const remainingNow = remainingNowOf({
     providerRemaining,
-    planDailyRemaining,
-    planMonthlyRemaining,
+    planDailyRemaining: exempt ? providerRemaining : planDailyRemaining,
+    planMonthlyRemaining: exempt ? providerRemaining : planMonthlyRemaining,
   });
   const reserve = computeReserve(providerDailyLimit);
   const timeSensitive = isTimeSensitiveKind(opts.kind);
@@ -159,7 +163,7 @@ export async function getCapacity(opts: {
     new Date(conn.quotaExhaustedUntil).getTime() > now.getTime()
   ) {
     blockedReason = `Google quota exhausted until ${formatDateTime(conn.quotaExhaustedUntil)}.`;
-  } else if (planMonthlyRemaining <= 0) {
+  } else if (planMonthlyRemaining <= 0 && !exempt) {
     blockedReason = `Your plan allows ${plans.monthlyCap} emails a month; it resets on ${nextMonthStartInTz(now, timeZone).toLocaleDateString()}.`;
   } else if (remainingNow <= 0) {
     blockedReason = "No send capacity remaining right now.";

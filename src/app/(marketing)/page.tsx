@@ -100,7 +100,7 @@ export default async function HomePage() {
   const [page, live] = await Promise.all([getPublishedPage("home"), loadLiveMarketingData()]);
   const hasCms = Boolean(page);
   // FAQ JSON-LD must match the FAQ visitors see on this page (doc 27 §1.1 #5).
-  const faqItems = hasCms ? await getPageFaqItems("home", live.plans) : [];
+  const faqItems = hasCms ? await getPageFaqItems("home", live.plans, live.moduleLimits) : [];
   const faqLd = buildFaqPageJsonLd(getSiteOrigin(), faqItems);
   const offers = buildPlanOffers(live.plans.filter((p) => p.audience !== "vendor"));
 

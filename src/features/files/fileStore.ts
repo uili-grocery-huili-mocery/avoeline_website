@@ -32,9 +32,12 @@ export const fileStore: FileStore = {
     const bytes = Buffer.isBuffer(input.bytes) ? input.bytes : Buffer.from(input.bytes);
     const checksum = input.checksum || sha256Hex(bytes);
 
+    // Doc 30 §4.5: a full quota never blocks an attendee's payment proof (it is still
+    // counted and logged); only the organizer's own uploads are stopped.
     const quota = await assertStorageQuota({
       organizerId: input.organizerId,
       addBytes: bytes.length,
+      neverBlock: input.category === "payment_proof",
     });
     if (!quota.ok) throw Object.assign(new Error(quota.error), { status: 413 });
 
