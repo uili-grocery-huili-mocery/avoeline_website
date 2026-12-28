@@ -18,9 +18,9 @@ export default async function MakingTemplate({
   const event = await assertOwnedEvent(eventId);
   if (!event) notFound();
 
-  const { hasModuleAccess } = await import("@/src/features/permissions/server");
+  const { hasEventModuleAccess } = await import("@/src/features/permissions/server");
   // The design editor is the full level (doc 30 §2.2); Free uses the built-in designs.
-  if (!(await hasModuleAccess(organizer_id, "certificates_full"))) {
+  if (!(await hasEventModuleAccess(organizer_id, eventId, "certificates_full"))) {
     const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return (
       <LockedModulePanel

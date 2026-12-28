@@ -40,6 +40,33 @@ the usage line (`QuotaNotice`), amber from 80%. Items already above a new limit 
 is checked. `getEffectiveLimits()` is the one place plan limits are worked out (Event Passes and
 top-ups join it in Phase 3).
 
+## Event Pass and top-ups (Phase 3, doc 30 §5 and §3.3)
+
+- **Event Pass**: the `event_pass` plan row (one-time, `billing_kind = one_time`, price in
+  `price_once`, PKR 7,999; modules = its `included_modules`; limits in `plan_limits`: 1,000
+  registrations, 5 GB added, 10 staff seats). It is never an account's `plan_type` (sign-up, plan
+  admin and tenant edits refuse it). It stays off the public pricing page until Phase 4.
+- Bought on the event (**Event Pass** button in the event header → `/organizer/…/events/…/pass`):
+  bank transfer + screenshot → `payments.reference_type = event_pass` → Admin → Billing → Pending.
+  On approval it starts now and ends on the later of 90 days and 7 days after the event, at most
+  180 days (so it can be bought only when the event ends within 173 days; the page says from
+  when). If the event's dates move, the end is recalculated; it never ends while the event is live.
+- Access: `hasEventModuleAccess(organizer, event, key)` / `getEventModuleAccessLevel` — the
+  organizer's own access, or an active pass on that event. A pass never helps another event; a
+  personal or organization block still wins; after it ends, full features are read-only for 30
+  days. Event tabs, certificates, hackathon writes, own vendors, staff roles and exports use it.
+- Limits (`getEffectiveLimits`): registrations = max(plan, pass) + top-ups on that event;
+  storage = plan + 5 GB per active pass + storage top-ups; seats = max(plan, 10 with a pass);
+  events with an active pass do not count toward active events.
+- Yearly plan within 30 days of a paid pass starting: the pass price is taken off at checkout and
+  the pass is marked `credited` when the plan payment is approved.
+- Owner grant: Admin → Billing → Pending → **Grant an Event Pass** (launch offer / support).
+- **Top-ups** (`topup_products`, owner-editable): 500 registrations (PKR 1,500 once, one event) and
+  10 GB storage (PKR 299 a month), bought on the same page, approved in the same queue.
+- Not yet: pass email caps (500 a day / 5,000 in total) are stored in `plan_email_limits` but
+  sending still follows the account plan; the AI Planner treats an active pass as the full
+  level (200 a month) until it can choose an event (feature F12).
+
 ## Draft limits seeded (§11.1)
 
 | Plan key | Active events | Attendees / event | Storage | Staff seats |

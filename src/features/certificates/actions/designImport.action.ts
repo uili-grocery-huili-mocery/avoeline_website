@@ -5,7 +5,7 @@ import { z } from "zod";
 import { MEDIA_BUCKET, supabaseAdmin } from "@/data/supabase";
 import { getPublicEnv } from "@/src/env";
 import { assertOwnedEvent } from "@/src/features/events/server";
-import { hasModuleAccess } from "@/src/features/permissions/server";
+import { hasEventModuleAccess } from "@/src/features/permissions/server";
 import { pathForUploadKind } from "@/src/features/files";
 import { assertMediaQuota, recordMediaUsage } from "@/src/features/media/server";
 import {
@@ -27,7 +27,7 @@ async function gate(eventId: string) {
   const event = await assertOwnedEvent(eventId);
   if (!event) return { error: "You cannot edit that event's certificate template." } as const;
   // Design import is part of the full level (doc 30 §2.2).
-  const allowed = await hasModuleAccess(event.organizerId, "certificates_full");
+  const allowed = await hasEventModuleAccess(event.organizerId, event.id, "certificates_full");
   if (!allowed)
     return {
       error: "Design import is part of the full Certificates module. Upgrade on the Modules page.",

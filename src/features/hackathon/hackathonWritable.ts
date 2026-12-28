@@ -2,7 +2,7 @@ import "server-only";
 
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
-import { hasModuleAccess } from "@/src/features/permissions/server";
+import { hasEventModuleAccess } from "@/src/features/permissions/server";
 
 /** Shown to participants when the organizer's Hackathon module has lapsed (read-only). */
 export const HACKATHON_READ_ONLY_MESSAGE =
@@ -22,5 +22,6 @@ export async function hackathonWritable(eventId: string): Promise<boolean> {
     .maybeSingle();
   const organizerId = String(data?.organizer_id || "");
   if (!organizerId) return false;
-  return hasModuleAccess(organizerId, "hackathon_ops");
+  // An active Event Pass on this event unlocks hackathon tools too (doc 30 §5).
+  return hasEventModuleAccess(organizerId, eventId, "hackathon_ops");
 }

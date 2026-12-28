@@ -6,7 +6,7 @@ import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { assertEventActor } from "@/src/features/events/server";
 import { AuthService } from "@/src/features/auth/server";
-import { hasModuleAccess } from "@/src/features/permissions/server";
+import { hasEventModuleAccess } from "@/src/features/permissions/server";
 import { ActionResult, fail, ok } from "@/src/lib/action";
 import { isExternalVendorStatus } from "../types";
 
@@ -18,7 +18,7 @@ export async function saveExternalVendorAction(
     const eventId = String(formData.get("eventId") ?? "").trim();
     const event = await assertEventActor(eventId, "vendors");
     if (!event) return fail("You cannot manage vendors for that event.");
-    if (!(await hasModuleAccess(event.organizerId, "vendor_store"))) {
+    if (!(await hasEventModuleAccess(event.organizerId, event.id, "vendor_store"))) {
       return fail("Vendor Marketplace is not enabled for this organizer.");
     }
     const name = String(formData.get("name") ?? "").trim();
@@ -71,7 +71,7 @@ export async function deleteExternalVendorAction(formData: FormData): Promise<vo
   const id = String(formData.get("id") ?? "").trim();
   const event = await assertEventActor(eventId, "vendors");
   if (!event || !id) return;
-  if (!(await hasModuleAccess(event.organizerId, "vendor_store"))) return;
+  if (!(await hasEventModuleAccess(event.organizerId, event.id, "vendor_store"))) return;
   await supabaseAdmin
     .from(TABLES.EVENT_EXTERNAL_VENDORS)
     .delete()

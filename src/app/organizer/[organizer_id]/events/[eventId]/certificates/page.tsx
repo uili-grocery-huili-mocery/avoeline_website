@@ -25,8 +25,8 @@ export default async function CertificateIssuancePage({
   const owned = await assertEventViewer(eventId, "certificates");
   if (!owned) notFound();
 
-  const { getModuleAccessLevel } = await import("@/src/features/permissions/server");
-  const certLevel = await getModuleAccessLevel(organizer_id, "certificates");
+  const { getEventModuleAccessLevel } = await import("@/src/features/permissions/server");
+  const certLevel = await getEventModuleAccessLevel(organizer_id, eventId, "certificates");
   if (certLevel === "none") {
     const { LockedModulePanel } = await import("@/src/features/permissions/ui");
     return <LockedModulePanel moduleKey="certificates" />;

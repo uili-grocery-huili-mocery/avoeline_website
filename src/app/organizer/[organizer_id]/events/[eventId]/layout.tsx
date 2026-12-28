@@ -66,7 +66,7 @@ export default async function EventLayout({
   const [grant, pathname, levels, hackathonOn] = await Promise.all([
     getStaffEventGrant(eventId),
     headers().then((h) => h.get("x-pathname") || ""),
-    moduleLevels(organizer_id, eventShellGateKeys(MODULE_MANIFESTS)),
+    moduleLevels(organizer_id, eventShellGateKeys(MODULE_MANIFESTS), eventId),
     eventIsHackathon(event),
   ]);
 
@@ -188,6 +188,12 @@ export default async function EventLayout({
                 className={buttonClass("secondary", "sm")}
               >
                 Edit event
+              </Link>
+              <Link
+                href={`/organizer/${organizer_id}/events/${eventId}/pass`}
+                className={buttonClass("secondary", "sm")}
+              >
+                Event Pass
               </Link>
               <ArchiveEventForm
                 eventId={eventId}

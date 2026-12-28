@@ -33,7 +33,7 @@ import { answerText } from "@/src/lib/customFields";
 import { isCheckedIn } from "@/src/features/event_attendee";
 import type { CsvColumn } from "@/src/lib/csv";
 import { assertEventActor } from "@/src/features/events/server";
-import { hasModuleAccess } from "@/src/features/permissions/server";
+import { hasEventModuleAccess } from "@/src/features/permissions/server";
 import { TeamEngineService } from "@/src/features/teams/server";
 import { APPLICANT_STATUS_LABEL } from "@/src/features/teams";
 import { getEventOrganizations } from "@/src/features/organizations/server";
@@ -84,7 +84,11 @@ export async function exportEventSheetAction(request: SheetRequest): Promise<Exp
     const base = `${SHEET_META[kind].basename}-${title}`;
 
     if (kind === "staff") {
-      const advanced = await hasModuleAccess(event.organizerId, "teams_advanced_roles");
+      const advanced = await hasEventModuleAccess(
+        event.organizerId,
+        event.id,
+        "teams_advanced_roles",
+      );
       const teams = await TeamEngineService.getTeamsByContext({
         contextType: "event_staff",
         eventId,

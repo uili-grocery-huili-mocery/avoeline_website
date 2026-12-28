@@ -4,7 +4,7 @@ import { finishForm } from "@/src/lib/formRedirect";
 import { ok, fail } from "@/src/lib/action";
 import { looksLikeEmail, normalizeEmail } from "@/src/features/access";
 import { assertOwnedEvent } from "@/src/features/events/server";
-import { hasModuleAccess } from "@/src/features/permissions/server";
+import { hasEventModuleAccess, hasModuleAccess } from "@/src/features/permissions/server";
 import { TeamEngineService } from "@/src/features/teams/teamEngine.service";
 import {
   APPLICANT_STATUSES,
@@ -17,7 +17,7 @@ import type { DynamicFieldDefinition } from "@/src/shared_components/DynamicFiel
 async function requireAdvanced(eventId: string) {
   const event = await assertOwnedEvent(eventId);
   if (!event) return { event: null as null, error: "Not allowed." as const };
-  const allowed = await hasModuleAccess(event.organizerId, "teams_advanced_roles");
+  const allowed = await hasEventModuleAccess(event.organizerId, event.id, "teams_advanced_roles");
   if (!allowed)
     return { event: null as null, error: "Advanced team roles are locked on this plan." as const };
   return { event, error: null };

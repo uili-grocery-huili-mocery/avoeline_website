@@ -19,3 +19,23 @@ export {
   reserveCertificates,
   type ModuleQuota,
 } from "./moduleLimits.service";
+export {
+  EVENT_PASS_REFERENCE,
+  EVENT_TOPUP_REFERENCE,
+  activateEventPassFromPayment,
+  activateTopupFromPayment,
+  creditablePassFor,
+  eventPassPrice,
+  getEventPassState,
+  grantEventPass,
+  listTopupProducts,
+  markPassCredited,
+  recalcEventPass,
+  rejectEventPassPayment,
+  rejectTopupPayment,
+  requestEventPass,
+  requestTopup,
+  type EventPassState,
+  type TopupProduct,
+} from "./eventPass.service";
+export { activePassesOf, getEffectiveLimits as effectiveLimitsFor } from "./planLimits.service";

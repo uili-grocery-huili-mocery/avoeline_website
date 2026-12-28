@@ -418,6 +418,34 @@ describe("role matrix (temporary users)", () => {
     assert.deepEqual(await read(U.vendor, "select status from vendor_profiles"), []);
     assert.deepEqual(await read(null, "select status from vendor_profiles"), []);
   });
+  it("event passes: one live pass per event; organizers see only their own (doc 30 §5)", async () => {
+    const pass = await ins("event_passes", {
+      organizer_id: U.orgA,
+      event_id: ev.aPub.id,
+      status: "active",
+      starts_at: new Date().toISOString(),
+      ends_at: new Date(Date.now() + 86400000).toISOString(),
+    });
+    // A second live (pending or active) pass on the same event is refused.
+    await assert.rejects(
+      ins("event_passes", {
+        organizer_id: U.orgA,
+        event_id: ev.aPub.id,
+        status: "pending_payment",
+      }),
+    );
+    const own = await read(U.orgA, "select id from event_passes");
+    assert.deepEqual(
+      own.map((r) => r.id),
+      [pass.id],
+    );
+    assert.deepEqual(await read(U.orgB, "select id from event_passes"), []);
+    assert.deepEqual(await read(null, "select id from event_passes"), []);
+    // Organizers cannot write passes or top-ups themselves.
+    const w = await as(U.orgA, `update event_passes set status = 'active' where id = '${pass.id}'`);
+    assert.match(String(w.error), /permission denied|row-level security/);
+  });
+
   it("bookings: the two parties only", async () => {
     assert.equal((await read(U.vendor, "select id from bookings")).length, 1);
     assert.deepEqual(await read(U.orgB, "select id from bookings"), []);

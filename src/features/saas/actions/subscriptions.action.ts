@@ -116,6 +116,9 @@ export const changePlanAction = safeAction({
       });
     }
 
+    if (input.toPlan === "event_pass") {
+      return safeFail("VALIDATION", "An Event Pass is bought per event, not set as a plan.");
+    }
     if (isDowngrade && !input.reason?.trim()) {
       return safeFail("VALIDATION", "A reason is required when downgrading.");
     }

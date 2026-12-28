@@ -10,7 +10,8 @@ describe("module gate source regressions (T9)", () => {
       join(process.cwd(), "src/features/certificates/actions/issueCertificates.action.ts"),
       "utf8",
     );
-    assert.match(src, /hasModuleAccess\(event\.organizerId,\s*"certificates"\)/);
+    // Phase 3: event-scoped (an Event Pass on the event counts).
+    assert.match(src, /hasEventModuleAccess\(event\.organizerId,\s*event\.id,\s*"certificates"\)/);
     assert.match(src, /safeFail\("MODULE"/);
   });
 

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { assertOwnedEvent } from "@/src/features/events/server";
-import { hasModuleAccess } from "@/src/features/permissions/server";
+import { hasEventModuleAccess } from "@/src/features/permissions/server";
 import {
   ensureTemplateForEvent,
   publishTemplate,
@@ -31,8 +31,9 @@ async function gate(eventId: string, level: "free" | "full" = "free") {
   const event = await assertOwnedEvent(eventId);
   if (!event)
     return safeFail("FORBIDDEN", "You cannot edit that event's certificate template.") as never;
-  const allowed = await hasModuleAccess(
+  const allowed = await hasEventModuleAccess(
     event.organizerId,
+    event.id,
     level === "full" ? "certificates_full" : "certificates",
   );
   if (!allowed)

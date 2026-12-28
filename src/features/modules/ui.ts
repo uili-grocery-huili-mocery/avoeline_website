@@ -4,3 +4,4 @@
  * Other modules and app/ pages import modules only through index.ts / server.ts / actions.ts / ui.ts.
  */
 export { RecommendedModulesHint } from "./components/RecommendedModulesHint";
+export { BankDetails } from "./components/ModulesBoard";

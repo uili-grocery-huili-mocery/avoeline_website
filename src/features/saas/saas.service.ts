@@ -51,6 +51,9 @@ export type PlanRow = {
   audience?: string | null;
   /** Show the price as "From PKR x" on the public site. */
   price_from?: boolean | null;
+  /** free | recurring | one_time (one_time = the Event Pass, never an account plan). */
+  billing_kind?: string | null;
+  price_once?: number | string | null;
   email_daily_cap?: number | null;
   email_monthly_cap?: number | null;
   /** plan_email_limits.max_per_send (loaded by withPlanLimits). */

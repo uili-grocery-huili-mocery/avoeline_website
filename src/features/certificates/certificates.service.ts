@@ -17,14 +17,17 @@ import type { CertificateRow, CertificateTemplateRow } from "./types";
 import { renderCertificatePdf, renderCertificateSvg } from "./renderCertificate";
 import { toPdfSafeAssets } from "./pdfAssets.server";
 import { rasterizeCertificateText } from "./textRaster.server";
-import { hasModuleAccess } from "@/src/features/permissions/server";
+import { hasEventModuleAccess } from "@/src/features/permissions/server";
 
 /** Free Certificates level carries a small mark; the full level does not (doc 30 §2.2). */
 export const CERTIFICATE_FREE_MARK = "Made with Avoeline";
 
-async function certificateMark(organizerId: string): Promise<string | undefined> {
+async function certificateMark(
+  organizerId: string,
+  eventId: string | null,
+): Promise<string | undefined> {
   if (!organizerId) return undefined;
-  return (await hasModuleAccess(organizerId, "certificates_full"))
+  return (await hasEventModuleAccess(organizerId, eventId, "certificates_full"))
     ? undefined
     : CERTIFICATE_FREE_MARK;
 }
@@ -400,7 +403,7 @@ export async function renderCertPdfBytes(cert: CertificateRow): Promise<Uint8Arr
   const bundle = await loadRenderBundle(cert);
   return renderCertificatePdf(bundle.layout, bundle.data, await toPdfSafeAssets(bundle.assets), {
     rasterText: rasterizeCertificateText,
-    mark: await certificateMark(cert.organizerId),
+    mark: await certificateMark(cert.organizerId, cert.eventId),
   });
 }
 

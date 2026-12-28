@@ -115,19 +115,22 @@ export async function assertOwnedEvent(eventId: string): Promise<EventModel | nu
  * read-only window still opens, so organizers can see their data.
  */
 export async function eventPassesModuleGate(
-  event: Pick<EventModel, "organizerId">,
+  event: Pick<EventModel, "organizerId"> & { id?: string | null },
   tab?: string,
   mode: "write" | "read" = "write",
 ): Promise<boolean> {
   if (!tab) return true;
   const keys = EVENT_TAB_GATES[tab];
   if (!keys?.length) return true;
-  const { hasModuleAccess, getModuleAccessLevel } =
+  // Event-scoped: an active Event Pass on this event unlocks its modules (doc 30 §5).
+  const { hasEventModuleAccess, getEventModuleAccessLevel } =
     await import("@/src/features/permissions/server");
+  const eventId = event.id ?? null;
   for (const key of keys) {
     if (mode === "read") {
-      if ((await getModuleAccessLevel(event.organizerId, key)) !== "none") return true;
-    } else if (await hasModuleAccess(event.organizerId, key)) return true;
+      if ((await getEventModuleAccessLevel(event.organizerId, eventId, key)) !== "none")
+        return true;
+    } else if (await hasEventModuleAccess(event.organizerId, eventId, key)) return true;
   }
   return false;
 }

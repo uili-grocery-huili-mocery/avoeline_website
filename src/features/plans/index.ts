@@ -14,3 +14,14 @@ export {
   type QuotaDecision,
   type QuotaKind,
 } from "./moduleLimits.logic";
+export {
+  PASS_BUY_WINDOW_DAYS,
+  PASS_MAX_DAYS,
+  canBuyPass,
+  passEndsAt,
+  passIsActive,
+  passInReadOnlyWindow,
+  passStatusLine,
+  type PassRow,
+} from "./eventPass.logic";
+export { combineLimits } from "./effectiveLimits.logic";

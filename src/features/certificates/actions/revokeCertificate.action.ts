@@ -22,8 +22,8 @@ export const revokeCertificateAction = safeAction({
   run: async ({ eventId, certificateId }) => {
     const event = await assertOwnedEvent(eventId);
     if (!event) return safeFail("FORBIDDEN", "You cannot revoke certificates for that event.");
-    const { hasModuleAccess } = await import("@/src/features/permissions/server");
-    if (!(await hasModuleAccess(event.organizerId, "certificates"))) {
+    const { hasEventModuleAccess } = await import("@/src/features/permissions/server");
+    if (!(await hasEventModuleAccess(event.organizerId, event.id, "certificates"))) {
       return safeFail("MODULE", "Renew the Certificates module to revoke certificates.");
     }
     const limited = rateLimit(`cert:revoke:${eventId}`, 30, 60);
