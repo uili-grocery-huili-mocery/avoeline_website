@@ -479,6 +479,40 @@ describe("role matrix (temporary users)", () => {
     assert.equal(after.proof_checksum, null);
   });
 
+  it("F2: a payment proof stops the seat timer", async () => {
+    const due = new Date(Date.now() + 3600_000).toISOString();
+    const r = await ins("registrations", {
+      event_id: ev.aPub.id,
+      organizer_id: U.orgA,
+      attendee_email: "f2@qa.test",
+      attendee_name: "F2",
+      short_code: "AVO-F2TEST",
+      status: "awaiting_payment",
+      payment_due_at: due,
+    });
+    let [row] = await q("select payment_due_at from registrations where id = $1", [r.id]);
+    assert.ok(row.payment_due_at, "timer set without a proof");
+    await q(
+      "update registrations set payment_proof_path = 'file:00000000-0000-4000-8000-000000000000' where id = $1",
+      [r.id],
+    );
+    [row] = await q("select payment_due_at from registrations where id = $1", [r.id]);
+    assert.equal(row.payment_due_at, null);
+    // A registration created with a proof never gets a timer.
+    const p = await ins("registrations", {
+      event_id: ev.aPub.id,
+      organizer_id: U.orgA,
+      attendee_email: "f2b@qa.test",
+      attendee_name: "F2b",
+      short_code: "AVO-F2TES2",
+      status: "awaiting_payment",
+      payment_due_at: due,
+      payment_proof_path: "legacy/proof.png",
+    });
+    [row] = await q("select payment_due_at from registrations where id = $1", [p.id]);
+    assert.equal(row.payment_due_at, null);
+  });
+
   it("bookings: the two parties only", async () => {
     assert.equal((await read(U.vendor, "select id from bookings")).length, 1);
     assert.deepEqual(await read(U.orgB, "select id from bookings"), []);

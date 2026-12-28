@@ -29,6 +29,8 @@ import { listTracks } from "@/src/features/hackathon/server";
 import { trackDueAmount } from "@/src/features/hackathon";
 import { listRegistrationGroups } from "@/src/features/registration_groups/server";
 import { checkPlanLimit } from "@/src/features/plans/server";
+import { paymentDueAt } from "@/src/lib/paymentHold.logic";
+import { getPaymentHoldHours } from "./paymentHold.service";
 
 /**
  * One refusal code per access denial, so the form explains what is missing
@@ -483,6 +485,21 @@ export async function createPublicRegistration(
         ? "pending"
         : "confirmed";
 
+  // F2: an unpaid seat may be held for a set time. Groups and hackathon teams are left
+  // out — one person pays for everyone, so members must not time out on their own.
+  const inGroup = Boolean(
+    extras?.holdForTeamPayment || extras?.groupId || extras?.groupRole || extras?.hackathonRole,
+  );
+  const dueAt =
+    status === "awaiting_payment" && !inGroup
+      ? paymentDueAt({
+          holdHours: await getPaymentHoldHours(event.id),
+          owesMoney: true,
+          hasProof: Boolean(extras?.proofPath),
+          inGroup,
+        })
+      : null;
+
   let shortCode = generateShortCode();
 
   const registration: Registration = {
@@ -593,6 +610,7 @@ export async function createPublicRegistration(
         payment_status: payStatusToDb(registration.payment?.paymentStatus),
         amount_paid: registration.payment?.amountPaid ?? 0,
         payment_proof_path: registration.payment?.proofPath ?? null,
+        payment_due_at: dueAt,
         checked_in: false,
         qr_code_data: registration.qrCode?.data || "",
         // O1 A6 / N4: on-demand QR via signed token path — never store image URLs

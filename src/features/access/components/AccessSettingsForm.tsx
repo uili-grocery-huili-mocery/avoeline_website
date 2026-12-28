@@ -8,6 +8,7 @@ import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
 import type { ActionResult } from "@/src/lib/action";
 import { saveAccessSettings } from "../actions/accessSettings.action";
 import { ACCESS_TYPES, ACCESS_TYPE_META, type EventAccess, type EventAccessType } from "../types";
+import { PAYMENT_HOLD_CHOICES, holdChoiceLabel } from "@/src/lib/paymentHold.logic";
 
 const TYPE_ICONS: Record<
   EventAccessType,
@@ -28,11 +29,14 @@ export function AccessSettingsForm({
   visibility,
   accessCode,
   access,
+  paymentHoldHours = 0,
 }: {
   eventId: string;
   visibility: EventAccessType;
   accessCode: string | null;
   access: EventAccess;
+  /** F2: hold unpaid seats for this many hours (0 = off). */
+  paymentHoldHours?: number;
 }) {
   const [state, formAction] = useActionState<ActionResult | null, FormData>(
     saveAccessSettings,
@@ -182,6 +186,27 @@ export function AccessSettingsForm({
             Once full, put new registrants on a waitlist and promote them as places free up
           </span>
         </label>
+        <div className="pt-1">
+          <label className={labelClass} htmlFor="paymentHoldHours">
+            Hold unpaid seats for
+          </label>
+          <select
+            id="paymentHoldHours"
+            name="paymentHoldHours"
+            defaultValue={String(paymentHoldHours)}
+            className={`${fieldClass} max-w-xs`}
+          >
+            {PAYMENT_HOLD_CHOICES.map((h) => (
+              <option key={h} value={h}>
+                {holdChoiceLabel(h)}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-ink-soft">
+            Paid tickets only. If no payment proof arrives in time, the registration is cancelled,
+            the seat opens and the waitlist moves. Sending a proof stops the timer.
+          </p>
+        </div>
       </div>
 
       <div className="flex justify-end border-t border-line pt-5">

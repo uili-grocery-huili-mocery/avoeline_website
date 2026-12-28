@@ -8,6 +8,7 @@ import { isAccessType, DEFAULT_ATTENDEE_TIERS } from "../types";
 import { toDbVisibility } from "../lib/accessVisibility";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+import { parseHoldHours } from "@/src/lib/paymentHold.logic";
 
 /** One item per line, blanks dropped, duplicates collapsed, order kept. */
 function parseLines(value: unknown): string[] {
@@ -52,6 +53,8 @@ export async function saveAccessSettings(
     const allowTiersSelfSelect = formData.get("allowTiersSelfSelect") === "on";
     const requiresApproval = formData.get("requiresApproval") === "on";
     const waitlistEnabled = formData.get("waitlistEnabled") === "on";
+    // F2: only the allowed values are stored; anything else turns the timer off.
+    const paymentHoldHours = parseHoldHours(formData.get("paymentHoldHours"));
 
     const { data: row } = await supabaseAdmin
       .from(TABLES.EVENTS)
@@ -65,6 +68,7 @@ export async function saveAccessSettings(
 
     const nextExtra = {
       ...prevExtra,
+      paymentHoldHours,
       access: {
         accessType: dbVisibility,
         attendeeTiers,

@@ -33,6 +33,8 @@ export type RegistrationReceivedProps = AttendeeEmailBaseProps & {
   attendeeName: string;
   formAnswers: Array<{ label: string; value: string }>;
   paymentStatus?: string | null;
+  /** F2: "Write this code in your transfer note…" and the payment deadline. */
+  paymentNotes?: string[];
 };
 
 export type RegistrationConfirmedProps = AttendeeEmailBaseProps & {

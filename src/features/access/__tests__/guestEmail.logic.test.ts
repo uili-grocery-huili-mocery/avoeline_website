@@ -8,6 +8,14 @@ import {
   type GuestEmailRow,
 } from "../guestEmail.logic";
 import { owesPayment, waitlistPromotionStatus } from "../waitlistPromotion.logic";
+import {
+  PAYMENT_HOLD_CHOICES,
+  parseHoldHours,
+  paymentDeadlineLine,
+  paymentDueAt,
+  transferNoteLine,
+  owesWithoutProof,
+} from "@/src/lib/paymentHold.logic";
 
 describe("waitlist promotion (doc 30 §6.2)", () => {
   it("a person who still owes money becomes awaiting payment, never confirmed", () => {
@@ -152,5 +160,63 @@ describe("guestEmail.logic", () => {
     assert.equal(preview.subject, "Sub Alex");
     assert.match(preview.html, /&lt;b&gt;/);
     assert.match(preview.html, /https:\/\/app\/i/);
+  });
+});
+
+describe("F2 payment code and seat timer", () => {
+  const now = new Date("2027-01-10T10:00:00Z");
+  it("only allows off, 1, 6, 24, 48 or 72 hours", () => {
+    assert.deepEqual([...PAYMENT_HOLD_CHOICES], [0, 1, 6, 24, 48, 72]);
+    assert.equal(parseHoldHours("24"), 24);
+    assert.equal(parseHoldHours("5"), 0);
+    assert.equal(parseHoldHours(null), 0);
+  });
+  it("sets a deadline only for someone who owes money and has sent no proof", () => {
+    const base = { holdHours: 6, owesMoney: true, hasProof: false, inGroup: false, now };
+    assert.equal(paymentDueAt(base), "2027-01-10T16:00:00.000Z");
+    assert.equal(paymentDueAt({ ...base, holdHours: 0 }), null);
+    assert.equal(paymentDueAt({ ...base, owesMoney: false }), null);
+    assert.equal(paymentDueAt({ ...base, hasProof: true }), null);
+    assert.equal(paymentDueAt({ ...base, inGroup: true }), null);
+  });
+  it("wording for the ticket page and email", () => {
+    assert.equal(
+      transferNoteLine("AVO-ABC123"),
+      "Write this code in your transfer note: AVO-ABC123",
+    );
+    assert.equal(transferNoteLine(""), "");
+    const line = paymentDeadlineLine("2027-01-10T16:00:00.000Z", "Asia/Karachi");
+    assert.match(
+      line,
+      /^Pay and upload your proof by 10 Jan.*9:00.*pm\. After that, your seat is released\.$/i,
+    );
+    // Old events store "PKT"; that must not throw.
+    assert.match(paymentDeadlineLine("2027-01-10T16:00:00.000Z", "PKT"), /10 Jan/);
+    assert.equal(paymentDeadlineLine(null), "");
+  });
+});
+
+describe("F2 owesWithoutProof (stored as pending_approval, read back as pending)", () => {
+  const reg = (over: Record<string, unknown> = {}) => ({
+    status: "pending",
+    finalPrice: 1500,
+    payment: { paymentStatus: "pending", proofPath: null },
+    ...over,
+  });
+  it("is true for an unpaid seat without a proof", () => {
+    assert.equal(owesWithoutProof(reg()), true);
+    assert.equal(owesWithoutProof(reg({ status: "awaiting_payment" })), true);
+  });
+  it("is false once a proof is sent, when paid, free or not pending", () => {
+    assert.equal(
+      owesWithoutProof(reg({ payment: { paymentStatus: "pending", proofPath: "file:x" } })),
+      false,
+    );
+    assert.equal(
+      owesWithoutProof(reg({ payment: { paymentStatus: "completed", proofPath: null } })),
+      false,
+    );
+    assert.equal(owesWithoutProof(reg({ finalPrice: 0 })), false);
+    assert.equal(owesWithoutProof(reg({ status: "confirmed" })), false);
   });
 });

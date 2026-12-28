@@ -1630,6 +1630,39 @@
           }
         },
         {
+          "name": "payment-holds GET unauthorized",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status code\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"response time\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(10000);",
+                  "});",
+                  "pm.test(\"no sensitive fields\", function () {",
+                  "  const raw = (pm.response.text() || \"\") + (pm.response.headers.get(\"Location\") || \"\");",
+                  "  const lower = raw.toLowerCase();",
+                  "  pm.expect(lower).to.not.include(\"service_role\");",
+                  "  pm.expect(lower).to.not.include(\"access_token\");",
+                  "  pm.expect(lower).to.not.include(\"temporarypassword\");",
+                  "  pm.expect(lower).to.not.include(\"access_code\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cron/payment-holds",
+            "description": ""
+          }
+        },
+        {
           "name": "feature-override-expiry GET authorized",
           "event": [
             {
@@ -1664,6 +1697,44 @@
               }
             ],
             "url": "{{baseUrl}}/api/cron/feature-override-expiry",
+            "description": ""
+          }
+        },
+        {
+          "name": "payment-holds GET authorized",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status code\", function () {",
+                  "  pm.expect([200, 401, 500]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"response time\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(10000);",
+                  "});",
+                  "pm.test(\"no sensitive fields\", function () {",
+                  "  const raw = (pm.response.text() || \"\") + (pm.response.headers.get(\"Location\") || \"\");",
+                  "  const lower = raw.toLowerCase();",
+                  "  pm.expect(lower).to.not.include(\"service_role\");",
+                  "  pm.expect(lower).to.not.include(\"access_token\");",
+                  "  pm.expect(lower).to.not.include(\"temporarypassword\");",
+                  "  pm.expect(lower).to.not.include(\"access_code\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cronSecret}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cron/payment-holds",
             "description": ""
           }
         }
@@ -2009,6 +2080,29 @@
               "raw": "{{baseUrl}}/api/cron/feature-override-expiry",
               "host": ["{{baseUrl}}"],
               "path": ["api", "cron", "feature-override-expiry"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('rejects', () => pm.expect(pm.response.code).to.be.oneOf([401,403,404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET cron payment-holds no secret",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cron/payment-holds",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cron", "payment-holds"]
             }
           },
           "event": [

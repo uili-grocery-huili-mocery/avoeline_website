@@ -126,6 +126,7 @@ const cronPaths = [
   "/api/cron/sheet-syncs",
   "/api/cron/connections-health",
   "/api/cron/feature-override-expiry",
+  "/api/cron/payment-holds",
 ];
 
 for (const p of cronPaths) {
