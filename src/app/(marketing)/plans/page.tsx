@@ -3,6 +3,7 @@ import {
   getModuleComparison,
   getPlansPageCopy,
   getPublishedPage,
+  listModuleLimits,
   listPublicPlans,
   listVisibleFaqs,
   MarketingPageBlocks,
@@ -20,8 +21,12 @@ import { PlansPageContent } from "@/src/features/website/ui";
 
 export async function generateMetadata(): Promise<Metadata> {
   // Title and description are edited in Admin → Website → Pages → plans (SEO).
-  const [page, plans] = await Promise.all([getPublishedPage("plans"), listPublicPlans()]);
-  return buildPageMetadata(fillPlanTokensDeep(page?.seo, plans), {
+  const [page, plans, moduleLimits] = await Promise.all([
+    getPublishedPage("plans"),
+    listPublicPlans(),
+    listModuleLimits(),
+  ]);
+  return buildPageMetadata(fillPlanTokensDeep(page?.seo, plans, moduleLimits), {
     title: "Plans — Avoeline",
     description: "Avoeline plans and prices in PKR, with the modules and limits of each plan.",
     path: "/plans",
@@ -35,13 +40,14 @@ export default async function PlansPage() {
     listVisibleFaqs("plans"),
     getPlansPageCopy(),
   ]);
-  // {{price:…}} / {{limit:…}} tokens in owner text are filled from the plan rows.
+  // {{price:…}} / {{limit:…}} / {{mlimit:…}} tokens in owner text come from the rows.
+  const { moduleLimits } = comparison;
   const faqs = rawFaqs.map((f) => ({
     ...f,
-    question: fillPlanTokens(f.question, plans),
-    answer: fillPlanTokens(f.answer, plans),
+    question: fillPlanTokens(f.question, plans, moduleLimits),
+    answer: fillPlanTokens(f.answer, plans, moduleLimits),
   }));
-  const copy = fillPlanTokensDeep(rawCopy, plans);
+  const copy = fillPlanTokensDeep(rawCopy, plans, moduleLimits);
   const origin = getSiteOrigin();
   const faqLd = buildFaqPageJsonLd(
     `${origin}/plans`,

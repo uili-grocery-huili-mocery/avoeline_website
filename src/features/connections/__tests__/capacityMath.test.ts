@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  isPlanCapExemptKind,
+  isTimeSensitiveKind,
   buildSchedule,
   computeReserve,
   nextFreeAtFromTimestamps,
@@ -222,5 +224,26 @@ describe("capacityMath shared-pool / mid-batch semantics", () => {
       dailyChunk: 50,
     });
     assert.deepEqual(a, b);
+  });
+});
+
+describe("plan email caps never stop transactional mail (doc 30 §4.5, test 9)", () => {
+  it("tickets, confirmations and payment mail are exempt and sent first", () => {
+    for (const kind of [
+      "ticket",
+      "registration_confirmed",
+      "registration_received",
+      "registration_rejected",
+      "waitlist_promoted",
+      "payment",
+    ]) {
+      assert.equal(isPlanCapExemptKind(kind), true, kind);
+      assert.equal(isTimeSensitiveKind(kind), true, kind);
+    }
+  });
+  it("bulk invites and campaigns still count against the plan cap", () => {
+    for (const kind of ["invite", "bulk", "campaign", "announcement", undefined]) {
+      assert.equal(isPlanCapExemptKind(kind ?? ""), false, String(kind));
+    }
   });
 });

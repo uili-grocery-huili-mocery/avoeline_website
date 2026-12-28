@@ -52,6 +52,8 @@ export async function getStorageUsage(tenantId: string): Promise<StorageUsage> {
 export async function assertStorageQuota(opts: {
   organizerId: string;
   addBytes: number;
+  /** Attendee uploads that must never fail on the organizer's quota (payment proofs). */
+  neverBlock?: boolean;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const mode = planLimitMode();
   if (mode === "off" || !opts.organizerId) return { ok: true };
@@ -71,7 +73,7 @@ export async function assertStorageQuota(opts: {
       mode,
     });
   }
-  if (!d.allowed) {
+  if (!d.allowed && !opts.neverBlock) {
     return {
       ok: false,
       error: `Your plan includes ${formatBytes(usage.limitBytes ?? 0)} of storage and ${formatBytes(usage.usedBytes)} is used. Delete files you no longer need or upgrade your plan.`,

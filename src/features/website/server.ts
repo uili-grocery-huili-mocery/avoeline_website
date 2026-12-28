@@ -27,6 +27,7 @@ export {
   getLegalDocument,
   listVisibleFaqs,
   getModuleComparison,
+  listModuleLimits,
   listPublicPlans,
 } from "./marketingData.service";
 export { listSiteMedia, siteMediaPublicUrl } from "./mediaCms.service";

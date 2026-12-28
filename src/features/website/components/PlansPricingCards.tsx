@@ -24,6 +24,9 @@ export type PlansCardPlan = {
   currency: string;
   priceMonthly: number | null;
   priceYearly: number | null;
+  /** One-time price (Event Pass); used when oneTime is true. */
+  priceOnce: number | null;
+  oneTime: boolean;
   /** Owner switch: show the price as a starting price ("From PKR x"). */
   priceFrom: boolean;
   isRecommended: boolean;
@@ -40,12 +43,13 @@ export type PlansCardPlan = {
 export function PlansPricingCards({ plans }: { plans: PlansCardPlan[] }) {
   const [period, setPeriod] = useState<PlanBillingPeriod>("month");
   const showAnnual = useMemo(
-    () => plans.some((p) => p.priceYearly != null && Number(p.priceYearly) > 0),
+    () => plans.some((p) => !p.oneTime && p.priceYearly != null && Number(p.priceYearly) > 0),
     [plans],
   );
   // Smallest saving across paid plans, so the badge never over-promises.
   const savingsLabel = useMemo(() => {
     const months = plans
+      .filter((p) => !p.oneTime)
       .map((p) => annualMonthsFree({ price_monthly: p.priceMonthly, price_yearly: p.priceYearly }))
       .filter((m): m is number => m != null);
     return months.length ? annualSavingsLabel(Math.min(...months)) : null;
@@ -100,15 +104,20 @@ export function PlansPricingCards({ plans }: { plans: PlansCardPlan[] }) {
             price_monthly: plan.priceMonthly,
             price_yearly: plan.priceYearly,
             price_from: plan.priceFrom,
+            price_once: plan.priceOnce,
+            billing_kind: plan.oneTime ? "one_time" : null,
           };
-          const quoted = (period === "year" ? plan.priceYearly : plan.priceMonthly) == null;
+          const quoted = plan.oneTime
+            ? plan.priceOnce == null
+            : (period === "year" ? plan.priceYearly : plan.priceMonthly) == null;
           const priceLabel = formatPlanPrice(priceFields, period);
           const annualSubline =
-            period === "year" && !quoted && !plan.priceFrom
+            period === "year" && !quoted && !plan.priceFrom && !plan.oneTime
               ? formatAnnualEffectiveMonthly(priceFields)
               : null;
           const baseHref = plan.ctaHref || `/auth/signup?plan=${encodeURIComponent(plan.key)}`;
-          const href = withBillingPeriod(baseHref, period);
+          // A one-time price has no billing period to carry into sign-up.
+          const href = plan.oneTime ? baseHref : withBillingPeriod(baseHref, period);
           const cta = plan.ctaLabel || `Choose ${plan.name}`;
           const lines = [...plan.limitLines, ...plan.features];
 

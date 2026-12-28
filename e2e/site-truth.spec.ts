@@ -24,7 +24,7 @@ const NEVER = [
   /99\.4%/,
   /FBR ready/i,
   /24\/7/,
-  /\{\{\s*(price|limit|email|monthsfree)/i,
+  /\{\{\s*(price|limit|email|monthsfree|mlimit)/i,
 ];
 
 function expectClean(text: string, where: string) {
@@ -86,6 +86,64 @@ test.describe("public site tells the truth (Phase 0)", () => {
     const text = await bodyText(page);
     expect(text).toContain("Amazon Web Services");
     expect(text).not.toMatch(/for example Vercel/);
+  });
+});
+
+/** "PKR 4,999"-style amounts in a string, in order. */
+const amounts = (s: string) => [...s.matchAll(/PKR\s?([\d,]+)/g)].map((m) => m[1]);
+
+test.describe("price page (Phase 4, doc 30 §9)", () => {
+  test("/plans: Event Pass card, words in the compare table, module prices", async ({ page }) => {
+    await page.goto("/plans", nav);
+    const text = await bodyText(page);
+    expectClean(text, "/plans");
+    expect(text).toMatch(/Event Pass/);
+    expect(text).toMatch(/PKR\s?[\d,]+ once/);
+    expect(text).toContain("Or pick only the modules you need");
+    expect(text).toContain("Need three or more?");
+    // Cells say what each plan gets, not only ticks.
+    expect(text).toMatch(/\d+ per event/);
+    expect(text).toMatch(/Up to \d+/);
+    expect(text).toMatch(/\d+ a month/);
+    expect(text).toContain("Soon");
+    expect(text).toMatch(/Ticket fee\s+None/);
+    expect(text).toContain("Google's limits apply too");
+  });
+
+  test("Home, /plans, JSON-LD and /llms.txt show the same prices (test 12)", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/plans", nav);
+    const ld = (await page.locator('script[type="application/ld+json"]').allInnerTexts()).join("");
+    const graph = (JSON.parse(ld) as { "@graph": Array<Record<string, unknown>> })["@graph"];
+    const app = graph.find((n) => n["@type"] === "SoftwareApplication") as
+      | {
+          offers: Array<{
+            name: string;
+            price?: string;
+            priceSpecification?: { minPrice?: string };
+          }>;
+        }
+      | undefined;
+    expect(app).toBeTruthy();
+    const fmt = (n: string) => new Intl.NumberFormat("en").format(Number(n));
+    const offerPrices = app!.offers
+      .map((o) => o.price ?? o.priceSpecification?.minPrice)
+      .filter((p): p is string => Boolean(p))
+      .map(fmt);
+    const plansText = await bodyText(page);
+
+    await page.goto("/", nav);
+    const homeText = await bodyText(page);
+    const llms = await (await request.get("/llms.txt")).text();
+    expect(llms).not.toMatch(/\{\{/);
+    for (const price of offerPrices) {
+      expect(amounts(plansText), `/plans shows PKR ${price}`).toContain(price);
+      expect(amounts(homeText), `Home shows PKR ${price}`).toContain(price);
+      expect(amounts(llms), `/llms.txt shows PKR ${price}`).toContain(price);
+    }
+    for (const o of app!.offers) expect(homeText).toContain(o.name);
   });
 });
 

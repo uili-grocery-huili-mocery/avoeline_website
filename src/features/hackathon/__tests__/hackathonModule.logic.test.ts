@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { legacyHackathonGuess, resolveHackathonFlag } from "../hackathonFlag.logic";
+import { eventIsLiveNow } from "../liveEvent.logic";
 import {
   ASSIGN_MAX_PER_RUN,
   assignable,
@@ -127,5 +128,38 @@ describe("assign to competitions (P11)", () => {
     );
     assert.equal(plan.assign.length, ASSIGN_MAX_PER_RUN);
     assert.equal(plan.overLimit, 3);
+  });
+});
+
+describe("live event keeps working after a lapse (doc 30 §4.5, test 7)", () => {
+  const at = (iso: string) => new Date(iso).getTime();
+  it("is live from the first day's start to the last day's end in the event timezone", () => {
+    // Karachi is UTC+5: 1 Mar 00:00 PKT = 28 Feb 19:00 UTC; 2 Mar 23:59 PKT ≈ 2 Mar 18:59 UTC.
+    assert.equal(
+      eventIsLiveNow("2027-03-01", "2027-03-02", "Asia/Karachi", at("2027-03-01T10:00:00Z")),
+      true,
+    );
+    assert.equal(
+      eventIsLiveNow("2027-03-01", "2027-03-02", "Asia/Karachi", at("2027-02-28T19:30:00Z")),
+      true,
+    );
+    assert.equal(
+      eventIsLiveNow("2027-03-01", "2027-03-02", "Asia/Karachi", at("2027-02-28T18:00:00Z")),
+      false,
+    );
+    assert.equal(
+      eventIsLiveNow("2027-03-01", "2027-03-02", "Asia/Karachi", at("2027-03-02T20:00:00Z")),
+      false,
+    );
+  });
+  it("one-day events use the start date as the end; no start means not live", () => {
+    assert.equal(
+      eventIsLiveNow("2027-03-01", null, "Asia/Karachi", at("2027-03-01T12:00:00Z")),
+      true,
+    );
+    assert.equal(
+      eventIsLiveNow(null, "2027-03-01", "Asia/Karachi", at("2027-03-01T12:00:00Z")),
+      false,
+    );
   });
 });

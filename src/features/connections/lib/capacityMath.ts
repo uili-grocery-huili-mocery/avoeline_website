@@ -14,8 +14,26 @@ export const TIME_SENSITIVE_KINDS = new Set([
   "guest_invite",
 ]);
 
+/**
+ * Mail an attendee must get whatever the organizer's plan cap says (doc 30 §4.5): tickets,
+ * confirmations, payment decisions and waitlist moves. Google's own limit still applies
+ * (they queue), but the plan's daily/monthly caps never block them.
+ */
+export const PLAN_CAP_EXEMPT_KINDS = new Set([
+  "registration_confirmed",
+  "registration_received",
+  "registration_rejected",
+  "waitlist_promoted",
+  "ticket",
+  "payment",
+]);
+
+export function isPlanCapExemptKind(kind: string): boolean {
+  return PLAN_CAP_EXEMPT_KINDS.has(kind);
+}
+
 export function isTimeSensitiveKind(kind: string): boolean {
-  return TIME_SENSITIVE_KINDS.has(kind);
+  return TIME_SENSITIVE_KINDS.has(kind) || PLAN_CAP_EXEMPT_KINDS.has(kind);
 }
 
 export function computeReserve(providerDailyLimit: number): number {

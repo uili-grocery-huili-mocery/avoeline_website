@@ -3,11 +3,11 @@ import "server-only";
 import { getPublishedBlocks, getPublishedPage } from "../siteContent.service";
 import { BlockRenderer } from "./BlockRenderer";
 import {
-  formatPlanPrice,
   getModuleComparison,
   getStatsStrip,
   listGrantedPartners,
   listMarketingEvents,
+  listModuleLimits,
   listPublicPlans,
   listVisibleTestimonials,
   type MarketingEvent,
@@ -16,8 +16,10 @@ import {
   type MarketingTestimonial,
   type PublicPlan,
 } from "../marketingData.service";
-import type { FilteredStatItem } from "../marketingData.logic";
-import { fillPlanTokensDeep, planLimitLines, shouldHideEmptySection } from "../marketingData.logic";
+import type { FilteredStatItem, PublicModuleLimit } from "../marketingData.logic";
+import { fillPlanTokensDeep, shouldHideEmptySection } from "../marketingData.logic";
+import { toCardPlans } from "./plansCards";
+import { PricingTeaserCards } from "./PricingTeaserCards";
 import type { BlockDataMap } from "../blocks/schemas";
 import { parseBlockDraft } from "../blocks/schemas";
 
@@ -27,17 +29,19 @@ export type LiveMarketingData = {
   events: MarketingEvent[];
   plans: PublicPlan[];
   testimonials: MarketingTestimonial[];
+  moduleLimits: PublicModuleLimit[];
 };
 
 export async function loadLiveMarketingData(): Promise<LiveMarketingData> {
-  const [stats, partners, events, plans, testimonials] = await Promise.all([
+  const [stats, partners, events, plans, testimonials, moduleLimits] = await Promise.all([
     getStatsStrip(),
     listGrantedPartners(),
     listMarketingEvents(3),
     listPublicPlans(),
     listVisibleTestimonials(),
+    listModuleLimits(),
   ]);
-  return { stats, partners, events, plans, testimonials };
+  return { stats, partners, events, plans, testimonials, moduleLimits };
 }
 
 function statsToBlock(
@@ -140,29 +144,6 @@ function eventsToBlock(
   };
 }
 
-function plansToBlock(
-  cms: BlockDataMap["pricing_teaser"],
-  live: PublicPlan[],
-): BlockDataMap["pricing_teaser"] | null {
-  if (shouldHideEmptySection(live)) return null;
-  return {
-    title: cms.title,
-    body: cms.body,
-    ctaLabel: cms.ctaLabel || "Compare all features",
-    ctaHref: cms.ctaHref || "/plans",
-    showRecommended: cms.showRecommended,
-    items: live.map((p) => ({
-      name: p.name,
-      tagline: p.tagline ?? "",
-      price: formatPlanPrice(p),
-      href: p.cta_href || `/auth/signup?plan=${encodeURIComponent(p.key)}`,
-      ctaLabel: p.cta_label || `Choose ${p.name}`,
-      recommended: Boolean(p.is_recommended),
-      features: [...planLimitLines(p.limits), ...(p.highlight_features ?? [])],
-    })),
-  };
-}
-
 export function modulesToBlock(
   cms: BlockDataMap["module_catalog"],
   comparison: ModuleComparison,
@@ -208,6 +189,7 @@ function testimonialsToBlock(
 export async function getPageFaqItems(
   slug: string,
   plans: PublicPlan[],
+  moduleLimits: readonly PublicModuleLimit[] = [],
 ): Promise<{ question: string; answer: string }[]> {
   const page = await getPublishedPage(slug);
   if (!page) return [];
@@ -216,7 +198,7 @@ export async function getPageFaqItems(
     if (block.type !== "faq" || block.visible === false) continue;
     const parsed = parseBlockDraft(block.type, block.published);
     if (!parsed.ok || parsed.type !== "faq") continue;
-    return fillPlanTokensDeep(parsed.data.items ?? [], plans)
+    return fillPlanTokensDeep(parsed.data.items ?? [], plans, moduleLimits)
       .map((i) => ({ question: (i.question ?? "").trim(), answer: (i.answer ?? "").trim() }))
       .filter((i) => i.question && i.answer);
   }
@@ -280,10 +262,17 @@ export async function MarketingPageBlocks({
             break;
           }
           case "pricing_teaser": {
-            const next = plansToBlock(parsed.data, live.plans);
-            if (!next) return null;
-            data = next;
-            break;
+            // Same cards and data as /plans (doc 30 §9.3); owner text keeps its tokens filled.
+            const cards = toCardPlans(live.plans, null, live.moduleLimits);
+            if (shouldHideEmptySection(cards)) return null;
+            if (!block.visible) return null;
+            return (
+              <PricingTeaserCards
+                key={block.id}
+                data={fillPlanTokensDeep(parsed.data, live.plans, live.moduleLimits)}
+                plans={cards}
+              />
+            );
           }
           case "module_catalog": {
             const next = comparison ? modulesToBlock(parsed.data, comparison) : null;
@@ -302,7 +291,7 @@ export async function MarketingPageBlocks({
         }
 
         // Owner text may carry {{price:…}} / {{limit:…}} tokens; fill them from the plan rows.
-        data = fillPlanTokensDeep(data, live.plans);
+        data = fillPlanTokensDeep(data, live.plans, live.moduleLimits);
 
         return (
           <BlockRenderer key={block.id} type={block.type} data={data} visible={block.visible} />
