@@ -84,3 +84,22 @@ export function applySupersededFlags(lines: LedgerLine[]): LedgerLine[] {
     return line;
   });
 }
+
+/**
+ * Free Expenses level (doc 30 §6 item 1): only manual lines show and count. Automatic lines
+ * (tickets, competitions, sponsors, bookings, own vendors) are hidden, never deleted; the
+ * page tells the organizer how much income full Expenses would add.
+ */
+export function freeLevelLedger(lines: LedgerLine[]): {
+  lines: LedgerLine[];
+  hiddenCount: number;
+  /** Income from automatic lines (expected or received) the free level leaves out. */
+  hiddenIncome: number;
+} {
+  const manual = lines.filter((l) => l.source === "manual");
+  const auto = lines.filter((l) => l.source !== "manual" && !l.superseded);
+  const hiddenIncome = auto
+    .filter((l) => l.direction === "income")
+    .reduce((sum, l) => sum + (Number(l.amount) || 0), 0);
+  return { lines: manual, hiddenCount: auto.length, hiddenIncome };
+}

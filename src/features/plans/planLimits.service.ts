@@ -38,6 +38,19 @@ export const getOrganizerPlanLimits = cache(async (organizerId: string): Promise
   return data as PlanLimits;
 });
 
+/**
+ * The one place that works out an organizer's limits (doc 30 §4.1). Today: the plan's
+ * limits. Phase 3 adds Event Passes (per event) and top-ups here, so every caller —
+ * checkPlanLimit, storage quota, usage screens — picks them up without changes.
+ * A read failure keeps today's behaviour: no limits (allow and log), never a block.
+ */
+export const getEffectiveLimits = cache(
+  async (organizerId: string, _eventId?: string | null): Promise<PlanLimits> => {
+    void _eventId; // per-event passes and sign-up top-ups arrive in Phase 3
+    return getOrganizerPlanLimits(organizerId);
+  },
+);
+
 /** Events counting toward the limit: draft/published and not yet ended. */
 export async function countActiveEvents(organizerId: string): Promise<number> {
   const today = new Date().toISOString().slice(0, 10);
@@ -87,7 +100,7 @@ export async function checkPlanLimit(input: {
     const d = evaluateLimit({ limit: null, current: 0, adding, mode });
     return { ...d, message: "" };
   }
-  const limits = await getOrganizerPlanLimits(input.organizerId);
+  const limits = await getEffectiveLimits(input.organizerId, input.eventId ?? null);
   const limit = limitFor(limits, input.kind);
   if (limit == null) {
     return { ...evaluateLimit({ limit, current: 0, adding, mode }), message: "" };

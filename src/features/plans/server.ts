@@ -5,4 +5,17 @@
  */
 import "server-only";
 
-export { checkPlanLimit, getOrganizerPlanLimits, planLimitMode } from "./planLimits.service";
+export {
+  checkPlanLimit,
+  getEffectiveLimits,
+  getOrganizerPlanLimits,
+  planLimitMode,
+} from "./planLimits.service";
+export {
+  checkModuleQuota,
+  getModuleQuota,
+  recordAiAnswer,
+  releaseCertificates,
+  reserveCertificates,
+  type ModuleQuota,
+} from "./moduleLimits.service";

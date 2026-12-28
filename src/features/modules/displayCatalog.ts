@@ -4,10 +4,9 @@
  * sidebar read names and grouping from. Access is still decided per key by
  * hasModuleAccess(); this file only groups keys into what people see.
  *
- * Each module has a free level (freeKey) and/or a full level (fullKey). Keys marked
- * "phase 2" in doc 30 (sponsors_full, expenses_full, certificates_full, vendor_store_full,
- * ai_planner_full) do not exist yet; until they do, the paid key that exists today is the
- * full level (certificates, vendor_store) and the free level stays unchanged.
+ * Each module has a free level (freeKey) and/or a full level (fullKey); the full key
+ * depends on the free one (doc 30 §2). What each level allows: doc 30 §2.2 and the
+ * module_limits table.
  *
  * Display names here are defaults: Admin → Modules can rename a module (modules.name of
  * its free-level key, or its only key), and that name wins on public pages.
@@ -60,7 +59,7 @@ export const DISPLAY_MODULES: readonly DisplayModule[] = [
     slug: "sponsors",
     name: "Sponsors",
     freeKey: "sponsors_basic",
-    fullKey: null,
+    fullKey: "sponsors_full",
     includes: ["Sponsor tiers and logos", "Benefits checklist"],
     comingSoon: false,
   },
@@ -68,15 +67,15 @@ export const DISPLAY_MODULES: readonly DisplayModule[] = [
     slug: "expenses",
     name: "Expenses",
     freeKey: "expenses_basic",
-    fullKey: null,
+    fullKey: "expenses_full",
     includes: ["Income and costs", "Totals and export"],
     comingSoon: false,
   },
   {
     slug: "certificates",
     name: "Certificates",
-    freeKey: null,
-    fullKey: "certificates",
+    freeKey: "certificates",
+    fullKey: "certificates_full",
     includes: ["Certificate designer", "Bulk issue", "Public verification"],
     comingSoon: false,
   },
@@ -91,8 +90,8 @@ export const DISPLAY_MODULES: readonly DisplayModule[] = [
   {
     slug: "vendors",
     name: "Vendor Marketplace",
-    freeKey: null,
-    fullKey: "vendor_store",
+    freeKey: "vendor_store",
+    fullKey: "vendor_store_full",
     includes: ["Browse vendors", "Quote requests", "Bookings"],
     comingSoon: false,
   },
@@ -100,7 +99,7 @@ export const DISPLAY_MODULES: readonly DisplayModule[] = [
     slug: "ai-planner",
     name: "AI Planner",
     freeKey: "ai_planner",
-    fullKey: null,
+    fullKey: "ai_planner_full",
     includes: ["Planning assistant"],
     comingSoon: false,
   },

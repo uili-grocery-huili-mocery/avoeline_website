@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  planBeatsBasket,
   bestFitPlan,
   moduleHintsFor,
   recommendedFor,
@@ -102,5 +103,31 @@ describe("moduleHintsFor", () => {
       { key: "access_control", name: "Invites & Access", available: true },
       { key: "teams_advanced_roles", name: "teams_advanced_roles", available: false },
     ]);
+  });
+});
+
+describe("planBeatsBasket (doc 30 §3.2 checkout hint)", () => {
+  const plans = [
+    { key: "free", name: "Free", included_modules: ["certificates"], price_monthly: 0 },
+    {
+      key: "pro",
+      name: "Pro",
+      included_modules: [
+        "certificates_full",
+        "hackathon_ops",
+        "sponsors_full",
+        "teams_advanced_roles",
+      ],
+      price_monthly: 4999,
+    },
+  ];
+  it("points to Pro when the basket costs PKR 4,000 or more a month", () => {
+    const hit = planBeatsBasket(plans, ["certificates_full", "hackathon_ops"], 4498);
+    assert.equal(hit?.key, "pro");
+    assert.equal(hit?.priceMonthly, 4999);
+  });
+  it("stays quiet for a small basket or one Pro does not cover", () => {
+    assert.equal(planBeatsBasket(plans, ["certificates_full"], 1499), null);
+    assert.equal(planBeatsBasket(plans, ["certificates_full", "ushers_ops"], 6000), null);
   });
 });

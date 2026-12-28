@@ -6,7 +6,8 @@
 export type { ModuleGuide } from "./components/RecommendedModulesHint";
 export type { EventTypeOption } from "./recommendations.logic";
 export type { ModuleAccessLevel } from "./tenantModules.logic";
-export { bestFitPlan, recommendedFor } from "./recommendations.logic";
+export { bestFitPlan, planBeatsBasket, recommendedFor } from "./recommendations.logic";
+export type { PlanOffer } from "./recommendations.logic";
 export { activeInstalledKeys, readOnlyInstalledKeys } from "./tenantModules.logic";
 export type { ModuleCard, ModuleBillingPeriod, ModuleCheckout } from "./modulesCatalog.logic";
 export { moduleCheckout } from "./modulesCatalog.logic";

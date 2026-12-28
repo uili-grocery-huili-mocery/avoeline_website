@@ -3,7 +3,7 @@ import "server-only";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { logger } from "@/src/lib/logger";
-import { getOrganizerPlanLimits, planLimitMode } from "@/src/features/plans/server";
+import { getEffectiveLimits, planLimitMode } from "@/src/features/plans/server";
 import { evaluateLimit } from "@/src/features/plans";
 import { formatBytes, storageLimitBytes } from "./storageQuota.logic";
 
@@ -21,7 +21,7 @@ export async function getStorageUsage(tenantId: string): Promise<StorageUsage> {
     .eq("user_id", tenantId)
     .maybeSingle();
   if (org) {
-    const limits = await getOrganizerPlanLimits(tenantId);
+    const limits = await getEffectiveLimits(tenantId);
     return {
       usedBytes: Number(org.storage_bytes_used ?? 0) || 0,
       limitBytes: storageLimitBytes(limits.storage_mb),

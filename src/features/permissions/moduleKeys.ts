@@ -10,12 +10,19 @@ export const FREE_MODULE_KEYS = [
   "teams_basic",
   /** Expenses free level (doc 30 §2). Every plan includes it; see FREE_LEVEL_FALLBACK. */
   "expenses_basic",
+  /** Free levels since Phase 2 (doc 30 §2.2): limits in module_limits, full level separate. */
+  "certificates",
+  "vendor_store",
 ] as const;
 
 export const PAID_MODULE_KEYS = [
   "teams_advanced_roles",
-  "vendor_store",
-  "certificates",
+  // Full levels (doc 30 §2): each depends on its free level.
+  "sponsors_full",
+  "expenses_full",
+  "certificates_full",
+  "vendor_store_full",
+  "ai_planner_full",
   "api_access",
   "website_builder",
   "ai_designer",
@@ -60,6 +67,11 @@ export const MODULE_LABELS: Record<ModuleKey, string> = {
   sponsors_basic: "Sponsors",
   teams_basic: "Teams",
   expenses_basic: "Expenses",
+  sponsors_full: "Sponsors (full)",
+  expenses_full: "Expenses (full)",
+  certificates_full: "Certificates (full)",
+  vendor_store_full: "Vendor Marketplace (full)",
+  ai_planner_full: "AI Planner (full)",
   teams_advanced_roles: "Advanced team roles",
   vendor_store: "Vendor Marketplace",
   certificates: "Certificates",

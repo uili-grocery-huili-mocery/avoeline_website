@@ -109,6 +109,10 @@ export const TABLES = {
   /** P2 module registry (plans/2026-12-06-modular-multi-tenant-platform.md). */
   MODULES: "modules",
   TENANT_MODULES: "tenant_modules",
+  /** Doc 30 Phase 2: per-module limits, AI usage and quota counters. */
+  MODULE_LIMITS: "module_limits",
+  AI_USAGE: "ai_usage",
+  MODULE_USAGE: "module_usage",
   EVENT_MODULES: "event_modules",
   /** P3 plan limits. */
   PLAN_LIMITS: "plan_limits",

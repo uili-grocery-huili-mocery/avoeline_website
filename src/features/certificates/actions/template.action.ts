@@ -23,13 +23,25 @@ const layoutSchema = z.custom<CertificateLayout>((v) => {
   return !!v && typeof v === "object" && Array.isArray((v as CertificateLayout).elements);
 });
 
-async function gate(eventId: string) {
+/**
+ * "free": built-in designs, publish, email settings (certificates).
+ * "full": your own design in the editor (certificates_full, doc 30 §2.2).
+ */
+async function gate(eventId: string, level: "free" | "full" = "free") {
   const event = await assertOwnedEvent(eventId);
   if (!event)
     return safeFail("FORBIDDEN", "You cannot edit that event's certificate template.") as never;
-  const allowed = await hasModuleAccess(event.organizerId, "certificates");
+  const allowed = await hasModuleAccess(
+    event.organizerId,
+    level === "full" ? "certificates_full" : "certificates",
+  );
   if (!allowed)
-    return safeFail("MODULE", "Certificates module is not enabled for this organizer.") as never;
+    return safeFail(
+      "MODULE",
+      level === "full"
+        ? "Your own certificate design is part of the full Certificates module. Choose a built-in design, or upgrade on the Modules page."
+        : "Certificates module is not enabled for this organizer.",
+    ) as never;
   return event;
 }
 
@@ -47,7 +59,7 @@ export const saveDraftAction = safeAction({
     emailAttachPdf: z.boolean().optional(),
   }),
   run: async (input) => {
-    const event = await gate(input.eventId);
+    const event = await gate(input.eventId, "full");
     const tpl = await saveTemplateDraft({
       eventId: input.eventId,
       organizerId: event.organizerId,

@@ -3,3 +3,5 @@
  * Expenses — public types and plain (isomorphic) logic.
  * Other modules and app/ pages import event_expenses only through index.ts / server.ts / actions.ts / ui.ts.
  */
+
+export { computeLedgerTotals, freeLevelLedger } from "./ledgerTotals";

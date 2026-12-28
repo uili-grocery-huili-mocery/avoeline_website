@@ -19,9 +19,18 @@ export default async function MakingTemplate({
   if (!event) notFound();
 
   const { hasModuleAccess } = await import("@/src/features/permissions/server");
-  if (!(await hasModuleAccess(organizer_id, "certificates"))) {
+  // The design editor is the full level (doc 30 §2.2); Free uses the built-in designs.
+  if (!(await hasModuleAccess(organizer_id, "certificates_full"))) {
     const { LockedModulePanel } = await import("@/src/features/permissions/ui");
-    return <LockedModulePanel moduleKey="certificates" />;
+    return (
+      <LockedModulePanel
+        moduleKey="certificates_full"
+        title="Your own certificate design"
+        description="Designing your own certificate, importing a design and removing the small Avoeline mark are part of the full Certificates module. You can still issue certificates with a built-in design."
+        ctaHref={`/organizer/${organizer_id}/modules`}
+        ctaLabel="See modules"
+      />
+    );
   }
 
   const { listActiveFields } = await import("@/src/features/registration/server");

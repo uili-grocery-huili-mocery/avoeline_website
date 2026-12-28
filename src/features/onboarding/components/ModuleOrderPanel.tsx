@@ -6,7 +6,9 @@ import {
   groupModuleCards,
   keyDisplayLabel,
   moduleCheckout,
+  planBeatsBasket,
   type ModuleCard,
+  type PlanOffer,
 } from "@/src/features/modules";
 import type { PlatformBillingSettings } from "@/src/features/billing";
 import { formatCurrency } from "@/src/lib/money";
@@ -23,8 +25,13 @@ export function ModuleOrderPanel({
   initialPeriod,
   billing,
   onOrder,
+  plans = [],
+  onChoosePlan,
 }: {
   cardsByPeriod: { month: ModuleCard[]; year: ModuleCard[] };
+  /** Paid plans, to point out when one covers the whole basket for about the same price. */
+  plans?: readonly PlanOffer[];
+  onChoosePlan?: (planKey: string) => void;
   initialPeriod: "month" | "year";
   billing: PlatformBillingSettings;
   onOrder: (input: {
@@ -55,6 +62,11 @@ export function ModuleOrderPanel({
     })
     .filter(({ card }) => PICKABLE.has(card.status) || card.status === "included");
   const total = order?.ok ? order.total : 0;
+  // Compare monthly: the basket at monthly prices against the plan's monthly price.
+  const monthByKey = new Map(cardsByPeriod.month.map((c) => [c.module.key, c.price ?? 0]));
+  const basketKeys = order?.ok ? order.items.map((c) => c.module.key) : [];
+  const basketMonthly = basketKeys.reduce((sum, k) => sum + (monthByKey.get(k) ?? 0), 0);
+  const better = planBeatsBasket(plans, basketKeys, basketMonthly);
   const currency = order?.ok ? order.currency : (cards[0]?.currency ?? "PKR");
 
   const toggle = (key: string) =>
@@ -171,6 +183,21 @@ export function ModuleOrderPanel({
               {total > 0 ? "Continue to payment" : pending ? "Saving…" : "Continue"}
             </button>
           </div>
+          {better ? (
+            <p className="rounded-xl border border-[var(--mkt-accent)] bg-[var(--mkt-accent-tint)] px-4 py-3 text-sm text-[var(--mkt-ink)]">
+              {better.name} includes all of this and more for{" "}
+              <strong>{formatCurrency(better.priceMonthly, better.currency)} / month</strong>.{" "}
+              {onChoosePlan ? (
+                <button
+                  type="button"
+                  className="font-semibold underline"
+                  onClick={() => onChoosePlan(better.key)}
+                >
+                  Choose {better.name}
+                </button>
+              ) : null}
+            </p>
+          ) : null}
           {order && !order.ok ? <p className="text-sm text-danger">{order.error}</p> : null}
           <p className="text-xs text-[var(--mkt-muted)]">
             You can add or remove modules later from Modules in your dashboard. Removing one keeps

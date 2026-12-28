@@ -4,3 +4,13 @@
  * Other modules and app/ pages import plans only through index.ts / server.ts / actions.ts / ui.ts.
  */
 export { evaluateLimit } from "./planLimits.logic";
+export {
+  QUOTAS,
+  decideQuota,
+  quotaLine,
+  quotaReachedMessage,
+  resolveQuotaLimit,
+  type ModuleLimitRow,
+  type QuotaDecision,
+  type QuotaKind,
+} from "./moduleLimits.logic";

@@ -48,7 +48,8 @@ describe("display catalog (doc 30 §2, Phase 1)", () => {
     assert.equal(levelOf("teams_basic"), "free");
     assert.equal(levelOf("teams_advanced_roles"), "full");
     assert.equal(keyDisplayLabel("teams_advanced_roles"), "Teams (full level)");
-    assert.equal(keyDisplayLabel("vendor_store"), "Vendor Marketplace");
+    assert.equal(keyDisplayLabel("vendor_store_full"), "Vendor Marketplace (full level)");
+    assert.equal(keyDisplayLabel("hackathon_ops"), "Hackathon & CTF");
   });
   it("admin key groups cover every organizer key once", () => {
     const keys = organizerKeyGroups().flatMap((g) => g.keys.map((k) => k.key));

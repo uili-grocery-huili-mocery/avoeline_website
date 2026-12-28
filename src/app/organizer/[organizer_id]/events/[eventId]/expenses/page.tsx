@@ -8,6 +8,10 @@ import {
   listEventLedgerLines,
 } from "@/src/features/event_expenses/server";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { computeLedgerTotals, freeLevelLedger } from "@/src/features/event_expenses";
+import { hasModuleAccess } from "@/src/features/permissions/server";
+import { formatCurrency } from "@/src/lib/money";
+import Link from "next/link";
 
 export const metadata = { title: "Expenses" };
 
@@ -23,12 +27,18 @@ export default async function EventExpensesPage({
   const event = await assertEventActor(eventId, "expenses");
   if (!event) notFound();
 
-  const [lines, expenses, totals, budgetTotal] = await Promise.all([
+  const [allLines, expenses, fullTotals, budgetTotal, hasFull] = await Promise.all([
     listEventLedgerLines(eventId),
     listEventExpenses(eventId),
     getEventLedgerTotals(eventId),
     getEventBudgetTotal(eventId),
+    hasModuleAccess(event.organizerId, "expenses_full"),
   ]);
+  // Free level: manual lines only; automatic lines stay in the database (doc 30 §6.1).
+  const free = hasFull ? null : freeLevelLedger(allLines);
+  const lines = free ? free.lines : allLines;
+  const totals = free ? computeLedgerTotals(free.lines, fullTotals.budget) : fullTotals;
+  const currency = event.pricing?.currency || "PKR";
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -41,6 +51,19 @@ export default async function EventExpensesPage({
           Event ledger — income, spend, budget, and manual entries for this event.
         </p>
       </div>
+      {free && free.hiddenCount > 0 ? (
+        <p className="rounded-lg border border-line bg-muted px-3 py-2 text-sm text-ink-soft">
+          {free.hiddenIncome > 0
+            ? `${formatCurrency(free.hiddenIncome, currency)} in ticket and sponsor income can be added automatically with full Expenses.`
+            : "Ticket, sponsor and booking lines can be added automatically with full Expenses."}{" "}
+          <Link
+            href={`/organizer/${organizer_id}/modules`}
+            className="font-medium text-primary hover:underline"
+          >
+            See modules
+          </Link>
+        </p>
+      ) : null}
       <ExpensesClient
         eventId={eventId}
         organizerId={organizer_id}
@@ -49,7 +72,7 @@ export default async function EventExpensesPage({
         totals={totals}
         budgetTotal={budgetTotal}
         prefillVendorId={external_vendor_id || null}
-        currency={event.pricing?.currency || "PKR"}
+        currency={currency}
       />
     </div>
   );

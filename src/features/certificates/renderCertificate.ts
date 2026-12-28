@@ -197,6 +197,11 @@ export type RasterTextResult = { png: Uint8Array; width: number; height: number 
 
 export type RenderPdfOptions = {
   rasterText?: (req: RasterTextRequest) => Promise<RasterTextResult | null>;
+  /**
+   * Small text in the bottom-right corner, e.g. "Made with Avoeline" on the free
+   * Certificates level (doc 30 §2.2). The full level renders without it.
+   */
+  mark?: string;
 };
 
 /** Whether a standard (WinAnsi) font can draw this text. */
@@ -417,6 +422,20 @@ export async function renderCertificatePdf(
         }
       }
     }
+  }
+
+  if (opts.mark) {
+    const size = Math.max(7, Math.round(Math.min(w, h) / 70));
+    const text = winAnsiSafe(fontRegular, opts.mark);
+    const width = fontRegular.widthOfTextAtSize(text, size);
+    page.drawText(text, {
+      x: w - width - size * 1.5,
+      y: size * 1.2,
+      size,
+      font: fontRegular,
+      color: rgb(0.45, 0.45, 0.45),
+      opacity: 0.8,
+    });
   }
 
   return doc.save();

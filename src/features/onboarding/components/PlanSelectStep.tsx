@@ -105,6 +105,18 @@ export function PlanSelectStep({
           cardsByPeriod={moduleCards!}
           initialPeriod={period}
           billing={billing}
+          plans={plans.map((p) => ({
+            key: p.key,
+            name: p.name,
+            currency: p.currency,
+            included_modules: p.included_modules,
+            price_monthly: p.price_monthly,
+            is_active: p.is_active,
+          }))}
+          onChoosePlan={(key) => {
+            setMode("bundles");
+            setPaidKey(key);
+          }}
           onOrder={async (input) => {
             const r = await onOrderModules!(input);
             if (r && !r.success) return r;

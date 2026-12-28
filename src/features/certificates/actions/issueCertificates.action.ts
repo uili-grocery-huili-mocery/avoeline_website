@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { assertOwnedEvent } from "@/src/features/events/server";
 import { hasModuleAccess } from "@/src/features/permissions/server";
+import { releaseCertificates, reserveCertificates } from "@/src/features/plans/server";
 import {
   issueCertificatesForRegistrations,
   BULK_CAP,
@@ -42,16 +43,31 @@ export const issueCertificatesAction = safeAction({
     if (!allowed)
       return safeFail("MODULE", "Certificates module is not enabled for this organizer.");
 
+    // Free level: 50 per event; full level: up to the event's sign-up limit (doc 30 §2.2).
+    // Atomic in enforce mode, so two runs at once cannot pass the limit.
+    const { granted, check } = await reserveCertificates({
+      organizerId: event.organizerId,
+      eventId: input.eventId,
+      amount: input.registrationIds.length,
+    });
+    if (granted <= 0) return safeFail("LIMIT", check.message || "Certificate limit reached.");
+    const registrationIds = input.registrationIds.slice(0, granted);
+
     try {
       const result = await issueCertificatesForRegistrations({
         eventId: input.eventId,
         organizerId: event.organizerId,
-        registrationIds: input.registrationIds,
+        registrationIds,
         roles: input.roles,
         archiveToDrive: input.archiveToDrive,
       });
 
+      await releaseCertificates(input.eventId, granted - result.issued);
       revalidatePath(`/organizer/${event.organizerId}/events/${input.eventId}/certificates`);
+      const limitNote =
+        granted < input.registrationIds.length
+          ? ` ${input.registrationIds.length - granted} not issued: ${check.message}`
+          : "";
       const archiveNote =
         result.archiveQueued > 0 ? ` Drive archive queued for ${result.archiveQueued}.` : "";
       return safeOk({
@@ -60,13 +76,14 @@ export const issueCertificatesAction = safeAction({
         failedCount: result.skipped,
         message:
           result.issued > 0
-            ? `Issued ${result.issued} certificate${result.issued === 1 ? "" : "s"}${result.skipped ? ` (${result.skipped} skipped)` : ""}.${archiveNote}`
+            ? `Issued ${result.issued} certificate${result.issued === 1 ? "" : "s"}${result.skipped ? ` (${result.skipped} skipped)` : ""}.${archiveNote}${limitNote}`
             : result.skipped
               ? `Nothing new to issue (${result.skipped} already issued or ineligible).`
               : "Nothing to issue.",
         results: [] as const,
       });
     } catch (err) {
+      await releaseCertificates(input.eventId, granted);
       const code =
         err && typeof err === "object" && "code" in err
           ? String((err as { code: string }).code)

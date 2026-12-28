@@ -5,9 +5,17 @@ import { hasModuleAccess } from "@/src/features/permissions/server";
 import { logger } from "@/src/lib/logger";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { geminiApiKey, geminiGenerateUrl } from "@/src/lib/gemini";
+import { checkModuleQuota, recordAiAnswer } from "@/src/features/plans/server";
+import { quotaLine } from "@/src/features/plans";
 import { PLANNER_PROMPT } from "../prompt";
 
-export type AskPlannerResult = { ok: true; text: string } | { ok: false; error: string };
+export type AskPlannerResult =
+  | {
+      ok: true;
+      text: string;
+      /** "14 of 20 AI Planner messages left this month" */ usage?: string | null;
+    }
+  | { ok: false; error: string };
 
 const MAX_PROMPT = 4000;
 
@@ -32,6 +40,11 @@ export async function askPlannerAction(prompt: string): Promise<AskPlannerResult
   if (!rl.ok)
     return { ok: false, error: `Too many questions — try again in ${rl.retryAfterSec}s.` };
 
+  // Monthly messages (doc 30 §4.3): 20 free, 200 full, 1,000 on Campus. Only successful
+  // answers count; the 10-per-minute limit above stays.
+  const quota = await checkModuleQuota({ organizerId: user.userId, kind: "ai_messages" });
+  if (!quota.allowed) return { ok: false, error: quota.message };
+
   const key = geminiApiKey();
   if (!key) return { ok: false, error: "The AI Planner is not configured." };
 
@@ -52,7 +65,12 @@ export async function askPlannerAction(prompt: string): Promise<AskPlannerResult
     const parts = (res.candidates ?? []).flatMap((c) =>
       (c.content?.parts ?? []).map((p) => p.text).filter((t): t is string => Boolean(t)),
     );
-    return { ok: true, text: parts.join("\n\n") };
+    const answer = parts.join("\n\n");
+    if (!answer) return { ok: false, error: "The AI Planner returned no answer. Try again." };
+    const used = await recordAiAnswer(user.userId, quota.limit);
+    const usage =
+      quota.limit == null ? null : quotaLine(quota.quota.spec, quota.limit, used ?? quota.used + 1);
+    return { ok: true, text: answer, usage };
   } catch (err) {
     logger.warn("[askPlanner] request failed", { err: String(err) });
     return { ok: false, error: "The AI Planner is unavailable right now. Try again shortly." };
