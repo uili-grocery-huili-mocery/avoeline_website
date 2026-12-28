@@ -1,4 +1,5 @@
 "use client";
+import type { DuplicateProofHit } from "@/src/features/registration";
 import { Attendee } from "../type";
 import { User } from "@/src/services/models/user.type";
 import { useState, useCallback, useMemo } from "react";
@@ -78,6 +79,8 @@ export interface AttendeeClientSideProp {
   proofUrl?: string | null;
   /** Drive webViewLink when proof is on organizer Drive (owner open). */
   proofDriveUrl?: string | null;
+  /** F1: other registrations of this organizer that used the same proof. */
+  duplicateProof?: DuplicateProofHit[];
 }
 
 export function AttendeeClientSide({
@@ -583,6 +586,7 @@ export function AttendeeClientSide({
             isPaid={!isFree}
             selectedIds={selectedIds}
             onToggleSelect={toggleSelect}
+            organizerId={organizerId}
           />
         ) : (
           <Card className="overflow-hidden">
@@ -608,6 +612,8 @@ export function AttendeeClientSide({
                   competitionName={teamLookup.get(acs.register.registrationId)?.trackName || ""}
                   selected={selectedIds.has(acs.register.registrationId)}
                   onToggleSelect={toggleSelect}
+                  duplicateProof={acs.duplicateProof}
+                  organizerId={organizerId}
                 />
               ))}
             </div>

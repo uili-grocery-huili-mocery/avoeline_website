@@ -6,6 +6,7 @@
 import "server-only";
 
 export { isShortCodeUniqueViolation } from "./allocateShortCode";
+export { duplicateProofsForEvent } from "./duplicateProof.service";
 export { RecentRegistrationsCard } from "./components/RecentRegistrationsCard";
 export { RegistrationQuestionsCard } from "./forms/components/RegistrationQuestionsCard";
 export {

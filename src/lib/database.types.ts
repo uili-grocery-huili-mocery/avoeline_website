@@ -6876,6 +6876,8 @@ export type Database = {
           organizer_id: string | null;
           payment_proof_path: string | null;
           payment_status: string | null;
+          proof_checksum: string | null;
+          transaction_ref: string | null;
           pricing_tier: string | null;
           promo_code_used: string | null;
           qr_code_data: string | null;
@@ -6920,6 +6922,8 @@ export type Database = {
           organizer_id?: string | null;
           payment_proof_path?: string | null;
           payment_status?: string | null;
+          proof_checksum?: string | null;
+          transaction_ref?: string | null;
           pricing_tier?: string | null;
           promo_code_used?: string | null;
           qr_code_data?: string | null;
@@ -6963,6 +6967,8 @@ export type Database = {
           organizer_id?: string | null;
           payment_proof_path?: string | null;
           payment_status?: string | null;
+          proof_checksum?: string | null;
+          transaction_ref?: string | null;
           pricing_tier?: string | null;
           promo_code_used?: string | null;
           qr_code_data?: string | null;

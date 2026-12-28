@@ -446,6 +446,39 @@ describe("role matrix (temporary users)", () => {
     assert.match(String(w.error), /permission denied|row-level security/);
   });
 
+  it("F1: proof checksum is copied from the stored file; transaction ID normalized", async () => {
+    const file = await ins("stored_files", {
+      provider: "supabase",
+      provider_file_id: "tenants/x/proof.png",
+      name: "proof.png",
+      checksum: "sha-f1",
+      category: "payment_proof",
+      organizer_id: U.orgA,
+      event_id: ev.aPub.id,
+    });
+    const r = await ins("registrations", {
+      event_id: ev.aPub.id,
+      organizer_id: U.orgA,
+      attendee_email: "f1@qa.test",
+      attendee_name: "F1",
+      short_code: "AVO-F1TEST",
+      payment_proof_path: `file:${file.id}`,
+      transaction_ref: "  txn 99 ab ",
+    });
+    const [row] = await q(
+      "select proof_checksum, transaction_ref from registrations where id = $1",
+      [r.id],
+    );
+    assert.equal(row.proof_checksum, "sha-f1");
+    assert.equal(row.transaction_ref, "TXN99AB");
+    // Clearing the proof clears the checksum; a non-file ref has none.
+    await q("update registrations set payment_proof_path = 'legacy/path.png' where id = $1", [
+      r.id,
+    ]);
+    const [after] = await q("select proof_checksum from registrations where id = $1", [r.id]);
+    assert.equal(after.proof_checksum, null);
+  });
+
   it("bookings: the two parties only", async () => {
     assert.equal((await read(U.vendor, "select id from bookings")).length, 1);
     assert.deepEqual(await read(U.orgB, "select id from bookings"), []);

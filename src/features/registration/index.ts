@@ -10,6 +10,8 @@ export type {
   FormFieldScope,
   FormFieldType,
 } from "./forms/formFields.types";
+export { duplicateProofLabel, findDuplicateProofs } from "./duplicateProof.logic";
+export type { DuplicateProofHit } from "./duplicateProof.logic";
 export { verifyCheckInToken, signCheckInToken, checkInQrImagePath } from "./checkInToken";
 export {
   occupyingRegsForOrganizer,

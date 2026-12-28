@@ -14,7 +14,7 @@ import { makeJoinCode } from "@/src/features/hackathon";
 import { trackDueAmount } from "@/src/features/hackathon";
 import { maybeAutoEventEmail } from "@/src/features/event_attendee/server";
 import { REGISTRATION_REFUSAL_MESSAGE } from "../registrationErrors";
-import { splitSystemAnswers } from "../forms/answers.logic";
+import { normalizeTransactionRef, splitSystemAnswers } from "../forms/answers.logic";
 import { AuthService } from "@/src/features/auth/server";
 import {
   attachRegistrationsToGroup,
@@ -196,6 +196,8 @@ async function registerAttendeeActionImpl(
     if (fileErr) return fail(fileErr);
 
     const { name, email, phone, custom, proofPath } = splitSystemAnswers(leadAnswers);
+    // F1: the optional transaction ID sits beside the screenshot, outside the form fields.
+    const transactionRef = normalizeTransactionRef(formData.get("transaction_id"));
     if (!email) return fail("Email is required.");
 
     const teamName = String(formData.get("teamName") ?? "").trim();
@@ -396,6 +398,7 @@ async function registerAttendeeActionImpl(
         .from(TABLES.REGISTRATIONS)
         .update({
           payment_proof_path: finalProof,
+          transaction_ref: transactionRef,
           updated_at: new Date().toISOString(),
         })
         .eq("id", result.registrationId);

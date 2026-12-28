@@ -1,7 +1,9 @@
 import { buildLlmsTxt, getSiteOrigin } from "@/src/features/website";
 import { getModuleComparison, getPublishedPage } from "@/src/features/website/server";
 
-export const revalidate = 3600;
+// Rendered per request: a build-time copy would be empty, because the deploy build has no
+// database. The plan and module rows are cached (SITE_PLANS tag), so this stays cheap.
+export const dynamic = "force-dynamic";
 
 /** /llms.txt — plans and modules from the database, never typed by hand (doc 30 §9.3). */
 export async function GET() {

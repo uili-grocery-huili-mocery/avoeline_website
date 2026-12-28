@@ -2,6 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildRegistrationSchema, buildMemberRegistrationSchema } from "../buildRegistrationSchema";
 import type { FormFieldDraft } from "../formFields.types";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { CustomFieldsRenderer } from "@/src/features/events/components/CustomFieldsRenderer";
 
 const baseFields: FormFieldDraft[] = [
   {
@@ -120,4 +123,19 @@ test("member schema omits honeypot and per_group fields", () => {
   assert.equal("website" in shape, false);
   assert.equal("group_note" in shape, false);
   assert.equal("email" in shape, true);
+});
+
+test("F1: optional transaction ID box sits under the payment screenshot only", () => {
+  const field = (key: string) => ({ id: key, key, label: key, type: "file", required: false });
+  const html = (key: string) =>
+    renderToStaticMarkup(
+      createElement(CustomFieldsRenderer, {
+        fields: [field(key)],
+        eventId: "e1",
+        useKeyAsName: true,
+      }),
+    );
+  assert.match(html("payment_screenshot"), /name="transaction_id"/);
+  assert.match(html("payment_screenshot"), /Transaction ID \(optional\)/);
+  assert.doesNotMatch(html("cv"), /transaction_id/);
 });
