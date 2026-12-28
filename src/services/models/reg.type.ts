@@ -108,6 +108,8 @@ export interface Registration {
    * the ticket URL uses the unguessable registration UUID.
    */
   shortCode: string;
+  /** F2: unpaid seat is released after this time (ISO), or null when no timer applies. */
+  paymentDueAt?: string | null;
   eventId: string; // Foreign Key to Event
   userId: string; // Foreign Key to User -- "" for public, account-less registrations
   /** Set when `userId` is empty; null for registrations made by a signed-in user. */

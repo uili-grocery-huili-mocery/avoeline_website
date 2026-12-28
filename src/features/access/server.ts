@@ -12,3 +12,6 @@ export {
   markInviteRegistered,
   getEventGuestList,
 } from "./access.service";
+
+export { releaseExpiredPaymentHolds } from "./paymentHoldRelease.service";
+export type { PaymentHoldRunResult } from "./paymentHoldRelease.service";

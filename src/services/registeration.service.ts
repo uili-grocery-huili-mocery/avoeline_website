@@ -62,6 +62,7 @@ export function hydrateRegistrationRow(row: RegRow): Record<string, unknown> {
       proofPath: row.payment_proof_path,
     },
     pricingTier: row.pricing_tier,
+    paymentDueAt: (row.payment_due_at as string | null | undefined) ?? null,
     finalPrice: row.final_price,
     checkIn: (extra.checkIn as object) || {
       checkedIn: row.checked_in,
@@ -118,6 +119,8 @@ export function mapToRegistration(raw: DbValue, fallbackId?: string): Registrati
     // table primary key — callers key list rows off this and need it unique.
     registrationId: String(raw.registrationId || fallbackId || ""),
     shortCode: String(raw.shortCode || raw.short_code || ""),
+    // F2: seat deadline (from payment_due_at via hydrateRegistrationRow).
+    paymentDueAt: raw.paymentDueAt ? String(raw.paymentDueAt) : null,
     eventId: String(raw.eventId || ""),
     userId: String(raw.userId || ""),
     // Only public, account-less registrations carry this. Seeded docs predate the

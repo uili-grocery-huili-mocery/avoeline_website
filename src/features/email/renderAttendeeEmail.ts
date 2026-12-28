@@ -26,6 +26,11 @@ import {
 } from "@/src/features/event_attendee";
 import type { EmailIncludeBlock, EventEmailKind } from "@/src/features/event_attendee";
 import type { EventModel } from "@/src/services/models/event.model";
+import {
+  owesWithoutProof,
+  paymentDeadlineLine,
+  transferNoteLine,
+} from "@/src/lib/paymentHold.logic";
 import type { Registration } from "@/src/services/models/reg.type";
 import type { CertificateRow } from "@/src/features/certificates";
 
@@ -232,6 +237,15 @@ export async function renderRegistrationKindEmail(opts: {
       attendeeName: opts.registration.attendee?.name || "there",
       formAnswers: answers,
       paymentStatus: free ? null : opts.registration.payment?.paymentStatus || null,
+      // F2: only while money is owed and no proof has been sent.
+      paymentNotes:
+        // Based on what this person owes, not the event's "free" flag.
+        owesWithoutProof(opts.registration)
+          ? [
+              transferNoteLine(opts.registration.shortCode),
+              paymentDeadlineLine(opts.registration.paymentDueAt, opts.event.schedule?.timezone),
+            ].filter(Boolean)
+          : [],
     });
     return renderElement(el, opts.subject, attachments);
   }

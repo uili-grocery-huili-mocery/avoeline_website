@@ -6878,6 +6878,7 @@ export type Database = {
           payment_status: string | null;
           proof_checksum: string | null;
           transaction_ref: string | null;
+          payment_due_at: string | null;
           pricing_tier: string | null;
           promo_code_used: string | null;
           qr_code_data: string | null;
@@ -6924,6 +6925,7 @@ export type Database = {
           payment_status?: string | null;
           proof_checksum?: string | null;
           transaction_ref?: string | null;
+          payment_due_at?: string | null;
           pricing_tier?: string | null;
           promo_code_used?: string | null;
           qr_code_data?: string | null;
@@ -6969,6 +6971,7 @@ export type Database = {
           payment_status?: string | null;
           proof_checksum?: string | null;
           transaction_ref?: string | null;
+          payment_due_at?: string | null;
           pricing_tier?: string | null;
           promo_code_used?: string | null;
           qr_code_data?: string | null;

@@ -22,6 +22,10 @@ import { TicketFeedbackForm } from "@/src/features/analytics/ui";
 import { TicketCalendarMenu } from "@/src/features/registration/ui";
 import { CopyShortCode } from "@/src/features/registration/ui";
 import {
+  owesWithoutProof as owesWithoutProofOf,
+  paymentDeadlineLine,
+} from "@/src/lib/paymentHold.logic";
+import {
   registrationDisplayCode,
   ticketHeroCopy,
   ticketHeroState,
@@ -65,6 +69,10 @@ export default async function TicketPage({
   const requiresApproval = Boolean(
     fullEvent?.approvalRequired ?? fullEvent?.access?.requiresApproval,
   );
+  const owesWithoutProof = owesWithoutProofOf(registration);
+  const deadlineLine = owesWithoutProof
+    ? paymentDeadlineLine(registration.paymentDueAt, event.schedule?.timezone)
+    : "";
   const nextLine = whatHappensNextLine({
     status: registration.status,
     isFree: !paid,
@@ -202,6 +210,16 @@ export default async function TicketPage({
           What happens next
         </Heading>
         <p className="mt-2 text-sm text-ink-soft">{nextLine}</p>
+        {owesWithoutProof && shortCode !== "—" ? (
+          // F2: the payment code to quote on the bank transfer, and the seat deadline.
+          <div className="mt-4 rounded-lg border border-warning-line bg-warning-soft px-4 py-3 text-sm text-ink">
+            <p className="flex flex-wrap items-center gap-2">
+              <span>Write this code in your transfer note:</span>
+              <CopyShortCode code={shortCode} />
+            </p>
+            {deadlineLine ? <p className="mt-2 font-medium">{deadlineLine}</p> : null}
+          </div>
+        ) : null}
       </Card>
 
       {showQr && qrImageSrc ? (

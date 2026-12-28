@@ -135,7 +135,7 @@ paths:
       operationId: getFile
       tags: [FilesUploads]
       x-response-time-ms: 2000
-      security: 
+      security:
         - cookieAuth: []
       parameters:
         - name: id
@@ -190,7 +190,7 @@ paths:
       operationId: postUploadSession
       tags: [FilesUploads]
       x-response-time-ms: 2000
-      security: 
+      security:
         - cookieAuth: []
       requestBody:
         required: true
@@ -217,7 +217,7 @@ paths:
       operationId: postUploadComplete
       tags: [FilesUploads]
       x-response-time-ms: 2000
-      security: 
+      security:
         - cookieAuth: []
       requestBody:
         required: true
@@ -244,7 +244,7 @@ paths:
       operationId: getPickerDiagnostics
       tags: [Connections]
       x-response-time-ms: 2000
-      security: 
+      security:
         - cookieAuth: []
       responses:
         "200":
@@ -271,7 +271,7 @@ paths:
       operationId: getConnectionStart
       tags: [Connections]
       x-response-time-ms: 2000
-      security: 
+      security:
         - cookieAuth: []
       parameters:
         - name: provider
@@ -295,7 +295,7 @@ paths:
       operationId: getConnectionCallback
       tags: [Connections]
       x-response-time-ms: 2000
-      security: 
+      security:
         - cookieAuth: []
       parameters:
         - name: provider
@@ -314,7 +314,7 @@ paths:
       operationId: getPickerToken
       tags: [Connections]
       x-response-time-ms: 2000
-      security: 
+      security:
         - cookieAuth: []
       parameters:
         - name: connectionId
@@ -341,7 +341,7 @@ paths:
       operationId: postPickerToken
       tags: [Connections]
       x-response-time-ms: 2000
-      security: 
+      security:
         - cookieAuth: []
       responses:
         "400":
@@ -372,7 +372,7 @@ paths:
       operationId: cron_plan_expiry_get
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -393,7 +393,7 @@ paths:
       operationId: cron_plan_expiry_post
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -414,7 +414,7 @@ paths:
       operationId: cron_email_outbox_get
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -435,7 +435,7 @@ paths:
       operationId: cron_email_outbox_post
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -456,7 +456,7 @@ paths:
       operationId: cron_file_promote_get
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -477,7 +477,7 @@ paths:
       operationId: cron_file_promote_post
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -498,7 +498,7 @@ paths:
       operationId: cron_certificate_jobs_get
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -519,7 +519,7 @@ paths:
       operationId: cron_certificate_jobs_post
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -540,7 +540,7 @@ paths:
       operationId: cron_linked_files_get
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -561,7 +561,7 @@ paths:
       operationId: cron_linked_files_post
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -582,7 +582,7 @@ paths:
       operationId: cron_sheet_syncs_get
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -603,7 +603,7 @@ paths:
       operationId: cron_sheet_syncs_post
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -624,7 +624,7 @@ paths:
       operationId: cron_connections_health_get
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -645,7 +645,7 @@ paths:
       operationId: cron_connections_health_post
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -666,7 +666,28 @@ paths:
       operationId: cron_feature_override_expiry_get
       tags: [Cron]
       x-response-time-ms: 10000
-      security: 
+      security:
+        - cronBearer: []
+      responses:
+        "200":
+          description: response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CronResult"
+        "401":
+          description: "missing/invalid secret"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorJson"
+  /api/cron/payment-holds:
+    get:
+      summary: "Cron payment-holds (GET)"
+      operationId: cron_payment_holds_get
+      tags: [Cron]
+      x-response-time-ms: 10000
+      security:
         - cronBearer: []
       responses:
         "200":
@@ -870,4 +891,3 @@ components:
       properties:
         ok:
           type: "boolean"
-

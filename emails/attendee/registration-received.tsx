@@ -35,6 +35,17 @@ export function RegistrationReceivedEmail(props: RegistrationReceivedProps) {
           Payment: {props.paymentStatus}
         </Text>
       ) : null}
+      {props.paymentNotes?.length
+        ? props.paymentNotes.map((line) => (
+            <Text
+              key={line}
+              data-avl-block="payment-note"
+              style={{ margin: "8px 0 0", fontSize: "13px", fontWeight: 600 }}
+            >
+              {line}
+            </Text>
+          ))
+        : null}
     </AttendeeEmailLayout>
   );
 }
