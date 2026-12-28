@@ -513,6 +513,49 @@ describe("role matrix (temporary users)", () => {
     assert.equal(row.payment_due_at, null);
   });
 
+  it("F9: promote_next_waitlisted takes the oldest, sets status and claim deadline", async () => {
+    const mk = (name, mins, price) =>
+      ins("registrations", {
+        event_id: ev.aPub.id,
+        organizer_id: U.orgA,
+        attendee_email: `${name}@qa.test`,
+        attendee_name: name,
+        short_code: `AVO-${name.toUpperCase()}`,
+        status: "waitlisted",
+        final_price: price,
+        payment_status: price > 0 ? "pending" : "free",
+        created_at: new Date(Date.now() - mins * 60_000).toISOString(),
+      });
+    const paid = await mk("f9paid", 30, 1500); // oldest
+    const free = await mk("f9free", 20, 0);
+    const [first] = await q("select * from promote_next_waitlisted($1, 24)", [ev.aPub.id]);
+    assert.equal(first.id, paid.id, "oldest first");
+    assert.equal(first.owes, true);
+    assert.ok(first.payment_due_at, "owes money: claim is the payment deadline");
+    assert.equal(first.claim_due_at, null);
+    const [second] = await q("select * from promote_next_waitlisted($1, 24)", [ev.aPub.id]);
+    assert.equal(second.id, free.id, "a second call never returns the same person");
+    assert.equal(second.owes, false);
+    assert.ok(second.claim_due_at, "free: must keep the seat");
+    const rows = await q("select id, status from registrations where id = any($1)", [
+      [paid.id, free.id],
+    ]);
+    const by = Object.fromEntries(rows.map((r) => [r.id, r.status]));
+    assert.equal(by[paid.id], "pending_approval");
+    assert.equal(by[free.id], "registered");
+    const hours = (new Date(second.claim_due_at) - Date.now()) / 3_600_000;
+    assert.ok(hours > 23.9 && hours <= 24, `claim about 24h ahead, got ${hours}`);
+    // Nobody left waiting on this event: nothing comes back.
+    await q(
+      "update registrations set status = 'cancelled' where event_id = $1 and status = 'waitlisted'",
+      [ev.aPub.id],
+    );
+    assert.deepEqual(await q("select * from promote_next_waitlisted($1, 24)", [ev.aPub.id]), []);
+    // Client roles cannot call it.
+    const w = await as(U.orgA, `select * from promote_next_waitlisted('${ev.aPub.id}', 24)`);
+    assert.match(String(w.error), /permission denied/);
+  });
+
   it("bookings: the two parties only", async () => {
     assert.equal((await read(U.vendor, "select id from bookings")).length, 1);
     assert.deepEqual(await read(U.orgB, "select id from bookings"), []);

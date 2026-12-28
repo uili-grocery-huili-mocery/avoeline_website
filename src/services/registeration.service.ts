@@ -63,6 +63,7 @@ export function hydrateRegistrationRow(row: RegRow): Record<string, unknown> {
     },
     pricingTier: row.pricing_tier,
     paymentDueAt: (row.payment_due_at as string | null | undefined) ?? null,
+    claimDueAt: (row.claim_due_at as string | null | undefined) ?? null,
     finalPrice: row.final_price,
     checkIn: (extra.checkIn as object) || {
       checkedIn: row.checked_in,
@@ -121,6 +122,7 @@ export function mapToRegistration(raw: DbValue, fallbackId?: string): Registrati
     shortCode: String(raw.shortCode || raw.short_code || ""),
     // F2: seat deadline (from payment_due_at via hydrateRegistrationRow).
     paymentDueAt: raw.paymentDueAt ? String(raw.paymentDueAt) : null,
+    claimDueAt: raw.claimDueAt ? String(raw.claimDueAt) : null,
     eventId: String(raw.eventId || ""),
     userId: String(raw.userId || ""),
     // Only public, account-less registrations carry this. Seeded docs predate the

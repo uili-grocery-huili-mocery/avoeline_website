@@ -9,6 +9,11 @@ import type { ActionResult } from "@/src/lib/action";
 import { saveAccessSettings } from "../actions/accessSettings.action";
 import { ACCESS_TYPES, ACCESS_TYPE_META, type EventAccess, type EventAccessType } from "../types";
 import { PAYMENT_HOLD_CHOICES, holdChoiceLabel } from "@/src/lib/paymentHold.logic";
+import {
+  DEFAULT_WAITLIST_CLAIM_HOURS,
+  WAITLIST_CLAIM_CHOICES,
+  claimChoiceLabel,
+} from "@/src/lib/waitlistClaim.logic";
 
 const TYPE_ICONS: Record<
   EventAccessType,
@@ -30,6 +35,7 @@ export function AccessSettingsForm({
   accessCode,
   access,
   paymentHoldHours = 0,
+  waitlistClaimHours = DEFAULT_WAITLIST_CLAIM_HOURS,
 }: {
   eventId: string;
   visibility: EventAccessType;
@@ -37,6 +43,8 @@ export function AccessSettingsForm({
   access: EventAccess;
   /** F2: hold unpaid seats for this many hours (0 = off). */
   paymentHoldHours?: number;
+  /** F9: how long the next person has to claim a freed seat. */
+  waitlistClaimHours?: number;
 }) {
   const [state, formAction] = useActionState<ActionResult | null, FormData>(
     saveAccessSettings,
@@ -186,6 +194,28 @@ export function AccessSettingsForm({
             Once full, put new registrants on a waitlist and promote them as places free up
           </span>
         </label>
+        <div className="pt-1">
+          <label className={labelClass} htmlFor="waitlistClaimHours">
+            Time to claim a freed seat
+          </label>
+          <select
+            id="waitlistClaimHours"
+            name="waitlistClaimHours"
+            defaultValue={String(waitlistClaimHours)}
+            className={`${fieldClass} max-w-xs`}
+          >
+            {WAITLIST_CLAIM_CHOICES.map((h) => (
+              <option key={h} value={h}>
+                {claimChoiceLabel(h)}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-ink-soft">
+            When a seat opens, the next person on the waitlist gets this long to keep it (pay, or
+            press &ldquo;Keep my seat&rdquo; on a free ticket). If they don&rsquo;t, it goes to the
+            next person.
+          </p>
+        </div>
         <div className="pt-1">
           <label className={labelClass} htmlFor="paymentHoldHours">
             Hold unpaid seats for

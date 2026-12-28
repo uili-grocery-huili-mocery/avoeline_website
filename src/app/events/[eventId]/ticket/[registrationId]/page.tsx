@@ -25,6 +25,8 @@ import {
   owesWithoutProof as owesWithoutProofOf,
   paymentDeadlineLine,
 } from "@/src/lib/paymentHold.logic";
+import { claimDeadlineLine, hasOpenClaim } from "@/src/lib/waitlistClaim.logic";
+import { KeepSeatButton } from "@/src/features/access/ui";
 import {
   registrationDisplayCode,
   ticketHeroCopy,
@@ -72,6 +74,11 @@ export default async function TicketPage({
   const owesWithoutProof = owesWithoutProofOf(registration);
   const deadlineLine = owesWithoutProof
     ? paymentDeadlineLine(registration.paymentDueAt, event.schedule?.timezone)
+    : "";
+  // F9: promoted from the waitlist into a free seat — must be kept before the deadline.
+  const claimOpen = registration.status === "confirmed" && hasOpenClaim(registration.claimDueAt);
+  const claimLine = claimOpen
+    ? claimDeadlineLine(registration.claimDueAt, event.schedule?.timezone)
     : "";
   const nextLine = whatHappensNextLine({
     status: registration.status,
@@ -210,6 +217,12 @@ export default async function TicketPage({
           What happens next
         </Heading>
         <p className="mt-2 text-sm text-ink-soft">{nextLine}</p>
+        {claimLine ? (
+          <div className="mt-4 rounded-lg border border-warning-line bg-warning-soft px-4 py-3 text-sm text-ink">
+            <p className="font-medium">{claimLine}</p>
+            <KeepSeatButton eventId={event.id} registrationId={registration.registrationId} />
+          </div>
+        ) : null}
         {owesWithoutProof && shortCode !== "—" ? (
           // F2: the payment code to quote on the bank transfer, and the seat deadline.
           <div className="mt-4 rounded-lg border border-warning-line bg-warning-soft px-4 py-3 text-sm text-ink">

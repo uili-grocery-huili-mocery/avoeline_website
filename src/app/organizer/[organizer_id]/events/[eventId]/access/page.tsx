@@ -28,7 +28,7 @@ import { TiersPromosOnAccess } from "@/src/features/ticketing/server";
 import { requireConnectedSender } from "@/src/features/email/server";
 import Link from "next/link";
 import { Heading } from "@/src/shared_components/ui/Text";
-import { getPaymentHoldHours } from "@/src/features/registration/server";
+import { getSeatTimerSettings } from "@/src/features/registration/server";
 
 export const metadata = { title: "Access" };
 
@@ -236,7 +236,10 @@ export default async function EventAccessPage({
             visibility={accessType}
             accessCode={await revealEventAccessCode(eventId)}
             access={event.access}
-            paymentHoldHours={await getPaymentHoldHours(eventId)}
+            {...await getSeatTimerSettings(eventId).then((t) => ({
+              paymentHoldHours: t.holdHours,
+              waitlistClaimHours: t.claimHours,
+            }))}
           />
           {showGatedNote ? (
             <p className="mt-3 text-xs text-ink-soft">

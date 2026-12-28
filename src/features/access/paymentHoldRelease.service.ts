@@ -87,3 +87,65 @@ export async function releaseExpiredPaymentHolds(
   }
   return { released, promoted, events: freedByEvent.size };
 }
+
+/**
+ * F9: a free attendee promoted from the waitlist who did not press "Keep my seat" before
+ * claim_due_at loses the place (reason `claim_timeout`), and the next person gets it.
+ * Conditional updates make this safe to run twice; a "keep" at the same moment wins.
+ */
+export async function releaseExpiredClaims(
+  opts: { now?: Date; limit?: number } = {},
+): Promise<PaymentHoldRunResult> {
+  const nowIso = (opts.now ?? new Date()).toISOString();
+  const { data: due, error } = await supabaseAdmin
+    .from(TABLES.REGISTRATIONS)
+    .select("id, event_id, status_history, extra")
+    .eq("status", "registered")
+    .lte("claim_due_at", nowIso)
+    .order("claim_due_at", { ascending: true })
+    .limit(opts.limit ?? 200);
+  if (error) throw new Error(error.message);
+
+  const freedByEvent = new Map<string, number>();
+  let released = 0;
+  for (const row of due ?? []) {
+    const history = Array.isArray(row.status_history) ? [...(row.status_history as unknown[])] : [];
+    history.push({ status: "cancelled", timestamp: nowIso, reason: "claim_timeout" });
+    const extra =
+      row.extra && typeof row.extra === "object" && !Array.isArray(row.extra)
+        ? (row.extra as Record<string, unknown>)
+        : {};
+    const { data: updated, error: updErr } = await supabaseAdmin
+      .from(TABLES.REGISTRATIONS)
+      .update({
+        status: "cancelled",
+        cancelled_at: nowIso,
+        claim_due_at: null,
+        status_history: history,
+        extra: { ...extra, cancelReason: "claim_timeout" },
+        updated_at: nowIso,
+      })
+      .eq("id", row.id)
+      .eq("status", "registered")
+      .lte("claim_due_at", nowIso)
+      .select("id");
+    if (updErr) {
+      logger.error("[releaseExpiredClaims] cancel failed", { id: row.id, err: updErr.message });
+      continue;
+    }
+    if (!updated?.length) continue;
+    released += 1;
+    const eventId = String(row.event_id);
+    freedByEvent.set(eventId, (freedByEvent.get(eventId) ?? 0) + 1);
+  }
+
+  let promoted = 0;
+  for (const [eventId, seats] of freedByEvent) {
+    for (let i = 0; i < seats; i += 1) {
+      const res = await promoteWaitlistTransaction(eventId);
+      if (!res?.promoted) break;
+      promoted += 1;
+    }
+  }
+  return { released, promoted, events: freedByEvent.size };
+}

@@ -13,5 +13,6 @@ export {
   getEventGuestList,
 } from "./access.service";
 
-export { releaseExpiredPaymentHolds } from "./paymentHoldRelease.service";
+export { releaseExpiredClaims, releaseExpiredPaymentHolds } from "./paymentHoldRelease.service";
 export type { PaymentHoldRunResult } from "./paymentHoldRelease.service";
+export { promoteWaitlistTransaction } from "./waitlist.service";

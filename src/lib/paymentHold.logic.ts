@@ -38,8 +38,8 @@ export function transferNoteLine(shortCode: string | null | undefined): string {
   return code ? `Write this code in your transfer note: ${code}` : "";
 }
 
-/** Deadline sentence for the ticket page and emails, in the event's timezone. */
-export function paymentDeadlineLine(
+/** "28 Dec, 9:43 pm" in the event's timezone (falls back to Karachi); "" if invalid. */
+export function formatDeadline(
   dueIso: string | null | undefined,
   timeZone?: string | null,
 ): string {
@@ -53,17 +53,24 @@ export function paymentDeadlineLine(
     minute: "2-digit",
     hour12: true,
   } as const;
-  let when: string;
   try {
     // Older events store "PKT", which is not an IANA zone; fall back to Karachi.
-    when = new Intl.DateTimeFormat("en-GB", {
+    return new Intl.DateTimeFormat("en-GB", {
       ...opts,
       timeZone: timeZone || "Asia/Karachi",
     }).format(due);
   } catch {
-    when = new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: "Asia/Karachi" }).format(due);
+    return new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: "Asia/Karachi" }).format(due);
   }
-  return `Pay and upload your proof by ${when}. After that, your seat is released.`;
+}
+
+/** Deadline sentence for the ticket page and emails, in the event's timezone. */
+export function paymentDeadlineLine(
+  dueIso: string | null | undefined,
+  timeZone?: string | null,
+): string {
+  const when = formatDeadline(dueIso, timeZone);
+  return when ? `Pay and upload your proof by ${when}. After that, your seat is released.` : "";
 }
 
 /**

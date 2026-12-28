@@ -7,6 +7,7 @@ import {
   resolveRegisterButtonState,
 } from "../publicEvent.logic";
 import type { PublicOrgCredit } from "../types";
+import { EventModel } from "@/src/services/models/event.model";
 
 const base = {
   preview: false,
@@ -201,5 +202,28 @@ describe("filterPublicOrgCredits", () => {
       out.partners.map((o) => o.id),
       ["3"],
     );
+  });
+});
+
+// Found while building F9: rows read from Postgres carry total_seats, waitlist_enabled
+// and requires_approval (plus extra.access), never the camelCase top-level fields, so
+// capacityCount was 0 (uncapped) and the two flags were always false at registration.
+describe("EventModel from a database row: capacity and access flags", () => {
+  const row = (over: Record<string, unknown> = {}) =>
+    EventModel.fromJson({ id: "e1", title: "T", total_seats: 120, ...over } as never);
+  it("reads capacity from total_seats", () => {
+    assert.equal(row().capacityCount, 120);
+    assert.equal(row({ total_seats: 0 }).capacityCount, 0);
+  });
+  it("waitlist and approval follow the stored settings", () => {
+    const on = row({ waitlist_enabled: true, requires_approval: true });
+    assert.equal(on.waitlistEnabled, true);
+    assert.equal(on.approvalRequired, true);
+    const viaAccess = row({ access: { waitlistEnabled: true, requiresApproval: true } });
+    assert.equal(viaAccess.waitlistEnabled, true);
+    assert.equal(viaAccess.approvalRequired, true);
+    const off = row();
+    assert.equal(off.waitlistEnabled, false);
+    assert.equal(off.approvalRequired, false);
   });
 });

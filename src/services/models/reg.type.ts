@@ -110,6 +110,8 @@ export interface Registration {
   shortCode: string;
   /** F2: unpaid seat is released after this time (ISO), or null when no timer applies. */
   paymentDueAt?: string | null;
+  /** F9: promoted from the waitlist; must press "Keep my seat" before this time (ISO). */
+  claimDueAt?: string | null;
   eventId: string; // Foreign Key to Event
   userId: string; // Foreign Key to User -- "" for public, account-less registrations
   /** Set when `userId` is empty; null for registrations made by a signed-in user. */

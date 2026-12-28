@@ -16,6 +16,13 @@ import {
   transferNoteLine,
   owesWithoutProof,
 } from "@/src/lib/paymentHold.logic";
+import {
+  DEFAULT_WAITLIST_CLAIM_HOURS,
+  WAITLIST_CLAIM_CHOICES,
+  claimDeadlineLine,
+  hasOpenClaim,
+  parseClaimHours,
+} from "@/src/lib/waitlistClaim.logic";
 
 describe("waitlist promotion (doc 30 §6.2)", () => {
   it("a person who still owes money becomes awaiting payment, never confirmed", () => {
@@ -218,5 +225,28 @@ describe("F2 owesWithoutProof (stored as pending_approval, read back as pending)
     );
     assert.equal(owesWithoutProof(reg({ finalPrice: 0 })), false);
     assert.equal(owesWithoutProof(reg({ status: "confirmed" })), false);
+  });
+});
+
+describe("F9 fair waitlist: claim time", () => {
+  it("allows 6, 12, 24, 48 or 72 hours and defaults to 24", () => {
+    assert.deepEqual([...WAITLIST_CLAIM_CHOICES], [6, 12, 24, 48, 72]);
+    assert.equal(DEFAULT_WAITLIST_CLAIM_HOURS, 24);
+    assert.equal(parseClaimHours(undefined), 24);
+    assert.equal(parseClaimHours("48"), 48);
+    assert.equal(parseClaimHours("5"), 24);
+  });
+  it("an open claim has a deadline still ahead", () => {
+    const now = new Date("2027-01-10T10:00:00Z");
+    assert.equal(hasOpenClaim("2027-01-10T11:00:00Z", now), true);
+    assert.equal(hasOpenClaim("2027-01-10T09:00:00Z", now), false);
+    assert.equal(hasOpenClaim(null, now), false);
+  });
+  it("wording", () => {
+    assert.match(
+      claimDeadlineLine("2027-01-10T16:00:00.000Z", "Asia/Karachi"),
+      /^A place opened up for you\. Keep it by 10 Jan.*, or it goes to the next person\.$/,
+    );
+    assert.equal(claimDeadlineLine(null), "");
   });
 });
