@@ -9,7 +9,7 @@ import {
 } from "@/src/features/event_expenses/server";
 import { Heading } from "@/src/shared_components/ui/Text";
 import { computeLedgerTotals, freeLevelLedger } from "@/src/features/event_expenses";
-import { hasModuleAccess } from "@/src/features/permissions/server";
+import { hasEventModuleAccess } from "@/src/features/permissions/server";
 import { formatCurrency } from "@/src/lib/money";
 import Link from "next/link";
 
@@ -32,7 +32,7 @@ export default async function EventExpensesPage({
     listEventExpenses(eventId),
     getEventLedgerTotals(eventId),
     getEventBudgetTotal(eventId),
-    hasModuleAccess(event.organizerId, "expenses_full"),
+    hasEventModuleAccess(event.organizerId, eventId, "expenses_full"),
   ]);
   // Free level: manual lines only; automatic lines stay in the database (doc 30 §6.1).
   const free = hasFull ? null : freeLevelLedger(allLines);

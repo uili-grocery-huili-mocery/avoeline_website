@@ -113,6 +113,10 @@ export const TABLES = {
   MODULE_LIMITS: "module_limits",
   AI_USAGE: "ai_usage",
   MODULE_USAGE: "module_usage",
+  /** Doc 30 Phase 3: Event Pass and top-ups. */
+  EVENT_PASSES: "event_passes",
+  EVENT_TOPUPS: "event_topups",
+  TOPUP_PRODUCTS: "topup_products",
   EVENT_MODULES: "event_modules",
   /** P3 plan limits. */
   PLAN_LIMITS: "plan_limits",

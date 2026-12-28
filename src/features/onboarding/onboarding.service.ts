@@ -28,7 +28,9 @@ export async function listPlansForAudience(audience: PlanAudience): Promise<Plan
   const plans = await listPlans({ activeOnly: true });
   return plans.filter((p) => {
     const a = String((p as PlanRow & { audience?: string }).audience || "organizer");
-    return a === audience || a === "both";
+    // A one-time plan (the Event Pass) attaches to an event, never to an account (doc 30 §5).
+    const oneTime = (p as PlanRow & { billing_kind?: string }).billing_kind === "one_time";
+    return !oneTime && (a === audience || a === "both");
   });
 }
 
@@ -114,7 +116,19 @@ export async function submitPaidPlanScreenshot(opts: {
   if (planIsFree(plan)) return { ok: false, error: "Use the free plan path instead." };
 
   const billingPeriod: SignupBillingPeriod = opts.billing === "year" ? "year" : "month";
-  const amount = planAmountForBilling(plan, billingPeriod);
+  let amount = planAmountForBilling(plan, billingPeriod);
+  // Doc 30 §5: a yearly plan bought within 30 days of an Event Pass starting is credited the
+  // price paid for that pass; the pass is marked credited when the payment is approved.
+  let creditedPassId: string | null = null;
+  if (billingPeriod === "year" && opts.audience === "organizer") {
+    const { creditablePassFor } = await import("@/src/features/plans/server");
+    const pass = await creditablePassFor(opts.userId).catch(() => null);
+    const credit = Number(pass?.price_paid_pkr ?? 0);
+    if (pass && credit > 0) {
+      amount = Math.max(0, amount - credit);
+      creditedPassId = pass.id;
+    }
+  }
   // payments.reference_id is uuid — use a correlation id; plan key lives on users.pending_plan_key
   await recordPayment({
     payerId: opts.userId,
@@ -125,6 +139,7 @@ export async function submitPaidPlanScreenshot(opts: {
     currency: plan.currency || "PKR",
     status: "pending",
     screenshotUrl: opts.screenshotPath,
+    ...(creditedPassId ? { details: { credited_pass_id: creditedPassId } } : {}),
   });
 
   await supabaseAdmin
@@ -201,6 +216,26 @@ export async function approveSubscriptionPayment(opts: {
     return { ok: false, error: "Payment not found." };
   if (payment.status !== "pending") return { ok: false, error: "Already processed." };
 
+  // Phase 3: Event Pass / top-up → start it; never touches plan or onboarding.
+  if (payment.reference_type === "event_pass" || payment.reference_type === "event_topup") {
+    const { activateEventPassFromPayment, activateTopupFromPayment } =
+      await import("@/src/features/plans/server");
+    const r =
+      payment.reference_type === "event_pass"
+        ? await activateEventPassFromPayment(payment)
+        : await activateTopupFromPayment(payment);
+    if (!r.ok) return r;
+    await logModeration({
+      admin: opts.admin,
+      targetType: "organizer",
+      targetId: String(payment.payer_id || ""),
+      targetLabel: String(payment.payer_id || ""),
+      action: "approved",
+      reason: `${payment.reference_type} payment ${opts.paymentId}: ${r.message}`,
+    });
+    return { ok: true };
+  }
+
   // P4: module purchase → activate the install(s); never touches plan or onboarding.
   if (payment.reference_type === "module" || payment.reference_type === "module_bundle") {
     const { activateModuleFromPayment, activateModuleBundleFromPayment } =
@@ -231,6 +266,17 @@ export async function approveSubscriptionPayment(opts: {
 
   const planKey = String(user.pending_plan_key || "").trim();
   if (!planKey) return { ok: false, error: "No pending plan on this account." };
+  // The Event Pass is never an account plan (doc 30 §5).
+  if (planKey === "event_pass")
+    return { ok: false, error: "An Event Pass is not an account plan." };
+  const creditedPassId = String(
+    ((payment.payment_method_details ?? {}) as { credited_pass_id?: string }).credited_pass_id ??
+      "",
+  );
+  if (creditedPassId) {
+    const { markPassCredited } = await import("@/src/features/plans/server");
+    await markPassCredited(creditedPassId).catch(() => undefined);
+  }
 
   const audience = String(user.user_type).toLowerCase() === "vendor" ? "vendor" : "organizer";
   let fromPlan = audience === "vendor" ? "vendor_free" : "free";
@@ -346,6 +392,23 @@ export async function rejectSubscriptionPayment(opts: {
   if (!payment || payment.purpose !== "subscription")
     return { ok: false, error: "Payment not found." };
   if (payment.status !== "pending") return { ok: false, error: "Already processed." };
+
+  // Phase 3: a rejected pass or top-up is cancelled; onboarding is not touched.
+  if (payment.reference_type === "event_pass" || payment.reference_type === "event_topup") {
+    const { rejectEventPassPayment, rejectTopupPayment } =
+      await import("@/src/features/plans/server");
+    if (payment.reference_type === "event_pass") await rejectEventPassPayment(payment);
+    else await rejectTopupPayment(payment);
+    await logModeration({
+      admin: opts.admin,
+      targetType: "organizer",
+      targetId: String(payment.payer_id || ""),
+      targetLabel: String(payment.payer_id || ""),
+      action: "rejected",
+      reason: opts.reason || `${payment.reference_type} payment ${opts.paymentId} rejected`,
+    });
+    return { ok: true };
+  }
 
   // P4: module purchase rejection must not reset onboarding (would lock the tenant out).
   if (payment.reference_type === "module" || payment.reference_type === "module_bundle") {

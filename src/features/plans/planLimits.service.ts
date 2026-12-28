@@ -14,6 +14,7 @@ import {
   type LimitKind,
   type PlanLimits,
 } from "./planLimits.logic";
+import { combineLimits, type ActivePassFact, type ActiveTopupFact } from "./effectiveLimits.logic";
 
 /** PLAN_LIMITS_MODE = off | warn (default) | enforce. */
 export function planLimitMode() {
@@ -44,10 +45,57 @@ export const getOrganizerPlanLimits = cache(async (organizerId: string): Promise
  * checkPlanLimit, storage quota, usage screens — picks them up without changes.
  * A read failure keeps today's behaviour: no limits (allow and log), never a block.
  */
+const passPlanLimits = cache(async (): Promise<PlanLimits | null> => {
+  const { data, error } = await supabaseAdmin
+    .from(TABLES.PLAN_LIMITS)
+    .select("max_active_events, max_attendees_per_event, storage_mb, staff_seats")
+    .eq("plan_key", "event_pass")
+    .maybeSingle();
+  if (error || !data) return null;
+  return data as PlanLimits;
+});
+
+/** The organizer's active Event Passes (status active and inside their dates). */
+export const activePassesOf = cache(async (organizerId: string): Promise<ActivePassFact[]> => {
+  const nowIso = new Date().toISOString();
+  const { data, error } = await supabaseAdmin
+    .from(TABLES.EVENT_PASSES)
+    .select("event_id, starts_at, ends_at")
+    .eq("organizer_id", organizerId)
+    .eq("status", "active")
+    .lte("starts_at", nowIso)
+    .gt("ends_at", nowIso);
+  if (error) return [];
+  return ((data as { event_id: string }[] | null) ?? []).map((r) => ({
+    event_id: String(r.event_id),
+  }));
+});
+
+const activeTopupsOf = cache(async (organizerId: string): Promise<ActiveTopupFact[]> => {
+  const nowIso = new Date().toISOString();
+  const { data, error } = await supabaseAdmin
+    .from(TABLES.EVENT_TOPUPS)
+    .select("kind, amount, event_id, ends_at")
+    .eq("organizer_id", organizerId)
+    .eq("status", "active")
+    .or(`ends_at.is.null,ends_at.gt.${nowIso}`);
+  if (error) return [];
+  return ((data as ActiveTopupFact[] | null) ?? []).map((r) => ({
+    kind: String(r.kind),
+    amount: Number(r.amount) || 0,
+    event_id: r.event_id ? String(r.event_id) : null,
+  }));
+});
+
 export const getEffectiveLimits = cache(
-  async (organizerId: string, _eventId?: string | null): Promise<PlanLimits> => {
-    void _eventId; // per-event passes and sign-up top-ups arrive in Phase 3
-    return getOrganizerPlanLimits(organizerId);
+  async (organizerId: string, eventId?: string | null): Promise<PlanLimits> => {
+    const [plan, pass, activePasses, topups] = await Promise.all([
+      getOrganizerPlanLimits(organizerId),
+      passPlanLimits(),
+      activePassesOf(organizerId),
+      activeTopupsOf(organizerId),
+    ]);
+    return combineLimits({ plan, pass, activePasses, topups, eventId });
   },
 );
 
@@ -64,7 +112,20 @@ export async function countActiveEvents(organizerId: string): Promise<number> {
     logger.warn("[planLimits] countActiveEvents failed", { err: error.message });
     return 0;
   }
-  return count ?? 0;
+  // Events covered by an active Event Pass do not count toward the plan (doc 30 §4.1).
+  const passes = await activePassesOf(organizerId);
+  if (!passes.length) return count ?? 0;
+  const { count: covered } = await supabaseAdmin
+    .from(TABLES.EVENTS)
+    .select("id", { count: "exact", head: true })
+    .eq("organizer_id", organizerId)
+    .in("status", ["draft", "published"])
+    .or(`end_date.is.null,end_date.gte.${today}`)
+    .in(
+      "id",
+      passes.map((p) => p.event_id),
+    );
+  return Math.max(0, (count ?? 0) - (covered ?? 0));
 }
 
 /** People on an event: every registration that is not cancelled/rejected. */

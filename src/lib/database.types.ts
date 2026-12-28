@@ -2983,6 +2983,98 @@ export type Database = {
           },
         ];
       };
+      event_passes: {
+        Row: {
+          created_at: string;
+          ends_at: string | null;
+          event_id: string;
+          id: string;
+          organizer_id: string;
+          payment_id: string | null;
+          price_paid_pkr: number | null;
+          source: string;
+          starts_at: string | null;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          ends_at?: string | null;
+          event_id: string;
+          id?: string;
+          organizer_id: string;
+          payment_id?: string | null;
+          price_paid_pkr?: number | null;
+          source?: string;
+          starts_at?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          ends_at?: string | null;
+          event_id?: string;
+          id?: string;
+          organizer_id?: string;
+          payment_id?: string | null;
+          price_paid_pkr?: number | null;
+          source?: string;
+          starts_at?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      event_topups: {
+        Row: {
+          amount: number;
+          created_at: string;
+          ends_at: string | null;
+          event_id: string | null;
+          id: string;
+          kind: string;
+          organizer_id: string;
+          payment_id: string | null;
+          period: string;
+          price_paid_pkr: number | null;
+          starts_at: string | null;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          ends_at?: string | null;
+          event_id?: string | null;
+          id?: string;
+          kind: string;
+          organizer_id: string;
+          payment_id?: string | null;
+          period: string;
+          price_paid_pkr?: number | null;
+          starts_at?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          ends_at?: string | null;
+          event_id?: string | null;
+          id?: string;
+          kind?: string;
+          organizer_id?: string;
+          payment_id?: string | null;
+          period?: string;
+          price_paid_pkr?: number | null;
+          starts_at?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       events: {
         Row: {
           access_code: string | null;
@@ -7608,7 +7700,9 @@ export type Database = {
           is_test: boolean;
           key: string;
           name: string;
+          billing_kind: string;
           price_from: boolean;
+          price_once: number | null;
           price_monthly: number | null;
           price_yearly: number | null;
           sort_order: number;
@@ -7636,7 +7730,9 @@ export type Database = {
           is_test?: boolean;
           key: string;
           name: string;
+          billing_kind?: string;
           price_from?: boolean;
+          price_once?: number | null;
           price_monthly?: number | null;
           price_yearly?: number | null;
           sort_order?: number;
@@ -7663,7 +7759,9 @@ export type Database = {
           is_test?: boolean;
           key?: string;
           name?: string;
+          billing_kind?: string;
           price_from?: boolean;
+          price_once?: number | null;
           price_monthly?: number | null;
           price_yearly?: number | null;
           sort_order?: number;
@@ -8302,6 +8400,37 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      topup_products: {
+        Row: {
+          amount: number;
+          is_active: boolean;
+          kind: string;
+          name: string;
+          period: string;
+          price_pkr: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          is_active?: boolean;
+          kind: string;
+          name: string;
+          period: string;
+          price_pkr: number;
+          updated_at?: string;
+        };
+        Update: {
+          amount?: number;
+          is_active?: boolean;
+          kind?: string;
+          name?: string;
+          period?: string;
+          price_pkr?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
       };
       users: {
         Row: {

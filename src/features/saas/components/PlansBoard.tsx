@@ -126,6 +126,17 @@ function PlanForm({
           label="Monthly price"
           defaultValue={plan?.price_monthly != null ? String(plan.price_monthly) : ""}
         />
+        {plan?.billing_kind === "one_time" ? (
+          <Input
+            id={`${p}-once`}
+            name="priceOnce"
+            type="number"
+            min={0}
+            step="any"
+            label="One-time price (Event Pass)"
+            defaultValue={plan?.price_once != null ? String(plan.price_once) : ""}
+          />
+        ) : null}
         <Input
           id={`${p}-yearly`}
           name="priceYearly"

@@ -10,6 +10,7 @@ import { isValidMapsUrl } from "@/src/lib/mapsUrl";
 import { safeAction, safeFail, safeOk } from "@/src/lib/safeAction";
 import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
+import { recalcEventPass } from "@/src/features/plans/server";
 
 type StoredTier = {
   name?: string;
@@ -153,6 +154,8 @@ export const updateEventBasics = safeAction({
       return safeFail("WRITE", "Could not save event changes.");
     }
 
+    // Dates may have moved: an active Event Pass follows them (doc 30 §5).
+    await recalcEventPass(input.eventId).catch(() => undefined);
     revalidatePath(`/organizer/${event.organizerId}/events`);
     revalidatePath(`/organizer/${event.organizerId}/events/${input.eventId}`);
     revalidatePath(`/organizer/${event.organizerId}/events/${input.eventId}/edit`);

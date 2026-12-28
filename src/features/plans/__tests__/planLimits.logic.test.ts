@@ -1,6 +1,14 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  canBuyPass,
+  creditablePass,
+  passEndsAt,
+  passInReadOnlyWindow,
+  passIsActive,
+} from "../eventPass.logic";
+import { combineLimits } from "../effectiveLimits.logic";
+import {
   QUOTAS,
   decideQuota,
   quotaLine,
@@ -191,5 +199,110 @@ describe("limitFor / limitMessage", () => {
     assert.match(limitMessage("events", ev), /1 active event\. Archive/);
     const att = evaluateLimit({ limit: 100, current: 95, adding: 10, mode: "enforce" });
     assert.match(limitMessage("attendees", att), /100 attendees per event\. 5 places left/);
+  });
+});
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const T0 = "2027-01-01T00:00:00.000Z";
+const day = (n: number) => new Date(Date.parse(T0) + n * DAY_MS).toISOString();
+
+describe("Event Pass dates (doc 30 §5, test 6)", () => {
+  it("90 days with an event on day 120 ends on day 127", () => {
+    assert.equal(passEndsAt(T0, day(120)), day(127));
+  });
+  it("short event: at least 90 days", () => {
+    assert.equal(passEndsAt(T0, day(10)), day(90));
+  });
+  it("an event ending on day 200 cannot be bought yet, and says from when", () => {
+    const r = canBuyPass(day(200), T0);
+    assert.equal(r.ok, false);
+    assert.equal(!r.ok && r.reason, "too_early");
+    assert.equal(!r.ok && r.firstDate, day(27).slice(0, 10));
+    assert.equal(canBuyPass(day(173), T0).ok, true);
+    assert.equal(canBuyPass(day(-1), T0).ok, false);
+  });
+  it("never ends while its event is live, even after the date moves past the cap", () => {
+    // Event moved to day 190 after buying: the cap (180) would end it mid-event.
+    assert.ok(Date.parse(passEndsAt(T0, day(190))) > Date.parse(day(190)));
+  });
+  it("active, read-only for 30 days after, and the yearly-Pro credit window", () => {
+    const pass = {
+      id: "p",
+      event_id: "A",
+      status: "active",
+      starts_at: T0,
+      ends_at: day(90),
+      source: "purchase",
+      price_paid_pkr: 7999,
+    };
+    assert.equal(passIsActive(pass, day(1)), true);
+    assert.equal(passIsActive(pass, day(90)), false);
+    assert.equal(passInReadOnlyWindow(pass, day(100)), true);
+    assert.equal(passInReadOnlyWindow(pass, day(121)), false);
+    assert.equal(creditablePass([pass], day(29))?.id, "p");
+    assert.equal(creditablePass([pass], day(31)), null);
+    assert.equal(
+      creditablePass([{ ...pass, source: "launch_offer", price_paid_pkr: 0 }], day(1)),
+      null,
+    );
+  });
+});
+
+describe("effective limits with passes and top-ups (doc 30 §4.1, test 5)", () => {
+  const plan = {
+    max_active_events: 2,
+    max_attendees_per_event: 200,
+    storage_mb: 500,
+    staff_seats: 3,
+  };
+  const pass = {
+    max_active_events: 1,
+    max_attendees_per_event: 1000,
+    storage_mb: 5120,
+    staff_seats: 10,
+  };
+  it("a pass on event A gives nothing extra to event B's registrations", () => {
+    const a = combineLimits({
+      plan,
+      pass,
+      activePasses: [{ event_id: "A" }],
+      topups: [],
+      eventId: "A",
+    });
+    const b = combineLimits({
+      plan,
+      pass,
+      activePasses: [{ event_id: "A" }],
+      topups: [],
+      eventId: "B",
+    });
+    assert.equal(a.max_attendees_per_event, 1000);
+    assert.equal(b.max_attendees_per_event, 200);
+  });
+  it("storage adds 5 GB per active pass plus storage top-ups; seats take the higher", () => {
+    const l = combineLimits({
+      plan,
+      pass,
+      activePasses: [{ event_id: "A" }],
+      topups: [
+        { kind: "storage", amount: 10240, event_id: null },
+        { kind: "registrations", amount: 500, event_id: "A" },
+      ],
+      eventId: "A",
+    });
+    assert.equal(l.storage_mb, 500 + 5120 + 10240);
+    assert.equal(l.staff_seats, 10);
+    assert.equal(l.max_attendees_per_event, 1500);
+  });
+  it("no limit (null) always wins", () => {
+    const l = combineLimits({
+      plan: { ...plan, max_attendees_per_event: null, storage_mb: null },
+      pass,
+      activePasses: [{ event_id: "A" }],
+      topups: [{ kind: "registrations", amount: 500, event_id: "A" }],
+      eventId: "A",
+    });
+    assert.equal(l.max_attendees_per_event, null);
+    assert.equal(l.storage_mb, null);
   });
 });

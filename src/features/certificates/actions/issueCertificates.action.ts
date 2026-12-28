@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { assertOwnedEvent } from "@/src/features/events/server";
-import { hasModuleAccess } from "@/src/features/permissions/server";
+import { hasEventModuleAccess } from "@/src/features/permissions/server";
 import { releaseCertificates, reserveCertificates } from "@/src/features/plans/server";
 import {
   issueCertificatesForRegistrations,
@@ -39,7 +39,7 @@ export const issueCertificatesAction = safeAction({
     const event = await assertOwnedEvent(input.eventId);
     if (!event) return safeFail("FORBIDDEN", "You cannot issue certificates for that event.");
 
-    const allowed = await hasModuleAccess(event.organizerId, "certificates");
+    const allowed = await hasEventModuleAccess(event.organizerId, event.id, "certificates");
     if (!allowed)
       return safeFail("MODULE", "Certificates module is not enabled for this organizer.");
 

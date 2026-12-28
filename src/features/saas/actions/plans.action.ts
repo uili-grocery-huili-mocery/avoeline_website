@@ -94,7 +94,12 @@ async function savePlanImpl(formData: FormData): Promise<ActionResult> {
       : supabaseAdmin.from(TABLES.SUBSCRIPTION_PLANS).insert(values);
   };
   const priceFrom = formData.get("priceFrom") === "on" || formData.get("priceFrom") === "true";
-  let { error } = await write({ price_from: priceFrom });
+  const onceRaw = formData.get("priceOnce");
+  const once = onceRaw == null ? undefined : toNumberOrNull(onceRaw);
+  let { error } = await write({
+    price_from: priceFrom,
+    ...(once !== undefined ? { price_once: once } : {}),
+  });
   // price_from arrives with migration 20261227093437; save the rest if it has not run yet.
   if (error && /price_from/i.test(error.message ?? "")) ({ error } = await write({}));
   if (error) {

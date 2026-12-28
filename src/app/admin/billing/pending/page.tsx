@@ -7,10 +7,21 @@ import { getSignedUrlsByPath, PAYMENT_SCREENSHOTS_BUCKET, supabaseAdmin } from "
 import { PendingPaymentsClient } from "./PendingPaymentsClient";
 import { moduleNamesByInstallId, moduleNamesByKey } from "@/src/features/modules/server";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { Card, CardBody } from "@/src/shared_components/ui/Card";
+import { Input } from "@/src/shared_components/ui/Input";
+import { SubmitButton } from "@/src/shared_components/SubmitButton";
+import { FormFeedback } from "@/src/shared_components/ui/FormFeedback";
+import { buttonClass, fieldClass, labelClass } from "@/src/lib/ui";
+import { grantEventPassAction } from "@/src/features/plans/actions";
 
 export const metadata = { title: "Pending payments — Admin — Avoeline" };
 
-export default async function AdminPendingBillingPage() {
+export default async function AdminPendingBillingPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ e?: string; ok?: string }>;
+}) {
+  const { e, ok } = (await searchParams) ?? {};
   const admin = await requireAdminArea("tenants");
   if (!admin) redirect("/admin/signin?next=/admin/billing/pending");
   if (!admin.isOwner) redirect("/admin/tenants");
@@ -67,7 +78,14 @@ export default async function AdminPendingBillingPage() {
               )
                 .map((k) => bundleNames.get(String(k)) || String(k))
                 .join(", ")}`
-            : u?.pending_plan_key || "—",
+            : p.reference_type === "event_pass"
+              ? `Event Pass: ${
+                  ((p.payment_method_details ?? {}) as { event_title?: string }).event_title ||
+                  "event"
+                }`
+              : p.reference_type === "event_topup"
+                ? `Top-up: ${((p.payment_method_details ?? {}) as { name?: string }).name || "top-up"}`
+                : u?.pending_plan_key || "—",
       amount: Number(p.total_amount ?? 0),
       currency: p.currency || "PKR",
       screenshotUrl: p.screenshot_url ? signed.get(String(p.screenshot_url)) || null : null,
@@ -92,7 +110,40 @@ export default async function AdminPendingBillingPage() {
           Edit bank details
         </Link>
       </p>
+      <FormFeedback error={e} success={ok} />
       <PendingPaymentsClient rows={rows} />
+      <Card className="mt-8">
+        <CardBody className="space-y-3">
+          <Heading level={2} size="lg">
+            Grant an Event Pass
+          </Heading>
+          <p className="text-sm text-ink-soft">
+            Free pass for one event (launch offer or support). It starts now and follows the usual
+            dates.
+          </p>
+          <form
+            action={grantEventPassAction}
+            className="grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end"
+          >
+            <Input id="grant-event" name="event" label="Event link or id" required />
+            <div>
+              <label htmlFor="grant-source" className={labelClass}>
+                Reason
+              </label>
+              <select
+                id="grant-source"
+                name="source"
+                className={fieldClass}
+                defaultValue="launch_offer"
+              >
+                <option value="launch_offer">Launch offer</option>
+                <option value="admin">Support / admin</option>
+              </select>
+            </div>
+            <SubmitButton className={buttonClass("primary", "sm")}>Grant pass</SubmitButton>
+          </form>
+        </CardBody>
+      </Card>
     </div>
   );
 }

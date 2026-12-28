@@ -34,7 +34,7 @@ function shortDate(iso: string | null | undefined): string {
   });
 }
 
-function BankDetails({ billing }: { billing: PlatformBillingSettings }) {
+export function BankDetails({ billing }: { billing: PlatformBillingSettings }) {
   const lines = [
     billing.bankName && `Bank: ${billing.bankName}`,
     billing.accountTitle && `Title: ${billing.accountTitle}`,

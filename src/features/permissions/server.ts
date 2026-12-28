@@ -19,4 +19,7 @@ export {
   checkPermission,
   hasVendorModuleAccess,
   hasModuleAccessMany,
+  hasEventModuleAccess,
+  getEventModuleAccessLevel,
+  hasModuleAccessViaAnyPass,
 } from "./permissions.service";

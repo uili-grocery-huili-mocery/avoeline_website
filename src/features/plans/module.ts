@@ -8,6 +8,13 @@ export const manifest: ModuleManifest = {
   kind: "platform",
   gates: [],
   family: null,
-  owns: [],
+  owns: [
+    "event_passes",
+    "event_topups",
+    "topup_products",
+    "module_limits",
+    "ai_usage",
+    "module_usage",
+  ],
   note: null,
 };

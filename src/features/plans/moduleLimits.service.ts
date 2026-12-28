@@ -4,7 +4,7 @@ import { cache } from "react";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { logger } from "@/src/lib/logger";
-import { hasModuleAccess } from "@/src/features/permissions/server";
+import { hasEventModuleAccess, hasModuleAccessViaAnyPass } from "@/src/features/permissions/server";
 import type { ModuleKey } from "@/src/features/permissions";
 import {
   QUOTAS,
@@ -125,7 +125,11 @@ export async function getModuleQuota(input: {
   const [rows, planKey, hasFull] = await Promise.all([
     loadLimitRows(),
     planKeyOf(input.organizerId),
-    hasModuleAccess(input.organizerId, spec.fullKey as ModuleKey),
+    // Full level from the plan, a module purchase, or an Event Pass on this event; pages
+    // with no event (AI Planner) count any active pass (doc 30 §5).
+    spec.scope === "event" || input.eventId
+      ? hasEventModuleAccess(input.organizerId, input.eventId ?? null, spec.fullKey as ModuleKey)
+      : hasModuleAccessViaAnyPass(input.organizerId, spec.fullKey as ModuleKey),
   ]);
   let signupLimit: number | null = null;
   if (hasFull && spec.fullCappedBySignups) {

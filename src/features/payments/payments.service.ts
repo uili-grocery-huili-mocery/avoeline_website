@@ -11,6 +11,8 @@ export async function recordPayment(input: {
   currency?: string;
   status?: "pending" | "verified" | "failed" | "refunded";
   screenshotUrl?: string | null;
+  /** Extra facts for the approval queue (e.g. a credited Event Pass). */
+  details?: Record<string, unknown>;
 }) {
   const { error } = await supabaseAdmin.from(TABLES.PAYMENTS).insert({
     payer_id: input.payerId || null,
@@ -22,6 +24,7 @@ export async function recordPayment(input: {
     currency: input.currency || "PKR",
     status: input.status || "pending",
     screenshot_url: input.screenshotUrl || null,
+    ...(input.details ? { payment_method_details: input.details } : {}),
   });
   if (error) console.error("[recordPayment]", error);
 }

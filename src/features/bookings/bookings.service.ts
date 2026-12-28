@@ -509,7 +509,8 @@ export const BookingServices = {
     }
     // Free Vendor Marketplace level: 3 open quote requests (doc 30 §2.2).
     const { checkModuleQuota } = await import("@/src/features/plans/server");
-    const quota = await checkModuleQuota({ organizerId, kind: "vendor_quotes" });
+    // An Event Pass on the chosen event lifts the free 3-request limit (doc 30 §5).
+    const quota = await checkModuleQuota({ organizerId, kind: "vendor_quotes", eventId });
     if (!quota.allowed) throw new Error(`LIMIT: ${quota.message}`);
 
     const id_generated = randomUUID();

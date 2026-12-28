@@ -291,3 +291,124 @@ export async function clubHasModule(orgId: string, moduleKey: string): Promise<b
   if (!data) return false;
   return data.enabled !== false;
 }
+
+// ── Event Pass (doc 30 §5) ───────────────────────────────────────────────────
+
+type PassAccessRow = {
+  id: string;
+  event_id: string;
+  organizer_id: string;
+  status: string;
+  starts_at: string | null;
+  ends_at: string | null;
+};
+
+/** Modules an Event Pass unlocks: the event_pass plan row (edited in Admin → Plans). */
+const eventPassModules = cache(async (): Promise<string[]> => {
+  const { data } = await supabaseAdmin
+    .from(TABLES.SUBSCRIPTION_PLANS)
+    .select("included_modules, is_active")
+    .eq("key", "event_pass")
+    .maybeSingle();
+  if (!data || data.is_active === false) return [];
+  return (data.included_modules as string[] | null) ?? [];
+});
+
+/** The event's current or most recent pass (active or ended). */
+const latestPassForEvent = cache(async (eventId: string): Promise<PassAccessRow | null> => {
+  const { data, error } = await supabaseAdmin
+    .from(TABLES.EVENT_PASSES)
+    .select("id, event_id, organizer_id, status, starts_at, ends_at")
+    .eq("event_id", eventId)
+    .in("status", ["active", "expired"])
+    .order("ends_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) return null; // missing table / read error → no pass (never a block)
+  return (data as PassAccessRow | null) ?? null;
+});
+
+/** A live personal or organization block on this module still wins over a pass. */
+const moduleDenied = cache(async (organizerId: string, moduleKey: string): Promise<boolean> => {
+  const nowIso = new Date().toISOString();
+  const { data: profile } = await supabaseAdmin
+    .from(TABLES.ORGANIZER_PROFILES)
+    .select("org_id")
+    .eq("user_id", organizerId)
+    .maybeSingle();
+  const orgId = profile?.org_id as string | undefined;
+  const { data } = await supabaseAdmin
+    .from(TABLES.FEATURE_OVERRIDES)
+    .select("expires_at, denied, organizer_id, target_org_id")
+    .eq("module_key", moduleKey)
+    .eq("denied", true)
+    .or(
+      orgId
+        ? `organizer_id.eq.${organizerId},target_org_id.eq.${orgId}`
+        : `organizer_id.eq.${organizerId}`,
+    );
+  return (data ?? []).some((row) => overrideLive(row, nowIso));
+});
+
+function passLive(pass: PassAccessRow | null, nowIso: string): boolean {
+  if (!pass || pass.status !== "active" || !pass.starts_at || !pass.ends_at) return false;
+  const now = Date.parse(nowIso);
+  return Date.parse(pass.starts_at) <= now && now < Date.parse(pass.ends_at);
+}
+
+function passReadOnly(pass: PassAccessRow | null, nowIso: string): boolean {
+  if (!pass?.ends_at) return false;
+  const now = Date.parse(nowIso);
+  const end = Date.parse(pass.ends_at);
+  return end <= now && now < end + 30 * 24 * 60 * 60 * 1000; // READ_ONLY_DAYS
+}
+
+/**
+ * Module access for one event (doc 30 §5): the organizer has the module, OR the event has an
+ * active Event Pass that includes it. A pass never gives anything to another event, and a
+ * personal or organization block still wins.
+ */
+export const hasEventModuleAccess = cache(
+  async (organizerId: string, eventId: string | null | undefined, moduleKey: ModuleKey) => {
+    if (!organizerId || !moduleKey) return false;
+    if (await hasModuleAccess(organizerId, moduleKey)) return true;
+    if (!eventId) return false;
+    const [pass, mods] = await Promise.all([latestPassForEvent(eventId), eventPassModules()]);
+    if (!pass || pass.organizer_id !== organizerId || !mods.includes(moduleKey)) return false;
+    if (!passLive(pass, new Date().toISOString())) return false;
+    return !(await moduleDenied(organizerId, moduleKey));
+  },
+);
+
+/** full / read (lapsed module or pass within 30 days) / none, for one event. */
+export const getEventModuleAccessLevel = cache(
+  async (
+    organizerId: string,
+    eventId: string | null | undefined,
+    moduleKey: ModuleKey,
+  ): Promise<ModuleAccessLevel> => {
+    if (await hasEventModuleAccess(organizerId, eventId, moduleKey)) return "full";
+    const base = await getModuleAccessLevel(organizerId, moduleKey);
+    if (base !== "none" || !eventId) return base;
+    const [pass, mods] = await Promise.all([latestPassForEvent(eventId), eventPassModules()]);
+    if (!pass || pass.organizer_id !== organizerId || !mods.includes(moduleKey)) return "none";
+    if (!passReadOnly(pass, new Date().toISOString())) return "none";
+    return (await moduleDenied(organizerId, moduleKey)) ? "none" : "read";
+  },
+);
+
+/** Pages with no event (vendor marketplace, AI Planner): any active pass of the organizer. */
+export const hasModuleAccessViaAnyPass = cache(
+  async (organizerId: string, moduleKey: ModuleKey) => {
+    if (await hasModuleAccess(organizerId, moduleKey)) return true;
+    const { data } = await supabaseAdmin
+      .from(TABLES.EVENT_PASSES)
+      .select("id, event_id, organizer_id, status, starts_at, ends_at")
+      .eq("organizer_id", organizerId)
+      .eq("status", "active");
+    const nowIso = new Date().toISOString();
+    const live = ((data as PassAccessRow[] | null) ?? []).some((p) => passLive(p, nowIso));
+    if (!live || !(await eventPassModules()).includes(moduleKey)) return false;
+    return !(await moduleDenied(organizerId, moduleKey));
+  },
+);

@@ -51,10 +51,13 @@ async function updateOrgImpl(formData: FormData): Promise<ActionResult> {
   if (planKey && org.ownerUid) {
     const { data: plan } = await supabaseAdmin
       .from(TABLES.SUBSCRIPTION_PLANS)
-      .select("key, is_active")
+      .select("key, is_active, billing_kind")
       .eq("key", planKey)
       .maybeSingle();
     if (!plan || plan.is_active === false) return fail("Pick an active plan.");
+    // An Event Pass attaches to one event; it is never an account plan (doc 30 §5).
+    if (plan.billing_kind === "one_time")
+      return fail("An Event Pass is bought per event, not set as a plan.");
     await supabaseAdmin.from(TABLES.ORGANIZER_PROFILES).upsert({
       user_id: org.ownerUid,
       org_name: name,
@@ -127,10 +130,13 @@ async function updateOrganizerAccountImpl(formData: FormData): Promise<ActionRes
   if (planKey) {
     const { data: plan } = await supabaseAdmin
       .from(TABLES.SUBSCRIPTION_PLANS)
-      .select("key, is_active")
+      .select("key, is_active, billing_kind")
       .eq("key", planKey)
       .maybeSingle();
     if (!plan || plan.is_active === false) return fail("Pick an active plan.");
+    // An Event Pass attaches to one event; it is never an account plan (doc 30 §5).
+    if (plan.billing_kind === "one_time")
+      return fail("An Event Pass is bought per event, not set as a plan.");
   }
 
   await supabaseAdmin.from(TABLES.ORGANIZER_PROFILES).upsert({
