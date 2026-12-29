@@ -9,3 +9,4 @@ export { AccessTypeSelector } from "./components/AccessTypeSelector";
 export { GuestEmailComposer } from "./components/GuestEmailComposer";
 export { GuestListPanel } from "./components/GuestListPanel";
 export { HowAccessWorks } from "./components/HowAccessWorks";
+export { KeepSeatButton } from "./components/KeepSeatButton";

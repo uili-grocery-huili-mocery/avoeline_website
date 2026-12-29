@@ -7,7 +7,8 @@ import "server-only";
 
 export { isShortCodeUniqueViolation } from "./allocateShortCode";
 export { duplicateProofsForEvent } from "./duplicateProof.service";
-export { getPaymentHoldHours } from "./paymentHold.service";
+export { getPaymentHoldHours, getSeatTimerSettings } from "./paymentHold.service";
+export { fillOpenSeats } from "./seatFill.service";
 export { RecentRegistrationsCard } from "./components/RecentRegistrationsCard";
 export { RegistrationQuestionsCard } from "./forms/components/RegistrationQuestionsCard";
 export {

@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { eventLifecycle, isActiveLifecycle } from "@/src/lib/eventState";
 import { duplicateProofLabel, findDuplicateProofs } from "../duplicateProof.logic";
 import { normalizeTransactionRef, splitSystemAnswers } from "../forms/answers.logic";
+import { freeSeatsFor } from "../occupancy";
 
 /**
  * Mirrors assertPublicRegistrationEvent lifecycle rules without hitting Supabase.
@@ -98,5 +99,19 @@ describe("F1 duplicate proof warning", () => {
     assert.equal(normalizeTransactionRef(42), null);
     assert.equal(splitSystemAnswers({ name: "A", transaction_id: "ab c" }).transactionRef, "ABC");
     assert.equal("transaction_id" in splitSystemAnswers({ transaction_id: "x" }).custom, false);
+  });
+});
+
+describe("F9: seats to fill from the waitlist", () => {
+  it("fills only the free seats, never more than are waiting", () => {
+    assert.equal(freeSeatsFor({ totalSeats: 50, taken: 48, waiting: 5 }), 2);
+    assert.equal(freeSeatsFor({ totalSeats: 50, taken: 50, waiting: 5 }), 0);
+    assert.equal(freeSeatsFor({ totalSeats: 50, taken: 40, waiting: 3 }), 3);
+    assert.equal(freeSeatsFor({ totalSeats: 50, taken: 55, waiting: 3 }), 0);
+  });
+  it("unlimited (0) lets everyone in, capped per run; nobody waiting means nothing", () => {
+    assert.equal(freeSeatsFor({ totalSeats: 0, taken: 10, waiting: 7 }), 7);
+    assert.equal(freeSeatsFor({ totalSeats: 0, taken: 10, waiting: 500, max: 200 }), 200);
+    assert.equal(freeSeatsFor({ totalSeats: 50, taken: 0, waiting: 0 }), 0);
   });
 });

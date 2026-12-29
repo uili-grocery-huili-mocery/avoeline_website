@@ -156,6 +156,14 @@ export const updateEventBasics = safeAction({
 
     // Dates may have moved: an active Event Pass follows them (doc 30 §5).
     await recalcEventPass(input.eventId).catch(() => undefined);
+    // F9: more seats (or unlimited) — give them to the waitlist, in order.
+    const prevSeats = Number(event.capacityCount ?? event.capacity?.totalSeats) || 0;
+    if (seats !== prevSeats && (seats === 0 || seats > prevSeats)) {
+      const { fillOpenSeats } = await import("@/src/features/registration/server");
+      await fillOpenSeats(input.eventId).catch((err) =>
+        console.error("[updateEventBasics] fillOpenSeats", err),
+      );
+    }
     revalidatePath(`/organizer/${event.organizerId}/events`);
     revalidatePath(`/organizer/${event.organizerId}/events/${input.eventId}`);
     revalidatePath(`/organizer/${event.organizerId}/events/${input.eventId}/edit`);

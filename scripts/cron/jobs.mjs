@@ -22,7 +22,7 @@ export const CRON_JOBS = [
   {
     name: "payment-holds",
     every: 5 * MINUTE,
-    why: "F2: release unpaid seats past their payment deadline, move the waitlist",
+    why: "F2/F9: release unpaid seats and unkept waitlist places, move the waitlist",
   },
   { name: "drive-backup", every: 5 * MINUTE, why: "advance organizer-started Drive backups" },
   { name: "sheet-syncs", every: HOUR, why: "refresh keep-in-sync Google Sheets" },

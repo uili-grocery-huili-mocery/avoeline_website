@@ -47,3 +47,17 @@ export function occupyingRegsForOrganizer(
 ): Registration[] {
   return occupyingGroupRegs(occupyingHackathonRegs(regs, teams), groups);
 }
+
+/** Free seats = capacity − people holding a seat (waitlisted people hold none). */
+export function freeSeatsFor(input: {
+  totalSeats: number;
+  taken: number;
+  waiting: number;
+  max?: number;
+}): number {
+  const cap = Math.max(0, input.max ?? 200);
+  if (input.waiting <= 0) return 0;
+  // 0 seats = uncapped: everyone waiting can come in.
+  const free = input.totalSeats > 0 ? Math.max(0, input.totalSeats - input.taken) : input.waiting;
+  return Math.min(free, input.waiting, cap);
+}

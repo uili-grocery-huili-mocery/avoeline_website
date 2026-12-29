@@ -553,10 +553,13 @@ export class EventModel {
       raw.approvalRequired !== undefined
         ? Boolean(raw.approvalRequired)
         : (raw.access?.requiresApproval ?? !!raw.registration?.requiresApproval);
+    // Rows read from Postgres carry total_seats, not capacity/totalSeats. Without this
+    // fallback capacityCount was 0 (= uncapped) for every stored event, so public
+    // registration never filled up and never used the waitlist (found while building F9).
     this.capacityCount =
       typeof raw.capacity === "number"
         ? raw.capacity
-        : (raw.capacity?.totalSeats ?? raw.totalSeats ?? 0);
+        : (raw.capacity?.totalSeats ?? raw.totalSeats ?? raw.total_seats ?? 0);
     this.sponsorTiers =
       Array.isArray(raw.sponsorTiers) && raw.sponsorTiers.length
         ? raw.sponsorTiers.map(String)
@@ -594,6 +597,11 @@ export class EventModel {
         raw.waitlist_enabled
       ),
     };
+    // Rows read from Postgres have no top-level waitlistEnabled / approvalRequired, so those
+    // were always false and public registration ignored the organizer's waitlist and
+    // approval settings (found while building F9). Use the resolved access flags instead.
+    if (raw.waitlistEnabled === undefined) this.waitlistEnabled = this.access.waitlistEnabled;
+    if (raw.approvalRequired === undefined) this.approvalRequired = this.access.requiresApproval;
     this.analytics = {
       views: raw.analytics?.views ?? raw.views ?? 0,
       registrations: raw.analytics?.registrations ?? raw.registrations_count ?? 0,
