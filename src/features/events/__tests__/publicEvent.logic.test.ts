@@ -8,6 +8,7 @@ import {
 } from "../publicEvent.logic";
 import type { PublicOrgCredit } from "../types";
 import { EventModel } from "@/src/services/models/event.model";
+import { COPY_PARTS, copyDayShift, copyTitle, parseCopyParts } from "../copyEvent.logic";
 
 const base = {
   preview: false,
@@ -225,5 +226,27 @@ describe("EventModel from a database row: capacity and access flags", () => {
     const off = row();
     assert.equal(off.waitlistEnabled, false);
     assert.equal(off.approvalRequired, false);
+  });
+});
+
+describe("F3 copy the whole event", () => {
+  it("lists the nine parts from doc 30 and keeps only known ones, in order", () => {
+    assert.equal(COPY_PARTS.length, 9);
+    assert.deepEqual(parseCopyParts(["speakers", "tickets", "nope", "tickets"]), [
+      "tickets",
+      "speakers",
+    ]);
+    assert.deepEqual(parseCopyParts([]), []);
+  });
+  it("moves dates by whole days between the two start dates", () => {
+    assert.equal(copyDayShift("2026-12-17", "2027-01-16"), 30);
+    assert.equal(copyDayShift("2027-03-01", "2027-02-27"), -2);
+    assert.equal(copyDayShift("2027-03-01", ""), 0);
+    assert.equal(copyDayShift(null, "2027-03-01"), 0);
+  });
+  it("names the copy once", () => {
+    assert.equal(copyTitle("Summit"), "Copy of Summit");
+    assert.equal(copyTitle("Copy of Summit"), "Copy of Summit");
+    assert.equal(copyTitle("  "), "Copy of Untitled event");
   });
 });

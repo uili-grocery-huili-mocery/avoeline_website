@@ -556,6 +556,45 @@ describe("role matrix (temporary users)", () => {
     assert.match(String(w.error), /permission denied/);
   });
 
+  it("F3: copy_event copies the ticked parts, never registrations, and is all-or-nothing", async () => {
+    await ins("event_speakers", { event_id: ev.aPub.id, name: "Speaker F3" });
+    await ins("ticket_tiers", { event_id: ev.aPub.id, name: "Tier F3", price: 500, seats_sold: 7 });
+    const [{ copy_event: id }] = await q(
+      "select copy_event($1, $2, 'F3 copy', 10, array['tickets','speakers'])",
+      [ev.aPub.id, U.orgA],
+    );
+    const [copy] = await q(
+      "select title, status, access_code_hash, slug from events where id = $1",
+      [id],
+    );
+    assert.equal(copy.title, "F3 copy");
+    assert.equal(copy.status, "draft");
+    assert.equal(copy.access_code_hash, null);
+    assert.ok(copy.slug, "a fresh readable URL");
+    const [tier] = await q(
+      "select seats_sold from ticket_tiers where event_id = $1 and name = 'Tier F3'",
+      [id],
+    );
+    assert.equal(tier.seats_sold, 0, "sold seats start at 0");
+    assert.equal((await q("select 1 from event_speakers where event_id = $1", [id])).length, 1);
+    assert.equal((await q("select 1 from registrations where event_id = $1", [id])).length, 0);
+    // Make the speakers step fail: nothing of the copy may remain.
+    await q(
+      "alter table event_speakers add constraint f3_block check (name <> 'Speaker F3') not valid",
+    );
+    await assert.rejects(
+      q("select copy_event($1, $2, 'F3 broken copy', 0, array['tickets','speakers'])", [
+        ev.aPub.id,
+        U.orgA,
+      ]),
+    );
+    await q("alter table event_speakers drop constraint f3_block");
+    assert.deepEqual(await q("select id from events where title = 'F3 broken copy'"), []);
+    // Client roles cannot call it.
+    const w = await as(U.orgA, `select copy_event('${ev.aPub.id}', '${U.orgA}', 'x', 0, '{}')`);
+    assert.match(String(w.error), /permission denied/);
+  });
+
   it("bookings: the two parties only", async () => {
     assert.equal((await read(U.vendor, "select id from bookings")).length, 1);
     assert.deepEqual(await read(U.orgB, "select id from bookings"), []);
