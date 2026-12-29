@@ -15,6 +15,7 @@ export function OrganizerEventRowMenu({
   returnTo,
   archived,
   registrationCount,
+  startDate = "",
 }: {
   eventId: string;
   organizerId: string;
@@ -22,6 +23,8 @@ export function OrganizerEventRowMenu({
   returnTo: string;
   archived: boolean;
   registrationCount: number;
+  /** F3: default new start date in the copy window. */
+  startDate?: string;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -29,6 +32,8 @@ export function OrganizerEventRowMenu({
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => {
+      // A dialog opened from the menu (e.g. the copy window) renders outside it.
+      if ((e.target as Element | null)?.closest?.('[role="dialog"]')) return;
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener("mousedown", onDoc);
@@ -53,6 +58,7 @@ export function OrganizerEventRowMenu({
             organizerId={organizerId}
             title={title}
             returnTo={returnTo}
+            startDate={startDate}
             menuItem
           />
           <ArchiveEventForm

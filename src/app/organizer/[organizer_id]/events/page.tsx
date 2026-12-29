@@ -349,6 +349,7 @@ export default async function MyEventsPage({
             returnTo={returnTo}
             archived={lifecycleOf.get(e.id) === "archived"}
             registrationCount={tallyFor(e.id).registrations}
+            startDate={e.schedule?.startDate || ""}
           />
         </div>
       ),
@@ -472,6 +473,7 @@ export default async function MyEventsPage({
                         returnTo={returnTo}
                         archived={lifecycleOf.get(e.id) === "archived"}
                         registrationCount={t.registrations}
+                        startDate={e.schedule?.startDate || ""}
                       />
                     </div>
                   </li>
