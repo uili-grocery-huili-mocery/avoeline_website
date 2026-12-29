@@ -20,7 +20,8 @@ import {
 import { eventLifecycle } from "@/src/lib/eventState";
 import { TicketFeedbackForm } from "@/src/features/analytics/ui";
 import { TicketCalendarMenu } from "@/src/features/registration/ui";
-import { CopyShortCode } from "@/src/features/registration/ui";
+import { CopyShortCode, ShareCardLinks } from "@/src/features/registration/ui";
+import { canShareAttending } from "@/src/lib/shareCard.logic";
 import {
   owesWithoutProof as owesWithoutProofOf,
   paymentDeadlineLine,
@@ -211,6 +212,27 @@ export default async function TicketPage({
           </div>
         </dl>
       </Card>
+
+      {canShareAttending(registration.status) ? (
+        <Card as="section" radius="2xl" className="mt-6 p-6">
+          <Heading level={2} size="base">
+            Tell people you&rsquo;re going
+          </Heading>
+          <p className="mt-2 text-sm text-ink-soft">
+            A picture for Instagram, WhatsApp or LinkedIn with the event name, date and banner.
+          </p>
+          <ShareCardLinks
+            basePath={`/events/${event.id}/ticket/${registration.registrationId}/share-card`}
+            fileStem={
+              String(event.title || "event")
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "")
+                .slice(0, 60) || "event"
+            }
+          />
+        </Card>
+      ) : null}
 
       <Card as="section" radius="2xl" className="mt-6 p-6">
         <Heading level={2} size="base">

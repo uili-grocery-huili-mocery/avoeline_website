@@ -7,8 +7,12 @@ import { formatDateMedium } from "@/src/lib/datetime";
 import {
   getCertificateByCode,
   getCertificateById,
+  issuerNameFor,
   renderCertSvg,
 } from "@/src/features/certificates/server";
+import { LinkedInAddCertificate } from "@/src/features/certificates/ui";
+import { linkedInAddCertUrl, linkedInFields } from "@/src/features/certificates";
+import { absoluteUrl } from "@/src/lib/appUrl";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { Heading } from "@/src/shared_components/ui/Text";
 
@@ -50,6 +54,25 @@ export default async function CertificateViewerPage({
       }
     }
   }
+
+  // F4: LinkedIn "Add to profile" — certificate name, organizer, issue date, code, link.
+  const linkedIn =
+    ok && certificate
+      ? await (async () => {
+          const issued = certificate.issuedAt || certificate.createdAt;
+          const cert = {
+            name: String(certificate.data.event_title || "Certificate").trim(),
+            organizationName: (await issuerNameFor(certificate.organizerId)) || "",
+            issuedAt: issued,
+            certUrl: await absoluteUrl(`/verify/${certificate.verificationCode}`),
+            certId: certificate.verificationCode,
+          };
+          return {
+            href: linkedInAddCertUrl(cert),
+            fields: linkedInFields(cert, issued ? formatDateMedium(issued) : ""),
+          };
+        })()
+      : null;
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6">
@@ -126,6 +149,9 @@ export default async function CertificateViewerPage({
                   Verify authenticity
                 </Link>
               </div>
+              {linkedIn ? (
+                <LinkedInAddCertificate href={linkedIn.href} fields={linkedIn.fields} />
+              ) : null}
             </>
           ) : null}
         </CardBody>

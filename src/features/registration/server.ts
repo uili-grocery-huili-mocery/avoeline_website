@@ -30,3 +30,5 @@ export {
 export { sendAccessCodeEmail } from "./registrationEmail";
 export { storeRegistrationUpload, verifyOwnRegistrationUpload } from "./registrationUpload.service";
 export { registerSignedInAttendee, attachPaymentProof } from "./appRegistration.service";
+
+export { bannerDataUrl, renderShareCard } from "./shareCard.image";

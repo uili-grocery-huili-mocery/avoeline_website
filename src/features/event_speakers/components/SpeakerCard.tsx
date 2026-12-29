@@ -146,6 +146,14 @@ export function SpeakerCard({
           <Link href={editHref} className={buttonClass("secondary", "sm")}>
             Edit
           </Link>
+          {/* F4: "I'm speaking" picture for social posts, made on request (public events). */}
+          <a
+            href={`/events/${eventId}/speakers/${speaker.speakerId}/share-card?format=square`}
+            download={`speaker-${speaker.speakerId.slice(0, 8)}.png`}
+            className={buttonClass("ghost", "sm")}
+          >
+            Share picture
+          </a>
           <form action={deleteSpeakerAction}>
             <input type="hidden" name="eventId" value={eventId} />
             <input type="hidden" name="speakerId" value={speaker.speakerId} />

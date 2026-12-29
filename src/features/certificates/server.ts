@@ -31,5 +31,6 @@ export {
   getVerification,
   signatureStatus,
   ensureVerificationForCert,
+  issuerNameFor,
   syncStatus,
 } from "./verification.service";
