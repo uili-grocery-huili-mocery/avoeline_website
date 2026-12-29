@@ -42,19 +42,23 @@ export function DateTimeLocalField({
   };
 
   return (
-    <div className={`grid grid-cols-[1fr_auto] gap-2 ${className}`}>
-      <DateField
-        id={id}
-        value={datePart || ""}
-        onChange={(e) => set(e.target.value, timePart || (e.target.value ? defaultTime : ""))}
-      />
+    // Wraps: date and time side by side when there is room, the time below it in a
+    // narrow column (a fixed 1fr/auto grid pushed the page sideways on tablets).
+    <div className={`flex flex-wrap gap-2 ${className}`}>
+      <div className="min-w-[9.5rem] flex-1">
+        <DateField
+          id={id}
+          value={datePart || ""}
+          onChange={(e) => set(e.target.value, timePart || (e.target.value ? defaultTime : ""))}
+        />
+      </div>
       <input
         type="time"
         aria-label="Time"
         value={timePart.slice(0, 5)}
         disabled={!datePart}
         onChange={(e) => set(datePart || "", e.target.value)}
-        className={`${fieldClass} w-auto disabled:opacity-50`}
+        className={`${fieldClass} w-auto flex-none disabled:opacity-50`}
       />
       {name ? <input type="hidden" name={name} value={current || ""} /> : null}
     </div>

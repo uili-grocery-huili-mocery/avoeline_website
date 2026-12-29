@@ -53,7 +53,7 @@ export default async function DepartmentDashboardPage({
       />
       <FormFeedback error={sp.e} success={sp.ok} />
       <PlanStatusBanner plan={plan} audience="department" />
-      <section className="grid grid-cols-2 gap-y-8 border-y border-line py-8 sm:grid-cols-4 sm:divide-x sm:divide-line">
+      <section className="grid grid-cols-2 gap-y-8 border-y border-line py-8 lg:grid-cols-4 lg:divide-x lg:divide-line">
         <MetricTile
           label="Clubs"
           value={`${clubs.length}`}

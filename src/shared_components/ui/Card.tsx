@@ -64,7 +64,9 @@ export function Card({
   return (
     <Tag
       {...rest}
-      className={`${RADIUS[radius]} ${TONE[tone]} ${interactive ? "lift" : ""} ${className}`}
+      // min-w-0: inside a grid or flex row a card would otherwise grow to its widest
+      // content (a table) and push the page sideways on tablets and phones.
+      className={`min-w-0 ${RADIUS[radius]} ${TONE[tone]} ${interactive ? "lift" : ""} ${className}`}
     >
       {title ? (
         // The header rule is inset rather than full-bleed: a line running the

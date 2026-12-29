@@ -29,7 +29,7 @@ export default async function ClubAnalyticsPage({
   return (
     <div className="mx-auto max-w-5xl space-y-8">
       <PageHeader title="Analytics" description={`Snapshot for ${club.name}.`} />
-      <section className="grid grid-cols-2 gap-y-8 border-y border-line py-8 sm:grid-cols-4 sm:divide-x sm:divide-line">
+      <section className="grid grid-cols-2 gap-y-8 border-y border-line py-8 lg:grid-cols-4 lg:divide-x lg:divide-line">
         <MetricTile label="Events" value={`${events}`} />
         <MetricTile label="Teams" value={`${teams.length}`} />
         <MetricTile label="Members" value={`${teams.reduce((n, t) => n + t.memberCount, 0)}`} />

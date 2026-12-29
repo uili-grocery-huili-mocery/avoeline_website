@@ -100,7 +100,7 @@ export default async function AdminDashboardPage({
         </Card>
       ) : null}
 
-      <section className="mb-8 grid grid-cols-2 gap-y-8 border-y border-line py-8 sm:grid-cols-4 sm:divide-x sm:divide-line">
+      <section className="mb-8 grid grid-cols-2 gap-y-8 border-y border-line py-8 lg:grid-cols-4 lg:divide-x lg:divide-line">
         <MetricTile
           label="Organizations"
           value={`${totals.totalOrgs}`}

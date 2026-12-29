@@ -166,7 +166,7 @@ export default async function VendorProfilePage({
       </div>
 
       {quickStats.length > 0 && (
-        <section className="mt-8 grid grid-cols-2 gap-y-8 border-y border-line py-8 sm:grid-cols-4 sm:divide-x sm:divide-line">
+        <section className="mt-8 grid grid-cols-2 gap-y-8 border-y border-line py-8 lg:grid-cols-4 lg:divide-x lg:divide-line">
           {quickStats.map((s) => (
             <div key={s.label} className="px-0 sm:px-6 sm:first:pl-0">
               <p className="text-xs font-medium text-ink-soft">{s.label}</p>

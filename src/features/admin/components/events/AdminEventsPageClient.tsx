@@ -33,7 +33,7 @@ function HeaderWithTooltip() {
             </button>
             <span
               role="tooltip"
-              className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-64 -translate-x-1/2 rounded-xl border border-line bg-paper p-3 text-xs font-normal normal-case tracking-normal text-ink-soft opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-within:opacity-100"
+              className="pointer-events-none invisible absolute right-0 top-full z-20 mt-2 w-64 max-w-[calc(100vw-2rem)] group-hover:visible group-focus-within:visible rounded-xl border border-line bg-paper p-3 text-xs font-normal normal-case tracking-normal text-ink-soft opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-within:opacity-100"
             >
               Unpublish hides an event from public listings and is reversible. Remove is permanent.
             </span>

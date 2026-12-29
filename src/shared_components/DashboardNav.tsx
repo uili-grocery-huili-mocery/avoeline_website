@@ -21,6 +21,13 @@ import {
   Users,
   Link2,
   ClipboardList,
+  LifeBuoy,
+  FolderTree,
+  ShieldCheck,
+  KeyRound,
+  CreditCard,
+  ScrollText,
+  Globe,
   type LucideIcon,
 } from "lucide-react";
 import { NotificationBell } from "@/src/shared_components/NotificationBell";
@@ -48,11 +55,29 @@ const ICONS: Record<string, LucideIcon> = {
   teams: Users,
   connections: Link2,
   forms: ClipboardList,
+  // SaaS owner / platform staff (same sidebar as every other account type).
+  approvals: Inbox,
+  orgs: Building2,
+  organizers: Users,
+  support: LifeBuoy,
+  categories: FolderTree,
+  admins: ShieldCheck,
+  tenants: KeyRound,
+  plans: CreditCard,
+  website: Globe,
+  audit: ScrollText,
 };
 
 export type NavIcon = keyof typeof ICONS;
 
-export type NavItem = { label: string; href: string; icon?: NavIcon; activePrefix?: string };
+export type NavItem = {
+  label: string;
+  href: string;
+  icon?: NavIcon;
+  /** Also light this item up under these paths (detail routes outside its prefix). */
+  activePrefix?: string;
+  activePrefixes?: string[];
+};
 
 export type DashboardNavProps = {
   /** Already resolved by the layout: organizer uses userId, vendor roleId. */
@@ -79,6 +104,10 @@ export type DashboardNavProps = {
  *
  * Active state uses longest-prefix match (same rule as EventTab).
  */
+function aliasesOf(item: NavItem): string[] {
+  return [item.activePrefix, ...(item.activePrefixes ?? [])].filter((p): p is string => !!p);
+}
+
 export function DashboardNav({
   basePath,
   name,
@@ -102,14 +131,12 @@ export function DashboardNav({
       const pathMatch = homeItem
         ? pathname === i.href
         : pathname === i.href || pathname.startsWith(`${i.href}/`);
-      const aliasMatch =
-        !!i.activePrefix &&
-        (pathname === i.activePrefix || pathname.startsWith(`${i.activePrefix}/`));
+      const aliasMatch = aliasesOf(i).some((p) => pathname === p || pathname.startsWith(`${p}/`));
       return pathMatch || aliasMatch;
     })
     .sort((a, b) => {
-      const aLen = Math.max(a.href.length, a.activePrefix?.length ?? 0);
-      const bLen = Math.max(b.href.length, b.activePrefix?.length ?? 0);
+      const aLen = Math.max(a.href.length, ...aliasesOf(a).map((p) => p.length));
+      const bLen = Math.max(b.href.length, ...aliasesOf(b).map((p) => p.length));
       return bLen - aLen;
     })[0]?.href;
 

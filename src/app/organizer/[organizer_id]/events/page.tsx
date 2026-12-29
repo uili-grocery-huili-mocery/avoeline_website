@@ -210,7 +210,7 @@ export default async function MyEventsPage({
     {
       key: "event",
       header: "Event",
-      width: "w-[28%] max-w-0",
+      width: "w-[28%]",
       cell: (e) => {
         const hack =
           typeof e.hackathonEnabled === "boolean"
@@ -219,7 +219,9 @@ export default async function MyEventsPage({
         return (
           <Link
             href={`${base_address}/events/${e.id}`}
-            className="group/row flex items-start gap-3 rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2"
+            // A real minimum (on the content: browsers ignore min-width on table cells).
+            // Below it the table scrolls inside its card instead of squeezing.
+            className="group/row flex min-w-[16rem] items-start gap-3 rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <EventThumb
               title={e.title || "Untitled event"}
@@ -270,7 +272,7 @@ export default async function MyEventsPage({
         const showTime = date !== "—" && e.schedule?.startTime;
         return (
           <CellStack
-            primaryClassName="font-normal tabular-nums text-ink whitespace-normal"
+            primaryClassName="font-normal tabular-nums text-ink whitespace-nowrap"
             primary={date}
             secondary={showTime ? formatTime(e.schedule.startTime) : undefined}
           />
@@ -280,11 +282,13 @@ export default async function MyEventsPage({
     {
       key: "venue",
       header: "Venue",
-      width: "w-[14%] max-w-0",
+      // Was max-w-0, which let other columns squeeze the venue to a few letters a line.
+      width: "w-[14%]",
       cell: (e) => {
         const venue = e.location?.venueName;
         return (
           <CellStack
+            className="min-w-[10rem]"
             primaryClassName="font-normal text-ink whitespace-normal break-words"
             primary={venue || e.location?.city || "—"}
             secondary={venue ? e.location?.city : undefined}

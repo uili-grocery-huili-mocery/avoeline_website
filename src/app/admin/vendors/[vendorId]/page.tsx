@@ -69,7 +69,7 @@ export default async function AdminVendorDetailPage({
       </div>
       <FormFeedback error={e} success={ok} />
 
-      <section className="mt-8 grid grid-cols-2 gap-y-8 border-y border-line py-8 sm:grid-cols-4 sm:divide-x sm:divide-line">
+      <section className="mt-8 grid grid-cols-2 gap-y-8 border-y border-line py-8 lg:grid-cols-4 lg:divide-x lg:divide-line">
         <MetricTile
           label="Rating"
           value={vendor.totalReviews ? vendor.averageRating.toFixed(1) : "—"}
