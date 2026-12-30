@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import {
   assertEventActor,
+  eventPageViews,
   listTrackingLinks,
   type TrackingLinkRow,
 } from "@/src/features/events/server";
@@ -30,11 +31,13 @@ export default async function TrackingLinksPage({
   const { eventId } = await params;
   const event = await assertEventActor(eventId, "access");
   if (!event) notFound();
-  const [links, limit, base] = await Promise.all([
+  const [links, limit, base, views] = await Promise.all([
     listTrackingLinks(eventId),
     trackingLinkLimitFor(event.organizerId, eventId),
     absoluteUrl(await eventPath(eventId)),
+    eventPageViews(eventId),
   ]);
+  const linkClicks = links.reduce((s, l) => s + l.clicks, 0);
   const atLimit = limit != null && links.length >= limit;
 
   const columns: Column<TrackingLinkRow>[] = [
@@ -86,6 +89,13 @@ export default async function TrackingLinksPage({
         title="Tracking links"
         description="Share a different link on each channel to see which one brings sign-ups. Visitors are not tracked across sites and no cookie is set: each visit adds one to the link's count."
       />
+      <p className="mt-6 text-sm text-ink-soft">
+        <strong className="font-medium text-ink tabular-nums">{views.toLocaleString("en")}</strong>{" "}
+        event page {views === 1 ? "view" : "views"} (each visitor once every 30 minutes; bots and
+        your own previews left out) and{" "}
+        <span className="tabular-nums">{linkClicks.toLocaleString("en")}</span> visits through
+        tracking links (every visit counts).
+      </p>
       <Card title="Add a link" className="mt-8">
         <CardBody>
           <TrackingLinkForm eventId={eventId} />

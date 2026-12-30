@@ -355,12 +355,18 @@ export default async function OrganizerProfile({
                             .join(" · ")
                         : "No features on this plan yet."}
                     </p>
-                    {organizerPlanBlock.expiresAt || organizer.plan.expiresAt ? (
+                    {/* Only the recorded end date (the model's default date is not real). */}
+                    {organizerPlanBlock.expiresAt ? (
                       <p className="text-xs text-ink-soft tabular-nums">
-                        Expires{" "}
-                        {formatDate(organizerPlanBlock.expiresAt || organizer.plan.expiresAt)}
+                        Paid until {formatDate(organizerPlanBlock.expiresAt)}
                       </p>
                     ) : null}
+                    <Link
+                      href={`${basePath}/plan`}
+                      className="inline-block text-xs font-medium text-primary hover:underline"
+                    >
+                      Plan and billing
+                    </Link>
                     {organizerPlanBlock.overrides.length > 0 ? (
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {organizerPlanBlock.overrides.map((o) => (

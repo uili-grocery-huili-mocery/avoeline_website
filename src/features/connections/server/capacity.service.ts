@@ -16,6 +16,7 @@ import {
   startOfMonthInTz,
 } from "../lib/capacityMath";
 import type { CapacitySnapshot, ConnectionPublic } from "../types";
+import { effectivePlanKey } from "@/src/lib/planLapse.logic";
 
 export async function resolveOrganizerTimezone(
   ownerId: string,
@@ -44,10 +45,10 @@ async function resolvePlanLimits(ownerId: string): Promise<{
 }> {
   const { data: profile } = await supabaseAdmin
     .from(TABLES.ORGANIZER_PROFILES)
-    .select("plan_type")
+    .select("plan_type, plan_expires_at")
     .eq("user_id", ownerId)
     .maybeSingle();
-  const planKey = profile?.plan_type || "free";
+  const planKey = effectivePlanKey(profile);
 
   const { data: planLimits } = await supabaseAdmin
     .from(TABLES.PLAN_EMAIL_LIMITS)

@@ -138,6 +138,10 @@ export default async function OrganizerLayout({ children }: { children: React.Re
     basePath,
     access: moduleAccess,
     previewing,
+    // The account's own plan and payments (not shown to staff previewing the account).
+    extra: [
+      { label: "Plan", path: "/plan", icon: "plans", order: 95, hideInPreview: true, show: true },
+    ],
   });
 
   return (

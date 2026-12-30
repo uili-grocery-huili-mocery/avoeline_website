@@ -176,6 +176,29 @@ export async function sendStaffAccountEmail(opts: {
   });
 }
 
+/** The paid plan has ended: features are read-only until `readOnlyUntil`, then Free. */
+export async function sendPlanReadOnlyEmail(opts: {
+  organizerId: string;
+  planName: string;
+  readOnlyUntil: string;
+}): Promise<ResendSendResult> {
+  const contact = await userEmail(opts.organizerId);
+  if (!contact) return { ok: false, error: "No organizer email" };
+  const until = new Date(opts.readOnlyUntil).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  const body = `Your Avoeline plan (${opts.planName}) has ended. Its features are read-only until ${until}: you can open and export everything, but changes are blocked. After that your account moves to Free. Tickets, check-in and certificates keep working, and nothing is deleted. Renew from Plan and billing in your dashboard to switch everything back on.`;
+  return sendPlatformEmail({
+    lane: "billing",
+    to: contact.email,
+    subject: `Your Avoeline plan has ended`,
+    react: createElement(PlatformAnnouncementEmail, { title: "Your plan has ended", body }),
+    text: `Hello ${contact.name || "there"}. ${body}`,
+  });
+}
+
 export async function sendPlanExpiryReminderEmail(opts: {
   organizerId: string;
   planName: string;
@@ -188,11 +211,11 @@ export async function sendPlanExpiryReminderEmail(opts: {
     month: "long",
     day: "numeric",
   });
-  const body = `Your Avoeline plan (${opts.planName}) expires on ${when}. Renew or contact the platform team if you need help.`;
+  const body = `Your Avoeline plan (${opts.planName}) ends on ${when}. Renew from Plan and billing in your dashboard to keep its features. If it ends, its features stay readable for 30 days with changes blocked, then your account moves to Free. Nothing is deleted.`;
   return sendPlatformEmail({
     lane: "billing",
     to: contact.email,
-    subject: `Your Avoeline plan expires in 5 days`,
+    subject: `Your Avoeline plan ends soon`,
     react: createElement(PlatformAnnouncementEmail, {
       title: "Plan expiry reminder",
       body,

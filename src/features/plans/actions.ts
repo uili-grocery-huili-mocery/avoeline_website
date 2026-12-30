@@ -7,3 +7,4 @@ export {
   buyTopupAction,
   grantEventPassAction,
 } from "./actions/eventPass.action";
+export { renewAccountPlanAction } from "./actions/accountPlan.action";

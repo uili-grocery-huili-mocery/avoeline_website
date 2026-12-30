@@ -18,6 +18,7 @@ import {
   type QuotaSpec,
 } from "./moduleLimits.logic";
 import { getEffectiveLimits, planLimitMode } from "./planLimits.service";
+import { effectivePlanKey } from "@/src/lib/planLapse.logic";
 
 /** Every module_limits row (a handful). A read failure → no rows → no limits. */
 const loadLimitRows = cache(async (): Promise<ModuleLimitRow[]> => {
@@ -31,14 +32,14 @@ const loadLimitRows = cache(async (): Promise<ModuleLimitRow[]> => {
   return (data as ModuleLimitRow[] | null) ?? [];
 });
 
-/** The organizer's account plan key (free | pro | enterprise …). */
+/** The organizer's account plan key (free | pro | enterprise …); Free once a paid plan ended. */
 export const planKeyOf = cache(async (organizerId: string): Promise<string> => {
   const { data } = await supabaseAdmin
     .from(TABLES.ORGANIZER_PROFILES)
-    .select("plan_type")
+    .select("plan_type, plan_expires_at")
     .eq("user_id", organizerId)
     .maybeSingle();
-  return String(data?.plan_type || "free");
+  return effectivePlanKey(data);
 });
 
 /** First day of the current month (UTC), the AI counter period. */

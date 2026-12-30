@@ -683,6 +683,22 @@ describe("role matrix (temporary users)", () => {
     );
   });
 
+  it("page views: increment_event_views counts published events only; client roles refused", async () => {
+    const views = async (id) =>
+      (await q("select coalesce(views, 0) n from events where id = $1", [id]))[0].n;
+    const pub = await views(ev.aPub.id);
+    await q("select increment_event_views($1)", [ev.aPub.id]);
+    await q("select increment_event_views($1)", [ev.aPub.id]);
+    assert.equal(await views(ev.aPub.id), pub + 2);
+    const draft = await views(ev.aDraft.id);
+    await q("select increment_event_views($1)", [ev.aDraft.id]);
+    assert.equal(await views(ev.aDraft.id), draft, "drafts are not public");
+    for (const user of [null, U.orgA]) {
+      const w = await as(user, `select increment_event_views('${ev.aPub.id}')`);
+      assert.match(String(w.error), /permission denied/);
+    }
+  });
+
   it("bookings: the two parties only", async () => {
     assert.equal((await read(U.vendor, "select id from bookings")).length, 1);
     assert.deepEqual(await read(U.orgB, "select id from bookings"), []);

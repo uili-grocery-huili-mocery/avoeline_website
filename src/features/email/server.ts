@@ -17,6 +17,7 @@ export {
   sendPlanChangedEmail,
   sendTenantInviteEmail,
   sendPlanExpiryReminderEmail,
+  sendPlanReadOnlyEmail,
 } from "./platformMail.service";
 export {
   renderRegistrationKindEmail,

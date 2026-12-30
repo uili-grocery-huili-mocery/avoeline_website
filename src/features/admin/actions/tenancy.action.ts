@@ -9,6 +9,7 @@ import { AuthService } from "@/src/features/auth/server";
 import { TeamEngineService } from "@/src/features/teams/server";
 import { purgeOrgWithAuth, purgeUserWithAuth } from "../purgeAccount";
 import { getOrganizerRow, listVendors } from "../admin.service";
+import { manualPlanExpiry } from "@/src/lib/planLapse.logic";
 
 function revalidateTenancy() {
   revalidatePath("/admin/orgs");
@@ -58,11 +59,19 @@ async function updateOrgImpl(formData: FormData): Promise<ActionResult> {
     // An Event Pass attaches to one event; it is never an account plan (doc 30 §5).
     if (plan.billing_kind === "one_time")
       return fail("An Event Pass is bought per event, not set as a plan.");
+    const { data: current } = await supabaseAdmin
+      .from(TABLES.ORGANIZER_PROFILES)
+      .select("plan_type, plan_expires_at")
+      .eq("user_id", org.ownerUid)
+      .maybeSingle();
     await supabaseAdmin.from(TABLES.ORGANIZER_PROFILES).upsert({
       user_id: org.ownerUid,
       org_name: name,
       org_id: org.type === "department" ? orgId : org.parentOrgId,
       plan_type: planKey,
+      ...(current?.plan_type !== planKey
+        ? { plan_expires_at: manualPlanExpiry(current?.plan_expires_at, planKey) }
+        : {}),
     });
   }
 
@@ -139,10 +148,20 @@ async function updateOrganizerAccountImpl(formData: FormData): Promise<ActionRes
       return fail("An Event Pass is bought per event, not set as a plan.");
   }
 
+  const { data: current } = planKey
+    ? await supabaseAdmin
+        .from(TABLES.ORGANIZER_PROFILES)
+        .select("plan_type, plan_expires_at")
+        .eq("user_id", row.userId)
+        .maybeSingle()
+    : { data: null };
   await supabaseAdmin.from(TABLES.ORGANIZER_PROFILES).upsert({
     user_id: row.userId,
     org_name: name,
     ...(planKey ? { plan_type: planKey } : {}),
+    ...(planKey && current?.plan_type !== planKey
+      ? { plan_expires_at: manualPlanExpiry(current?.plan_expires_at, planKey) }
+      : {}),
   });
   await supabaseAdmin
     .from(TABLES.USERS)

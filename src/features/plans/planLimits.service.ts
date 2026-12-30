@@ -15,6 +15,7 @@ import {
   type PlanLimits,
 } from "./planLimits.logic";
 import { combineLimits, type ActivePassFact, type ActiveTopupFact } from "./effectiveLimits.logic";
+import { effectivePlanKey } from "@/src/lib/planLapse.logic";
 
 /** PLAN_LIMITS_MODE = off | warn (default) | enforce. */
 export function planLimitMode() {
@@ -26,10 +27,10 @@ export const getOrganizerPlanLimits = cache(async (organizerId: string): Promise
   if (!organizerId) return NO_LIMITS;
   const { data: profile } = await supabaseAdmin
     .from(TABLES.ORGANIZER_PROFILES)
-    .select("plan_type")
+    .select("plan_type, plan_expires_at")
     .eq("user_id", organizerId)
     .maybeSingle();
-  const planKey = String(profile?.plan_type || "free");
+  const planKey = effectivePlanKey(profile);
   const { data, error } = await supabaseAdmin
     .from(TABLES.PLAN_LIMITS)
     .select("max_active_events, max_attendees_per_event, storage_mb, staff_seats")

@@ -9,6 +9,7 @@ import {
   readOnlyInstalledKeys,
   type ModuleAccessLevel,
 } from "@/src/features/modules";
+import { effectivePlanKey, planReadOnlyKey } from "@/src/lib/planLapse.logic";
 
 /** Clubs this user presidents or owns — not only organizer_profiles.org_id. */
 export const clubsLedByUser = cache(async (userId: string): Promise<string[]> => {
@@ -74,15 +75,40 @@ async function installRowsFor(organizerId: string, keys: readonly string[]) {
 }
 
 /**
- * S4 · full = normal access; read = the install lapsed within READ_ONLY_DAYS, so
- * pages show the data but every change is refused; none = locked.
+ * The account plan ended less than 30 days ago and included this module: its data stays
+ * readable (changes refused) until the account moves to Free.
+ */
+const readableFromEndedPlan = cache(
+  async (organizerId: string, moduleKey: ModuleKey): Promise<boolean> => {
+    const { data: profile } = await supabaseAdmin
+      .from(TABLES.ORGANIZER_PROFILES)
+      .select("plan_type, plan_expires_at")
+      .eq("user_id", organizerId)
+      .maybeSingle();
+    const ended = planReadOnlyKey(profile);
+    if (!ended) return false;
+    const { data: plan } = await supabaseAdmin
+      .from(TABLES.SUBSCRIPTION_PLANS)
+      .select("included_modules")
+      .eq("key", ended)
+      .maybeSingle();
+    const included = (plan?.included_modules as string[] | null) ?? [];
+    if (!included.includes(moduleKey)) return false;
+    return !(await moduleDenied(organizerId, moduleKey));
+  },
+);
+
+/**
+ * S4 · full = normal access; read = the install (or the account plan) lapsed within
+ * READ_ONLY_DAYS, so pages show the data but every change is refused; none = locked.
  */
 export const getModuleAccessLevel = cache(
   async (organizerId: string, moduleKey: ModuleKey): Promise<ModuleAccessLevel> => {
     if (!organizerId || !moduleKey) return "none";
     if (await hasModuleAccess(organizerId, moduleKey)) return "full";
     const rows = await installRowsFor(organizerId, [moduleKey]);
-    return readOnlyInstalledKeys(rows, new Date().toISOString()).has(moduleKey) ? "read" : "none";
+    if (readOnlyInstalledKeys(rows, new Date().toISOString()).has(moduleKey)) return "read";
+    return (await readableFromEndedPlan(organizerId, moduleKey)) ? "read" : "none";
   },
 );
 
@@ -114,7 +140,7 @@ export const hasModuleAccessMany = cache(
       await Promise.all([
         supabaseAdmin
           .from(TABLES.ORGANIZER_PROFILES)
-          .select("plan_type, org_id")
+          .select("plan_type, plan_expires_at, org_id")
           .eq("user_id", organizerId)
           .maybeSingle(),
         supabaseAdmin
@@ -149,7 +175,7 @@ export const hasModuleAccessMany = cache(
       supabaseAdmin
         .from(TABLES.SUBSCRIPTION_PLANS)
         .select("included_modules, is_active")
-        .eq("key", String(profile?.plan_type || "free"))
+        .eq("key", effectivePlanKey(profile))
         .maybeSingle(),
       // P2: installed modules for the organizer or their orgs/clubs. Missing table
       // (migration not yet applied) → error → no rows → behaviour unchanged.
