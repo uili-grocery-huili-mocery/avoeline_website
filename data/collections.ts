@@ -117,6 +117,13 @@ export const TABLES = {
   EVENT_PASSES: "event_passes",
   EVENT_TOPUPS: "event_topups",
   TOPUP_PRODUCTS: "topup_products",
+  /** Doc 30 Phase 6. */
+  SPONSOR_REPORT_LINKS: "sponsor_report_links",
+  TRACKING_LINKS: "tracking_links",
+  REGISTRATION_CHANGES: "registration_changes",
+  CHECKIN_LOGS: "checkin_logs",
+  HANDOVER_PACKS: "handover_packs",
+  HANDOVER_DOWNLOADS: "handover_downloads",
   EVENT_MODULES: "event_modules",
   /** P3 plan limits. */
   PLAN_LIMITS: "plan_limits",

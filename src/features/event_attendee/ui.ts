@@ -6,3 +6,4 @@
 export { AttendeeClientSide } from "./components/AttendeeClientSide";
 export { CheckInLookupBar } from "./components/CheckInLookupBar";
 export { AttendeeImportPanel } from "./import/AttendeeImportPanel";
+export { DeskOfflineList } from "./components/DeskOfflineList";

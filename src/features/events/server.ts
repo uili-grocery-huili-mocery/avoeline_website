@@ -16,3 +16,8 @@ export {
   assertEventViewer,
 } from "./ownership";
 export { getPublicEventMeta, getPublicEventView } from "./publicEvent.service";
+
+export { countTrackingClick, listTrackingLinks, validRefFor } from "./trackingLinks.service";
+export type { TrackingLinkRow } from "./trackingLinks.service";
+
+export { buildHandoverZip, findHandoverPack, logHandoverDownload } from "./handover.service";

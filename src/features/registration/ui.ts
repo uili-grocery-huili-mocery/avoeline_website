@@ -6,5 +6,8 @@
 export { RegistrationForm } from "./components/RegistrationForm";
 export { CopyShortCode } from "./components/ticket/CopyShortCode";
 export { ShareCardLinks } from "./components/ticket/ShareCardLinks";
+export { EditMyDetailsForm, TransferTicketForm } from "./components/ticket/SelfServicePanel";
+export type { EditableField } from "./components/ticket/SelfServicePanel";
 export { TicketCalendarMenu } from "./components/ticket/TicketCalendarMenu";
 export { EventFormFieldsEditor } from "./forms/components/EventFormFieldsEditor";
+export { SelfServiceSettingsForm } from "./components/SelfServiceSettingsForm";

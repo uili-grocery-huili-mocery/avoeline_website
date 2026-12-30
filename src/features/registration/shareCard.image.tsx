@@ -3,6 +3,7 @@ import "server-only";
 import { ImageResponse } from "next/og";
 import tokens from "@/src/styles/theme.tokens.json";
 import { SHARE_CARD_SIZES, type ShareCardFormat } from "@/src/lib/shareCard.logic";
+import { fetchOwnImage } from "@/src/lib/ownImage.server";
 
 /** Theme colours (src/styles/theme.tokens.json); the picture has no CSS variables. */
 const C = {
@@ -14,52 +15,13 @@ const C = {
   brand: tokens.palette.brand["600"],
 };
 
-const BANNER_MAX_BYTES = 3_000_000;
-
-/** Hosts the server may fetch a banner from: this site and our own Supabase storage. */
-function allowedHosts(origin: string): Set<string> {
-  const hosts = new Set<string>();
-  for (const u of [origin, process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_URL]) {
-    try {
-      if (u) hosts.add(new URL(u).host);
-    } catch {
-      /* ignore */
-    }
-  }
-  return hosts;
-}
-
-/**
- * Fetch the event banner as a data URL for the picture. Only PNG and JPEG (what the
- * renderer draws), at most 3 MB and 4 seconds; anything else is simply left out.
- * The URL is organizer data, so only our own hosts are fetched and redirects are
- * refused (no requests to other or internal addresses).
- */
+/** The event banner as a data URL for the picture (see fetchOwnImage for the safety rules). */
 export async function bannerDataUrl(
   url: string | null | undefined,
   origin: string,
 ): Promise<string | null> {
-  const raw = String(url ?? "").trim();
-  if (!raw) return null;
-  let abs: URL;
-  try {
-    abs = new URL(raw, origin);
-  } catch {
-    return null;
-  }
-  if (abs.protocol !== "https:" && abs.protocol !== "http:") return null;
-  if (!allowedHosts(origin).has(abs.host)) return null;
-  try {
-    const res = await fetch(abs, { signal: AbortSignal.timeout(4000), redirect: "error" });
-    if (!res.ok) return null;
-    const type = (res.headers.get("content-type") || "").split(";")[0].trim();
-    if (type !== "image/png" && type !== "image/jpeg") return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length > BANNER_MAX_BYTES) return null;
-    return `data:${type};base64,${buf.toString("base64")}`;
-  } catch {
-    return null;
-  }
+  const img = await fetchOwnImage(url, origin);
+  return img ? `data:${img.type};base64,${img.bytes.toString("base64")}` : null;
 }
 
 export type ShareCardInput = {

@@ -40,10 +40,24 @@ import { AttendeeImportPanel } from "@/src/features/event_attendee/ui";
 import { parseScheduleDateTime } from "@/src/lib/datetime";
 import { listConnections } from "@/src/features/connections/server";
 import { StorageUsageBanner } from "@/src/features/files/server";
+import { DeskOfflineList } from "@/src/features/event_attendee/ui";
+import { paidForEvent } from "@/src/features/plans/server";
+import { Card, CardBody } from "@/src/shared_components/ui/Card";
+import Link from "next/link";
+import { buttonClass } from "@/src/lib/ui";
+import { canShareAttending } from "@/src/lib/shareCard.logic";
 import { RegistrationQuestionsCard } from "@/src/features/registration/server";
 import { getSheetSyncForEvent } from "@/src/features/connections/server";
 import { listPhasesForEvent } from "@/src/features/hackathon/server";
 import { joinCodeValidUntilIso } from "@/src/features/hackathon";
+
+/** F8: the offline desk list is removed 6 hours after the event ends (or in a day). */
+function deskListExpiry(eventEndsAtIso: string | null): string {
+  const base = eventEndsAtIso ? Date.parse(eventEndsAtIso) : NaN;
+  return new Date(
+    Number.isFinite(base) ? base + 6 * 3_600_000 : Date.now() + 86_400_000,
+  ).toISOString();
+}
 
 export const metadata = { title: "Attendees" };
 
@@ -82,6 +96,9 @@ export default async function AttendeesPage({
     )?.toISOString() ?? null;
 
   const isHackathon = await eventIsHackathon(eventForAccess);
+  // F8: badges are an Event Pass / Pro / Campus feature; the desk list expires with the event.
+  const badgesAllowed = await paidForEvent(eventForAccess.organizerId, event_id);
+  const deskExpiresAt = deskListExpiry(eventEndsAtIso);
   const groupRegistration = !isHackathon && !!eventForAccess.registration?.groupRegistration;
 
   const [
@@ -261,6 +278,17 @@ export default async function AttendeesPage({
 
   // F1: same proof file or transaction ID on another registration of this organizer.
   const duplicateProofs = await duplicateProofsForEvent(eventForAccess.organizerId, event_id);
+  // F8: what the offline desk list keeps — name, short code, tier, checked in. Nothing else.
+  const deskRows = regs
+    .filter((r) => canShareAttending(r.status))
+    .map((r) => ({
+      n: r.attendee?.name || "—",
+      c: r.shortCode || "",
+      t: r.pricingTier || r.tier || "General",
+      in: Boolean(r.checkIn?.checkedIn),
+    }))
+    .sort((a, b) => a.n.localeCompare(b.n, "en", { sensitivity: "base" }));
+
   const attendeesWithUsers: AttendeeClientSideProp[] = regs.map((register) => ({
     a:
       attendeesByUser.get(String(register.userId)) ?? emptyAttendeeForUser(String(register.userId)),
@@ -400,33 +428,82 @@ export default async function AttendeesPage({
         registrationForm={<RegistrationQuestionsCard eventId={event_id} bare />}
         importPanel={<AttendeeImportPanel eventId={event_id} />}
         extra={
-          isHackathon ? (
-            <>
-              <AssignCompetitionsPanel
-                eventId={event_id}
-                tracks={hackTracks.map((t) => ({ id: t.id, name: t.name }))}
-                people={assignPeople}
-                questions={formQuestions.map((q) => ({ fieldId: q.fieldId, label: q.label }))}
-              />
-              <AssignLeftoverTeams
-                eventId={event_id}
-                returnTo={assignReturn}
-                leftover={leftover}
-                tracks={hackTracks.map((t) => ({
-                  id: t.id,
-                  name: t.name,
-                  maxTeamSize: t.maxTeamSize,
-                }))}
-                teams={hackTeams.map((t) => ({
-                  id: t.id,
-                  name: t.name,
-                  trackId: t.trackId,
-                  size: t.members.length,
-                  maxTeamSize: t.maxTeamSize,
-                }))}
-              />
-            </>
-          ) : null
+          <>
+            {/* F8 / F11: desk tools and reports. */}
+            <Card title="Desk and reports" className="mb-6">
+              <CardBody className="space-y-5">
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    href={`/organizer/${organizer_id}/events/${event_id}/attendance`}
+                    className={buttonClass("secondary", "sm")}
+                  >
+                    Attendance report
+                  </Link>
+                  <a
+                    href={`/organizer/${organizer_id}/events/${event_id}/attendees/guest-list`}
+                    target="_blank"
+                    rel="noopener"
+                    className={buttonClass("secondary", "sm")}
+                  >
+                    Print guest list
+                  </a>
+                  {badgesAllowed ? (
+                    <>
+                      <a
+                        href={`/organizer/${organizer_id}/events/${event_id}/attendees/badges?layout=a6`}
+                        className={buttonClass("secondary", "sm")}
+                      >
+                        Badges (A6)
+                      </a>
+                      <a
+                        href={`/organizer/${organizer_id}/events/${event_id}/attendees/badges?layout=a4x8`}
+                        className={buttonClass("secondary", "sm")}
+                      >
+                        Badges (8 on A4)
+                      </a>
+                    </>
+                  ) : (
+                    <span className="self-center text-xs text-ink-soft">
+                      Badges come with Event Pass, Pro and Campus.
+                    </span>
+                  )}
+                </div>
+                <DeskOfflineList
+                  eventId={event_id}
+                  title={eventForAccess.title || "Event"}
+                  expiresAt={deskExpiresAt}
+                  rows={deskRows}
+                />
+              </CardBody>
+            </Card>
+            {isHackathon ? (
+              <>
+                <AssignCompetitionsPanel
+                  eventId={event_id}
+                  tracks={hackTracks.map((t) => ({ id: t.id, name: t.name }))}
+                  people={assignPeople}
+                  questions={formQuestions.map((q) => ({ fieldId: q.fieldId, label: q.label }))}
+                />
+                <AssignLeftoverTeams
+                  eventId={event_id}
+                  returnTo={assignReturn}
+                  leftover={leftover}
+                  tracks={hackTracks.map((t) => ({
+                    id: t.id,
+                    name: t.name,
+                    maxTeamSize: t.maxTeamSize,
+                  }))}
+                  teams={hackTeams.map((t) => ({
+                    id: t.id,
+                    name: t.name,
+                    trackId: t.trackId,
+                    size: t.members.length,
+                    maxTeamSize: t.maxTeamSize,
+                  }))}
+                />
+              </>
+            ) : null}
+          </>
         }
       />
     </>

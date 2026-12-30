@@ -8,6 +8,9 @@ import { geminiApiKey, geminiGenerateUrl } from "@/src/lib/gemini";
 import { checkModuleQuota, recordAiAnswer } from "@/src/features/plans/server";
 import { quotaLine } from "@/src/features/plans";
 import { PLANNER_PROMPT } from "../prompt";
+import { plannerPrompt } from "../eventContext.logic";
+import { plannerEventSummary } from "../eventContext.service";
+import { isUuid } from "@/src/lib/readableUrls.logic";
 
 export type AskPlannerResult =
   | {
@@ -25,7 +28,10 @@ const MAX_PROMPT = 4000;
  * spend the platform key. Now: signed-in organizer, `ai_planner` module, 10 asks a
  * minute, bounded prompt.
  */
-export async function askPlannerAction(prompt: string): Promise<AskPlannerResult> {
+export async function askPlannerAction(
+  prompt: string,
+  eventId?: string | null,
+): Promise<AskPlannerResult> {
   const text = String(prompt ?? "").trim();
   if (!text) return { ok: false, error: "Type a question first." };
   if (text.length > MAX_PROMPT)
@@ -48,12 +54,20 @@ export async function askPlannerAction(prompt: string): Promise<AskPlannerResult
   const key = geminiApiKey();
   if (!key) return { ok: false, error: "The AI Planner is not configured." };
 
+  // F12: an optional, PII-free summary of one of the organizer's own events. Ownership is
+  // checked on the server; an event that is not theirs is simply left out.
+  const summary =
+    eventId && isUuid(eventId) ? await plannerEventSummary(user.userId, eventId) : null;
+  if (eventId && !summary) return { ok: false, error: "Choose one of your own events." };
+
   try {
     // Key in the header only: a key in the URL ends up in proxy and error logs.
     const response = await fetch(geminiGenerateUrl(), {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ contents: [{ parts: [{ text: `${text}.\n${PLANNER_PROMPT}` }] }] }),
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: plannerPrompt(PLANNER_PROMPT, text, summary) }] }],
+      }),
     });
     if (!response.ok) {
       logger.warn("[askPlanner] upstream error", { status: response.status });

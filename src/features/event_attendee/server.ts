@@ -13,3 +13,7 @@ export {
   listEventEmailTemplates,
 } from "./eventEmail.service";
 export { lookupAndCheckIn } from "./lookupCheckIn.service";
+
+export { attendanceReportFor } from "./attendance.service";
+
+export { buildBadgesPdf, guestRowsFor, GUEST_COLORS } from "./guestBadges.service";

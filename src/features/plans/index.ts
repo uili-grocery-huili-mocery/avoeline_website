@@ -25,3 +25,5 @@ export {
   type PassRow,
 } from "./eventPass.logic";
 export { combineLimits } from "./effectiveLimits.logic";
+
+export { isPaidAccountPlan, isPaidForEvent, trackingLinkLimit } from "./paidAccess.logic";

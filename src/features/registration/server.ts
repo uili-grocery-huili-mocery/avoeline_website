@@ -32,3 +32,5 @@ export { storeRegistrationUpload, verifyOwnRegistrationUpload } from "./registra
 export { registerSignedInAttendee, attachPaymentProof } from "./appRegistration.service";
 
 export { bannerDataUrl, renderShareCard } from "./shareCard.image";
+
+export { selfServiceFor } from "./selfService.service";

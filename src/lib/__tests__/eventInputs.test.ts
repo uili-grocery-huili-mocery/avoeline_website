@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { createZip, crc32, csv, csvRow } from "../zip";
+import { deliveredBenefits, pickReportPhotos, sponsorReportRows } from "../sponsorReport.logic";
 import {
   eventInstantIso,
   fromEventLocalInput,
@@ -209,5 +211,49 @@ describe("activeTicketDeal", () => {
       activeTicketDeal(0, [{ name: "EB", price: 3500, availableUntil: "2027-01-10" }], now),
       null,
     );
+  });
+});
+
+describe("F10 handover ZIP and safe CSV", () => {
+  it("CRC32 matches the standard check value", () => {
+    assert.equal(crc32(new TextEncoder().encode("123456789")), 0xcbf43926);
+  });
+  it("writes a valid stored ZIP with UTF-8 names", () => {
+    const zip = createZip([
+      { name: "a.csv", data: "x,y\r\n" },
+      { name: "notes.txt", data: "محمد" },
+    ]);
+    const view = new DataView(zip.buffer);
+    assert.equal(view.getUint32(0, true), 0x04034b50);
+    assert.equal(view.getUint32(zip.length - 22, true), 0x06054b50);
+    assert.equal(view.getUint16(zip.length - 22 + 10, true), 2);
+  });
+  it("neutralises spreadsheet formulas and quotes commas", () => {
+    assert.equal(csvRow(["=HYPERLINK(1)", "a,b", "ok"]), `'=HYPERLINK(1),"a,b",ok`);
+    assert.ok(csv(["h"], [["v"]]).startsWith("\uFEFFh\r\n"));
+  });
+});
+
+describe("F5 sponsor report", () => {
+  const facts = {
+    signups: 120,
+    checkedIn: 90,
+    pageViews: null,
+    linkVisits: 0,
+    benefits: [
+      { label: "Logo placement", delivered: true },
+      { label: "Booth", delivered: false },
+    ],
+  };
+  it("never shows numbers that were not recorded", () => {
+    assert.deepEqual(
+      sponsorReportRows(facts).map((r) => r.label),
+      ["Sign-ups", "People checked in"],
+    );
+    assert.equal(sponsorReportRows({ ...facts, pageViews: 300 }).length, 3);
+  });
+  it("claims only delivered benefits and only gallery photos", () => {
+    assert.deepEqual(deliveredBenefits(facts), ["Logo placement"]);
+    assert.deepEqual(pickReportPhotos(["a", "x", "a"], ["a", "b"]), ["a"]);
   });
 });

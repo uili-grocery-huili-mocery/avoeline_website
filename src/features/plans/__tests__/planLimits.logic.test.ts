@@ -1,5 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { isPaidAccountPlan, isPaidForEvent, trackingLinkLimit } from "../paidAccess.logic";
+import { conversionPercent, parseRefCode, refCodeFromLabel } from "@/src/lib/trackingLinks.logic";
 import {
   canBuyPass,
   creditablePass,
@@ -304,5 +306,54 @@ describe("effective limits with passes and top-ups (doc 30 §4.1, test 5)", () =
     });
     assert.equal(l.max_attendees_per_event, null);
     assert.equal(l.storage_mb, null);
+  });
+});
+
+describe("Phase 6: paid for this event (Event Pass, Pro, Campus)", () => {
+  it("paid account plans and an active pass on the event count; Free and the pass row do not", () => {
+    assert.equal(
+      isPaidAccountPlan({ key: "pro", billing_kind: "recurring", price_monthly: 4999 }),
+      true,
+    );
+    assert.equal(
+      isPaidAccountPlan({
+        key: "enterprise",
+        billing_kind: "recurring",
+        price_monthly: 14999,
+        price_from: true,
+      }),
+      true,
+    );
+    assert.equal(isPaidAccountPlan({ key: "free", billing_kind: "free", price_monthly: 0 }), false);
+    assert.equal(isPaidAccountPlan({ key: "event_pass", billing_kind: "one_time" }), false);
+    assert.equal(
+      isPaidForEvent({
+        plan: { key: "free", billing_kind: "free" },
+        passEventIds: ["e1"],
+        eventId: "e1",
+      }),
+      true,
+    );
+    assert.equal(
+      isPaidForEvent({
+        plan: { key: "free", billing_kind: "free" },
+        passEventIds: ["e1"],
+        eventId: "e2",
+      }),
+      false,
+    );
+  });
+  it("F6: Free gets the plan's number of links, paid tiers are unlimited", () => {
+    assert.equal(trackingLinkLimit({ paid: false, planLimit: 3 }), 3);
+    assert.equal(trackingLinkLimit({ paid: true, planLimit: 3 }), null);
+    assert.equal(trackingLinkLimit({ paid: false, planLimit: null }), null);
+  });
+  it("F6: ref codes are safe and made from the label", () => {
+    assert.equal(parseRefCode(" Instagram-Story "), "instagram-story");
+    assert.equal(parseRefCode("<script>"), null);
+    assert.equal(parseRefCode("a"), null);
+    assert.equal(refCodeFromLabel("Instagram story!"), "instagram-story");
+    assert.equal(conversionPercent({ clicks: 40, signups: 10, paidSignups: 4 }), 25);
+    assert.equal(conversionPercent({ clicks: 0, signups: 0, paidSignups: 0 }), 0);
   });
 });
