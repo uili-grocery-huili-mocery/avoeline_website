@@ -27,7 +27,11 @@ export const CRON_JOBS = [
   { name: "drive-backup", every: 5 * MINUTE, why: "advance organizer-started Drive backups" },
   { name: "sheet-syncs", every: HOUR, why: "refresh keep-in-sync Google Sheets" },
   { name: "feature-override-expiry", every: HOUR, why: "email tenants whose feature access ended" },
-  { name: "plan-expiry", every: DAY, why: "plan expiry reminders" },
+  {
+    name: "plan-expiry",
+    every: DAY,
+    why: "plan reminders, read-only notice, move to Free after 30 days",
+  },
   { name: "module-renewals", every: DAY, why: "module renewal reminders / read-only lapse" },
   { name: "connections-health", every: DAY, why: "connection health + reconnect notices" },
   { name: "linked-files", every: DAY, why: "re-verify Drive links" },

@@ -21,6 +21,8 @@ import { hasActiveOrganizerEmailConnection } from "@/src/features/email/server";
 import { hasModuleAccess } from "@/src/features/permissions/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
+import { accountPlanState } from "@/src/features/plans/server";
+import { PlanLapseNotice } from "@/src/features/plans/ui";
 
 export const metadata = { title: "Dashboard" };
 
@@ -45,11 +47,18 @@ export default async function Dashboard({ params }: { params: Promise<{ organize
 
   const displayName = u.name?.trim() || u.email?.split("@")[0]?.trim() || "";
   // Phase E: the AI Planner follows the plan like every other module.
-  const plannerOn = await hasModuleAccess(organizer_id, "ai_planner").catch(() => false);
+  const [plannerOn, planState] = await Promise.all([
+    hasModuleAccess(organizer_id, "ai_planner").catch(() => false),
+    // Plan ending / read-only notice, for the account owner only.
+    isSelf ? accountPlanState(organizer_id).catch(() => null) : Promise.resolve(null),
+  ]);
 
   return (
     <div className="px-4 py-8 font-sans text-ink sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1240px] space-y-6">
+        {planState ? (
+          <PlanLapseNotice state={planState} planHref={`/organizer/${organizer_id}/plan`} />
+        ) : null}
         <PageHeader
           eyebrow="Organizer"
           title={displayName ? `Welcome back, ${displayName}` : "Welcome back"}

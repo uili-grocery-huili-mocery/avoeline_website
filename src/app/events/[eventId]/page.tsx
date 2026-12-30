@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DEFAULT_OG_IMAGE } from "@/src/features/website";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { after } from "next/server";
 import { notFound } from "next/navigation";
 import { AccessGate } from "@/src/features/access/ui";
 import { markInviteOpenedAction } from "@/src/features/access/actions";
@@ -25,7 +26,8 @@ import { absoluteUrl } from "@/src/lib/appUrl";
 import { eventPath } from "@/src/lib/readableUrls.server";
 import { eventInstantIso } from "@/src/lib/datetime";
 import { registrationBoundIso } from "@/src/lib/registrationState";
-import { countTrackingClick } from "@/src/features/events/server";
+import { countEventView, countTrackingClick } from "@/src/features/events/server";
+import { isCountableView, isPrefetch } from "@/src/lib/pageViews.logic";
 
 export const revalidate = 60;
 
@@ -129,6 +131,14 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
   // F6: a visit through a tracking link (?ref=code) counts one click. No cookie, nothing
   // stored about the visitor; the code rides along in the registration form.
   if (ref && !preview) await countTrackingClick(dto.id, ref);
+  // Page views: real visitors only (no bots, prefetches or the organizer's previews),
+  // once per visitor per 30 minutes, counted after the page is sent.
+  const h = await headers();
+  const userAgent = h.get("user-agent");
+  if (isCountableView({ userAgent, prefetch: isPrefetch((n) => h.get(n)), preview })) {
+    const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null;
+    after(() => countEventView(dto.id, { ip, userAgent }));
+  }
   if (invite) {
     await markInviteOpenedAction(invite);
   }

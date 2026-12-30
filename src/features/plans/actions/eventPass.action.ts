@@ -1,46 +1,15 @@
 "use server";
 
-import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
-import { PAYMENT_SCREENSHOTS_BUCKET, supabaseAdmin } from "@/data/supabase";
+import { supabaseAdmin } from "@/data/supabase";
 import { TABLES } from "@/data/collections";
 import { AuthService } from "@/src/features/auth/server";
 import { assertOwnedEvent } from "@/src/features/events/server";
-import { sniffMime } from "@/src/features/files";
 import { fail, ok } from "@/src/lib/action";
 import { finishForm } from "@/src/lib/formRedirect";
-import { logger } from "@/src/lib/logger";
 import { rateLimit } from "@/src/lib/rateLimit";
 import { grantEventPass, requestEventPass, requestTopup } from "../eventPass.service";
-
-const EXT_BY_MIME: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "application/pdf": "pdf",
-};
-const MAX_BYTES = 8 * 1024 * 1024;
-
-/** Store a payment screenshot; the real type is read from the bytes, not the name. */
-async function storeScreenshot(
-  file: unknown,
-  actorId: string,
-): Promise<{ path: string | null } | { error: string }> {
-  if (!(file instanceof File) || file.size === 0) return { path: null };
-  if (file.size > MAX_BYTES) return { error: "File must be 8MB or smaller." };
-  const bytes = Buffer.from(await file.arrayBuffer());
-  const mime = sniffMime(bytes);
-  if (!mime || !EXT_BY_MIME[mime]) return { error: "Upload a JPEG, PNG, WebP, or PDF only." };
-  const path = `event-pass/${actorId}/${randomUUID()}.${EXT_BY_MIME[mime]}`;
-  const { error } = await supabaseAdmin.storage
-    .from(PAYMENT_SCREENSHOTS_BUCKET)
-    .upload(path, bytes, { contentType: mime, upsert: false });
-  if (error) {
-    logger.error("[eventPass] upload", { err: error.message });
-    return { error: "Could not upload the screenshot." };
-  }
-  return { path };
-}
+import { storePaymentScreenshot } from "../paymentScreenshot.server";
 
 /** Owner-only action context: the signed-in organizer who owns the event. */
 async function ownerOf(eventId: string) {
@@ -59,7 +28,11 @@ export async function buyEventPassAction(formData: FormData): Promise<void> {
   if (!ctx) return finishForm(formData, back, fail("Only the event owner can buy its Event Pass."));
   const limited = rateLimit(`event-pass:${ctx.user.userId}`, 5, 600);
   if (!limited.ok) return finishForm(formData, back, fail("Too many attempts. Try again shortly."));
-  const stored = await storeScreenshot(formData.get("screenshot"), ctx.user.userId);
+  const stored = await storePaymentScreenshot(
+    formData.get("screenshot"),
+    ctx.user.userId,
+    "event-pass",
+  );
   if ("error" in stored) return finishForm(formData, back, fail(stored.error));
   const r = await requestEventPass({
     organizerId: ctx.user.userId,
@@ -79,7 +52,11 @@ export async function buyTopupAction(formData: FormData): Promise<void> {
   if (!ctx) return finishForm(formData, back, fail("Only the event owner can buy a top-up."));
   const limited = rateLimit(`event-topup:${ctx.user.userId}`, 5, 600);
   if (!limited.ok) return finishForm(formData, back, fail("Too many attempts. Try again shortly."));
-  const stored = await storeScreenshot(formData.get("screenshot"), ctx.user.userId);
+  const stored = await storePaymentScreenshot(
+    formData.get("screenshot"),
+    ctx.user.userId,
+    "event-pass",
+  );
   if ("error" in stored) return finishForm(formData, back, fail(stored.error));
   const r = await requestTopup({
     organizerId: ctx.user.userId,

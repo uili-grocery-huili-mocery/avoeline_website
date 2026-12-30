@@ -17,6 +17,7 @@ import type { AdminIdentity } from "@/src/features/admin";
 import { planIsFree } from "@/src/features/onboarding/planHelpers";
 import { planAmountForBilling } from "@/src/features/auth/server";
 import type { SignupBillingPeriod } from "@/src/features/auth";
+import { billingPeriodOfPayment, nextPlanExpiry } from "@/src/lib/planLapse.logic";
 
 export type PlanAudience = "organizer" | "vendor";
 export { planIsFree };
@@ -139,7 +140,11 @@ export async function submitPaidPlanScreenshot(opts: {
     currency: plan.currency || "PKR",
     status: "pending",
     screenshotUrl: opts.screenshotPath,
-    ...(creditedPassId ? { details: { credited_pass_id: creditedPassId } } : {}),
+    // The period decides the plan's end date when the payment is approved.
+    details: {
+      billing_period: billingPeriod,
+      ...(creditedPassId ? { credited_pass_id: creditedPassId } : {}),
+    },
   });
 
   await supabaseAdmin
@@ -264,7 +269,9 @@ export async function approveSubscriptionPayment(opts: {
     .maybeSingle();
   if (!user) return { ok: false, error: "Payer not found." };
 
-  const planKey = String(user.pending_plan_key || "").trim();
+  // A renewal names its plan on the payment; a sign-up keeps it on the account.
+  const paidFor = (payment.payment_method_details ?? {}) as { plan_key?: string };
+  const planKey = String(paidFor.plan_key || user.pending_plan_key || "").trim();
   if (!planKey) return { ok: false, error: "No pending plan on this account." };
   // The Event Pass is never an account plan (doc 30 §5).
   if (planKey === "event_pass")
@@ -282,12 +289,31 @@ export async function approveSubscriptionPayment(opts: {
   let fromPlan = audience === "vendor" ? "vendor_free" : "free";
 
   if (audience === "organizer") {
-    const { data: profile } = await supabaseAdmin
-      .from(TABLES.ORGANIZER_PROFILES)
-      .select("plan_type")
-      .eq("user_id", payerId)
-      .maybeSingle();
+    const [{ data: profile }, { data: planRow }] = await Promise.all([
+      supabaseAdmin
+        .from(TABLES.ORGANIZER_PROFILES)
+        .select("plan_type, plan_expires_at")
+        .eq("user_id", payerId)
+        .maybeSingle(),
+      supabaseAdmin
+        .from(TABLES.SUBSCRIPTION_PLANS)
+        .select("price_monthly, price_yearly")
+        .eq("key", planKey)
+        .maybeSingle(),
+    ]);
     fromPlan = profile?.plan_type || "free";
+    // The paid period runs from now (or from the current end date when the same plan is
+    // renewed early); after it, 30 days read-only, then Free (cron/plan-expiry).
+    const planExpiresAt = nextPlanExpiry({
+      currentPlan: profile?.plan_type,
+      currentExpiresAt: profile?.plan_expires_at,
+      newPlan: planKey,
+      period: billingPeriodOfPayment(
+        payment.payment_method_details,
+        payment.total_amount,
+        planRow ?? {},
+      ),
+    });
     await Promise.all([
       supabaseAdmin.from(TABLES.PLAN_CHANGES).insert({
         organizer_id: payerId,
@@ -300,6 +326,7 @@ export async function approveSubscriptionPayment(opts: {
       supabaseAdmin.from(TABLES.ORGANIZER_PROFILES).upsert({
         user_id: payerId,
         plan_type: planKey,
+        plan_expires_at: planExpiresAt,
         // Owner payment approval also clears profile review.
         review_status: "approved",
       }),
@@ -434,18 +461,25 @@ export async function rejectSubscriptionPayment(opts: {
     .eq("id", payerId)
     .maybeSingle();
 
+  // A renewal from an account already in use only fails the payment: the account and its
+  // current plan stay as they are (resetting onboarding would lock the organizer out).
+  const renewal = Boolean(
+    ((payment.payment_method_details ?? {}) as { renewal?: boolean }).renewal,
+  );
   await Promise.all([
     supabaseAdmin
       .from(TABLES.PAYMENTS)
       .update({ status: "failed", updated_at: now })
       .eq("id", opts.paymentId),
-    supabaseAdmin
-      .from(TABLES.USERS)
-      .update({
-        onboarding_status: "incomplete",
-        updated_at: now,
-      })
-      .eq("id", payerId),
+    renewal
+      ? Promise.resolve()
+      : supabaseAdmin
+          .from(TABLES.USERS)
+          .update({
+            onboarding_status: "incomplete",
+            updated_at: now,
+          })
+          .eq("id", payerId),
   ]);
   const audience =
     String(user?.user_type || "").toLowerCase() === "vendor" ? "vendor" : "organizer";
@@ -466,7 +500,11 @@ export async function rejectSubscriptionPayment(opts: {
       subject: "Subscription payment needs attention",
       react: createElement(GenericNotificationEmail, {
         heading: "Payment not approved",
-        body: `${opts.reason || "Your payment screenshot could not be verified."} You can upload a new screenshot from setup and try again.`,
+        body: `${opts.reason || "Your payment screenshot could not be verified."} ${
+          renewal
+            ? "Your current plan is unchanged. You can send a new payment from Plan and billing."
+            : "You can upload a new screenshot from setup and try again."
+        }`,
       }),
     }).catch(() => undefined);
   }

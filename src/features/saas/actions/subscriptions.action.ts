@@ -17,6 +17,7 @@ import {
 import { createPlatformAlert } from "@/src/features/admin/server";
 import { logger } from "@/src/lib/logger";
 import { overrideConflictKey } from "@/src/features/saas/tenantBoard.filters";
+import { manualPlanExpiry } from "@/src/lib/planLapse.logic";
 
 async function requireTenantAdmin(cap: Parameters<typeof canTenantCap>[1]) {
   const admin = await AuthService.requireAdmin("tenants");
@@ -69,6 +70,7 @@ export const changePlanAction = safeAction({
     }
 
     let fromPlan = "free";
+    let fromExpiresAt: string | null = null;
     let contact = await tenantContact(input.tenantId);
 
     if (input.tenantKind === "vendor") {
@@ -88,11 +90,12 @@ export const changePlanAction = safeAction({
     } else {
       const { data: profile } = await supabaseAdmin
         .from(TABLES.ORGANIZER_PROFILES)
-        .select("plan_type, org_name")
+        .select("plan_type, org_name, plan_expires_at")
         .eq("user_id", input.tenantId)
         .maybeSingle();
       if (!profile) return safeFail("NOT_FOUND", "Organizer not found.");
       fromPlan = String(profile.plan_type || "free");
+      fromExpiresAt = profile.plan_expires_at ? String(profile.plan_expires_at) : null;
       if (contact && profile.org_name) contact = { ...contact, name: String(profile.org_name) };
     }
 
@@ -147,6 +150,10 @@ export const changePlanAction = safeAction({
       await supabaseAdmin.from(TABLES.ORGANIZER_PROFILES).upsert({
         user_id: input.tenantId,
         plan_type: input.toPlan,
+        // A hand-set plan has no end date unless a paid end date is still ahead.
+        ...(input.toPlan !== fromPlan
+          ? { plan_expires_at: manualPlanExpiry(fromExpiresAt, input.toPlan) }
+          : {}),
       });
     }
 

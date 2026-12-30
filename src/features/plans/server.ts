@@ -42,3 +42,13 @@ export {
 export { activePassesOf, getEffectiveLimits as effectiveLimitsFor } from "./planLimits.service";
 
 export { paidForEvent, trackingLinkLimitFor } from "./paidAccess.service";
+export {
+  ACCOUNT_PLAN_REFERENCE,
+  accountPlanState,
+  downgradeEndedPlan,
+  endedAccountPlans,
+  planNameOf,
+  requestPlanRenewal,
+  type AccountPlanState,
+  type RenewablePlan,
+} from "./accountPlan.service";

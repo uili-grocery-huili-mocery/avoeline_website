@@ -1,5 +1,17 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import {
+  addPeriod,
+  billingPeriodOfPayment,
+  effectivePlanKey,
+  manualPlanExpiry,
+  nextPlanExpiry,
+  planLapseState,
+  planNotice,
+  planReadOnlyKey,
+  renewalAmount,
+  shouldDowngrade,
+} from "@/src/lib/planLapse.logic";
 import { isPaidAccountPlan, isPaidForEvent, trackingLinkLimit } from "../paidAccess.logic";
 import { conversionPercent, parseRefCode, refCodeFromLabel } from "@/src/lib/trackingLinks.logic";
 import {
@@ -355,5 +367,96 @@ describe("Phase 6: paid for this event (Event Pass, Pro, Campus)", () => {
     assert.equal(refCodeFromLabel("Instagram story!"), "instagram-story");
     assert.equal(conversionPercent({ clicks: 40, signups: 10, paidSignups: 4 }), 25);
     assert.equal(conversionPercent({ clicks: 0, signups: 0, paidSignups: 0 }), 0);
+  });
+});
+
+describe("Account plan lapse: read-only for 30 days, then Free", () => {
+  const now = new Date("2027-03-15T12:00:00Z");
+  const days = (n: number) => new Date(now.getTime() + n * 86_400_000).toISOString();
+  it("active before the end date, read-only for 30 days after, then lapsed", () => {
+    assert.equal(planLapseState(null, now), "active");
+    assert.equal(planLapseState(days(1), now), "active");
+    assert.equal(planLapseState(days(-1), now), "read_only");
+    assert.equal(planLapseState(days(-29.9), now), "read_only");
+    assert.equal(planLapseState(days(-30), now), "lapsed");
+  });
+  it("after the end date access and limits are Free's; the ended plan stays readable", () => {
+    assert.equal(effectivePlanKey({ plan_type: "pro", plan_expires_at: days(3) }, now), "pro");
+    assert.equal(effectivePlanKey({ plan_type: "pro", plan_expires_at: null }, now), "pro");
+    assert.equal(effectivePlanKey({ plan_type: "pro", plan_expires_at: days(-2) }, now), "free");
+    assert.equal(effectivePlanKey(null, now), "free");
+    assert.equal(planReadOnlyKey({ plan_type: "pro", plan_expires_at: days(-2) }, now), "pro");
+    assert.equal(planReadOnlyKey({ plan_type: "pro", plan_expires_at: days(-31) }, now), null);
+    assert.equal(planReadOnlyKey({ plan_type: "pro", plan_expires_at: days(2) }, now), null);
+    assert.equal(shouldDowngrade({ plan_type: "pro", plan_expires_at: days(-31) }, now), true);
+    assert.equal(shouldDowngrade({ plan_type: "pro", plan_expires_at: days(-5) }, now), false);
+    assert.equal(shouldDowngrade({ plan_type: "free", plan_expires_at: days(-90) }, now), false);
+  });
+  it("a month from the 31st ends on the month's last day; renewing early extends", () => {
+    assert.equal(
+      addPeriod(new Date("2027-01-31T10:00:00Z"), "month").toISOString(),
+      "2027-02-28T10:00:00.000Z",
+    );
+    assert.equal(
+      addPeriod(new Date("2028-02-29T00:00:00Z"), "year").toISOString(),
+      "2029-02-28T00:00:00.000Z",
+    );
+    const early = nextPlanExpiry({
+      currentPlan: "pro",
+      currentExpiresAt: "2027-03-20T00:00:00.000Z",
+      newPlan: "pro",
+      period: "month",
+      now,
+    });
+    assert.equal(early, "2027-04-20T00:00:00.000Z", "no paid days lost");
+    const change = nextPlanExpiry({
+      currentPlan: "pro",
+      currentExpiresAt: "2027-03-20T00:00:00.000Z",
+      newPlan: "enterprise",
+      period: "year",
+      now,
+    });
+    assert.equal(change, "2028-03-15T12:00:00.000Z", "a new plan starts now");
+    const late = nextPlanExpiry({
+      currentPlan: "pro",
+      currentExpiresAt: "2027-03-01T00:00:00.000Z",
+      newPlan: "pro",
+      period: "month",
+      now,
+    });
+    assert.equal(late, "2027-04-15T12:00:00.000Z", "after the end date it starts now");
+  });
+  it("payment period: recorded, or read from the amount for older payments", () => {
+    const pro = { price_monthly: 4999, price_yearly: 49999 };
+    assert.equal(billingPeriodOfPayment({ billing_period: "year" }, 1, pro), "year");
+    assert.equal(billingPeriodOfPayment({}, 49999, pro), "year");
+    assert.equal(billingPeriodOfPayment(null, 4999, pro), "month");
+    assert.equal(renewalAmount(pro, "year"), 49999);
+    assert.equal(renewalAmount({ price_monthly: 0, price_yearly: null }, "month"), null);
+  });
+  it("owner-set plans keep only a paid end date that is still ahead", () => {
+    assert.equal(manualPlanExpiry(days(10), "enterprise", now), days(10));
+    assert.equal(manualPlanExpiry(days(-3), "pro", now), null);
+    assert.equal(manualPlanExpiry(days(10), "free", now), null);
+    assert.equal(manualPlanExpiry(null, "pro", now), null);
+  });
+  it("notices: waiting payment, ending within 7 days, read-only with both dates", () => {
+    const fmt = (iso: string) => iso.slice(0, 10);
+    const base = { planName: "Pro", planKey: "pro" };
+    assert.match(
+      String(planNotice({ ...base, expiresAt: days(-1), pendingPlanName: "Pro" }, fmt, now)?.text),
+      /waiting for approval/,
+    );
+    assert.equal(planNotice({ ...base, expiresAt: days(20) }, fmt, now), null);
+    assert.match(
+      String(planNotice({ ...base, expiresAt: days(5) }, fmt, now)?.text),
+      /ends on 2027-03-20/,
+    );
+    const ro = planNotice({ ...base, expiresAt: days(-2) }, fmt, now);
+    assert.match(String(ro?.text), /ended on 2027-03-13.*read-only until 2027-04-12/);
+    assert.equal(
+      planNotice({ planName: "Free", planKey: "free", expiresAt: days(-2) }, fmt, now),
+      null,
+    );
   });
 });

@@ -60,6 +60,16 @@ export default async function AdminPendingBillingPage({
     });
   const bundleNames = await moduleNamesByKey(bundleKeys);
 
+  /** Account plan payment: plan, period, and whether it renews a plan already in use. */
+  const planPaymentLabel = (details: unknown, pendingKey?: string | null) => {
+    const d = (details ?? {}) as { plan_key?: string; billing_period?: string; renewal?: boolean };
+    const key = d.plan_key || pendingKey;
+    if (!key) return "—";
+    const period =
+      d.billing_period === "year" ? " · yearly" : d.billing_period === "month" ? " · monthly" : "";
+    return `${key}${period}${d.renewal ? " · renewal" : ""}`;
+  };
+
   const userMap = new Map((usersResult.data ?? []).map((u) => [u.id, u]));
 
   const rows = payments.map((p) => {
@@ -85,7 +95,7 @@ export default async function AdminPendingBillingPage({
                 }`
               : p.reference_type === "event_topup"
                 ? `Top-up: ${((p.payment_method_details ?? {}) as { name?: string }).name || "top-up"}`
-                : u?.pending_plan_key || "—",
+                : planPaymentLabel(p.payment_method_details, u?.pending_plan_key),
       amount: Number(p.total_amount ?? 0),
       currency: p.currency || "PKR",
       screenshotUrl: p.screenshot_url ? signed.get(String(p.screenshot_url)) || null : null,

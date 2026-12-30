@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { isCountableView, isPrefetch } from "../pageViews.logic";
 import { createZip, crc32, csv, csvRow } from "../zip";
 import { deliveredBenefits, pickReportPhotos, sponsorReportRows } from "../sponsorReport.logic";
 import {
@@ -255,5 +256,38 @@ describe("F5 sponsor report", () => {
   it("claims only delivered benefits and only gallery photos", () => {
     assert.deepEqual(deliveredBenefits(facts), ["Logo placement"]);
     assert.deepEqual(pickReportPhotos(["a", "x", "a"], ["a", "b"]), ["a"]);
+  });
+});
+
+describe("Event page views", () => {
+  const chrome =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36";
+  it("counts real browsers only", () => {
+    assert.equal(isCountableView({ userAgent: chrome, prefetch: false, preview: false }), true);
+    assert.equal(
+      isCountableView({ userAgent: chrome, prefetch: false, preview: true }),
+      false,
+      "organizer preview",
+    );
+    assert.equal(isCountableView({ userAgent: chrome, prefetch: true, preview: false }), false);
+    for (const bot of [
+      "Googlebot/2.1",
+      "facebookexternalhit/1.1",
+      "WhatsApp/2.23",
+      "curl/8.4.0",
+      "Mozilla/5.0 HeadlessChrome/120",
+      "",
+    ])
+      assert.equal(
+        isCountableView({ userAgent: bot, prefetch: false, preview: false }),
+        false,
+        bot,
+      );
+  });
+  it("recognises prefetch headers", () => {
+    const h = (o: Record<string, string>) => (n: string) => o[n] ?? null;
+    assert.equal(isPrefetch(h({ "next-router-prefetch": "1" })), true);
+    assert.equal(isPrefetch(h({ "sec-purpose": "prefetch;prerender" })), true);
+    assert.equal(isPrefetch(h({})), false);
   });
 });

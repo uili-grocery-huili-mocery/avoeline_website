@@ -186,6 +186,34 @@ describe("module shell — organizer sidebar", () => {
     });
   });
 
+  it("adds the account Plan item after Modules, hidden while previewing", () => {
+    const access = Object.fromEntries(organizerNavGateKeys(MODULE_MANIFESTS).map((k) => [k, true]));
+    const plan = {
+      label: "Plan",
+      path: "/plan",
+      icon: "plans",
+      order: 95,
+      hideInPreview: true,
+      show: true,
+    };
+    const own = buildOrganizerNav(MODULE_MANIFESTS, {
+      basePath,
+      access,
+      previewing: false,
+      extra: [plan],
+    });
+    const labels = own.map((n) => n.label);
+    assert.equal(labels.indexOf("Plan"), labels.indexOf("Modules") + 1);
+    assert.equal(own.find((n) => n.label === "Plan")?.href, `${basePath}/plan`);
+    const preview = buildOrganizerNav(MODULE_MANIFESTS, {
+      basePath,
+      access,
+      previewing: true,
+      extra: [plan],
+    });
+    assert.ok(!preview.some((n) => n.label === "Plan"));
+  });
+
   it("hides gated items without access, Modules while previewing, and teams on either key", () => {
     const nav = buildOrganizerNav(MODULE_MANIFESTS, {
       basePath,

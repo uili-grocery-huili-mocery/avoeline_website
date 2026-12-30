@@ -2,8 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { TABLES } from "@/data/collections";
 import { supabaseAdmin } from "@/data/supabase";
 import { createPlatformAlert, hasRecentPlatformAlert } from "@/src/features/admin/server";
-import { sendPlanExpiryReminderEmail } from "@/src/features/email/server";
+import {
+  sendPlanChangedEmail,
+  sendPlanExpiryReminderEmail,
+  sendPlanReadOnlyEmail,
+} from "@/src/features/email/server";
+import { downgradeEndedPlan, endedAccountPlans, planNameOf } from "@/src/features/plans/server";
 import { logger } from "@/src/lib/logger";
+import { PLAN_READ_ONLY_DAYS, planLapseState, readOnlyUntil } from "@/src/lib/planLapse.logic";
 
 export const runtime = "nodejs";
 
@@ -17,7 +23,10 @@ function authorizeCron(req: NextRequest): boolean {
 }
 
 /**
- * Reminds organizers whose plan_expires_at is within the next 5 days.
+ * Daily account plan job (safe to run twice):
+ *  1. reminds organizers whose plan ends within 5 days;
+ *  2. tells organizers whose plan just ended that it is read-only for 30 days;
+ *  3. moves accounts to Free once those 30 days are over.
  * Protect with CRON_SECRET (Authorization: Bearer … or ?secret=).
  */
 export async function GET(req: NextRequest) {
@@ -87,11 +96,71 @@ export async function GET(req: NextRequest) {
     else failures.push(userId);
   }
 
+  // 2 and 3: plans whose end date has passed.
+  let readOnlyNotified = 0;
+  let downgraded = 0;
+  let ended: Awaited<ReturnType<typeof endedAccountPlans>> = [];
+  try {
+    ended = await endedAccountPlans(now.toISOString());
+  } catch (err) {
+    logger.error("[cron/plan-expiry] ended query failed", {
+      err: err instanceof Error ? err.message : "unknown",
+    });
+  }
+  for (const row of ended) {
+    try {
+      const planName = await planNameOf(row.planKey);
+      if (planLapseState(row.expiresAt, now) === "read_only") {
+        const told = await hasRecentPlatformAlert({
+          kind: "plan_read_only",
+          targetUserId: row.userId,
+          withinDays: PLAN_READ_ONLY_DAYS + 1,
+        });
+        if (told) continue;
+        const until = readOnlyUntil(row.expiresAt).toISOString();
+        await sendPlanReadOnlyEmail({ organizerId: row.userId, planName, readOnlyUntil: until });
+        await createPlatformAlert({
+          kind: "plan_read_only",
+          title: `Plan ended: ${planName}`,
+          body: `Read-only until ${until.slice(0, 10)}, then Free.`,
+          href: "/admin/tenants",
+          targetUserId: row.userId,
+        });
+        readOnlyNotified += 1;
+        continue;
+      }
+      if (await downgradeEndedPlan(row)) {
+        downgraded += 1;
+        await sendPlanChangedEmail({
+          organizerId: row.userId,
+          fromPlan: planName,
+          toPlan: "Free",
+          reason: `Your plan ended and the ${PLAN_READ_ONLY_DAYS}-day read-only period is over. Nothing was deleted; renew any time from Plan and billing.`,
+        }).catch(() => undefined);
+        await createPlatformAlert({
+          kind: "plan_changed",
+          title: `Plan: ${row.planKey} → free (ended)`,
+          body: `${row.userId} moved to Free after the read-only period.`,
+          href: "/admin/tenants",
+          targetUserId: row.userId,
+        });
+      }
+    } catch (err) {
+      failures.push(row.userId);
+      logger.warn("[cron/plan-expiry] ended plan", {
+        userId: row.userId,
+        err: err instanceof Error ? err.message : "unknown",
+      });
+    }
+  }
+
   return NextResponse.json({
     ok: true,
     candidates: rows?.length ?? 0,
     emailed,
     skipped,
+    readOnlyNotified,
+    downgraded,
     failures,
   });
 }
