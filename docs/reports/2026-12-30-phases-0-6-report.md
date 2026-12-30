@@ -1,6 +1,6 @@
 # Doc 30 delivery report: Phases 0–6 and features F1–F12
 
-Date: 2026-12-30 · Branch for Phase 6: `phase6/all-features` · Source spec: `docs/30-plans-modules-and-features-change-file.md`
+Date: 2026-12-30 · Phase 6: PR #29 · Source spec: `docs/30-plans-modules-and-features-change-file.md`
 
 This report covers everything built for doc 30 (plans, modules and features) plus the related work from docs 27–29 (readable URLs, SEO), in the order it shipped. For each part it says what was built, what changed in the database, how it is kept safe, and what was found and fixed along the way. The last sections list the cross-cutting rules every change followed, the test evidence, and what is still open.
 
@@ -21,7 +21,7 @@ This report covers everything built for doc 30 (plans, modules and features) plu
 | F3 | Copy the whole event | #26 | Applied |
 | F4 | Share cards and LinkedIn | #27 | No migration |
 | UI | One sidebar for every account type; responsive on every layout | #28 | No migration |
-| **Phase 6** | **F5, F6, F7, F8, F10, F11, F12** | **this PR** | **Not applied — waiting for approval** |
+| **Phase 6** | **F5, F6, F7, F8, F10, F11, F12** | **#29** | Applied |
 
 All merged work is live at avoeline.aroxes.com (AWS Lightsail, deployed by CI from `main`).
 
@@ -176,7 +176,7 @@ Test rows created during checks were deleted afterwards.
 
 ## 8. Open items and known limits
 
-1. **Phase 6 migrations are not on production yet.** The five files `20261230100000`–`20261230100400` need applying before merge. After applying, each file is renamed to its recorded production version, as in earlier phases.
+1. **Phase 6 migrations applied to production on 2026-12-30** (`20261230065851`–`20261230065931`); verified: RLS on, no client-role grants, functions service_role only, Free tracking-link limit 3. Production had no existing check-ins to backfill.
 2. **Account plan lapse.** When a paid account plan lapses, the account is not yet downgraded and gets no 30-day read-only window. An Event Pass already has both.
 3. **`isEventFree` vs priced tiers.** The event-level free flag and ticket-tier prices can disagree. The server uses tier prices; the flag should be derived from them or removed.
 4. **Page views are not recorded.** `events.views` stays 0, so the sponsor report hides page views. Recording views (deduped, no cookie) is a small follow-up.
