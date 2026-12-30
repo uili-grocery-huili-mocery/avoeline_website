@@ -7,3 +7,4 @@ import "server-only";
 
 // ── curated (kept by the generator) ──
 export { askPlannerAction } from "./actions/askPlanner.action";
+export { plannerEventChoices, plannerEventSummary } from "./eventContext.service";

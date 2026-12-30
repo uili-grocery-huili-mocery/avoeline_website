@@ -5,3 +5,4 @@
  */
 export { AcceptCollaboration } from "./components/AcceptCollaboration";
 export { SponsorsBoard } from "./components/SponsorsBoard";
+export { SponsorReportPanel } from "./components/SponsorReportPanel";

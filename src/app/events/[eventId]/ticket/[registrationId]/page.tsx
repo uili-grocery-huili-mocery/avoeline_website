@@ -5,7 +5,10 @@ import {
   getPublicEvent,
   getRegistrationById,
   isPaidEvent,
+  listActiveFields,
+  selfServiceFor,
 } from "@/src/features/registration/server";
+import { selfServiceLocked, ticketTransferBlock } from "@/src/lib/selfService.logic";
 import { AgendaService, sessionsForTier } from "@/src/features/agendas/server";
 import { StatusBadge } from "@/src/shared_components/ui/StatusBadge";
 import { formatDate, formatDateMedium, formatTime } from "@/src/lib/datetime";
@@ -20,7 +23,13 @@ import {
 import { eventLifecycle } from "@/src/lib/eventState";
 import { TicketFeedbackForm } from "@/src/features/analytics/ui";
 import { TicketCalendarMenu } from "@/src/features/registration/ui";
-import { CopyShortCode, ShareCardLinks } from "@/src/features/registration/ui";
+import {
+  CopyShortCode,
+  EditMyDetailsForm,
+  ShareCardLinks,
+  TransferTicketForm,
+  type EditableField,
+} from "@/src/features/registration/ui";
 import { canShareAttending } from "@/src/lib/shareCard.logic";
 import {
   owesWithoutProof as owesWithoutProofOf,
@@ -61,7 +70,52 @@ export default async function TicketPage({
 
   if (!registration || !event || registration.eventId !== event.id) notFound();
 
-  const fullEvent = await EventService.getEventByID(eventId).catch(() => null);
+  const [fullEvent, selfService, formFields] = await Promise.all([
+    EventService.getEventByID(eventId).catch(() => null),
+    selfServiceFor(event.id),
+    listActiveFields(event.id).catch(() => []),
+  ]);
+  // F7: what this person may change or pass on, as the organizer set it.
+  const holdsPlace = canShareAttending(registration.status);
+  const ssLocked = selfServiceLocked(selfService);
+  const editableFields: EditableField[] =
+    holdsPlace && !ssLocked
+      ? selfService.editableKeys.flatMap((key) => {
+          if (key === "phone") {
+            return [
+              {
+                key,
+                label: "Phone",
+                value: registration.attendee?.phone || "",
+                type: "text",
+                options: [],
+              },
+            ];
+          }
+          const f = formFields.find((x) => x.key === key && !x.archivedAt);
+          if (!f) return [];
+          const v = registration.customResponses?.[key];
+          return [
+            {
+              key,
+              label: f.label,
+              value: v == null ? "" : String(v),
+              type: String(f.type),
+              options: f.options ?? [],
+            },
+          ];
+        })
+      : [];
+  const canTransfer =
+    ticketTransferBlock({
+      settings: selfService,
+      status: registration.status,
+      checkedIn: Boolean(registration.checkIn?.checkedIn),
+      inTeam: Boolean(registration.groupId || registration.hackathonRole),
+    }) === null;
+  const lockLabel = selfService.lockAt
+    ? `You can change these until ${new Date(selfService.lockAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" })}.`
+    : undefined;
   const attendeeName = registration.attendee?.name || "Attendee";
   const hero = ticketHeroState(registration.status);
   const copy = ticketHeroCopy(registration.status, event.title, registration.waitlistPosition);
@@ -212,6 +266,32 @@ export default async function TicketPage({
           </div>
         </dl>
       </Card>
+
+      {editableFields.length ? (
+        <Card as="section" radius="2xl" className="mt-6 p-6">
+          <Heading level={2} size="base">
+            Edit my details
+          </Heading>
+          <EditMyDetailsForm
+            eventId={event.id}
+            registrationId={registration.registrationId}
+            fields={editableFields}
+            lockLabel={lockLabel}
+          />
+        </Card>
+      ) : null}
+
+      {canTransfer ? (
+        <Card as="section" radius="2xl" className="mt-6 p-6">
+          <Heading level={2} size="base">
+            Pass on my ticket
+          </Heading>
+          <p className="mt-2 text-sm text-ink-soft">
+            Can&rsquo;t make it? Give your place to someone else.
+          </p>
+          <TransferTicketForm eventId={event.id} registrationId={registration.registrationId} />
+        </Card>
+      ) : null}
 
       {canShareAttending(registration.status) ? (
         <Card as="section" radius="2xl" className="mt-6 p-6">

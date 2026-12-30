@@ -195,6 +195,19 @@ export default async function EventLayout({
               >
                 Event Pass
               </Link>
+              {/* Phase 6: F6 tracking links and F10 handover pack. */}
+              <Link
+                href={`/organizer/${organizer_id}/events/${eventId}/links`}
+                className={buttonClass("secondary", "sm")}
+              >
+                Tracking links
+              </Link>
+              <Link
+                href={`/organizer/${organizer_id}/events/${eventId}/handover`}
+                className={buttonClass("secondary", "sm")}
+              >
+                Handover
+              </Link>
               <ArchiveEventForm
                 eventId={eventId}
                 organizerId={organizer_id}

@@ -6,7 +6,7 @@ import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { ArrowUp, CalendarDays, Clock, QrCode, Sparkles, Ticket, Trash2 } from "lucide-react";
 import PageHeader from "@/src/shared_components/ui/PageHeader";
-import { buttonClass } from "@/src/lib/ui";
+import { buttonClass, fieldClass } from "@/src/lib/ui";
 import { Card } from "@/src/shared_components/ui/Card";
 
 export interface Message {
@@ -31,8 +31,11 @@ const MARKDOWN =
 export default function OrganizerChatBotClient({
   ask,
   initialUsage,
+  events = [],
 }: {
-  ask: (prompt: string) => Promise<AskPlannerResult>;
+  ask: (prompt: string, eventId?: string | null) => Promise<AskPlannerResult>;
+  /** F12: the organizer's events, to ask about one of them. */
+  events?: Array<{ id: string; title: string }>;
   /** "20 of 20 AI Planner messages left this month" (null = no monthly limit). */
   initialUsage?: string | null;
 }) {
@@ -40,6 +43,7 @@ export default function OrganizerChatBotClient({
   const [usage, setUsage] = useState<string | null>(initialUsage ?? null);
   const [input, SetInput] = useState("");
   const [loading, SetLoading] = useState(false);
+  const [eventId, setEventId] = useState<string>("");
 
   // Shared send routine so both the input form and the suggestion
   // cards funnel through the exact same flow as the original handleSubmit.
@@ -52,7 +56,7 @@ export default function OrganizerChatBotClient({
     SetInput("");
 
     // Errors (plan, rate limit, upstream) come back as a message, never a stuck spinner.
-    const res = await ask(text).catch((): AskPlannerResult => ({
+    const res = await ask(text, eventId || null).catch((): AskPlannerResult => ({
       ok: false,
       error: "Something went wrong. Try again.",
     }));
@@ -134,6 +138,26 @@ export default function OrganizerChatBotClient({
 
           {/* Input Area */}
           <div className="border-t border-line px-5 pb-5 pt-4 md:px-8">
+            {events.length ? (
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <label htmlFor="planner-event" className="text-xs font-medium text-ink-soft">
+                  About which event?
+                </label>
+                <select
+                  id="planner-event"
+                  value={eventId}
+                  onChange={(e) => setEventId(e.target.value)}
+                  className={`${fieldClass} w-auto max-w-full text-sm`}
+                >
+                  <option value="">No event (general question)</option>
+                  {events.map((ev) => (
+                    <option key={ev.id} value={ev.id}>
+                      {ev.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
             <form onSubmit={handleSubmit} className="flex w-full items-center gap-2">
               {/* min-w-0: without it a flex child cannot shrink below the intrinsic
                                 width of the input inside, so this row ran off a phone. */}
@@ -168,7 +192,12 @@ export default function OrganizerChatBotClient({
               </button>
             </form>
             <p className="mt-3 text-center text-xs text-ink-soft">
-              Avoeline may display inaccurate info, so double-check its responses.
+              Your question
+              {eventId
+                ? " and a short summary of the event (counts, tiers, dates — no attendee names or contact details)"
+                : ""}{" "}
+              is sent to Google&rsquo;s Gemini AI service. The planner gives advice only and never
+              changes your event. Double-check its answers.
             </p>
           </div>
         </Card>

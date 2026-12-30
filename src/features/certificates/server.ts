@@ -34,3 +34,5 @@ export {
   issuerNameFor,
   syncStatus,
 } from "./verification.service";
+
+export { drawFitText, hexColor } from "./pdfText.server";

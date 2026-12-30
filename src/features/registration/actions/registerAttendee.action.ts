@@ -404,6 +404,16 @@ async function registerAttendeeActionImpl(
         .eq("id", result.registrationId);
     }
 
+    // F6: remember which tracking link brought this sign-up (only real links of this event).
+    const { validRefFor } = await import("@/src/features/events/server");
+    const refCode = await validRefFor(event.id, formData.get("ref"));
+    if (refCode) {
+      await supabaseAdmin
+        .from(TABLES.REGISTRATIONS)
+        .update({ ref_code: refCode })
+        .eq("id", result.registrationId);
+    }
+
     const ticketPath = `/events/${eventId}/ticket/${result.registrationId}`;
     await maybeAutoEventEmail(result.registrationId);
 

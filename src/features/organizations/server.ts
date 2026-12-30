@@ -11,3 +11,11 @@ export {
   findCollaboratorByToken,
   listPartnerTypes,
 } from "./organizations.service";
+
+export {
+  createSponsorReportLink,
+  listSponsorReportLinks,
+  setSponsorReportLinkEnabled,
+  sponsorReportByToken,
+} from "./sponsorReport.service";
+export type { SponsorReport, SponsorReportLink } from "./sponsorReport.service";

@@ -34,6 +34,7 @@ import { NotificationBell } from "@/src/shared_components/NotificationBell";
 import { BrandMark } from "@/src/shared_components/ui/BrandMark";
 import { ThemeToggle } from "@/src/shared_components/ui/ThemeToggle";
 import { signOutAction } from "@/src/features/auth/actions";
+import { clearDeskLists } from "@/src/lib/deskOffline";
 
 /**
  * Icons are keyed by name rather than passed as components, because the layouts
@@ -242,7 +243,8 @@ export function DashboardNav({
                   <NotificationBell href={notifications} unreadCount={unreadCount} onInk />
                 </span>
               ) : null}
-              <form action={signOutAction} className="ml-auto">
+              {/* F8: an offline desk list saved on this device goes with the session. */}
+              <form action={signOutAction} className="ml-auto" onSubmit={() => clearDeskLists()}>
                 <button
                   type="submit"
                   className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-rail-muted transition-colors hover:bg-rail-fg/[0.07] hover:text-rail-fg focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -307,7 +309,7 @@ export function DashboardNav({
 
             {/* The rail is hidden below lg, so without this there is no way to
                             sign out on a phone at all. */}
-            <form action={signOutAction}>
+            <form action={signOutAction} onSubmit={() => clearDeskLists()}>
               <button
                 type="submit"
                 aria-label="Sign out"

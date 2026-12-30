@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useSearchParams } from "next/navigation";
+import { parseRefCode } from "@/src/lib/trackingLinks.logic";
 import { useKeyChange } from "@/src/lib/useKeyChange";
 import type { PublicPricingTier } from "@/src/features/events";
 import { newClientRequestId } from "@/src/lib/clientRequestId";
@@ -102,6 +104,8 @@ export function RegistrationForm({
   const attendeeDefaults = { name: attendee?.name, email: attendee?.email };
   const boundAction = registerAttendeeAction.bind(null, eventId);
   const [state, formAction] = useActionState<ActionResult | null, FormData>(boundAction, null);
+  // F6: the tracking-link code from the address bar (?ref=…), sent with the form.
+  const refCode = parseRefCode(useSearchParams()?.get("ref"));
   const formRef = useRef<HTMLFormElement>(null);
   // React resets an uncontrolled form after its action runs; on an error that wiped what
   // the attendee typed. Snapshot text-like values on submit and put them back on error.
@@ -223,6 +227,7 @@ export function RegistrationForm({
       className="flex flex-col gap-5"
       encType="multipart/form-data"
     >
+      {refCode ? <input type="hidden" name="ref" value={refCode} /> : null}
       {inviteToken ? <input type="hidden" name="inviteToken" value={inviteToken} /> : null}
       {accessCode ? <input type="hidden" name="accessCode" value={accessCode} /> : null}
       {selectedTicketTier && !competitions.length ? (

@@ -595,6 +595,94 @@ describe("role matrix (temporary users)", () => {
     assert.match(String(w.error), /permission denied/);
   });
 
+  it("Phase 6: new tables are server-only (no client-role reads or writes)", async () => {
+    for (const t of [
+      "sponsor_report_links",
+      "tracking_links",
+      "registration_changes",
+      "checkin_logs",
+      "handover_packs",
+      "handover_downloads",
+    ]) {
+      for (const user of [null, U.orgA, U.admin]) {
+        const r = await as(user, `select * from ${t}`);
+        assert.ok(r.error || r.rows.length === 0, `${user ?? "anon"} read ${t}`);
+      }
+      const w = await as(U.orgA, `delete from ${t} where true`);
+      assert.match(String(w.error), /permission denied|row-level security/, t);
+    }
+  });
+
+  it("F6: track_link_click counts only real links; client roles cannot call it", async () => {
+    await ins("tracking_links", { event_id: ev.aPub.id, code: "insta-story", label: "Instagram" });
+    const click = async (code) =>
+      (await q("select track_link_click($1, $2) as ok", [ev.aPub.id, code]))[0].ok;
+    assert.equal(await click("insta-story"), true);
+    assert.equal(await click("insta-story"), true);
+    assert.equal(await click("nope"), false);
+    const [{ clicks }] = await q("select clicks from tracking_links where code = 'insta-story'");
+    assert.equal(clicks, 2);
+    await assert.rejects(ins("tracking_links", { event_id: ev.aPub.id, code: "Bad Code!" }));
+    const w = await as(U.orgA, `select track_link_click('${ev.aPub.id}', 'insta-story')`);
+    assert.match(String(w.error), /permission denied/);
+  });
+
+  it("F7: transfer_registration makes a fresh ticket and cancels the old one", async () => {
+    const old = await ins("registrations", {
+      event_id: ev.aPub.id,
+      organizer_id: U.orgA,
+      user_id: U.attendee,
+      attendee_email: "f7old@qa.test",
+      attendee_name: "Old",
+      short_code: "AVO-F7OLD1",
+      status: "registered",
+      custom_responses: { phone: "0300" },
+    });
+    const [{ transfer_registration: newId }] = await q(
+      "select transfer_registration($1, 'New Person', 'f7new@qa.test', 'AVO-F7NEW1')",
+      [old.id],
+    );
+    assert.notEqual(newId, old.id);
+    const [n] = await q("select * from registrations where id = $1", [newId]);
+    assert.equal(n.attendee_email, "f7new@qa.test");
+    assert.equal(n.short_code, "AVO-F7NEW1");
+    assert.equal(n.user_id, null);
+    assert.deepEqual(n.custom_responses ?? {}, {});
+    assert.equal(n.attendee_phone, null);
+    assert.equal(n.extra?.transferredFrom, old.id);
+    const [o] = await q("select status from registrations where id = $1", [old.id]);
+    assert.equal(o.status, "cancelled");
+    // The cancelled ticket cannot be passed on again; nor can a checked-in one.
+    await assert.rejects(
+      q("select transfer_registration($1, 'X', 'x@qa.test', 'AVO-F7X001')", [old.id]),
+      /not transferable/,
+    );
+    await q("update registrations set checked_in = true where id = $1", [newId]);
+    await assert.rejects(
+      q("select transfer_registration($1, 'Y', 'y@qa.test', 'AVO-F7Y001')", [newId]),
+      /not transferable/,
+    );
+    const w = await as(
+      U.orgA,
+      `select transfer_registration('${newId}', 'Z', 'z@qa.test', 'AVO-F7Z001')`,
+    );
+    assert.match(String(w.error), /permission denied/);
+  });
+
+  it("F11: one check-in per person per day", async () => {
+    const r = await ins("registrations", {
+      event_id: ev.aPub.id,
+      attendee_email: "f11@qa.test",
+      attendee_name: "F11",
+      short_code: "AVO-F11AA1",
+    });
+    await ins("checkin_logs", { event_id: ev.aPub.id, registration_id: r.id, day: "2027-01-03" });
+    await ins("checkin_logs", { event_id: ev.aPub.id, registration_id: r.id, day: "2027-01-04" });
+    await assert.rejects(
+      ins("checkin_logs", { event_id: ev.aPub.id, registration_id: r.id, day: "2027-01-04" }),
+    );
+  });
+
   it("bookings: the two parties only", async () => {
     assert.equal((await read(U.vendor, "select id from bookings")).length, 1);
     assert.deepEqual(await read(U.orgB, "select id from bookings"), []);

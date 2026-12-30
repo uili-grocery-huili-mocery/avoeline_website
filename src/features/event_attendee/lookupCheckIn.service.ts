@@ -5,6 +5,41 @@ import { supabaseAdmin } from "@/data/supabase";
 import { regStatusFromDb, regStatusToDb } from "@/data/statusMaps";
 import { verifyCheckInToken } from "@/src/features/registration";
 import { formatShortCode } from "@/src/features/registration";
+import { dayInZone } from "@/src/lib/attendance.logic";
+
+/**
+ * F11: one check-in record per person per day (event timezone). Returns true when this
+ * is the first check-in of that day. Unique (registration_id, day) makes it atomic.
+ */
+async function logCheckInDay(input: {
+  registrationId: string;
+  eventId: string;
+  at: string;
+  method: string;
+  actorId: string;
+}): Promise<boolean> {
+  const { data: ev } = await supabaseAdmin
+    .from(TABLES.EVENTS)
+    .select("timezone")
+    .eq("id", input.eventId)
+    .maybeSingle();
+  const { data, error } = await supabaseAdmin
+    .from(TABLES.CHECKIN_LOGS)
+    .upsert(
+      {
+        registration_id: input.registrationId,
+        event_id: input.eventId,
+        day: dayInZone(input.at, (ev?.timezone as string | null) ?? null),
+        checked_in_at: input.at,
+        method: input.method,
+        checked_in_by: input.actorId,
+      },
+      { onConflict: "registration_id,day", ignoreDuplicates: true },
+    )
+    .select("id");
+  if (error) throw error;
+  return (data?.length ?? 0) > 0;
+}
 
 export type LookupCheckInResult =
   | {
@@ -88,10 +123,19 @@ export async function lookupAndCheckIn(input: {
     method,
   };
   if (row.checked_in) {
+    // Multi-day events: a scan on a new day is that day's check-in (F11).
+    const at = new Date().toISOString();
+    const newDay = await logCheckInDay({
+      registrationId: String(row.id),
+      eventId,
+      at,
+      method,
+      actorId: input.actorId,
+    });
     return {
       ...base,
-      alreadyCheckedIn: true,
-      checkedInAt: row.check_in_time ? String(row.check_in_time) : null,
+      alreadyCheckedIn: !newDay,
+      checkedInAt: newDay ? at : row.check_in_time ? String(row.check_in_time) : null,
     };
   }
 
@@ -119,5 +163,6 @@ export async function lookupAndCheckIn(input: {
     // A concurrent scan won.
     return { ...base, alreadyCheckedIn: true, checkedInAt: null };
   }
+  await logCheckInDay({ registrationId, eventId, at: now, method, actorId: input.actorId });
   return { ...base, alreadyCheckedIn: false, checkedInAt: now };
 }

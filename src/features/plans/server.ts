@@ -40,3 +40,5 @@ export {
   type TopupProduct,
 } from "./eventPass.service";
 export { activePassesOf, getEffectiveLimits as effectiveLimitsFor } from "./planLimits.service";
+
+export { paidForEvent, trackingLinkLimitFor } from "./paidAccess.service";

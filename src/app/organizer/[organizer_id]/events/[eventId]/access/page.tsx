@@ -28,7 +28,15 @@ import { TiersPromosOnAccess } from "@/src/features/ticketing/server";
 import { requireConnectedSender } from "@/src/features/email/server";
 import Link from "next/link";
 import { Heading } from "@/src/shared_components/ui/Text";
-import { getSeatTimerSettings } from "@/src/features/registration/server";
+import {
+  getSeatTimerSettings,
+  listActiveFields,
+  selfServiceFor,
+} from "@/src/features/registration/server";
+import { SelfServiceSettingsForm } from "@/src/features/registration/ui";
+import { resolveIanaTimeZone, toEventLocalInput } from "@/src/lib/datetime";
+
+const SS_SKIP = new Set(["name", "email", "payment_screenshot"]);
 
 export const metadata = { title: "Access" };
 
@@ -69,6 +77,18 @@ export default async function EventAccessPage({
     if (await assertOwnedEvent(eventId)) return <LockedModulePanel moduleKey="access_control" />;
     notFound();
   }
+
+  // F7: self-service settings and the questions attendees could be allowed to change.
+  const [selfService, formFieldsForSs] = await Promise.all([
+    selfServiceFor(eventId),
+    listActiveFields(eventId).catch(() => []),
+  ]);
+  const selfServiceCandidates = [
+    { key: "phone", label: "Phone" },
+    ...formFieldsForSs
+      .filter((f) => !f.isSystem && !f.archivedAt && !SS_SKIP.has(f.key))
+      .map((f) => ({ key: f.key, label: f.label })),
+  ];
 
   const [guests, origin, sender] = await Promise.all([
     getEventGuestList(eventId),
@@ -257,6 +277,25 @@ export default async function EventAccessPage({
             </Link>{" "}
             tab (Registration form).
           </p>
+        </CardBody>
+      </Card>
+
+      {/* F7: attendees edit their own details / pass their ticket on. */}
+      <Card title="Attendee self-service">
+        <CardBody>
+          <SelfServiceSettingsForm
+            eventId={eventId}
+            settings={selfService}
+            lockLocal={
+              selfService.lockAt
+                ? toEventLocalInput(
+                    selfService.lockAt,
+                    resolveIanaTimeZone(event.schedule?.timezone),
+                  )
+                : ""
+            }
+            candidates={selfServiceCandidates}
+          />
         </CardBody>
       </Card>
 

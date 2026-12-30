@@ -25,12 +25,19 @@ import { absoluteUrl } from "@/src/lib/appUrl";
 import { eventPath } from "@/src/lib/readableUrls.server";
 import { eventInstantIso } from "@/src/lib/datetime";
 import { registrationBoundIso } from "@/src/lib/registrationState";
+import { countTrackingClick } from "@/src/features/events/server";
 
 export const revalidate = 60;
 
 type PageProps = {
   params: Promise<{ eventId: string }>;
-  searchParams: Promise<{ invite?: string; code?: string; bad?: string; track?: string }>;
+  searchParams: Promise<{
+    invite?: string;
+    code?: string;
+    bad?: string;
+    track?: string;
+    ref?: string;
+  }>;
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -72,7 +79,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
  */
 export default async function PublicEventPage({ params, searchParams }: PageProps) {
   const { eventId } = await params;
-  const { invite, code, bad, track } = await searchParams;
+  const { invite, code, bad, track, ref } = await searchParams;
 
   const jar = await cookies();
   const unlockToken = jar.get(accessUnlockCookieName(eventId))?.value ?? null;
@@ -119,6 +126,9 @@ export default async function PublicEventPage({ params, searchParams }: PageProp
 
   const { dto, preview } = view;
 
+  // F6: a visit through a tracking link (?ref=code) counts one click. No cookie, nothing
+  // stored about the visitor; the code rides along in the registration form.
+  if (ref && !preview) await countTrackingClick(dto.id, ref);
   if (invite) {
     await markInviteOpenedAction(invite);
   }
