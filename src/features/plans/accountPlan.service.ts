@@ -17,8 +17,33 @@ import {
   type PlanLapseState,
 } from "@/src/lib/planLapse.logic";
 
-/** payments.reference_type of an account plan payment (sign-up and renewal share it). */
+/** payments.reference_type of an organizer plan payment (sign-up and renewal share it). */
 export const ACCOUNT_PLAN_REFERENCE = "organizer_plan";
+
+export type PlanAudience = "organizer" | "vendor";
+
+/** Where each kind of account keeps its plan, and what it falls back to. */
+const AUDIENCE = {
+  organizer: {
+    table: TABLES.ORGANIZER_PROFILES,
+    freeKey: "free",
+    reference: ACCOUNT_PLAN_REFERENCE,
+    sells: (audience: string, isPublic: boolean | null) =>
+      audience !== "vendor" && isPublic !== false,
+  },
+  vendor: {
+    table: TABLES.VENDOR_PROFILES,
+    freeKey: "vendor_free",
+    reference: "vendor_plan",
+    // Vendor plans are not on the public price page; sign-up sells them all the same.
+    sells: (audience: string) => audience === "vendor" || audience === "both",
+  },
+} as const;
+
+/** Free key for this kind of account. */
+export function freePlanKeyOf(audience: PlanAudience): string {
+  return AUDIENCE[audience].freeKey;
+}
 
 export type RenewablePlan = {
   key: string;
@@ -40,6 +65,8 @@ export type PendingPlanPayment = {
 
 export type AccountPlanState = {
   key: string;
+  /** Free or Vendor Free: the plan with no end date for this kind of account. */
+  freeKey: string;
   name: string;
   expiresAt: string | null;
   state: PlanLapseState;
@@ -59,20 +86,21 @@ type PlanDbRow = {
   audience: string | null;
   is_active: boolean | null;
   is_public: boolean | null;
+  is_test: boolean | null;
 };
 
-/** Paid organizer plans that can be bought or renewed from the account (not the Event Pass). */
-const renewablePlans = cache(async (): Promise<RenewablePlan[]> => {
+/** Paid plans this kind of account can buy or renew (never the Event Pass). */
+const renewablePlans = cache(async (audience: PlanAudience): Promise<RenewablePlan[]> => {
   const { data } = await supabaseAdmin
     .from(TABLES.SUBSCRIPTION_PLANS)
     .select(
-      "key, name, currency, price_monthly, price_yearly, price_from, billing_kind, audience, is_active, is_public",
+      "key, name, currency, price_monthly, price_yearly, price_from, billing_kind, audience, is_active, is_public, is_test",
     )
     .eq("is_active", true)
     .order("sort_order");
   return ((data as PlanDbRow[] | null) ?? [])
-    .filter((p) => (p.audience || "organizer") !== "vendor" && p.billing_kind === "recurring")
-    .filter((p) => p.is_public !== false)
+    .filter((p) => p.billing_kind === "recurring" && p.is_test !== true)
+    .filter((p) => AUDIENCE[audience].sells(p.audience || "organizer", p.is_public))
     .map((p) => ({
       key: p.key,
       name: String(p.name || p.key),
@@ -84,13 +112,16 @@ const renewablePlans = cache(async (): Promise<RenewablePlan[]> => {
     .filter((p) => p.monthly !== null || p.yearly !== null);
 });
 
-async function pendingPlanPayment(organizerId: string): Promise<PendingPlanPayment | null> {
+async function pendingPlanPayment(
+  userId: string,
+  audience: PlanAudience,
+): Promise<PendingPlanPayment | null> {
   const { data } = await supabaseAdmin
     .from(TABLES.PAYMENTS)
     .select("total_amount, currency, created_at, payment_method_details")
-    .eq("payer_id", organizerId)
+    .eq("payer_id", userId)
     .eq("purpose", "subscription")
-    .eq("reference_type", ACCOUNT_PLAN_REFERENCE)
+    .eq("reference_type", AUDIENCE[audience].reference)
     .eq("status", "pending")
     .order("created_at", { ascending: false })
     .limit(1)
@@ -106,27 +137,32 @@ async function pendingPlanPayment(organizerId: string): Promise<PendingPlanPayme
   };
 }
 
-/** The organizer's plan, its end date and lapse state, any payment waiting, and what can be bought. */
-export async function accountPlanState(organizerId: string): Promise<AccountPlanState> {
+/** The account's plan, its end date and lapse state, any payment waiting, and what can be bought. */
+export async function accountPlanState(
+  userId: string,
+  audience: PlanAudience = "organizer",
+): Promise<AccountPlanState> {
+  const { table, freeKey } = AUDIENCE[audience];
   const [{ data: profile }, plans, pending] = await Promise.all([
     supabaseAdmin
-      .from(TABLES.ORGANIZER_PROFILES)
+      .from(table)
       .select("plan_type, plan_expires_at")
-      .eq("user_id", organizerId)
+      .eq("user_id", userId)
       .maybeSingle(),
-    renewablePlans(),
-    pendingPlanPayment(organizerId),
+    renewablePlans(audience),
+    pendingPlanPayment(userId, audience),
   ]);
-  const key = String(profile?.plan_type || "free");
+  const key = String(profile?.plan_type || freeKey);
   const expiresAt = profile?.plan_expires_at ? String(profile.plan_expires_at) : null;
   const { data: plan } = await supabaseAdmin
     .from(TABLES.SUBSCRIPTION_PLANS)
     .select("name")
     .eq("key", key)
     .maybeSingle();
-  const state = key === "free" ? "active" : planLapseState(expiresAt);
+  const state = key === freeKey ? "active" : planLapseState(expiresAt);
   return {
     key,
+    freeKey,
     name: String(plan?.name || key),
     expiresAt,
     state,
@@ -141,12 +177,13 @@ export async function accountPlanState(organizerId: string): Promise<AccountPlan
  * The account keeps working while the payment waits; approval sets the new end date.
  */
 export async function requestPlanRenewal(input: {
-  organizerId: string;
+  userId: string;
+  audience: PlanAudience;
   planKey: string;
   period: BillingPeriod;
   screenshotPath: string;
 }): Promise<{ ok: true; message: string } | { ok: false; error: string }> {
-  const plan = (await renewablePlans()).find((p) => p.key === input.planKey);
+  const plan = (await renewablePlans(input.audience)).find((p) => p.key === input.planKey);
   if (!plan) return { ok: false, error: "That plan cannot be bought here." };
   if (plan.priceFrom) {
     return { ok: false, error: `${plan.name} is priced with us. Contact support to renew it.` };
@@ -158,15 +195,15 @@ export async function requestPlanRenewal(input: {
       error: `${plan.name} is not sold ${input.period === "year" ? "yearly" : "monthly"}.`,
     };
   }
-  if (await pendingPlanPayment(input.organizerId)) {
+  if (await pendingPlanPayment(input.userId, input.audience)) {
     return { ok: false, error: "A plan payment is already waiting for approval." };
   }
 
   const now = new Date().toISOString();
   const { error } = await supabaseAdmin.from(TABLES.PAYMENTS).insert({
-    payer_id: input.organizerId,
+    payer_id: input.userId,
     purpose: "subscription",
-    reference_type: ACCOUNT_PLAN_REFERENCE,
+    reference_type: AUDIENCE[input.audience].reference,
     // payments.reference_id is a uuid; the plan key rides in the details.
     reference_id: randomUUID(),
     total_amount: amount,
@@ -188,7 +225,7 @@ export async function requestPlanRenewal(input: {
   const { data: user } = await supabaseAdmin
     .from(TABLES.USERS)
     .select("email, full_name")
-    .eq("id", input.organizerId)
+    .eq("id", input.userId)
     .maybeSingle();
   if (user?.email) {
     await sendPlatformEmail({
@@ -207,23 +244,36 @@ export async function requestPlanRenewal(input: {
   };
 }
 
-export type PlanEndRow = { userId: string; planKey: string; expiresAt: string };
+export type PlanEndRow = {
+  userId: string;
+  audience: PlanAudience;
+  planKey: string;
+  expiresAt: string;
+};
 
-/** Paid plans whose end date has passed (read-only period or over). */
+/** Paid plans whose end date has passed (read-only period or over), organizers and vendors. */
 export async function endedAccountPlans(nowIso: string): Promise<PlanEndRow[]> {
-  const { data, error } = await supabaseAdmin
-    .from(TABLES.ORGANIZER_PROFILES)
-    .select("user_id, plan_type, plan_expires_at")
-    .not("plan_expires_at", "is", null)
-    .lte("plan_expires_at", nowIso)
-    .neq("plan_type", "free")
-    .limit(500);
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((r) => ({
-    userId: String(r.user_id),
-    planKey: String(r.plan_type || "free"),
-    expiresAt: String(r.plan_expires_at),
-  }));
+  const out: PlanEndRow[] = [];
+  for (const audience of ["organizer", "vendor"] as const) {
+    const { table, freeKey } = AUDIENCE[audience];
+    const { data, error } = await supabaseAdmin
+      .from(table)
+      .select("user_id, plan_type, plan_expires_at")
+      .not("plan_expires_at", "is", null)
+      .lte("plan_expires_at", nowIso)
+      .neq("plan_type", freeKey)
+      .limit(500);
+    if (error) throw new Error(error.message);
+    for (const r of data ?? []) {
+      out.push({
+        userId: String(r.user_id),
+        audience,
+        planKey: String(r.plan_type || freeKey),
+        expiresAt: String(r.plan_expires_at),
+      });
+    }
+  }
+  return out;
 }
 
 /**
@@ -232,22 +282,25 @@ export async function endedAccountPlans(nowIso: string): Promise<PlanEndRow[]> {
  * running the job twice changes nothing. Returns true when this call made the change.
  */
 export async function downgradeEndedPlan(row: PlanEndRow): Promise<boolean> {
+  const { table, freeKey } = AUDIENCE[row.audience];
   const { data, error } = await supabaseAdmin
-    .from(TABLES.ORGANIZER_PROFILES)
-    .update({ plan_type: "free", plan_expires_at: null })
+    .from(table)
+    .update({ plan_type: freeKey, plan_expires_at: null })
     .eq("user_id", row.userId)
     .eq("plan_type", row.planKey)
     .eq("plan_expires_at", row.expiresAt)
     .select("user_id");
   if (error) throw new Error(error.message);
   if (!data?.length) return false;
-  await supabaseAdmin.from(TABLES.PLAN_CHANGES).insert({
-    organizer_id: row.userId,
+  const { error: logErr } = await supabaseAdmin.from(TABLES.PLAN_CHANGES).insert({
+    organizer_id: row.audience === "organizer" ? row.userId : null,
+    vendor_id: row.audience === "vendor" ? row.userId : null,
     from_plan: row.planKey,
-    to_plan: "free",
+    to_plan: freeKey,
     changed_by: null,
     reason: "Plan ended; 30-day read-only period over",
   });
+  if (logErr) logger.warn("[accountPlan] plan_changes", { err: logErr.message });
   return true;
 }
 

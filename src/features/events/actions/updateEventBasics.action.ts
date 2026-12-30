@@ -36,6 +36,30 @@ function tiersWithBase(tiers: StoredTier[], price: number, seats: number): Store
   return [{ name: "General", price, seats, availableUntil: "", description: "" }, ...tiers];
 }
 
+/**
+ * "Free" on this form: the General ticket becomes 0. Other ticket types with a price that
+ * are still on sale would keep charging, so the change is refused with their names.
+ */
+async function pricedTicketTypesBesidesGeneral(eventId: string): Promise<string[]> {
+  const { data } = await supabaseAdmin
+    .from(TABLES.TICKET_TIERS)
+    .select("name, price, active, available_until")
+    .eq("event_id", eventId);
+  const rows = (data ?? []) as {
+    name: string | null;
+    price: number | string | null;
+    active: boolean | null;
+    available_until: string | null;
+  }[];
+  // The lone open-ended tier is the base ticket under another name (as in syncGeneralSku).
+  const base =
+    rows.find((r) => isGeneral(r.name)) ??
+    (rows.length === 1 && !rows[0]!.available_until ? rows[0] : null);
+  return rows
+    .filter((r) => r !== base && r.active !== false && Number(r.price ?? 0) > 0)
+    .map((r) => String(r.name || "Unnamed"));
+}
+
 /** Keep the sellable General SKU (ticket_tiers) in step with the base fee. */
 async function syncGeneralSku(eventId: string, price: number): Promise<void> {
   const { data: rows } = await supabaseAdmin
@@ -104,6 +128,15 @@ export const updateEventBasics = safeAction({
     }
     const seats = input.unlimitedSeats ? 0 : input.totalSeats;
     const isFree = input.ticketType === "free";
+    if (isFree) {
+      const priced = await pricedTicketTypesBesidesGeneral(input.eventId);
+      if (priced.length) {
+        return safeFail(
+          "VALIDATION",
+          `These ticket tiers still have a price: ${priced.join(", ")}. Set them to 0 or turn them off in Access → Ticket tiers, then make the event free.`,
+        );
+      }
+    }
     const price = isFree ? 0 : Math.max(0, Number(input.ticketPrice) || 0);
     const existingPricing =
       event.pricing && typeof event.pricing === "object"
@@ -148,7 +181,8 @@ export const updateEventBasics = safeAction({
         registration_open_date: opensIso,
         registration_close_date: closesIso,
       });
-      if (!isFree) await syncGeneralSku(input.eventId, price);
+      // Free → the General ticket costs 0 too (the database then marks the event free).
+      await syncGeneralSku(input.eventId, price);
     } catch (err) {
       console.error("[updateEventBasics]", err);
       return safeFail("WRITE", "Could not save event changes.");

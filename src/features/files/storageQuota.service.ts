@@ -6,6 +6,7 @@ import { logger } from "@/src/lib/logger";
 import { getEffectiveLimits, planLimitMode } from "@/src/features/plans/server";
 import { evaluateLimit } from "@/src/features/plans";
 import { formatBytes, storageLimitBytes } from "./storageQuota.logic";
+import { effectivePlanKey } from "@/src/lib/planLapse.logic";
 
 export type StorageUsage = { usedBytes: number; limitBytes: number | null };
 
@@ -30,14 +31,14 @@ export async function getStorageUsage(tenantId: string): Promise<StorageUsage> {
 
   const { data: vendor } = await supabaseAdmin
     .from(TABLES.VENDOR_PROFILES)
-    .select("plan_type, storage_bytes_used")
+    .select("plan_type, plan_expires_at, storage_bytes_used")
     .eq("user_id", tenantId)
     .maybeSingle();
   if (!vendor) return { usedBytes: 0, limitBytes: null };
   const { data: limits } = await supabaseAdmin
     .from(TABLES.PLAN_LIMITS)
     .select("storage_mb")
-    .eq("plan_key", String(vendor.plan_type || "vendor_free"))
+    .eq("plan_key", effectivePlanKey(vendor, new Date(), "vendor_free"))
     .maybeSingle();
   return {
     usedBytes: Number(vendor.storage_bytes_used ?? 0) || 0,

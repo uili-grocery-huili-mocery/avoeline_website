@@ -699,6 +699,53 @@ describe("role matrix (temporary users)", () => {
     }
   });
 
+  it("is_free is derived from the prices and cannot be set by hand", async () => {
+    const e = await ins("events", {
+      organizer_id: U.orgA,
+      title: "Free flag",
+      status: "draft",
+      pricing: { isFree: true, tiers: [] },
+    });
+    const flag = async () =>
+      (await q("select is_free, pricing->>'isFree' j from events where id = $1", [e.id]))[0];
+    assert.deepEqual(await flag(), { is_free: true, j: "true" });
+    const t = await ins("ticket_tiers", { event_id: e.id, name: "VIP", price: 2000, active: true });
+    assert.deepEqual(
+      await flag(),
+      { is_free: false, j: "false" },
+      "a priced ticket type makes it paid",
+    );
+    await q(
+      `update events set is_free = true, pricing = pricing || '{"isFree": true}' where id = $1`,
+      [e.id],
+    );
+    assert.equal((await flag()).is_free, false, "cannot be forced back to free");
+    await q("update ticket_tiers set active = false where id = $1", [t.id]);
+    assert.equal((await flag()).is_free, true, "only ticket types on sale count");
+    await q("delete from ticket_tiers where id = $1", [t.id]);
+    await q(`update events set pricing = pricing || '{"basePrice": 750}' where id = $1`, [e.id]);
+    assert.equal((await flag()).is_free, false, "no ticket types: the base price decides");
+    await q(`update events set pricing = pricing || '{"basePrice": "abc"}' where id = $1`, [e.id]);
+    assert.equal((await flag()).is_free, true, "a non-number price never breaks the save");
+    const w = await as(U.orgA, `select event_charges('${e.id}', '{}'::jsonb)`);
+    assert.match(String(w.error), /permission denied/);
+  });
+
+  it("plan_changes accepts vendor rows and refuses rows with no tenant", async () => {
+    await q(
+      "insert into plan_changes (vendor_id, from_plan, to_plan) values ($1, 'vendor_pro', 'vendor_free')",
+      [U.vendor],
+    );
+    await assert.rejects(
+      q("insert into plan_changes (from_plan, to_plan) values ('a', 'b')"),
+      /plan_changes_tenant_check/,
+    );
+    const [{ n }] = await q(
+      "select count(*)::int n from information_schema.columns where table_name = 'vendor_profiles' and column_name = 'plan_expires_at'",
+    );
+    assert.equal(n, 1);
+  });
+
   it("bookings: the two parties only", async () => {
     assert.equal((await read(U.vendor, "select id from bookings")).length, 1);
     assert.deepEqual(await read(U.orgB, "select id from bookings"), []);

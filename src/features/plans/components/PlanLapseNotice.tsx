@@ -8,7 +8,7 @@ export function PlanLapseNotice({
   state,
   planHref,
 }: {
-  state: Pick<AccountPlanState, "name" | "key" | "expiresAt" | "pending" | "plans">;
+  state: Pick<AccountPlanState, "name" | "key" | "freeKey" | "expiresAt" | "pending" | "plans">;
   planHref: string;
 }) {
   const pendingName = state.pending
@@ -20,6 +20,7 @@ export function PlanLapseNotice({
       planKey: state.key,
       expiresAt: state.expiresAt,
       pendingPlanName: pendingName,
+      freeKey: state.freeKey,
     },
     (iso) => formatDate(iso),
   );
