@@ -6,3 +6,4 @@
 export { CertificateEditorLazy } from "./components/CertificateEditorLazy";
 export { DownloadCertificate } from "./components/DownloadCertificate";
 export { RevokeCertificateButton } from "./components/RevokeCertificateButton";
+export { LinkedInAddCertificate } from "./components/LinkedInAddCertificate";

@@ -31,7 +31,8 @@ const loadLimitRows = cache(async (): Promise<ModuleLimitRow[]> => {
   return (data as ModuleLimitRow[] | null) ?? [];
 });
 
-const planKeyOf = cache(async (organizerId: string): Promise<string> => {
+/** The organizer's account plan key (free | pro | enterprise …). */
+export const planKeyOf = cache(async (organizerId: string): Promise<string> => {
   const { data } = await supabaseAdmin
     .from(TABLES.ORGANIZER_PROFILES)
     .select("plan_type")

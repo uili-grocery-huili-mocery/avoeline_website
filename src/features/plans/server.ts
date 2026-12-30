@@ -14,6 +14,7 @@ export {
 export {
   checkModuleQuota,
   getModuleQuota,
+  planKeyOf as organizerPlanKey,
   recordAiAnswer,
   releaseCertificates,
   reserveCertificates,

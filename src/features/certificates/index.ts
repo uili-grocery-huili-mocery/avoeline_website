@@ -16,3 +16,4 @@ export { defaultLayout } from "./layout.types";
 export { rankTeamMembersForCertificates } from "./recipientPresets";
 export { CERTIFICATE_ROLES } from "./types";
 export { looksLikeShortCode } from "./verification.logic";
+export { linkedInAddCertUrl, linkedInFields } from "./linkedin.logic";
