@@ -78,6 +78,8 @@ export default async function VendorLayout({ children }: { children: React.React
       ? [{ label: "Bookings", href: `${basePath}/bookings`, icon: "bookings" as const }]
       : []),
     { label: "Modules", href: `${basePath}/modules`, icon: "services" as const },
+    // The account's own plan and payments (not shown to staff previewing the account).
+    ...(previewing ? [] : [{ label: "Plan", href: `${basePath}/plan`, icon: "plans" as const }]),
     {
       label: "Connections",
       href: `${basePath}/settings/connections`,

@@ -76,11 +76,12 @@ export const changePlanAction = safeAction({
     if (input.tenantKind === "vendor") {
       const { data: profile } = await supabaseAdmin
         .from(TABLES.VENDOR_PROFILES)
-        .select("plan_type, business_name, business_email")
+        .select("plan_type, business_name, business_email, plan_expires_at")
         .eq("user_id", input.tenantId)
         .maybeSingle();
       if (!profile) return safeFail("NOT_FOUND", "Vendor not found.");
       fromPlan = String(profile.plan_type || "vendor_free");
+      fromExpiresAt = profile.plan_expires_at ? String(profile.plan_expires_at) : null;
       if (!contact && profile.business_email) {
         contact = {
           email: String(profile.business_email),
@@ -137,7 +138,19 @@ export const changePlanAction = safeAction({
       });
       await supabaseAdmin
         .from(TABLES.VENDOR_PROFILES)
-        .update({ plan_type: input.toPlan })
+        .update({
+          plan_type: input.toPlan,
+          ...(input.toPlan !== fromPlan
+            ? {
+                plan_expires_at: manualPlanExpiry(
+                  fromExpiresAt,
+                  input.toPlan,
+                  new Date(),
+                  "vendor_free",
+                ),
+              }
+            : {}),
+        })
         .eq("user_id", input.tenantId);
     } else {
       await supabaseAdmin.from(TABLES.PLAN_CHANGES).insert({

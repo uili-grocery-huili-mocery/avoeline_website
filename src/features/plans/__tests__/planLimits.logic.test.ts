@@ -460,3 +460,55 @@ describe("Account plan lapse: read-only for 30 days, then Free", () => {
     );
   });
 });
+
+describe("Vendor plan end date", () => {
+  const now = new Date("2027-03-15T12:00:00Z");
+  const days = (n: number) => new Date(now.getTime() + n * 86_400_000).toISOString();
+  it("an ended Vendor Pro falls back to Vendor Free, never to the organizer Free plan", () => {
+    assert.equal(
+      effectivePlanKey({ plan_type: "vendor_pro", plan_expires_at: days(-1) }, now, "vendor_free"),
+      "vendor_free",
+    );
+    assert.equal(
+      effectivePlanKey({ plan_type: "vendor_pro", plan_expires_at: days(1) }, now, "vendor_free"),
+      "vendor_pro",
+    );
+    assert.equal(effectivePlanKey(null, now, "vendor_free"), "vendor_free");
+    assert.equal(
+      shouldDowngrade({ plan_type: "vendor_pro", plan_expires_at: days(-31) }, now, "vendor_free"),
+      true,
+    );
+    assert.equal(
+      shouldDowngrade({ plan_type: "vendor_free", plan_expires_at: days(-31) }, now, "vendor_free"),
+      false,
+    );
+    assert.equal(manualPlanExpiry(days(9), "vendor_free", now, "vendor_free"), null);
+  });
+  it("vendor notices name Vendor Free; Vendor Free itself has no notice", () => {
+    const fmt = (iso: string) => iso.slice(0, 10);
+    const ro = planNotice(
+      {
+        planName: "Vendor Pro",
+        planKey: "vendor_pro",
+        expiresAt: days(-2),
+        freeKey: "vendor_free",
+      },
+      fmt,
+      now,
+    );
+    assert.match(String(ro?.text), /moves to Vendor Free/);
+    assert.equal(
+      planNotice(
+        {
+          planName: "Vendor Free",
+          planKey: "vendor_free",
+          expiresAt: days(-2),
+          freeKey: "vendor_free",
+        },
+        fmt,
+        now,
+      ),
+      null,
+    );
+  });
+});

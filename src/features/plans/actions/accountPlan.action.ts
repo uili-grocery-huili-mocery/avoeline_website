@@ -8,14 +8,16 @@ import { rateLimit } from "@/src/lib/rateLimit";
 import { requestPlanRenewal } from "../accountPlan.service";
 import { storePaymentScreenshot } from "../paymentScreenshot.server";
 
-/** Renew or change the signed-in organizer's own plan (bank transfer + screenshot). */
+/** Renew or change the signed-in account's own plan (bank transfer + screenshot). */
 export async function renewAccountPlanAction(formData: FormData): Promise<void> {
   const user = await AuthService.getCurrentUser();
-  if (!user || user.userType !== "organizer") {
-    return finishForm(formData, "/auth/login", fail("Please sign in as an organizer."));
+  const audience =
+    user?.userType === "organizer" ? "organizer" : user?.userType === "vendor" ? "vendor" : null;
+  if (!user || !audience) {
+    return finishForm(formData, "/auth/login", fail("Please sign in to your account."));
   }
-  // The page this form lives on, decided here (never taken from the form).
-  const back = `/organizer/${user.userId}/plan`;
+  // The page this form lives on, decided here from the account (never taken from the form).
+  const back = `/${audience}/${user.userId}/plan`;
   formData.set("returnTo", back);
   const limited = rateLimit(`plan-renewal:${user.userId}`, 5, 600);
   if (!limited.ok) return finishForm(formData, back, fail("Too many attempts. Try again shortly."));
@@ -29,7 +31,8 @@ export async function renewAccountPlanAction(formData: FormData): Promise<void> 
   if ("error" in stored) return finishForm(formData, back, fail(stored.error));
   if (!stored.path) return finishForm(formData, back, fail("Upload the payment screenshot."));
   const r = await requestPlanRenewal({
-    organizerId: user.userId,
+    userId: user.userId,
+    audience,
     planKey,
     period,
     screenshotPath: stored.path,

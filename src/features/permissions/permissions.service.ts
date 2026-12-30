@@ -238,10 +238,11 @@ export const hasVendorModuleAccess = cache(
     if (!vendorId || !moduleKey) return false;
     const { data: profile } = await supabaseAdmin
       .from(TABLES.VENDOR_PROFILES)
-      .select("plan_type")
+      .select("plan_type, plan_expires_at")
       .eq("user_id", vendorId)
       .maybeSingle();
-    const planKey = String(profile?.plan_type || "vendor_free");
+    // After the end date: Vendor Free (published work stays visible; Pro editing stops).
+    const planKey = effectivePlanKey(profile, new Date(), "vendor_free");
     const [{ data: plan }, { data: installRows }] = await Promise.all([
       supabaseAdmin
         .from(TABLES.SUBSCRIPTION_PLANS)

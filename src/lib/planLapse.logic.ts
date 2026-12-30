@@ -145,6 +145,8 @@ export function planNotice(
     planKey: string;
     expiresAt: string | null;
     pendingPlanName?: string | null;
+    /** "free" for organizers, "vendor_free" for vendors. */
+    freeKey?: string;
   },
   formatDay: (iso: string) => string,
   now: Date = new Date(),
@@ -156,12 +158,12 @@ export function planNotice(
       showRenew: false,
     };
   }
-  if (input.planKey === "free" || !input.expiresAt) return null;
+  if (input.planKey === (input.freeKey ?? "free") || !input.expiresAt) return null;
   const state = planLapseState(input.expiresAt, now);
   if (state === "read_only") {
     return {
       tone: "warning",
-      text: `Your ${input.planName} plan ended on ${formatDay(input.expiresAt)}. Its features are read-only until ${formatDay(readOnlyUntil(input.expiresAt).toISOString())}, then your account moves to Free. Nothing is deleted.`,
+      text: `Your ${input.planName} plan ended on ${formatDay(input.expiresAt)}. Its features are read-only until ${formatDay(readOnlyUntil(input.expiresAt).toISOString())}, then your account moves to ${(input.freeKey ?? "free") === "vendor_free" ? "Vendor Free" : "Free"}. Nothing is deleted.`,
       showRenew: true,
     };
   }

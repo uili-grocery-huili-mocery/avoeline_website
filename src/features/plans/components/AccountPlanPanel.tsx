@@ -28,7 +28,8 @@ export function AccountPlanPanel({
   state: AccountPlanState;
   billing: PlatformBillingSettings;
 }) {
-  const isFree = state.key === "free";
+  const isFree = state.key === state.freeKey;
+  const freeName = state.freeKey === "vendor_free" ? "Vendor Free" : "Free";
   const badge = STATE_BADGE[state.state];
   const buyable = state.plans.filter((p) => !p.priceFrom);
   const custom = state.plans.filter((p) => p.priceFrom);
@@ -44,23 +45,23 @@ export function AccountPlanPanel({
               <h2 className="font-medium text-ink">Your plan: {state.name}</h2>
               <p className="mt-1 text-sm text-ink-soft">
                 {isFree
-                  ? "Free has no end date."
+                  ? `${freeName} has no end date.`
                   : !state.expiresAt
                     ? "This plan has no end date."
                     : state.state === "active"
                       ? `Paid until ${formatDate(state.expiresAt)}.`
                       : `Ended on ${formatDate(state.expiresAt)}.`}
                 {state.readOnlyUntil
-                  ? ` Its features are read-only until ${formatDate(state.readOnlyUntil)}, then the account moves to Free.`
+                  ? ` Its features are read-only until ${formatDate(state.readOnlyUntil)}, then the account moves to ${freeName}.`
                   : ""}
               </p>
             </div>
             {!isFree ? <Badge variant={badge.variant}>{badge.label}</Badge> : null}
           </div>
           <p className="text-xs text-ink-faint">
-            When a paid plan ends, its features stay readable for {PLAN_READ_ONLY_DAYS} days but
-            changes are blocked; then the account moves to Free. Nothing is deleted, and tickets,
-            check-in, certificates and exports keep working.
+            {state.freeKey === "vendor_free"
+              ? `When a paid plan ends, your published services and portfolio stay visible but Pro editing stops; after ${PLAN_READ_ONLY_DAYS} days the account moves to Vendor Free. Nothing is deleted.`
+              : `When a paid plan ends, its features stay readable for ${PLAN_READ_ONLY_DAYS} days but changes are blocked; then the account moves to Free. Nothing is deleted, and tickets, check-in, certificates and exports keep working.`}
           </p>
         </CardBody>
       </Card>

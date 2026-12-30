@@ -332,12 +332,30 @@ export async function approveSubscriptionPayment(opts: {
       }),
     ]);
   } else {
-    const { data: profile } = await supabaseAdmin
-      .from(TABLES.VENDOR_PROFILES)
-      .select("plan_type, business_name")
-      .eq("user_id", payerId)
-      .maybeSingle();
+    const [{ data: profile }, { data: planRow }] = await Promise.all([
+      supabaseAdmin
+        .from(TABLES.VENDOR_PROFILES)
+        .select("plan_type, business_name, plan_expires_at")
+        .eq("user_id", payerId)
+        .maybeSingle(),
+      supabaseAdmin
+        .from(TABLES.SUBSCRIPTION_PLANS)
+        .select("price_monthly, price_yearly")
+        .eq("key", planKey)
+        .maybeSingle(),
+    ]);
     fromPlan = profile?.plan_type || "vendor_free";
+    // Same rule as organizer plans: the paid period, then 30 days, then Vendor Free.
+    const vendorPlanExpiresAt = nextPlanExpiry({
+      currentPlan: profile?.plan_type,
+      currentExpiresAt: profile?.plan_expires_at,
+      newPlan: planKey,
+      period: billingPeriodOfPayment(
+        payment.payment_method_details,
+        payment.total_amount,
+        planRow ?? {},
+      ),
+    });
     await Promise.all([
       supabaseAdmin.from(TABLES.PLAN_CHANGES).insert({
         organizer_id: null,
@@ -350,6 +368,7 @@ export async function approveSubscriptionPayment(opts: {
       supabaseAdmin.from(TABLES.VENDOR_PROFILES).upsert({
         user_id: payerId,
         plan_type: planKey,
+        plan_expires_at: vendorPlanExpiresAt,
         business_name: profile?.business_name || user.full_name || "Vendor",
         status: "approved",
       }),

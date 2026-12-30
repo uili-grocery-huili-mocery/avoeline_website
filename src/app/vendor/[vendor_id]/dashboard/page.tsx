@@ -20,6 +20,9 @@ import { buttonClass } from "@/src/lib/ui";
 import { isBooked, bookedAt, vendorNetValue, grossValue } from "@/src/features/bookings";
 import { CalendarDays, FileText, Inbox, MapPin, Star, Users } from "lucide-react";
 import { Heading } from "@/src/shared_components/ui/Text";
+import { AuthService } from "@/src/features/auth/server";
+import { accountPlanState } from "@/src/features/plans/server";
+import { PlanLapseNotice } from "@/src/features/plans/ui";
 
 export const metadata = { title: "Dashboard" };
 
@@ -30,11 +33,17 @@ export default async function VendorDashboardPage({
 }) {
   const { vendor_id } = await params;
 
-  const v: VendorData | null = await EventVendorService.getVendorById(vendor_id);
+  const [v, me] = await Promise.all([
+    EventVendorService.getVendorById(vendor_id) as Promise<VendorData | null>,
+    AuthService.getCurrentUser(),
+  ]);
 
   if (!v) {
     notFound();
   }
+  // Plan ending / read-only notice, for the account owner only.
+  const planState =
+    me?.userId === vendor_id ? await accountPlanState(vendor_id, "vendor").catch(() => null) : null;
 
   const raw_bookings: BookingData[] =
     (await BookingServices.getAllBookingsOfVendor(vendor_id)) || [];
@@ -242,6 +251,11 @@ export default async function VendorDashboardPage({
             </>
           }
         />
+        {planState ? (
+          <div className="mb-6">
+            <PlanLapseNotice state={planState} planHref={`/vendor/${vendor_id}/plan`} />
+          </div>
+        ) : null}
         <StorageUsageBanner organizerId={vendor_id} audience="vendor" />
 
         <div className="space-y-10">

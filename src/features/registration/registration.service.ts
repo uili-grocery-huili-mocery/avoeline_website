@@ -121,9 +121,13 @@ export function ticketFor(event: EventModel): { tierName: string; price: number 
   return { tierName: "General", price: Number(event.PriceOfTicket) || 0 };
 }
 
-/** Whether an event charges for entry. */
+/**
+ * Whether an event charges for entry. `pricing.isFree` is derived by the database from
+ * the ticket types and prices (it can no longer be set by hand), so an event priced only
+ * through ticket types counts as paid even when `pricing.tiers` has no price.
+ */
 export function isPaidEvent(event: EventModel): boolean {
-  return ticketFor(event).price > 0;
+  return ticketFor(event).price > 0 || event.pricing?.isFree === false;
 }
 
 /**

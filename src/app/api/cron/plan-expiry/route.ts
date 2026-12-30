@@ -37,12 +37,20 @@ export async function GET(req: NextRequest) {
   const now = new Date();
   const inFiveDays = new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000);
 
-  const { data: rows, error } = await supabaseAdmin
-    .from(TABLES.ORGANIZER_PROFILES)
-    .select("user_id, plan_type, plan_expires_at")
-    .not("plan_expires_at", "is", null)
-    .gt("plan_expires_at", now.toISOString())
-    .lte("plan_expires_at", inFiveDays.toISOString());
+  // Organizers and vendors whose paid plan ends within 5 days.
+  const soon = (table: string) =>
+    supabaseAdmin
+      .from(table)
+      .select("user_id, plan_type, plan_expires_at")
+      .not("plan_expires_at", "is", null)
+      .gt("plan_expires_at", now.toISOString())
+      .lte("plan_expires_at", inFiveDays.toISOString());
+  const [orgSoon, vendorSoon] = await Promise.all([
+    soon(TABLES.ORGANIZER_PROFILES),
+    soon(TABLES.VENDOR_PROFILES),
+  ]);
+  const error = orgSoon.error ?? vendorSoon.error;
+  const rows = [...(orgSoon.data ?? []), ...(vendorSoon.data ?? [])];
 
   if (error) {
     logger.error("[cron/plan-expiry] query failed", { err: error.message });
@@ -134,13 +142,13 @@ export async function GET(req: NextRequest) {
         await sendPlanChangedEmail({
           organizerId: row.userId,
           fromPlan: planName,
-          toPlan: "Free",
+          toPlan: row.audience === "vendor" ? "Vendor Free" : "Free",
           reason: `Your plan ended and the ${PLAN_READ_ONLY_DAYS}-day read-only period is over. Nothing was deleted; renew any time from Plan and billing.`,
         }).catch(() => undefined);
         await createPlatformAlert({
           kind: "plan_changed",
-          title: `Plan: ${row.planKey} → free (ended)`,
-          body: `${row.userId} moved to Free after the read-only period.`,
+          title: `Plan: ${row.planKey} → ${row.audience === "vendor" ? "vendor_free" : "free"} (ended)`,
+          body: `${row.userId} (${row.audience}) moved to the free plan after the read-only period.`,
           href: "/admin/tenants",
           targetUserId: row.userId,
         });

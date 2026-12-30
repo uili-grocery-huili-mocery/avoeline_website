@@ -7,6 +7,8 @@ import { assertOwnedEvent } from "@/src/features/events/server";
 import { TicketingService } from "../ticketing.service";
 import { FormFieldsService, isPaidEvent } from "@/src/features/registration/server";
 import type { EventModel } from "@/src/services/models/event.model";
+import { supabaseAdmin } from "@/data/supabase";
+import { TABLES } from "@/data/collections";
 
 async function owned(eventId: string) {
   const event = await assertOwnedEvent(eventId);
@@ -14,9 +16,19 @@ async function owned(eventId: string) {
   return event;
 }
 
-/** Tiers decide whether registering costs money → keep the payment-proof field in step. */
+/**
+ * Tiers decide whether registering costs money → keep the payment-proof field in step.
+ * Read after the change: the database re-derives events.is_free from the ticket types,
+ * so the event loaded before the change would give the old answer.
+ */
 async function resyncPaymentField(event: EventModel): Promise<void> {
-  await FormFieldsService.syncPaymentField(String(event.id), !isPaidEvent(event));
+  const { data } = await supabaseAdmin
+    .from(TABLES.EVENTS)
+    .select("is_free")
+    .eq("id", String(event.id))
+    .maybeSingle();
+  const free = data ? data.is_free === true : !isPaidEvent(event);
+  await FormFieldsService.syncPaymentField(String(event.id), free);
 }
 
 export async function createTicketTierAction(
