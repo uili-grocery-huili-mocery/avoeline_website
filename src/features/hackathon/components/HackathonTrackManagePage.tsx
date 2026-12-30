@@ -335,7 +335,7 @@ export default async function TrackDetailPage({
         </CardBody>
       </Card>
 
-      <section className="grid grid-cols-2 gap-y-6 border-y border-line py-6 sm:grid-cols-4 sm:divide-x sm:divide-line">
+      <section className="grid grid-cols-2 gap-y-6 border-y border-line py-6 lg:grid-cols-4 lg:divide-x lg:divide-line">
         <MetricTile
           label="Teams"
           value={`${teams.length}`}

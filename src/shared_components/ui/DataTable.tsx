@@ -28,6 +28,8 @@ export interface Column<T> {
    * character, and the next header renders on top of it.
    */
   width?: string;
+  /** Keep the cell on one line (dates, amounts); the table scrolls instead. */
+  nowrap?: boolean;
   cell: (row: T) => ReactNode;
 }
 
@@ -49,8 +51,15 @@ export function DataTable<T>({
   if (rows.length === 0) return <>{empty ?? null}</>;
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-full border-collapse text-left">
+    // relative: sr-only labels inside cells are absolutely positioned; without a
+    // positioned scroller they escape it and widen the whole page.
+    <div className="relative overflow-x-auto">
+      {/* A floor of ~6rem per column: on a phone or tablet the table scrolls inside
+          its card instead of squeezing cells until words break letter by letter. */}
+      <table
+        className="w-full min-w-full border-collapse text-left"
+        style={{ minWidth: `${Math.max(20, columns.length * 6)}rem` }}
+      >
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead>
           <tr>
@@ -75,6 +84,8 @@ export function DataTable<T>({
                   key={c.key}
                   className={`${tableCell} ${c.width ?? ""} ${
                     c.align === "right" ? "text-right tabular-nums" : ""
+                  } ${
+                    c.nowrap ? "whitespace-nowrap" : ""
                   } ${i === 0 ? "pl-6" : ""} ${i === columns.length - 1 ? "pr-6" : ""}`}
                 >
                   {c.cell(row)}

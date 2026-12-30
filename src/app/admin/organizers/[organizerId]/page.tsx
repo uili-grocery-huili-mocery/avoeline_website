@@ -81,6 +81,7 @@ export default async function AdminOrganizerDetailPage({
     {
       key: "when",
       header: "When",
+      nowrap: true,
       cell: (event) => (event.schedule?.startDate ? formatDate(event.schedule.startDate) : "—"),
     },
     { key: "access", header: "Access", cell: (event) => accessTypeOf(event) },
@@ -118,7 +119,7 @@ export default async function AdminOrganizerDetailPage({
       </div>
       <FormFeedback error={e} success={ok} />
 
-      <section className="mt-8 grid grid-cols-2 gap-y-8 border-y border-line py-8 sm:grid-cols-4 sm:divide-x sm:divide-line">
+      <section className="mt-8 grid grid-cols-2 gap-y-8 border-y border-line py-8 lg:grid-cols-4 lg:divide-x lg:divide-line">
         <MetricTile
           label="Events"
           value={`${row.eventCount}`}

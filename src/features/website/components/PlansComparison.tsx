@@ -126,7 +126,10 @@ function ComparisonTable({
 }) {
   const span = plans.length + 1;
   return (
-    <table className="min-w-full text-left text-sm">
+    <table
+      className="min-w-full text-left text-sm"
+      style={{ minWidth: `${12 + plans.length * 8}rem` }}
+    >
       <thead>
         <tr className="border-b border-[var(--mkt-line)] bg-[var(--mkt-accent-tint)]">
           <th className="px-4 py-3.5 font-semibold text-[var(--mkt-ink)]">Modules and limits</th>
@@ -206,7 +209,7 @@ function ModulePricesTable({
   currency: string;
 }) {
   return (
-    <table className="min-w-full text-left text-sm">
+    <table className="min-w-[40rem] text-left text-sm sm:min-w-full">
       <thead>
         <tr className="border-b border-[var(--mkt-line)] bg-[var(--mkt-accent-tint)]">
           <th className="px-4 py-3.5 font-semibold text-[var(--mkt-ink)]">Module</th>

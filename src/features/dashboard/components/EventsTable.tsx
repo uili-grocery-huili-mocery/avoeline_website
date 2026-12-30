@@ -30,6 +30,7 @@ export default function EventsTable({
     {
       key: "date",
       header: "Date",
+      nowrap: true,
       cell: (e) => <span className="tabular-nums">{formatDate(e.startDate)}</span>,
     },
     { key: "status", header: "Status", cell: (e) => <StatusBadge status={e.status} size="sm" /> },

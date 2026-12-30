@@ -70,7 +70,7 @@ export function HowAccessWorks() {
           <tbody>
             {ROWS.map((row) => (
               <tr key={row.type} className="border-b border-line/70 align-top">
-                <td className="py-2.5 pr-3 font-medium text-ink">{row.type}</td>
+                <td className="whitespace-nowrap py-2.5 pr-3 font-medium text-ink">{row.type}</td>
                 <td className="py-2.5 pr-3 text-ink-soft">{row.sees}</td>
                 <td className="py-2.5 pr-3 text-ink-soft">{row.registers}</td>
                 <td className="py-2.5 pr-3 text-ink-soft">{row.setup}</td>

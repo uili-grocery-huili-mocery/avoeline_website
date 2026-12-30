@@ -349,7 +349,7 @@ export function OrgBoard({
         </Link>
       </div>
 
-      <section className="grid grid-cols-2 border-y border-line sm:grid-cols-4 sm:divide-x sm:divide-line">
+      <section className="grid grid-cols-2 border-y border-line lg:grid-cols-4 lg:divide-x lg:divide-line">
         <MetricTile label="Departments" value={`${metrics.departmentsCount}`} size="md" />
         <MetricTile label="Clubs" value={`${metrics.clubsCount}`} size="md" />
         <MetricTile label="Active" value={`${metrics.activeCount}`} size="md" />

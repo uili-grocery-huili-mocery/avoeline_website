@@ -178,7 +178,7 @@ export function EventsTable({
   return (
     <div className="mt-4">
       {/* Desktop table */}
-      <div className="hidden overflow-auto rounded-xl border border-line md:block">
+      <div className="relative hidden overflow-auto rounded-xl border border-line md:block">
         <table className="w-full min-w-[64rem] border-collapse text-left text-sm">
           <thead className="sticky top-0 z-10 bg-paper">
             <tr className="border-b border-line text-xs text-ink-faint">
@@ -236,7 +236,7 @@ export function EventsTable({
                       ) : null}
                     </div>
                   </td>
-                  <td className="px-3 py-2.5 text-ink-soft">
+                  <td className="whitespace-nowrap px-3 py-2.5 text-ink-soft">
                     {row.startDate ? (
                       <>
                         <div>

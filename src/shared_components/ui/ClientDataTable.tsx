@@ -27,8 +27,14 @@ export function ClientDataTable<T>({
   if (rows.length === 0) return <>{empty ?? null}</>;
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-full border-collapse text-left">
+    // relative: sr-only labels inside cells are absolutely positioned; without a
+    // positioned scroller they escape it and widen the whole page.
+    <div className="relative overflow-x-auto">
+      {/* Same floor as DataTable: scroll inside the card on small screens. */}
+      <table
+        className="w-full min-w-full border-collapse text-left"
+        style={{ minWidth: `${Math.max(20, columns.length * 6)}rem` }}
+      >
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead>
           <tr>
@@ -65,6 +71,8 @@ export function ClientDataTable<T>({
                   key={c.key}
                   className={`${tableCell} ${c.width ?? ""} ${
                     c.align === "right" ? "text-right tabular-nums" : ""
+                  } ${
+                    c.nowrap ? "whitespace-nowrap" : ""
                   } ${i === 0 ? "pl-5" : ""} ${i === columns.length - 1 ? "pr-5" : ""}`}
                 >
                   {c.cell(row)}

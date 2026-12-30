@@ -36,7 +36,7 @@ function HeaderTooltip() {
             </button>
             <span
               role="tooltip"
-              className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 w-72 -translate-x-1/2 rounded-xl border border-line bg-paper p-3 text-xs font-normal normal-case tracking-normal text-ink-soft opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-within:opacity-100"
+              className="pointer-events-none invisible absolute right-0 top-full z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] group-hover:visible group-focus-within:visible rounded-xl border border-line bg-paper p-3 text-xs font-normal normal-case tracking-normal text-ink-soft opacity-0 shadow-lg transition group-hover:opacity-100 group-focus-within:opacity-100"
             >
               Creates people who can sign in. Departments and clubs as folders live under
               Departments &amp; clubs. Platform staff live under Platform staff. Passwords are never

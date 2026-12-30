@@ -249,6 +249,7 @@ export default async function VendorBookingsPage({
     {
       key: "when",
       header: "When",
+      nowrap: true,
       cell: (b) => (
         <CellStack
           primary={

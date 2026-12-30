@@ -53,7 +53,7 @@ export function MetricTile({
 }) {
   return (
     <div
-      className={`border-line p-5 not-last:border-b sm:border-b-0 sm:not-last:border-r sm:p-6 ${className}`}
+      className={`min-w-0 border-line p-5 not-last:border-b sm:border-b-0 sm:not-last:border-r sm:p-6 ${className}`}
     >
       {icon && iconTone ? (
         <span

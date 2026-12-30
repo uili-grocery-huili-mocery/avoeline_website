@@ -373,7 +373,7 @@ export default function CertificateIssuanceClient({
           />
         ) : (
           <div className="overflow-x-auto rounded-lg border border-line">
-            <table className="min-w-full text-left text-sm">
+            <table className="w-full min-w-[40rem] text-left text-sm">
               <thead>
                 <tr className={tableRow}>
                   <th className={tableHead}>
@@ -507,7 +507,7 @@ export default function CertificateIssuanceClient({
           />
         ) : (
           <div className="overflow-x-auto rounded-lg border border-line">
-            <table className="min-w-full text-left text-sm">
+            <table className="w-full min-w-[40rem] text-left text-sm">
               <thead>
                 <tr className={tableRow}>
                   <th className={tableHead}>Name</th>

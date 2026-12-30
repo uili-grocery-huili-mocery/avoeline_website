@@ -165,7 +165,7 @@ export default async function HackathonWorkspace({
       {e ? <FormFeedback error={e} /> : null}
       {ok ? <FormFeedback success={ok} /> : null}
 
-      <section className="grid grid-cols-2 gap-y-6 border-b border-line pb-6 sm:grid-cols-4 sm:divide-x sm:divide-line">
+      <section className="grid grid-cols-2 gap-y-6 border-b border-line pb-6 lg:grid-cols-4 lg:divide-x lg:divide-line">
         <MetricTile label="Tracks" value={`${trackCount}`} icon={<Flag className="h-4 w-4" />} />
         <MetricTile
           label="Team registrations"

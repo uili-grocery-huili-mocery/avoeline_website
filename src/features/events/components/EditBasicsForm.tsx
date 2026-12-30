@@ -234,7 +234,7 @@ export function EditBasicsForm({ initial }: { initial: EditBasicsInitial }) {
               accept="image/*"
               multiple
               label="+"
-              className="shrink-0"
+              className="min-w-0 max-w-full"
               buttonClassName="flex h-16 w-16 items-center justify-center rounded-xl border-2 border-dashed border-line-loud bg-muted text-lg text-ink-soft"
               onUploaded={(url) => setGalleryImages((prev) => [...prev, url])}
             />
