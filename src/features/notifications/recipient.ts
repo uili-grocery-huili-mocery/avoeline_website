@@ -21,12 +21,18 @@ export async function resolveNotificationRecipient() {
   const user = await AuthService.getCurrentUser();
   if (!user) return null;
 
-  const isVendor = String(user.userType).trim().toLowerCase() === "vendor";
+  const role = String(user.userType).trim().toLowerCase();
+  const isVendor = role === "vendor";
   const ownerId = isVendor ? user.roleId : user.userId;
   if (!ownerId) return null;
 
   return {
     ownerId,
-    basePath: isVendor ? `/vendor/${user.roleId}` : `/organizer/${user.userId}`,
+    // Attendees have their own area (they used to be sent to an organizer path).
+    basePath: isVendor
+      ? `/vendor/${user.roleId}`
+      : role === "attendee"
+        ? `/attendee/${user.userId}`
+        : `/organizer/${user.userId}`,
   };
 }

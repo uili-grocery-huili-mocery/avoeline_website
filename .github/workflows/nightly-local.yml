@@ -25,13 +25,22 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      # Pinned k6 release from GitHub, checked against its published SHA-256. (The apt route
+      # needed a key from keyserver.ubuntu.com, which kept failing with "No data" and took
+      # the whole nightly run down.) To upgrade: change both values, taking the hash from
+      # the release's k6-<version>-checksums.txt.
       - name: Install k6
+        env:
+          K6_VERSION: v2.4.0
+          K6_SHA256: 5a5ecf23529ccf93135bc7e5b0c1cd5126ecf5f2672e22eed1556a0ab74abb87
         run: |
-          sudo gpg -k
-          sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E83913004B06FC9AFC28129C25C9B0
-          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
-          sudo apt-get update
-          sudo apt-get install -y k6
+          set -euo pipefail
+          name="k6-${K6_VERSION}-linux-amd64"
+          curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors -o "/tmp/${name}.tar.gz" \
+            "https://github.com/grafana/k6/releases/download/${K6_VERSION}/${name}.tar.gz"
+          echo "${K6_SHA256}  /tmp/${name}.tar.gz" | sha256sum -c -
+          tar -xzf "/tmp/${name}.tar.gz" -C /tmp
+          sudo install -m 0755 "/tmp/${name}/k6" /usr/local/bin/k6
           k6 version
       - name: Security unit
         run: npm run test:security:unit

@@ -15,6 +15,7 @@ import { EventService } from "@/src/services/event.service";
 import type { Registration } from "@/src/services/models/reg.type";
 import type { CertificateRow } from "@/src/features/certificates";
 import { DownloadCertificate } from "@/src/features/certificates/ui";
+import { PageShell } from "@/src/shared_components/ui/PageShell";
 
 type TicketRow = { reg: Registration; eventTitle: string };
 
@@ -117,7 +118,7 @@ export default async function AttendeeDashboard({
   ];
 
   return (
-    <>
+    <PageShell width="4xl">
       <PageHeader
         title="My events"
         description="Everything you have registered for, and the certificates you have earned."
@@ -165,6 +166,6 @@ export default async function AttendeeDashboard({
           />
         </Card>
       </div>
-    </>
+    </PageShell>
   );
 }
