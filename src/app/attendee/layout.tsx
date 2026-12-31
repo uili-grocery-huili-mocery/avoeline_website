@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthService } from "@/src/features/auth/server";
-import { BrandMark } from "@/src/shared_components/ui/BrandMark";
-import { signOutAction } from "@/src/features/auth/actions";
-import { buttonClass } from "@/src/lib/ui";
+import { DashboardNav } from "@/src/shared_components/DashboardNav";
+import { AppFooter } from "@/src/shared_components/chrome/AppFooter";
+import { NotificationServices } from "@/src/services/notification.services";
 
 export const metadata = {
   title: "My events — Avoeline",
@@ -11,16 +10,11 @@ export const metadata = {
 };
 
 /**
- * The attendee shell.
+ * The attendee shell: the same sidebar, phone menu, profile box, theme toggle and
+ * sign-out as organizer, vendor, club, department and owner accounts.
  *
- * Attendees could already sign up — `userType` has always included "attendee"
- * and SELF_SIGNUP_ROLES allows it — but there was nowhere for them to land:
- * sign-in redirects to /<userType>/<uid>/dashboard, and /attendee did not
- * exist, so every attendee who registered was dropped on a 404. This is the
- * missing half of a role the app already sold.
- *
- * ponytail: not DashboardNav, for the same reason /admin is not — it hardcodes
- * /profile and /notifications, which an attendee has no routes for yet.
+ * Attendees always see their own account: the path id is never trusted, and other
+ * account types are sent to their own dashboards.
  */
 export default async function AttendeeLayout({ children }: { children: React.ReactNode }) {
   const user = await AuthService.getCurrentUser();
@@ -35,37 +29,26 @@ export default async function AttendeeLayout({ children }: { children: React.Rea
     redirect(role === "admin" ? "/admin" : `/${role}/${user.roleId || user.userId}/dashboard`);
   }
 
-  return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
-          <Link
-            href={`/attendee/${user.userId}/dashboard`}
-            className="flex items-center gap-2 rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            <BrandMark className="h-7 w-auto" />
-            <span className="text-2xs font-medium uppercase tracking-wider text-ink-soft">
-              Attendee
-            </span>
-          </Link>
-          {/* The shell had exactly one link, to the page you are already
-                        on, so an attendee with no tickets yet had nowhere to go
-                        from here and no way back to the public site. */}
-          <Link href="/events" className="text-sm text-ink-soft hover:text-ink">
-            Browse events
-          </Link>
-          <div className="ml-auto flex items-center gap-4">
-            <span className="truncate text-xs text-ink-soft">{user.email}</span>
-            <form action={signOutAction}>
-              <button type="submit" className={buttonClass("ghost", "sm")}>
-                Sign out
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
+  const basePath = `/attendee/${user.userId}`;
+  const unreadCount = await NotificationServices.countUnread(user.userId).catch(() => 0);
+  const name = user.name?.trim() || user.email?.split("@")[0] || "";
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">{children}</main>
-    </div>
+  return (
+    <>
+      <DashboardNav
+        basePath={basePath}
+        name={name}
+        unreadCount={unreadCount}
+        items={[
+          { label: "My events", href: `${basePath}/dashboard`, icon: "events" },
+          // The public listing, so an attendee with no tickets yet has somewhere to go.
+          { label: "Browse events", href: "/events", icon: "website" },
+        ]}
+      />
+      <div className="flex min-h-screen flex-1 flex-col bg-canvas md:pl-60">
+        <main className="flex-1 pb-12">{children}</main>
+        <AppFooter compact />
+      </div>
+    </>
   );
 }

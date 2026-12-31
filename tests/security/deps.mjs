@@ -2,8 +2,10 @@
  * npm audit, osv-scanner, gitleaks — records results; exits 0 when tools missing.
  */
 import { spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { auditGate } from "./auditGate.mjs";
 import { assertSecurityTarget } from "./guard.mjs";
 
 const outDir = path.join(process.cwd(), "reports", "security");
@@ -45,8 +47,10 @@ function run(cmd, args, opts = {}) {
 
 const audit = run("npm", ["audit", "--json", "--audit-level=high"], { timeout: 120_000 });
 let auditSummary = { available: !audit.error, status: audit.status };
+let auditReport = null;
 try {
   const parsed = JSON.parse(audit.stdout || "{}");
+  auditReport = parsed;
   auditSummary = {
     available: true,
     status: audit.status,
@@ -102,8 +106,22 @@ function toolPresent(result) {
   return true;
 }
 
+// Gate: every high/critical advisory must be accepted (with a reason and a review-by
+// date) in audit-allowlist.json. A new one, an expired one, or one that now has a normal
+// fix fails the run. An unreadable audit report fails too, rather than passing silently.
+const allowlist = JSON.parse(
+  readFileSync(
+    path.join(path.dirname(fileURLToPath(import.meta.url)), "audit-allowlist.json"),
+    "utf8",
+  ),
+);
+const gate = auditReport
+  ? auditGate(auditReport, allowlist)
+  : { ok: false, problems: ["npm audit output could not be read"], accepted: [] };
+status.npmAudit.gate = gate;
+
 writeFileSync(path.join(outDir, "deps.json"), JSON.stringify(status, null, 2));
 console.log(JSON.stringify(status, null, 2));
-
-const criticalHigh = (auditSummary.critical || 0) > 0 || (auditSummary.high || 0) > 0;
-process.exit(criticalHigh ? 1 : 0);
+if (gate.accepted.length) console.log(`Accepted advisories: ${gate.accepted.join(", ")}`);
+for (const p of gate.problems) console.error(`::error::npm audit: ${p}`);
+process.exit(gate.ok ? 0 : 1);

@@ -1,0 +1,26 @@
+{
+  "_about": "npm audit advisories accepted on purpose, each with a reason and a review-by date. tests/security/deps.mjs fails on any high/critical advisory not listed here, on a listed one past its date, and on a listed one once a normal (in-range) fix exists. Accepted by the owner on 2026-12-30.",
+  "accepted": [
+    {
+      "id": "GHSA-42h4-gpjh-8xhf",
+      "package": "domutils",
+      "via": "@react-email/render -> html-to-text -> htmlparser2 -> domutils",
+      "reason": "CPU use on deeply nested or very wide HTML in removeSubsets(). We only render our own email templates (plus organizer-written message text) to plain text; no fixed release exists yet.",
+      "reviewBy": "2027-03-31"
+    },
+    {
+      "id": "GHSA-67qx-9g9r-35qr",
+      "package": "domutils",
+      "via": "@react-email/render -> html-to-text -> htmlparser2 -> domutils",
+      "reason": "Nested RSS/Atom feed items in getFeed(). We never parse feeds; no fixed release exists yet.",
+      "reviewBy": "2027-03-31"
+    },
+    {
+      "id": "GHSA-2756-j7rr-9464",
+      "package": "unzipper",
+      "via": "exceljs -> unzipper",
+      "reason": "Zip Slip when extracting an archive to disk. exceljs reads workbooks in memory (attendee import) and writes them for exports; nothing is extracted to disk. The only 'fix' npm offers is a downgrade of exceljs to 1.7.0.",
+      "reviewBy": "2027-03-31"
+    }
+  ]
+}
